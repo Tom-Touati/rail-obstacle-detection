@@ -1,12 +1,12 @@
 #!/bin/bash
 # Held-out OSDaR23 sequences: wait for each zip, extract rgb_center + INSPVA + labels, prep locally, segment on the GPU
 # server (same model / script as the ride, fp16), copy the masks back.
-#   bash eval/external/osdar_gpu_batch.sh <server ip> <seq> [...]
+#   SSH_KEY=<key file> DL=<zip folder> EXT=<extract folder> bash eval/external/osdar_gpu_batch.sh <server ip> <seq> [...]
 IP=$1; shift
 KEY=${SSH_KEY:?set SSH_KEY to your server key}
-ROOT=/c/Users/tomto/workspaces/home_assignment_25x1
-DL=/c/Users/tomto/Downloads
-EXT=/c/Users/tomto/ext_data/osdar23
+ROOT=$(git rev-parse --show-toplevel) || { echo 'run inside the repository clone' >&2; exit 1; }
+DL=${DL:?set DL to the folder with the downloaded zips}
+EXT=${EXT:?set EXT to the folder with the extracted OSDaR23 sequences}
 for n in "$@"; do
   until [ -f "$DL/$n.zip" ]; do sleep 20; done
   python -I -c "

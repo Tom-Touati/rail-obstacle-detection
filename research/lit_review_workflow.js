@@ -10,7 +10,7 @@ export const meta = {
   ],
 }
 
-const ROOT = 'C:\\Users\\tomto\\workspaces\\home_assignment_25x1'
+const ROOT = '.'   // repository root (the agents run with it as working directory)
 const MAX_ROUNDS = 5
 const PER_ROUND_DIRECTIONS = 16
 const N_FINDERS = 4
