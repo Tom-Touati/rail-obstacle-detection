@@ -48,8 +48,9 @@ baseline. CIs are paired cluster-bootstrap 95 % intervals of (ens − base). P3 
 per 100 frames in the 0-100 m band, for the person (p) and thing/any (a) groups. The 100-200 and 200-400 m bands
 were 0.00/0.00 for every candidate. P4 is the p95 of the Mask2Former corridor crop plus the candidate, in ms.
 
-Pass marks as in `score.md` section 9: P1 needs ens ≥ base + 0.15 **and** a diff CI with lower bound > 0 (0.81 at
-base 0.66); P2 needs ens ≥ 0.50 **and** ens ≥ base + 0.15 **and** diff CI lower bound > 0 (0.83 at base 0.68). OWLv2
+Pass marks as frozen in the prereg section 7 (`vision_compare_prereg.md`:203-209) and applied by `score.py`:702/712:
+P1 needs n ≥ 30 **and** ens ≥ base + 0.15 **and** a diff CI with lower bound > 0 (0.81 at base 0.66); P2 needs
+n ≥ 30 **and** ens ≥ 0.50 **and** ens ≥ base + 0.15 **and** diff CI lower bound > 0 (0.83 at base 0.68). OWLv2
 is scored against the baseline on its own truncated subset (P1 base 0.67, so mark 0.82; P2 base 0.66, so mark 0.81).
 
 | candidate | P1 small persons (ens ≥ base + 0.15, CI low > 0) | P2 obstacles (ens ≥ 0.50 and ≥ base + 0.15, CI low > 0) | P3 FD 0-100 m (p; a) | P4 pair p95 (≤ 220) | verdict |
@@ -84,11 +85,12 @@ is scored against the baseline on its own truncated subset (P1 base 0.67, so mar
 | OneFormer | FAIL (P2 no, 0.82) | FAIL; P2 not assessable | FAIL; **P2 yes** 0.83 vs 0.67, n = 52 [mismatch: P2 holds only here] |
 | Depth | FAIL (P3 yes) | FAIL; **P3 no** 0.00 (0.00-0.16, n = 20) [small n; mismatch: P3 holds only in the main report] | FAIL |
 | SmolVLM (partial) | FAIL | FAIL | FAIL |
-| Qwen2.5-VL-3B | FAIL | FAIL | FAIL |
-| Qwen2-VL-2B | FAIL | FAIL | FAIL |
+| Qwen2.5-VL-3B | FAIL (V1 yes, 0.01, upper 0.05, n = 119) | FAIL; **V1 no** 0.00 (0.00-0.16, n = 20) [small n; mismatch: V1 fails only here] | FAIL (V1 yes, 0.01, upper 0.03, n = 175) |
+| Qwen2-VL-2B | FAIL (V1 no, 0.05, upper 0.11, n = 119) | FAIL (V1 no, 0.00, upper 0.16, n = 20) | FAIL; **V1 yes** 0.03 (0.02-0.07, n = 175) [mismatch: V1 holds only here] |
 
 - **No verdict differs between the three reports.** The mismatches are at the level of single criteria, and none of
   them would change a verdict, because P3 and P4 fail in every report.
+  For the Qwen VLMs, V3 (hazard yes-rate ≥ 0.60) fails in every report.
 - The scenario-excluded set is small: RailGoerl24 test 180 frames, 69 persons at 14-30 px, and no test obstacles.
   Its baseline 14-30 px recall is 0.62 (0.51-0.73), and its false-detection baseline is lower (person 3.81, thing
   27.62 per 100 frames at 0-100 m). RT-DETR still adds false detections there (for example R50 hi: person
