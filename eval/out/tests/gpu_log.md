@@ -1,7 +1,26 @@
 # GPU log (T4 server, one GPU job at a time)
 
-Disk floor: keep >= 15 GB free on the server. GPU minutes = wall time of the segmentation jobs (`logs/tests/<key>.seg.log`).
+Disk floor: keep >= 15 GB free on the server. GPU minutes = wall time of the segmentation jobs (`logs/tests/<key>.seg.log`
+on the server); solution runs and metrics are CPU. Times are UTC.
 
-| test | start (UTC) | end (UTC) | GPU min | packages | server free after | note |
+| test | start | end (seg) | GPU min | packages segmented | server free after | note |
 |---|---|---|---|---|---|---|
-- 2026-12-09T15:57Z (UTC) aborted first B5 start (no frames generated; see amendment_2026-12-09.md), < 1 GPU min
+| B5 first start (aborted) | 2026-12-09T15:57:05Z | ~15:59Z (stopped) | < 1 | 0 (empty folders) | 75 GB | generation skipped (log folder missing), nothing generated, run or scored; all deleted. See `amendment_2026-12-09.md` |
+| B5 | 16:02:53Z | 16:12:20Z | 9.5 | 3 (189 s each) | 74 GB | 18 runs ok (v16, v18, v19 x 6 packages), driver `done` 16:16:05Z |
+
+## Solution-copy checks (pinned commits; `eval/out/tests/solution_manifests.sha256`, 108 files)
+
+Pinned: v16 = `solution/` at main 7c259728 (tree 6e59717); v18 = PR #106 head 51c7bf29 (tree 36850350); v19 = PR #167
+head 5f637907 (tree 29aca5e0); plus the `_nomap` / `_fakemap` variants (only `osm_infra.json` differs).
+
+| time | what | result |
+|---|---|---|
+| ~16:01Z (before commit f1f9d21, 16:02:06Z) | manual: every server file hashed and compared with `git archive` of the pinned commits | identical, 108 files |
+| 16:02:30Z | queue start: `sha256sum -c` of `PREREG_FROZEN_GPU.txt` and the manifest (printed `verified`) | OK |
+| 16:02:53Z | B5 driver's built-in `sha256sum -c --quiet` (silent on success, stops on failure; not time-stamped) | OK (the driver went on) |
+| 16:11:20Z | `gpu_batch_solcheck.sh`, first logged line. Its label "after b5 runs started" is wrong: B5 was still segmenting (runs began 16:12:20Z) | OK (108 files) |
+| 16:11:20Z | watcher, "start of b5" (written late, at the watcher's start) | OK (108 files) |
+| 16:15:55Z | B11 driver's built-in check (silent) | OK (the driver went on) |
+| 16:16:00Z | watcher, "start of b11" | OK (108 files) |
+
+Later lines are appended from the server's `logs/solcheck.log` as tests finish.

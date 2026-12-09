@@ -124,7 +124,8 @@ def b5(root):
     for sol, pkg, c, pd in runs(root):
         s = own(root, c, pd); pf = per_frame(c, pd)
         truth = json.load(open(os.path.join(pd, 'truth.json'), encoding='utf-8'))
-        hid = json.load(open(os.path.join(pd, 'hidden.json'), encoding='utf-8'))
+        hp = os.path.join(pd, 'hidden.json')     # radar variants share the frames: hidden.json of the main package
+        hid = json.load(open(hp if os.path.exists(hp) else os.path.join(pd.split('__')[0], 'hidden.json'), encoding='utf-8'))
         for ob in truth['objects']:
             if not ob['name'].startswith('B5_person_'):
                 continue
