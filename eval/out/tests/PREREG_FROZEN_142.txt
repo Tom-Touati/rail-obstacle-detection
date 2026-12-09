@@ -1,0 +1,14 @@
+# SHA-256, frozen 2026-12-09 before any #142 manifest was built or any model ran on it. Check from the repo root: grep -v '^#' eval/out/tests/PREREG_FROZEN_142.txt | sha256sum -c
+# Protocol and new scripts:
+df36add1b39dd2209114a8a17ee561f92a5b448ce16d878c24f03fb0b0d9111b *eval/out/tests/142_prereg.md
+e4df37ee612c57b0e9605157bcc49ec7f7a903435ad2062953df8fccedd187a7 *eval/vision_compare/seq142/build_seq.py
+734a06f3f1ec04709bc6bf9757f59d7bafda0022dfb0530767a7a7f624f4cb44 *eval/vision_compare/seq142/score_seq.py
+b0df98f1adc82b67560c1ca325ea00a868c86136f53cbe03b40aaceb268b3449 *eval/vision_compare/seq142/run_142.sh
+3097ef966a5e39a8c6320d1331d277485d574715c121dc2fa1c87acf1303c2ae *eval/vision_compare/seq142/package142.py
+# Frozen files used unchanged (from eval/vision_compare/PREREG_FROZEN.txt, plus the baseline segmenter script):
+3f6f99546e21a053c5c3e5085fdf9ca0dfc6666853a3ac9ad61c295370e6fd32 *eval/vision_compare/score.py
+838c969f1f7155519f38c3298b520803116fde2791327a98ec5dbef7e021dc5e *eval/vision_compare/build_manifest.py
+e11adb0227a84a14c9da41346405969c3d3e38697b560d300de6a1dbb525bcc9 *eval/vision_compare/server/run_models.py
+73b8820c6302603f82eac1e05365e811924095b4de4c2cde1e3637d5a234a2ec *eval/vision_compare/server/requirements.txt
+06c9a94386e5df3eecb2d03b7829988807662f459df8c25d4f7a9ad6efdd2852 *eval/vision_compare/manifest/images.json
+# tools/rails/segment_rails.py (not -text, so line endings vary by checkout): git blob 77e108c46001275b61f4fcde6969893f58d61afe at commit f86b639; server copy ~/rail_explore/segment_rails.py identical modulo CRLF
