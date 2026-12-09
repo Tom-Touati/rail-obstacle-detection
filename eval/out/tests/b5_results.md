@@ -47,7 +47,6 @@ obstacle stands 5-15 m nearer on the same track), but the class and the confiden
 
 ## Deviations (dated)
 
-* 2026-12-09: the scorer's `hidden.json` lookup for the radar-variant packages was fixed after the outputs were copied and
-  before any mark was computed (amendment 3). The full B5 score (all 18 runs, with the fixed scorer) already existed at 16:29Z, before this amendment was committed at 16:30:34Z; the later check after the commit reused all 18 own_eval outputs (inputs identical) and recomputed only the marks, so no number changed. Verdict
-  unchanged.
+* 2026-12-09: the scorer's `hidden.json` lookup for the radar-variant packages was fixed after the outputs were copied, when the first scoring attempt crashed on the missing file (amendment 3). The full B5 score with the fixed scorer then existed at 16:29Z, before amendment 3 was committed at 16:30:34Z (`score.json` sha256 8f9b31dc4f238371037ab138d7c9b92b6ad6df7ee1066a6e505ffccb1eaa5f44). The later check after the commit reused all 18 own_eval outputs (inputs identical) and recomputed only the marks; the score file kept the same hash.
+* Inputs (sha256 over the sorted per-file sha256 list; 450 files each): b5_d5 frames 32c162ed..., seg/labels c689e17f..., seg/rail bd273a80...; b5_d15 frames e3b16e18..., seg/labels a8b187f8..., seg/rail dc15c42b...; b5_h70 frames 91d5fc10..., seg/labels fb41e793..., seg/rail 40d71878... (full values in `b5_input_folders.sha256`). The `__occnoradar` variants use the same folders.
 * 2026-12-09T15:57Z: an aborted first start generated nothing (amendment 1, `gpu_log.md`).
