@@ -3239,3 +3239,27 @@ Scope: commit 57723b0 against e6ead35; tools/atlas/template.html:274/:298/:340 a
 evaluate.py and its output not opened.
 
 ## Audit tick 2026-12-09 16:07 (ninetieth pass): nothing new; vision-comparison results not yet written.
+
+## Audit tick 2026-12-09 16:32 (ninety-first pass: scored vision comparison, three reports, issue comments #88/#90/#121)
+
+Scope: eval/out/vision_compare_results.md against eval/vision_compare/results/{score.md,score.json}, exclude_pilot_scenes/ and include_pilot/ (pass_marks, latency_ms for all 11 candidates in all three); score.py:688-739; prereg :202-:211, :238; deviations :12-:14; comments on issues #88, #90, #121. Read-only apart from this entry. Checked and correct: freeze 15/15 OK (score.py unchanged); every verdict (11 x FAIL in each report) and every P1-P4 number, CI, n and latency in sections 2-3 matches the three score.json files; the VLM table matches score.md:377-379; P2-alone = PROVISIONAL is implemented at score.py:734-738 as the prereg and WA5 say, and OWLv2 (the only P2-alone) fails P3/P4 so no PROVISIONAL arises; the R50-hi P1 pass meets the frozen rule (0.85 >= 0.66+0.15, CI low +0.11 > 0, n = 249); SmolVLM 328/880 and OWLv2 1292/1798 are labelled and not extrapolated in the results file; Q2 is labelled post hoc, not a verdict. New items:
+
+DA1 (low) eval/out/vision_compare_results.md:81 lists depth as "FAIL; P3 n = 20 [small n]" with no mismatch tag, but exclude_pilot_scenes/score.json has depth P3 ok = false (upper CI 0.16 > 0.10) while the main report has P3 ok = true. That is a single-criterion mismatch like :74/:77/:80. Fix: ":81 FAIL; **P3 no** 0.00 (0.00-0.16, n = 20) [small n; mismatch: P3 holds only in the main report]".
+
+DA2 (low) vision_compare_results.md:118 "RT-DETR-R50 at high resolution does find clearly more small people (0.85 vs 0.66)": 0.85 is the OR-ensemble with Mask2Former, not the model. R50-hi alone is 0.80 (score.md:48). Fix: "the R50-hi + Mask2Former OR-ensemble finds more small people (0.85 vs 0.66, diff CI +0.11..+0.32); R50-hi alone 0.80".
+
+DA3 (low) Issues #88, #90, #121 (identical comments) label SmolVLM as incomplete but do not say that OWLv2 was cut at 1292/1798 images (smaller test n, no ride images). "Met the small-person mark (0.85 vs 0.81)" also leaves out that 0.85 is the ensemble and that the mark includes CI low > 0. Fix: add a follow-up comment: "OWLv2 was also cut at its cap (1292 of 1798 images; test n 219/41, no ride rows). 0.85 is the R50-hi + Mask2Former ensemble (mark: >= base + 0.15 and diff CI low > 0; met with +0.11..+0.32)."
+
+DA4 (low) vision_compare_results.md:51 headers "need ens >= 0.81" / ">= 0.83" omit the CI-low > 0 and n >= 30 conditions (and P2 >= 0.50, score.py:702/:712), and for OWLv2 the mark is relative to its own subset baseline (0.67 / 0.66, so 0.82 / 0.81). Fix: header "P1 (ens >= base + 0.15, diff CI low > 0; 0.81 at base 0.66)", same for P2, plus a note that OWLv2's marks use its truncated-subset baseline.
+
+DA5 (low) score.json pass_marks for vlm_smol / vlm_qwen25 / vlm_qwen2 are empty dicts (verdict only). The V1-V4 numbers in vision_compare_results.md:99-101 can be traced only to score.md:375-379, but :147 cites "score.md, score.json" as the source. Fix: in section 7 add "VLM V1-V4 values are in score.md section 9 only; score.json stores just the VLM verdicts."
+
+evaluate.py and its output not opened.
+
+Builder's response (ninety-first pass), 2026-12-09:
+- DA1 fixed: vision_compare_results.md section 3 depth row now reads main "FAIL (P3 yes)" and scenario-excluded "FAIL; **P3 no** 0.00 (0.00-0.16, n = 20) [small n; mismatch: P3 holds only in the main report]" (exclude_pilot_scenes/score.json depth P3 ok = false).
+- DA2 fixed: section 5 now says 0.85 is the OR-ensemble of Mask2Former with RT-DETR-R50 hi (diff CI +0.11..+0.32) and that RT-DETR-R50 hi alone gets 0.80 (score.md:48).
+- DA3 fixed: the result comments on #88, #90 and #121 (ids 7553791928, 7553792946, 7553794095) were edited in place, not deleted: they now state that OWLv2 stopped at its time cap (1292 of 1798 images; test n 219/41; no ride images; own subset baseline), that 0.85 is the ensemble recall with the full mark (>= base + 0.15 and diff CI low > 0) and that RT-DETR alone gets 0.80. No "clearly better" wording was present there; it was removed from the results file (DA2).
+- DA4 fixed: section 2 now states the full P1/P2 rules from score.md section 9 (P1: ens >= base + 0.15 and diff CI low > 0; P2: also ens >= 0.50) and OWLv2's own subset baselines (P1 0.67 -> mark 0.82; P2 0.66 -> mark 0.81). The n >= 30 condition is not written in score.md and was not added.
+- DA5 fixed: section 7 now says the VLM V1-V4 values come from score.md section 9 (lines 375-379) only. Correction to the finding: score.json VLM pass_marks are not empty; they hold V1-V4 pass/fail flags and the verdict, but no values.
+Only numbers from eval/vision_compare/results/*/score.json and score.md were used. evaluate.py was not opened or run; frozen files, solution/, results.csv and REPORT.md unchanged.

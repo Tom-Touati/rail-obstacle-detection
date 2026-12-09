@@ -48,7 +48,11 @@ baseline. CIs are paired cluster-bootstrap 95 % intervals of (ens − base). P3 
 per 100 frames in the 0-100 m band, for the person (p) and thing/any (a) groups. The 100-200 and 200-400 m bands
 were 0.00/0.00 for every candidate. P4 is the p95 of the Mask2Former corridor crop plus the candidate, in ms.
 
-| candidate | P1 small persons (need ens ≥ 0.81) | P2 obstacles (need ens ≥ 0.83) | P3 FD 0-100 m (p; a) | P4 pair p95 (≤ 220) | verdict |
+Pass marks as in `score.md` section 9: P1 needs ens ≥ base + 0.15 **and** a diff CI with lower bound > 0 (0.81 at
+base 0.66); P2 needs ens ≥ 0.50 **and** ens ≥ base + 0.15 **and** diff CI lower bound > 0 (0.83 at base 0.68). OWLv2
+is scored against the baseline on its own truncated subset (P1 base 0.67, so mark 0.82; P2 base 0.66, so mark 0.81).
+
+| candidate | P1 small persons (ens ≥ base + 0.15, CI low > 0) | P2 obstacles (ens ≥ 0.50 and ≥ base + 0.15, CI low > 0) | P3 FD 0-100 m (p; a) | P4 pair p95 (≤ 220) | verdict |
 |---|---|---|---|---|---|
 | RT-DETR-R50 640 | no: 0.80, CI +0.07..+0.24 | no: 0.75, CI +0.00..+0.16 | no: 20.00/10.59; 64.41/54.41 | no: 264 | **FAIL** |
 | RT-DETR-R50 hi (1280x736) | **yes**: 0.85, CI +0.11..+0.32 | no: 0.77, CI +0.02..+0.18 | no: 14.41/10.59; 80.88/54.41 | no: 264 | **FAIL** |
@@ -78,7 +82,7 @@ were 0.00/0.00 for every candidate. P4 is the p95 of the Mask2Former corridor cr
 | OWLv2 | FAIL (P2 yes) | FAIL; P2 not assessable (n = 0) | FAIL; P2 yes 0.81 vs 0.65, n = 48 |
 | Grounding DINO-T | FAIL | FAIL | FAIL |
 | OneFormer | FAIL (P2 no, 0.82) | FAIL; P2 not assessable | FAIL; **P2 yes** 0.83 vs 0.67, n = 52 [mismatch: P2 holds only here] |
-| Depth | FAIL | FAIL; P3 n = 20 [small n] | FAIL |
+| Depth | FAIL (P3 yes) | FAIL; **P3 no** 0.00 (0.00-0.16, n = 20) [small n; mismatch: P3 holds only in the main report] | FAIL |
 | SmolVLM (partial) | FAIL | FAIL | FAIL |
 | Qwen2.5-VL-3B | FAIL | FAIL | FAIL |
 | Qwen2-VL-2B | FAIL | FAIL | FAIL |
@@ -115,7 +119,8 @@ were 0.00/0.00 for every candidate. P4 is the p95 of the Mask2Former corridor cr
 - **A11 (#88, second vision model in parallel).** None of the tested detectors, OneFormer or depth fits next to
   Mask2Former within the 200 ms frame period on a T4, and every one that has a threshold adds false detections on
   clear track at 0-100 m.
-  - RT-DETR-R50 at high resolution does find clearly more small people (0.85 vs 0.66 at 14-30 px). It fails on
+  - The OR-ensemble of the current model (Mask2Former) with RT-DETR-R50 at high resolution finds more small people:
+    0.85 vs 0.66 at 14-30 px (diff CI +0.11..+0.32). RT-DETR-R50 hi alone gets 0.80 (`score.md`:48). It fails on
     added false alarms (+3.8 person, +26 thing per 100 frames) and on latency (264 ms).
   - Under the frozen rule A11 has no candidate to take forward. Any new attempt would need a newly pre-registered
     test, for example with a faster baseline crop or another GPU. That is a new question and not a re-tune of this one.
@@ -144,7 +149,9 @@ were 0.00/0.00 for every candidate. P4 is the p95 of the Mask2Former corridor cr
 
 ## 7. Files
 
-- Primary report: `eval/vision_compare/results/score.md`, `score.json`.
+- Primary report: `eval/vision_compare/results/score.md`, `score.json`. The VLM V1-V4 values in section 4 come from
+  `score.md` section 9 (lines 375-379) only; `score.json` stores just the VLM pass/fail flags and verdicts (its VLM
+  `pass_marks` hold no V1-V4 values).
 - Scenario-excluded report: `eval/vision_compare/results/exclude_pilot_scenes/score.md`, `score.json`.
 - Include-pilot report: `eval/vision_compare/results/include_pilot/score.md`, `score.json`.
 - Raw outputs (not committed, 848 MB): `runs/vision_compare/out/`.
