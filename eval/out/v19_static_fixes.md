@@ -60,6 +60,101 @@ Ablation (report only, no mark): the ride with each of 1, 2, 3a, 3b, 4 switched 
 In-sample caveat: the ride is the data everything was tuned on, and scenarios A/B are built from it; passing the
 marks shows the change does no harm here, not that it helps elsewhere.
 
-## 3. Results
+## 3. Results (CPU, dev segmentation cache, full-ride `inject.py` runs, 2026-12-09)
 
-(added after the runs)
+Everything below was added after the runs; sections 1-2 are unchanged from the frozen pre-registration (commit 89c6d20).
+Outputs in `runs/v19/` (local, git-ignored): ride and ablation CSVs, scenario CSVs, `causality_v19.txt`; own_eval in
+`eval/out/v19_dev/<run>/`; map-penalty suite in `runs/map_penalty_v19/` (`summary.md`, `marks.md`). v18 references:
+`runs/v18_dev.csv`, `runs/v18_scen/v18_scen{A,B}.csv`, `eval/out/v18_dev/`. Ablation = `PERCEPTION_OVERRIDE` with one
+switch off.
+
+### Ride (own_eval, hindsight labels; in-sample)
+
+| run | FA s, conf ≥ 0.3 | FA s, all rows | near person 1st alarm m | far person | tripod | worst range-error change vs v18 (\|median\|) | rows |
+|---|---|---|---|---|---|---|---|
+| v18 | 0.0 | 103.4 | 443.7 | 426.6 | 1099.8 | - | 2529 |
+| **v19 (all on)** | **0.0** | 103.2 | **460.5** | 426.6 | 1099.8 | **+0.32 m** (near person 100-200 m: -0.35 → -0.67) | 2527 |
+| v19, offset off | 0.0 | 103.4 | 460.5 | 426.6 | 1099.8 | +0.00 | 2529 |
+| v19, grid off | 0.0 | 103.2 | 443.7 | 426.6 | 1099.8 | +0.32 | 2527 |
+| v19, keep-until-passed off | identical to v19 (byte-identical CSV) | | | | | | |
+| v19, camera-clear off | identical to v19 | | | | | | |
+| v19, odometer check off | identical to v19 | | | | | | |
+| v19, all off | 0.0 | 103.4 | 443.7 | 426.6 | 1099.8 | +0.00 | 2529 (byte-identical to v18) |
+| v19, grid off + camera-clear off | 0.0 | 103.2 | 443.7 | 426.6 | 1099.8 | +0.32 | 2527 |
+
+Range-error medians (conf ≥ 0, reported - label, m), v18 → v19, bands 0-100 / 100-200 / 200-400 m (400+ m unchanged):
+person_near -0.39/-0.35/-0.50 → -0.58/-0.67/-0.73; person_far -0.78/-0.78/-0.78 → -0.98/-1.03/-1.05; tripod
+-0.00/-0.01/-0.03 → -0.05/-0.22/-0.35 (tripod labels are radar positions at offset 0, so its "error" is the offset
+shift itself). on_frame median 159 ms (v18-equivalent all-off run 162 ms).
+
+**Per item, what happened:**
+
+1. **Online radar offset.** Final fit **-9.2 ms** (Σ(v - v̄)² = 1085 m²/s²), equal to the offline -9 ± 9 ms. But the fit is
+   first used at ~105 s (Σ crosses 200) and sits at **-44 … -35 ms** from 110 to 155 s, the stretch in which the train
+   approaches all three hazards; it only converges to -9 ms in the stop at the end. With v ≈ 8 m/s that moves every
+   still object 0.2-0.37 m nearer (max row change 0.39 m), so the range error against the camera-referenced person
+   labels grows by 0.2-0.32 m. That is more than the pre-registered ≤ 0.1 m: the early estimate is inside the offline
+   bootstrap interval (-50 … +20 ms) but far from its centre, and the interval itself says the offset is not well
+   determined before the stop. No alarm or first-alarm change.
+2. **Frame grid.** `t_exp` moves to 6 mod 50 ms for every frame (v18: 7-10 mod 50). The INS samples sit at 6-8 mod 50,
+   so the 1000 ms pitch window now gains or loses a sample at its edge: the horizon shifts by a pixel or two, which
+   changes confidences by up to 0.10 (12 class changes), near person first alarm 443.7 → **460.5 m** (+16.8 m,
+   earlier), tripod alarm rows 133 → 127, near person 352 → 362. This is the 50 ms INS-sampling saw-tooth described in
+   q_sync_geometry.md §1, not a precision gain: the jitter it removes is 2 ms typical. Not predicted (pre-registered:
+   "no change in first alarms").
+3a. **Keep until passed.** No effect on the ride or on scenarios A/B (byte-identical outputs with it off): no confirmed
+   track there stays stale for 60 s before being passed. Untested where it matters (long outage at low speed); the
+   #125 test still needs to be built.
+3b. **Camera-clear release.** No effect on the ride. In scenario A it **drops 55 rows of r12, the pasted person P2**
+   whose radar track goes stale below 350 m: from 175 m to 83 m the person has no row (all were 0.16 floor rows, class
+   obstacle; P2's 53 alarm rows are unchanged). This is the risk named in the pre-registration, realised: the
+   segmenter does not see the pasted person well enough, the camera evidence saturates at "clear", and a real hazard is
+   removed. With it off, scenario A has no missing rows.
+4. **Odometer check.** Gap -0.03 m over 1129 m (GNSS path 1129.27 m), never above 0.13 m; no warning; rows unchanged.
+
+### Scenarios A/B (synthetic, dev cache), v18 → v19
+
+| scenario | rows | v18 rows missing | alarm rows per object, v18 → v19 |
+|---|---|---|---|
+| A | 2465 → 2410 | 55 (all r12 = P2, from item 3b) | r11 (P1) 182 → 182, r12 (P2) 53 → 53, **r13 (phantom) 130 → 131**, r2 (turnout 2) 78 → 78 |
+| B | 1476 → 1476 | 0 | unchanged (c1 53, c5 79, r14 70, r3 9); camera-only c1 range moves up to 12 m at ~220 m (grid → pitch window) |
+
+The extra phantom alarm row in A comes from item 2 (gone with the grid off); the missing P2 rows from item 3b. With
+both off (offset + keep + odometer check only) A and B have no missing rows and identical alarm-row counts to v18.
+
+### Pass marks
+
+| mark | result | |
+|---|---|---|
+| M1 ride alarm-level FA 0.0 s | 0.0 s | **PASS** |
+| M2 first alarms within 5 m of v18 | near person 460.5 vs 443.7 m (+16.8 m, earlier); far, tripod equal | **FAIL** (item 2) |
+| M3 range errors not worse by > 0.1 m | worse by up to 0.32 m (near), 0.27 m (far) | **FAIL** (item 1) |
+| M4 causality | 4 cuts (90/110/130/150 s), 1228/1647/2088/2443 rows, all IDENTICAL | **PASS** |
+| M5 scenarios A/B, no new alarm rows on non-hazards | phantom r13 130 → 131 in A | **FAIL** (item 2, by one row) |
+| M6 map-penalty P1-P3 | P1 100 % overlap at all 6 structure cases, P2 first rows equal, P3 controls 507/672/554/778 rows, known_infra 0 | **PASS** |
+
+Not a mark but worse than v18: item 3b removes a real (pasted) person's sub-alarm rows for 92 m in scenario A.
+
+## 4. Verdict
+
+v19 as pre-registered (all switches on) **fails** M2, M3 and M5 and passes M1, M4 and M6. None of the four items
+improves anything measurable on this ride, which is consistent with the effects of ≤ 0.1-0.3 m estimated in #92:
+
+- Item 1 (online offset) is unstable before the speed has varied enough: the minimum Σ(v - v̄)² of 200 m²/s² lets
+  a -44 ms estimate act for 50 s. It needs a stricter use condition (e.g. its own standard error below ~10 ms) before
+  it can help; not tuned here, because the only check is this ride.
+- Item 2 (frame grid) mainly re-phases the frame against the 50 ms INS samples and so changes the pitch window; its
+  apparent gain (earlier near-person alarm) is aliasing, not accuracy. A grid would need a pitch lookup that
+  interpolates instead of averaging whole samples.
+- Item 3a (keep until passed) is harmless here and does what #125 asks, but nothing on the ride or in A/B exercises it.
+- Item 3b (camera-clear release) is unsafe as built: it dropped a real person in scenario A.
+- Item 4 (odometer check) is log-only and confirms 0.03 m drift.
+
+Suggested configuration if any of it is kept: items 3a and 4 only (`RADAR_OFFSET_ONLINE`, `FRAME_GRID`,
+`STALE_CAMERA_CLEAR` = False); with those three off the ride and scenarios equal v18 (shown above for grid and 3b off,
+and the offset-off ablation equals v18's ranges). This configuration was not separately run as a whole; it is the
+all-off run (byte-identical to v18) plus two items that changed nothing here. The defaults in `solution_v19/params.py`
+are left as pre-registered so that the numbers above match the code.
+
+In-sample: the ride is what everything was tuned on, and scenarios A/B are built from it. `evaluate.py` was not read
+or run.
