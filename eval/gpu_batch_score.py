@@ -8,7 +8,7 @@ hidden.json]}, csv/<sol>__<pkg>.csv, cands/<sol>__<pkg>.json, server/*.json. Run
 Row matching = own_eval.py (nearest labelled object within max(5 m, 3 % of the truth range); truth range = s_label -
 odometer at the frame time). Alarm = confidence >= 0.3.
 """
-import csv, glob, json, os, subprocess, sys
+import csv, glob, hashlib, json, os, subprocess, sys
 import numpy as np
 PKG = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.join(PKG, 'tools', 'dashboard'))
@@ -17,7 +17,19 @@ from build_data import load_ins  # noqa: E402
 INS, *_ = load_ins()
 TI, ODO = np.array(INS['t'], float), np.array(INS['odo'], float)
 ALARM = 0.3
-SOLDIRS = {'v16': os.path.join(PKG, 'solution')}
+
+
+def sha(p):
+    return hashlib.sha256(open(p, 'rb').read()).hexdigest()
+
+
+def soldir(root, sol):
+    """Local copy of the solution folder a run used (audit MA5): <root>/../_sols/<v>[_nomap|_fakemap], made from the pinned
+    commits and checked against eval/out/tests/solution_manifests.sha256; the B12 name 'v16_map' = the shipped map = 'v16'."""
+    d = os.path.join(root, '..', '_sols', sol[:-4] if sol.endswith('_map') else sol)
+    if not os.path.isdir(d):
+        raise SystemExit(f'missing solution copy {d}')
+    return os.path.abspath(d)
 
 
 def gate(r):
@@ -25,16 +37,26 @@ def gate(r):
 
 
 def own(root, csvp, pkg):
+    """own_eval.py on one CSV. An earlier output is reused only if the hashes of its inputs (CSV, labels, frames.csv,
+    own_eval.py, every file of the solution folder) are identical; every decision is logged (audit MA5)."""
     name = os.path.splitext(os.path.basename(csvp))[0]
     out = os.path.join(root, 'own', name)
-    if not os.path.exists(os.path.join(out, 'summary.json')):
-        sol = name.split('__')[0].split('_')[0]
-        sd = SOLDIRS.get(sol, os.path.join(root, '..', '_sols', sol))
+    sd = soldir(root, name.split('__')[0])
+    inputs = {'csv': sha(csvp), 'labels': sha(os.path.join(pkg, 'labels.json')), 'frames_csv': sha(os.path.join(pkg, 'frames.csv')),
+              'own_eval': sha(os.path.join(PKG, 'eval', 'own_eval.py')), 'solution_dir': os.path.basename(sd),
+              'solution': {f: sha(os.path.join(sd, f)) for f in sorted(os.listdir(sd)) if os.path.isfile(os.path.join(sd, f))}}
+    ip = os.path.join(out, 'inputs.json')
+    old = json.load(open(ip, encoding='utf-8')) if os.path.exists(ip) else None
+    reuse = old == inputs and os.path.exists(os.path.join(out, 'summary.json'))
+    with open(os.path.join(root, 'reuse_log.txt'), 'a', encoding='utf-8') as f:
+        f.write(f"{name}: {'reused (inputs identical)' if reuse else ('recomputed (inputs changed)' if old else 'computed')}" + '\n')
+    if not reuse:
         r = subprocess.run([sys.executable, os.path.join(PKG, 'eval', 'own_eval.py'), csvp, '--tag', out,
                             '--labels', os.path.join(pkg, 'labels.json'), '--frames-csv', os.path.join(pkg, 'frames.csv'),
                             '--solution-dir', sd, '--conf', '0', '0.16', '0.3', '0.5'], capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError(r.stderr[-1500:])
+        json.dump(inputs, open(ip, 'w', encoding='utf-8'), indent=1)
     return json.load(open(os.path.join(out, 'summary.json'), encoding='utf-8'))
 
 
@@ -251,6 +273,13 @@ def b12(root):
 
 if __name__ == '__main__':
     key, root = sys.argv[1], os.path.abspath(sys.argv[2])
+    NL = '\n'
+    open(os.path.join(root, 'reuse_log.txt'), 'a', encoding='utf-8').write(f'--- scoring {key}' + NL)
+    with open(os.path.join(root, 'scored_inputs.sha256'), 'w', encoding='utf-8', newline=NL) as f:   # audit MA3
+        for p in sorted(glob.glob(os.path.join(root, 'csv', '*.csv')) + glob.glob(os.path.join(root, 'pkgs', '*', '*'))
+                        + glob.glob(os.path.join(root, 'cands', '*.json')) + glob.glob(os.path.join(root, 'server', '*'))):
+            if os.path.isfile(p):
+                f.write(f'{sha(p)} *{os.path.relpath(p, root).replace(os.sep, "/")}' + NL)
     out = {'b5': b5, 'b6': b6, 'b7': b7, 'b10': b10, 'b11': b11, 'b12': b12}[key](root)
     json.dump(out, open(os.path.join(root, 'score.json'), 'w', encoding='utf-8'), indent=1)
     print(json.dumps(out, indent=1)[:6000])
