@@ -38,7 +38,7 @@ GPU = needs the GPU server (off). Rows are not in priority order; the builder's 
 | B10 (#115) | Pastes at opacity 1.0 / 0.8 / 0.6 × 3 render modes (36 packages), plus 0.4 in one mode (4) and 3 fit-set packages: 43 packages, ~2 GPU h | yes | q_eval_honesty.md §3 |
 | B11 (#117) | Car / van / truck and tree / beam scenes (pre-registered earlier, never run) | yes | q_objects.md, PRODUCTION_CONDITIONS test 4 |
 | B12 (#119) | Camera-visible obstacle at a mapped bridge | yes | map_penalty_side_effect.md |
-| B13 (#121) | Full vision-model and VLM comparison on held-out OSDaR23 / RailGoerl24 (~3.5-4.5 GPU h: 2.5 h plan + 1-2 h VLM) | yes | q_vision_models.md; run 2026-12-09 with the frozen protocol: no candidate passed (vision_compare_results.md) |
+| B13 (#121) | Full vision-model and VLM comparison on held-out OSDaR23 / RailGoerl24 (planned ~3.5-4.5 GPU h; the run used 85 of its 150 budgeted GPU min, audit FB2) | yes | q_vision_models.md; run 2026-12-09 with the frozen protocol: no candidate passed (vision_compare_results.md) |
 
 ## C. Open problems (no fix designed yet, or known limits)
 

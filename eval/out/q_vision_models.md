@@ -162,7 +162,7 @@ positive residual. Overlays are in `runs/q_vision/depth_*.jpg` and the crops in 
 - Everywhere: a false band near the horizon, where the linear plane model fails. This confirms the need to gate by range.
 
 RT-DETR, OWLv2 and YOLO-World were not run. Their weights are not cached, and downloading them needs the user's approval.
-(Note 2026-12-09: superseded; all three were later run in the GPU comparison, see `eval/out/vision_compare_results.md`.)
+(Note 2026-12-09: superseded; OWLv2 was run (stopped at its time cap, 1292 of 1798 images) and Grounding DINO-T replaced YOLO-World (prereg :32), which was not run (audit FB1); see `eval/out/vision_compare_results.md`.)
 
 ## Sources
 1. RT-DETR README (licence, T4 TensorRT FPS): https://github.com/lyuwenyu/RT-DETR

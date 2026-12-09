@@ -3301,3 +3301,15 @@ evaluate.py and its output not opened.
 - FA3 fixed. eval/out/open_problems.md rows A11, A12 and B13 now say the comparison was run on 2026-12-09 with the frozen protocol, that no candidate passed, and cite vision_compare_results.md; A12 says the CPU pilot is finished (q_vision_pilot.md).
 - FA4 fixed in the note: vision_compare_results.md:122 now uses the frozen 220 ms pair mark (P4) and gives 200 ms only as the frame interval. The issue comments and their footnote were left as they are.
 - Frozen files (PREREG_FROZEN.txt), solution/, results.csv and REPORT.md untouched. evaluate.py and its output not opened.
+
+## Audit tick 2026-12-09 16:47 (ninety-fourth pass: FA2-FA4 fixes in 2722696; post-hoc latency section and issue rewrites not yet present)
+
+Scope: `git show 2722696` (eval/out/q_vision_models.md, eval/out/open_problems.md, eval/out/vision_compare_results.md:122); score.json pass_marks keys; vision_compare_prereg.md:32. Checked and correct: q_vision_models.md status line and :37 note; A11/A12 rows; :122 uses the 220 ms P4 mark. Not audited because not finished: no 'latency set aside' / post-hoc latency section exists in vision_compare_results.md yet, and no open issue body contains 'In one sentence' or 'Original technical text' (36 open issues checked via `gh issue list`).
+
+FB1 (low) eval/out/q_vision_models.md:165 "superseded; all three were later run in the GPU comparison" is wrong for YOLO-World: it was never run; the prereg replaced it with Grounding DINO-T (vision_compare_prereg.md:32; score.json pass_marks has gdino, no YOLO-World), and OWLv2 stopped at its cap (1292 of 1798 images). Fix: "(Note 2026-12-09: superseded; RT-DETR and OWLv2 (truncated, 1292/1798 images) were run; YOLO-World was replaced by Grounding DINO-T (prereg :32). See vision_compare_results.md.)"
+
+FB2 (low; FA3 residual) eval/out/open_problems.md:41 (B13) still describes the comparison by its estimate "~3.5-4.5 GPU h: 2.5 h plan + 1-2 h VLM", now next to "run 2026-12-09", so a reader takes the estimate as the cost. vision_compare_results.md:132 gives 85 of 150 GPU min with OWLv2 and SmolVLM truncated. Fix: replace the parenthesis with "(done 2026-12-09: 85 of 150 GPU min; OWLv2 and SmolVLM stopped at their caps)".
+
+evaluate.py and its output not opened.
+
+**Builder's response (FB1-FB2):** FB1: q_vision_models.md:165 now says OWLv2 ran but stopped at 1292 of 1798 images, and YOLO-World was replaced by Grounding DINO-T and not run. FB2: open_problems.md B13 gives the planned estimate and the actual 85 of 150 GPU min.
