@@ -1,7 +1,7 @@
 # How the submitted system (v16) combines its sources, in plain words
 
-Written for a reader who knows basic statistics but not computer vision or radar. Every number below is in the
-code: `solution/params.py`, `solution/confidence.py`, `solution/perception.py`, `solution/cue_llr.json`.
+Written for a reader who knows basic statistics but not computer vision or radar. Every rule below is in the
+code (measured results cite their files): `solution/params.py`, `solution/confidence.py`, `solution/perception.py`, `solution/cue_llr.json`.
 
 ## The short version
 
@@ -32,7 +32,7 @@ decides how sure we are and whether it is a person; the map only ever lowers the
    for each object we know which row its feet should be on, and roughly how tall a 1.7 m person would be there.
 3. **Match picture blobs to objects.** Touching pixels with the same non-background label form a *blob*. Each object
    is paired with at most one blob, choosing the pairing with the smallest total mismatch (is the blob's bottom on
-   the expected row, is its height plausible). A blob can serve only one object.
+   the expected row, is its height plausible). A blob is the main match of at most one object; leftover blobs that fit can be attached to an already-matched object as extra parts (for example the legs of a split person).
 4. **Read the camera's answer for this object** (one row of a lookup table):
    - what is there: nothing / a person blob / another-thing blob;
    - how much of the rail band directly behind it is hidden (low / mid / high / not measurable);
@@ -51,7 +51,7 @@ from different sources can simply be added.
     confidence = 1 / (1 + e^(−score))
 
 - **Start:** −2 (12 %).
-- **Radar evidence:** +0.35 at confirmation and +0.35 for each further agreeing report, at most +1 (reached after 3 reports). While the radar stops measuring
+- **Radar evidence:** +0.35 at confirmation and +0.35 for each further agreeing report, at most +1 (reached at the 5th report: 0.35 × 3 capped at 1). While the radar stops measuring
   the object, −0.01 per second. **Radar alone therefore reaches at most −2 + 1 = −1, i.e. 27 %**, which is below the
   alarm level on purpose: radar cannot tell a person from a railway switch.
 - **Camera evidence:** each frame, the table cell from step 4 gives a number: log P(this observation | object there)
@@ -63,7 +63,7 @@ from different sources can simply be added.
 
 Then three rules:
 
-1. **Minimum:** a confirmed radar object never goes below 16 %, also for up to 60 s after the radar loses it. The
+1. **Minimum:** a confirmed radar object never goes below 16 %, also for up to 60 s after the radar loses it. (The comment next to this value in `solution/params.py`, line 41, still says 'while the radar still measures it'; it predates v13 and the code is what is described here.) The
    camera can make it a low-confidence report, but cannot make it disappear. (Not at a mapped structure; candidate
    v18 changes this, PR #106.)
 2. **Reported** if confidence ≥ 15 %. **Alarm** means confidence ≥ 30 %.
@@ -102,9 +102,9 @@ implicitly, by how the score is built. Case by case:
 
 | Situation | What the system does | Measured effect | Weak point |
 |---|---|---|---|
-| Radar stops measuring an object (hidden, missed reports) | Keeps the object; distance keeps counting down with the odometer; −0.01 log-odds per second; the 16 % minimum holds for up to 60 s, then the object is dropped | Radar faults on the ride: half the reports dropped, an 8 s outage every 30 s, or two track ids swapped left alarms unchanged; radar clock ±0.5 s moved alarms by up to 21 m (eval/PRODUCTION_CONDITIONS.md, radar faults) | Dropped silently after 60 s (#125) |
+| Radar stops measuring an object (hidden, missed reports) | Keeps the object; distance keeps counting down with the odometer; −0.01 log-odds per second; the 16 % minimum holds for up to 60 s, then the object is dropped | Radar faults on the ride: half the reports dropped, an 8 s outage every 30 s, or two track ids swapped changed first alarms by at most 19 m and added no false alarms; a radar clock error of ±0.5 s moved alarms by up to 21 m, gave 0.4 s under alarm (+0.5 s) and doubled the low-confidence reports (−0.5 s) (eval/PRODUCTION_CONDITIONS.md, radar faults) | Dropped silently after 60 s (#125) |
 | Radar sees something, camera sees clear track | Camera evidence goes negative and pulls the score down, but the 16 % minimum keeps a low-confidence report; no alarm | Turnout 1 stays at 0.16 on the ride | A real thin or camera-invisible obstacle stays a caution, never an alarm (tripod inside 100 m) |
-| Radar sees something, camera sees an unrelated blob at the same picture row | Counted as support: the score goes up | Fake radar objects alarmed in 2 of 9 runs; six fakes 14 s of false alarm (DECISIONS 50) | Main false-alarm cause (A2, A3) |
+| Radar sees something, camera sees an unrelated blob at the same picture row | Counted as support: the score goes up | Fake radar objects alarmed in 2 of 9 runs; six fakes 14 s of false alarm (eval/PRODUCTION_CONDITIONS.md section 5); which blob confirmed them was traced only in a few runs (eval/out/q_camera.md) | Main false-alarm cause (A2, A3) |
 | Camera sees a person, radar sees nothing | Only the strict camera-only path: 10 of 12 frames, fixed 0.6 | Child from 126 m, adult from 199 m without radar | Range from the picture is up to 25 % off beyond ~150 m |
 | A nearer object blocks the camera's view of the spot | Camera gives no evidence ("can't see", not "clear") | Never measured (#127) | A phantom behind a real person was confirmed by the person's body |
 | Blob is at the wrong picture row or size for the radar distance | Not paired with that object; the camera reports "nothing there" for it | — | A real object at a slightly wrong row loses its camera support |
