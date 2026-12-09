@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision-model comparison explorer</title>
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header class="topbar">
+  <h1>Vision-model comparison explorer</h1>
+  <nav aria-label="Views">
+    <a href="#/table" id="nav-table">Samples</a>
+    <a href="#/scene" id="nav-scene">Scene</a>
+    <a href="#/summary" id="nav-summary">Summary</a>
+    <button type="button" id="btn-flags" aria-haspopup="dialog">Flags help</button>
+    <button type="button" id="btn-keys" aria-haspopup="dialog">Keys</button>
+    <button type="button" id="btn-theme" aria-label="Toggle light or dark mode">Dark mode</button>
+  </nav>
+  <span id="status" class="status" role="status"></span>
+</header>
+
+<main>
+  <section id="view-table" class="view" aria-label="Sample table">
+    <div class="filters" role="search">
+      <label>Search id <input id="f-search" type="search" placeholder="e.g. rg_57" size="14"></label>
+      <label>Dataset <select id="f-ds"></select></label>
+      <label>Scenario <select id="f-sc"></select></label>
+      <label>Split <select id="f-split"></select></label>
+      <label>Size bin <select id="f-bin"></select></label>
+      <label>Flag <select id="f-flag"></select></label>
+      <label>Model <select id="f-model"></select></label>
+      <label>Outcome <select id="f-outcome"></select></label>
+      <label class="chk"><input id="f-grid" type="checkbox"> Grid</label>
+      <button type="button" id="f-reset">Reset</button>
+      <span id="count" class="count"></span>
+    </div>
+    <div id="table-wrap" class="table-wrap" tabindex="-1"></div>
+  </section>
+
+  <section id="view-scene" class="view" aria-label="Scene view" hidden>
+    <div class="scene-head">
+      <button type="button" id="s-prev" title="Previous sample (k)">&larr; Prev</button>
+      <button type="button" id="s-next" title="Next sample (j)">Next &rarr;</button>
+      <strong id="s-title"></strong>
+      <span id="s-pos" class="muted"></span>
+      <span class="spacer"></span>
+      <button type="button" id="z-in" title="Zoom in (+)">+</button>
+      <button type="button" id="z-out" title="Zoom out (-)">&minus;</button>
+      <button type="button" id="z-fit" title="Fit (0)">Fit</button>
+    </div>
+    <div class="scene-body">
+      <div class="scene-left">
+        <div id="viewport" class="viewport" aria-label="Image with overlays; wheel to zoom, drag to pan">
+          <div id="stage" class="stage">
+            <img id="s-img" alt="sample image" draggable="false">
+            <img id="s-depth" class="ovl" alt="" draggable="false">
+            <img id="s-ovl-m2f" class="ovl" alt="" draggable="false">
+            <img id="s-ovl-oneformer" class="ovl" alt="" draggable="false">
+            <svg id="s-svg" viewBox="0 0 1280 720" width="1280" height="720" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+        <div id="layers" class="layers" aria-label="Layers and legend"></div>
+      </div>
+      <aside id="s-panel" class="panel" aria-label="Raw outputs"></aside>
+    </div>
+  </section>
+
+  <section id="view-summary" class="view" aria-label="Summary" hidden>
+    <div id="summary"></div>
+  </section>
+</main>
+
+<dialog id="dlg-flags" aria-labelledby="dlg-flags-h">
+  <h2 id="dlg-flags-h">Flags: rules (computed in build_dashboard.py)</h2>
+  <div id="flags-help"></div>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="dlg-keys" aria-labelledby="dlg-keys-h">
+  <h2 id="dlg-keys-h">Keyboard</h2>
+  <table class="plain">
+    <tr><td><kbd>j</kbd> / <kbd>&darr;</kbd></td><td>next sample (in the filtered, sorted list)</td></tr>
+    <tr><td><kbd>k</kbd> / <kbd>&uarr;</kbd></td><td>previous sample</td></tr>
+    <tr><td><kbd>Enter</kbd> / <kbd>o</kbd></td><td>open the selected sample in the scene view</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>back to the sample table</td></tr>
+    <tr><td><kbd>&larr;</kbd> / <kbd>&rarr;</kbd></td><td>previous / next sample in the scene view</td></tr>
+    <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></td><td>zoom in / out / fit (scene view)</td></tr>
+    <tr><td><kbd>g</kbd></td><td>toggle GT layer; <kbd>1</kbd>-<kbd>8</kbd> toggle the frame-model layers; <kbd>p</kbd> probes</td></tr>
+    <tr><td><kbd>/</kbd></td><td>focus the id search</td></tr>
+    <tr><td><kbd>s</kbd></td><td>summary view</td></tr>
+  </table>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="app.js?v=8"></script>
+</body>
+</html>
