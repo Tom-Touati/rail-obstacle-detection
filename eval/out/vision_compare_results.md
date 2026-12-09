@@ -157,3 +157,40 @@ is scored against the baseline on its own truncated subset (P1 base 0.67, so mar
 - Scenario-excluded report: `eval/vision_compare/results/exclude_pilot_scenes/score.md`, `score.json`.
 - Include-pilot report: `eval/vision_compare/results/include_pilot/score.md`, `score.json`.
 - Raw outputs (not committed, 848 MB): `runs/vision_compare/out/`.
+
+## 8. Post hoc: verdicts with latency set aside (owner request on #90)
+
+**Post hoc, not a verdict of the frozen protocol.** On 2026-12-09 the owner wrote on issue #90 that latency is
+secondary and no model should be dropped for latency alone (a frame can be skipped or the delay taken; the brake
+decision is accumulated over frames anyway). This section re-reads the three `score.json` files written by the frozen
+`score.py` (unchanged) and applies the same verdict rule without P4 / V4: frame model = (P1 or P2) and P3; VLM = V1
+and V2 and V3. Script: `eval/vision_compare/posthoc_no_latency.py`. Nothing was re-scored or re-tuned. The checks
+that fail are named in brackets.
+
+| candidate | main | scenario-excluded | include-pilot |
+|---|---|---|---|
+| RT-DETR-R50 640 | FAIL (P1, P2, P3) | FAIL (P3) | FAIL (P1, P2, P3) |
+| RT-DETR-R50 hi | **FAIL (P3 only)** | **FAIL (P3 only)** | **FAIL (P3 only)** |
+| RT-DETR-R18 640 | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) |
+| RT-DETR-R18 hi | FAIL (P1, P2, P3) | FAIL (P3) | FAIL (P1, P2, P3) |
+| OWLv2 (truncated) | FAIL (P3) | FAIL (P1, P2, P3) | FAIL (P3) |
+| Grounding DINO-T | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) |
+| OneFormer | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P3) |
+| Depth Anything V2-S | FAIL (P1, P2: no fitted τ_E) | FAIL (P1, P2, P3) | FAIL (P1, P2) |
+| SmolVLM (partial) | FAIL (V1, V3) | FAIL (V1, V3) | FAIL (V1, V3) |
+| Qwen2.5-VL-3B | FAIL (V3) | FAIL (V1, V3) | FAIL (V3) |
+| Qwen2-VL-2B | FAIL (V1, V3) | FAIL (V1, V3) | FAIL (V3) |
+
+- **Still no candidate passes**, even with latency ignored. Dropping P4 changes no verdict.
+- **Frame models fail on P3 (added false detections at 0-100 m; mark: ensemble ≤ base + 0.5 per 100 frames).**
+  Every thresholded detector, and OneFormer, adds more than that in every report.
+- **Closest: RT-DETR-R50 at high resolution.** It meets the small-person mark (P1) in all three reports (0.85 vs
+  0.66 main, 0.91 vs 0.62 scenario-excluded) and fails only P3: +3.8 person and +26.5 thing false detections per 100
+  frames at 0-100 m (main). A false-detection filter is the missing piece.
+- OneFormer comes closest on P3 (person +0.6, thing +1.3 per 100 frames, just over the 0.5 margin), but its gain on
+  small people is too small for P1.
+- **Depth** has no fitted threshold (no τ_E met the fit rule), so P1/P2 cannot be scored.
+- **VLMs fail V3** (hazard yes-rate 0.22-0.40 vs 0.60) in every report; Qwen2-VL-2B and SmolVLM also fail V1.
+- These frame-level checks score single frames. The solution decides over several frames, so a persistence filter
+  could remove part of the P3 excess. That is a new question and needs its own pre-registration (new issue opened from
+  #90); it is not tested here.
