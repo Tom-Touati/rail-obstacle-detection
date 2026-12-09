@@ -6,7 +6,7 @@ resizing, ground truth, scoring) are listed but not counted. One GPU job at a ti
 
 Part A started 2026-12-09T18:52:33Z (CPU: select + prep, 18:52:33-18:54:13Z).
 
-Free disk is given at the row's last update: server `~` (floor 15 GB) and local C: (laptop).
+Free disk is given at the row's last update: server `~` (floor 15 GB) and local C: (laptop; floor 1.5 GB, audit FA2). Only small summaries (score.md/score.json/seq142.json/logs, a few MB) are copied back, after a free-space check; anything that would cross the local floor stays on the server and is noted in 142_results.md.
 
 | job | start (UTC) | end (UTC) | GPU min | status | free disk server / local |
 |---|---|---|---|---|---|
