@@ -4,9 +4,9 @@
 #   bash eval/external/osdar_gpu_batch.sh <server ip> <seq> [...]
 IP=$1; shift
 KEY=${SSH_KEY:?set SSH_KEY to your server key}
-ROOT=/c/Users/tomto/workspaces/home_assignment_25x1
-DL=/c/Users/tomto/Downloads
-EXT=/c/Users/tomto/ext_data/osdar23
+ROOT=$(git rev-parse --show-toplevel)
+DL=${DL:?set DL to the folder with the downloaded zips}
+EXT=${EXT:?set EXT to the folder with the extracted OSDaR23 sequences}
 for n in "$@"; do
   until [ -f "$DL/$n.zip" ]; do sleep 20; done
   python -I -c "

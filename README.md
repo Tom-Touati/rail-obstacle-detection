@@ -9,7 +9,8 @@ Code, documentation and evaluation outputs only. Not included: the ride data (ca
 files provided with the assignment (brief, `inject.py` harness, scorer, example solution), the segmentation cache, run
 outputs and the external datasets (OSDaR23, RailGoerl24; download them from their publishers). The commands below
 assume those files sit next to this code. Open problems and proposed work are tracked as GitHub issues; the full list
-is `eval/out/open_problems.md`.
+is `eval/out/open_problems.md`. Paths under `runs/` (run outputs, frozen pre-registration hashes, logs) and the
+project's local agent notes are cited in the docs but are local working files, not part of this repository.
 
 ## Run
 
