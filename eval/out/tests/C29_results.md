@@ -24,9 +24,13 @@ v19: same first alarms and coverage; duplicates 388 / 341 / 388 (more, because v
 **FAIL** in all three cases, but not in the way expected beforehand. There is **no silent loss**: first alarm and
 coverage hold in every case. The failure is **duplicate rows**: the old track r3 is kept from its last measurement
 (80 s) for up to 60 s as a stale still object (DECISIONS #32), while the new id reports the same person, so the
-person gets two rows per frame from about 83 s to 140 s (newid), or r3 and r2 from 92 s to 140 s (reuse). In *reuse*,
+person gets two rows per frame from about 83 s to 140 s (newid, ~57 s), or r3 and r2 from 92 s to 140 s (reuse, ~48 s);
+in split, r103 and r3 run side by side from 82.7 s to the end of the ride at 160.1 s (~77 s). In *reuse*,
 id 2 first mixes the turnout and the person, is unconfirmed for about 12 s, and the stale r3 covers that gap; that
 is why nothing is lost. *Split* duplicates for the rest of the ride, as expected.
+
+(Durations corrected 2026-12-09, audit pass 103 OA3: the #163 comment first said 50-60 s for all cases; split lasts
+about 77 s.)
 
 ## In-sample vs held-out
 In-sample ride; synthetic id faults.

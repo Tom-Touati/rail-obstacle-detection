@@ -20,7 +20,13 @@ measurement (135.4 s) to the end of the ride, true range >= 2 m: 124 frames for 
 | **night** | **outage** | **124/124, -0.78 m, 0.78 m** | 124/124, -0.38 m, 0.40 m | 124/124, 0.00 m, 0.07 m |
 
 ## Verdict
-**PASS.** With the radar silent and the camera at night, the far person's row is kept in all 124 frames from 30 s
+**PASS (frozen verdict), with a limitation that leaves the question open (added 2026-12-09, audit pass 103 OA1).**
+The marked cell (far person, v16, night + outage) has exactly the same numbers in all eight runs, the clean run
+with working radar and day images included. The far person is already radar-stale from 105.4 s in every run, and
+its range comes from the odometer, so neither the outage nor the night changes anything for it: this PASS does not
+exercise the condition the issue asks about. The only objects the outage actually makes stale are the near person
+and the tripod (report-only rows above, both kept with errors under 0.6 m); they are the relevant, unmarked
+evidence. Original verdict text: With the radar silent and the camera at night, the far person's row is kept in all 124 frames from 30 s
 of staleness on, with |range error| at most 0.78 m (mark: kept >= 95 %, p90 < 3 m). The near person and tripod
 (stale through the outage) are also kept with errors under 0.6 m. On this ride the odometer carries stale objects
 accurately; the range error is the same with or without night, because a stale object's range comes from the
@@ -36,7 +42,8 @@ stays in the output only at low confidence.
 In-sample: the real ride; synthetic night and synthetic outage.
 
 ## Limits
-- The test speaks for this ride's INS (no INS error was simulated here; C30 does that: a 2 % speed error breaks it).
+- The test speaks for this ride's INS (no INS error was simulated here; INS errors are the subject of C30, #164).
+  (A quote of C30's result written before C30's results file existed was removed, audit pass 103 OA2.)
 - The far person was already stale in the clean ride, so "both sensors blind" adds nothing new for it.
 - STALE_DROP_S = 60 s was never reached (ride ends ~55 s after 105.4 s); a longer blind period is untested (v19's
   keep-until-passed rule would matter there).

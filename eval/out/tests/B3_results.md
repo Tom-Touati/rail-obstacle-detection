@@ -40,7 +40,9 @@ rule's geometry. It fires far more often on objects 25-90 m behind another objec
 
 ## Deviations (2026-12-09)
 - Scenes H and I have no cached segmentation in the main folder (they were segmented on the GPU server only), so
-  the pre-registered `run` step stopped at scene H. Scenes H and I are left out of Part 1 (report only; no mark
+  the pre-registered `run` step stopped at scene H at 2026-12-09 18:03:17 +02:00 (time of the run log, committed as
+  `eval/out/tests/B3_run.log`, which holds the FileNotFoundError for `scenH/seg/labels/0000_1791375164981.png`;
+  scene G's replay finished 18:03:16). Scenes H and I were dropped at that point, before any B3 number was looked at. Scenes H and I are left out of Part 1 (report only; no mark
   depends on them). The remaining steps were run with the frozen script unchanged, through:
   run at about 2026-12-09 18:04 +02:00 (the `scenG_g3.debug.json` file time; report written 18:05), from the
   worktree root:
@@ -55,6 +57,8 @@ rule's geometry. It fires far more often on objects 25-90 m behind another objec
   ```
   The ride and scenes A-G replays from the first `run` call (17:58-18:03 +02:00) were kept. (Placeholder command
   and missing time filled in 2026-12-09, audit pass 102 NA3.)
+
+(Run log citation and drop time added 2026-12-09, audit pass 103 OA5.)
 
 ## In-sample vs held-out
 All in-sample: the ride and pasted objects on the same ride.
