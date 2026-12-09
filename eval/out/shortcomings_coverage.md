@@ -8,7 +8,9 @@ Written 2026-12-09. Scope: the submitted v16 (`solution/`, same ride output as v
 (method weaknesses only, not documentation fixes). `evaluate.py` and its output were not read.
 
 Status: **full** = an issue states the problem with its key numbers; **partly** = an issue names it but lacks the key
-numbers or bundles it; **missing** = no issue. Every partly / missing row now also has a new issue (C10-C31, #144-#165),
+numbers or bundles it; **covered (closed decision issue)** = no open issue tracked it, but a closed decision record
+(#43 D43 / #45 D45) states it with numbers; **missing** = no open issue tracking it (closed decision records checked
+2026-12-09, audit HA3). Every partly / covered (closed) / missing row now also has a new issue (C10-C31, #144-#165),
 so after this review every row is covered.
 
 | # | shortcoming | evidence (number, file) | issue(s) | status before this review |
@@ -36,14 +38,14 @@ so after this review every row is covered.
 | 21 | Overhead hazards, long objects across the track | no foot row; beam / branch never alarmed (`PRODUCTION_CONDITIONS.md` s2, s5) | none | missing -> **#144 (C10)** |
 | 22 | Real tripod alarmed only intermittently; 0/39 inside 100 m, 0/201 at 400-700 m | `REPORT.md` s3, s4 weak 4; `q_camera.md` s2 (50 of 758 frames) | #78 mentions tripod RCS only | missing -> **#145 (C11)** |
 | 23 | Children / small people late | child person label 98 m vs 272-278 m; camera-only 126 m; lost under 7 of 12 conditions (`PRODUCTION_CONDITIONS.md` s5) | #137 (C8) | partly -> **#146 (C12)** |
-| 24 | Lying, crouching, crossing people | lying recall 0.61, e2e untested; crouching 0.51; crossing 0.58 (`ROBUSTNESS.md` s4) | none | missing -> **#147 (C13)** |
+| 24 | Lying, crouching, crossing people | lying recall 0.61, e2e untested; crouching 0.51; crossing 0.58 (`ROBUSTNESS.md` s4) | none open; stated in closed decision record #45 (D45) | covered (closed decision issue) -> **#147 (C13)** |
 | 25 | Motion blur | alarm 95 / 154 m vs 444 / 427 m, cov3 0.33 / 0.42 (`PRODUCTION_CONDITIONS.md` s5) | #137 (C8) | partly -> **#148 (C14)** |
 | 26 | Camera shake; dynamic pitch untested | 13.6 s under alarm, 179 wrong `person` rows; 100-frame median (`PRODUCTION_CONDITIONS.md` s2, s5) | #137 (C8) | partly -> **#149 (C15)** |
 | 27 | Night, fog, dusk, rain (synthetic only) | person 201 / 155 / 295 / 335 m vs 434 m; cov 0.36 / 0.30 / 0.52 / 0.78 (`ROBUSTNESS.md` s2) | #137 (C8) | partly -> **#150 (C16)** |
 | 28 | Dirty lens fails; wet lens, snow, tunnel exposure step, oncoming headlights untested | person label 16 / 30 % later, 110 wrong `person` rows (`PRODUCTION_CONDITIONS.md` s5) | none | missing -> **#151 (C17)** |
 | 29 | `person` label on non-persons under degraded images | 14-179 rows per condition, rain 128, pitch 202, clean 0 (`PRODUCTION_CONDITIONS.md` s5) | #133 mentions v17d's 33 only | missing -> **#152 (C18)** |
-| 30 | Stations / multi-track: band on the wrong track; bystanders put on the corridor; 10-row cap | band 1.2-2.2 m off, 0-2 of 10 frames; bystanders 65 % / 36 % (`ROBUSTNESS.md` s4) | #139 (switches only) | missing -> **#153 (C19)** |
-| 31 | Curves: track leaves the 17 deg view at Z ~ 0.3 R | 57 m at R 190 m; ride heading range 0.4 deg (`ROBUSTNESS.md` f9) | #86 (range only) | missing -> **#154 (C20)** |
+| 30 | Stations / multi-track: band on the wrong track; bystanders put on the corridor; 10-row cap | band 1.2-2.2 m off, 0-2 of 10 frames; bystanders 65 % / 36 % (`ROBUSTNESS.md` s4) | #139 (switches only); stated in closed decision record #45 (D45) | covered (closed decision issue) -> **#153 (C19)** |
+| 31 | Curves: track leaves the 17 deg view at Z ~ 0.3 R | 57 m at R 190 m; ride heading range 0.4 deg (`ROBUSTNESS.md` f9) | #86 (range only); stated in closed decision record #43 (D43) | covered (closed decision issue) -> **#154 (C20)** |
 | 32 | Speed > 31 km/h untested; time constants in seconds | 430 m = 13 s at 120 km/h vs 700-1000 m braking (`PRODUCTION_CONDITIONS.md` s2-3) | none | missing -> **#155 (C21)** |
 | 33 | Radar clock error grows with speed | +/-0.5 s moves alarms up to 21 m; 7 m at 40 m/s (`PRODUCTION_CONDITIONS.md` s2, s5) | #92 (A13) | partly -> **#155 (C21)** |
 | 34 | Far objects stay cautions; 0.3 alarm only 0.03 above radar cap 0.27 (margin effect) | 400-700 m alarm coverage 27/179, 17/179 (`REPORT.md` s3; `ROBUSTNESS.md` f4) | #94 (A14) names the margin | partly -> **#156 (C22)** |
@@ -51,7 +53,7 @@ so after this review every row is covered.
 | 36 | Without radar only standing people; late radar | barrier from 90 m though visible from 350 m; gate 63 m at 300 m; scene J 1.2 s unexplained (`q_camera.md` s1; `ROBUSTNESS.md` f6) | #129 (range only) | missing -> **#158 (C24)** |
 | 37 | Held-out confidence ranking fails; false alarms on clear track | AUC 0.53 / 0.08; 42 s / 18 s under alarm; ride 16.8 s all rows, turnout 2 at 0.278 (`REPORT.md` s3) | #70 (cause only) | missing -> **#159 (C25)** |
 | 38 | Evidence is in-sample (one ride, two people, one label viewer, no fresh scenario set) | `REPORT.md` s2-4; audit final summary items 1, 2, 7 | #94 (constants only) | partly -> **#160 (C26)** |
-| 39 | Camera range does not transfer to another lens | RailGoerl24 40 m -> 30-33 m, 80 m -> 47-57 m, cause unexplained (`ROBUSTNESS.md` s4, f11; audit E3) | none | missing -> **#161 (C27)** |
+| 39 | Camera range does not transfer to another lens | RailGoerl24 40 m -> 30-33 m, 80 m -> 47-57 m, cause unexplained (`ROBUSTNESS.md` s4, f11; audit E3) | none open; stated in closed decision record #45 (D45) | covered (closed decision issue) -> **#161 (C27)** |
 | 40 | v16 drift tracker side effects; only partly held out | tripod 0.49 -> 0.20; scene A 42.2 s; frames 0-449 (`ROBUSTNESS.md` f2; audit AE1) | none | missing -> **#162 (C28)** |
 | 41 | Radar track-id reuse / split | expected silent loss / duplicates; test 7c not run (`PRODUCTION_CONDITIONS.md` s2, s5) | none | missing -> **#163 (C29)** |
 | 42 | INS speed error, INS gap, GNSS jump | 1 % speed error ~5 m over 60 s; INS / map parts of test 10 not run (`PRODUCTION_CONDITIONS.md` s2) | none | missing -> **#164 (C30)** |
@@ -60,5 +62,6 @@ so after this review every row is covered.
 | 45 | Radar outage while the camera is degraded | untested (`q_eval_honesty.md` s1.2) | #113 (B9) | full |
 
 Totals: 45 shortcomings. Before this review 19 were fully covered (rows 1-18 and 45), 10 partly (rows 19, 20, 23,
-25-27, 33-35, 38) and 15 missing (rows 21, 22, 24, 28-32, 36, 37, 39-43); row 44 is a finding about a rejected
+25-27, 33-35, 38), 4 covered only by closed decision issues #43 / #45 (rows 24, 30, 31, 39) and 11 missing (rows 21,
+22, 28, 29, 32, 36, 37, 40-43); row 44 is a finding about a rejected
 candidate, now stated in C10. 22 new issues were opened: #144-#165 (C10-C31).
