@@ -11,7 +11,7 @@ on the server); solution runs and metrics are CPU. Times are UTC.
 | B12 | queue 17:06:55Z; seg 17:07:39Z (solution check 17:07:42Z) | 17:21:29Z | 13.8 | 3 (304, 285, 241 s; CPU shared with B11 runs) | 73 GB | 54 runs ok, driver `done` 17:37:02Z |
 | B6 | queue 17:21:39Z; seg 17:22:29Z (solution check 17:22:34Z) | 17:35:06Z | 12.6 | 2 (438, 320 s; CPU shared with B12 runs) | 73 GB | 12 runs ok, driver `done` 17:38:12Z |
 | B7 | queue 17:35:09Z; seg 17:37:07Z (solution check in the log below) | 17:53:15Z | 16.1 | 5 (188-215 s) | 72 GB | 15 runs ok, driver `done` 17:56:11Z |
-| B10 | queue 17:53:27Z; seg 17:56:17Z (solution check 17:56:17Z) | in progress at 18:13Z | | 8 | | v16 only; G0 frame check and baseline runs in the queue |
+| B10 | queue 17:53:27Z; seg 17:56:14Z (solution check 17:56:17Z) | in progress at 18:10Z | | 8 | | v16 only; G0 frame check and baseline runs in the queue |
 
 ## Solution-copy checks (pinned commits; `eval/out/tests/solution_manifests.sha256`, 108 files)
 
