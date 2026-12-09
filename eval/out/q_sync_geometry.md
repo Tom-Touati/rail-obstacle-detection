@@ -80,6 +80,8 @@ median.
 
 ## 2. "range + odometer only makes sense if the odometer is measured toward the object?"
 
+_Note (audits AB2, AB3): object positions in this section come from the hindsight labels (eval/labels/objects.json), so the chord table and pipeline check are in-sample; beyond the INS end (1129 m) runs/q_sync/geometry.py extends the track as a straight line, so chords for the far person and the tripod partly rest on that assumption, and cells printed 0.000 there mean 'not measurable', not zero._
+
 **Precisely.** A range-only radar measures time of flight, which gives the **straight-line (slant) distance** r
 from the radar to the reflecting point, whatever the beam direction. The odometer is **path length**
 `∫|v| dt` (INS `speed_mps`, trapezoid integration, `tracking.py:28-45`). For a still object,
@@ -98,7 +100,7 @@ the last 15, `tracking.py:93`) and the moment of reporting.
   most **0.49 m** from the straight line between start and end over 1129 m. The line is straight.
 - **Odometer vs GNSS.** Start-to-end GNSS displacement is 1128.97 m vs odometer 1129.00 m. Per 100 m: 99.95-100.04 m.
   (A spherical-earth projection gave a false +0.38 % before WGS84 radii were used.)
-- **Grade.** +9.2 m over 1129 m (0.83 %). The horizontal vs along-slope difference is 0.03 m at 1000 m.
+- **Grade.** +9.2 m over 1129 m (0.81 %). The horizontal vs along-slope difference is 0.03 m at 1000 m.
 - **Chord - arc for each labelled object** (object on the centreline at its radar s, antenna on the centreline):
 
 | object | 1000 m | 400 m | 100 m | 30 m |
@@ -109,7 +111,7 @@ the last 15, `tracking.py:93`) and the moment of reporting.
 | turnout_2 | -0.12 | -0.06 | -0.04 | -0.03 |
 | turnout_1 | n/a | -0.01 | -0.03 | -0.02 |
 
-  All of these are at the level of GNSS noise (sigma 5-7 cm).
+  All of these are at the level of GNSS noise (sigma 5-7 cm: ins.csv sigma_lat_m / sigma_lon_m, 5th-95th percentile 0.054-0.071 m over the ride; audit AB4).
 - **Lateral offsets.** The camera's `lateral_m` for the persons is -0.2 … -0.7 m in `results.csv`. For y = 1.5 m the
   error is 0.011 m at 100 m, 0.037 at 30 m, 0.11 at 10 m and 0.22 at 5 m. A height offset of the same size (radar
   mount vs reflection point) behaves the same way.

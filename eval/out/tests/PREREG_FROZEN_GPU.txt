@@ -1,0 +1,31 @@
+c8bba9fd13e305f9944f2e8a49d5bf7e5a9bd5d0923a345d4553187a84f45db5 *eval/out/tests/gpu_batch_common.md
+30c151712c09538512409130375644b29916625a64dab395e7edd6982eaa6775 *eval/out/tests/b5_prereg.md
+3ce3f71d7201a48cd8c515d32740149ef477ce07a16125bd90f44e052175a2a4 *eval/out/tests/b6_prereg.md
+c7b20bc793b9e36cf58fb9af3bfb33cf315a58e8fcf6567b77ed4e72ad70667c *eval/out/tests/b7_prereg.md
+2bff317ae208bf3e66ad2ae4b885427d7bc96184ea21b8c65ccafa11735d0498 *eval/out/tests/b10_prereg.md
+db86953db2e427e869c5b68fb4bb3ea3ad058485f98a95e5e57a1a0d60ab8ca7 *eval/out/tests/b11_prereg.md
+6788e63d8bda682cd9eb204a5717762654a5f08bcfa5de0694ff078766cc723a *eval/out/tests/b12_prereg.md
+21765a9344581ea957eebd2674c7389e8cea8937baa49c732ec145611397fb4d *eval/out/tests/gpu_batch_commands.sh
+7db9b2daf6c776d48f706dd166e5ddc8490af3c917dcc828fc30ae8159dda53b *eval/inject_synth4.py
+33c818d0d2842ed38260aff85ef04669056201fc01550824ebf18e2c14286690 *eval/gpu_batch_server.py
+b903d7f2331418ee7e8b83af22cf10d193d3dd5a6f6abfd54562d18f66389bbb *eval/gpu_batch_run.sh
+# superseded 2026-12-09T16:30Z (amendment3_2026-12-09.md): 13303f2840ca49f09cf76cd7f97d145370d480170fea27d1259bab6d9eff1f33 *eval/gpu_batch_score.py
+# 2026-12-09T16:30Z new hash after the hidden.json lookup fix:
+7d1b35d01f41244e6efc58342b1443fa8158565fcc7b4fdfe0fc644dba436d01 *eval/gpu_batch_score.py
+c767b3ffc0c5ee4b147ca49302cc997d48b65dc246c81dae169c39ef04b078fc *eval/run_suite.py
+f7c40c170839a3d4de57f88a1beee0685f7ab50e686277a0d71fb3311c0452f7 *eval/own_eval.py
+0cf2a5325d9f85d40e80e786a0d675c1bd11a09cdf7c2195f2f76029b44a2004 *eval/inject_synth.py
+ebe7799c47fc17c1d70f08fefabb4c1a2bf71b3fc4500f1f261ee5af951741af *eval/inject_synth2.py
+416d246c6ea73d0397116b2ce846c9b8e9736ec30f178859ba477e2b10a4eee4 *eval/synth_objects.py
+c117e193ce897d225729e44e5f3a88095c47c383f34aa3baf2ffda87fd717ca4 *eval/label_crops.py
+ad227782065a65a76fb0f9a6da6f8b0540515ff0c17bccafcf5cb62996dfd7a0 *eval/out/tests/amendment_2026-12-09.md
+dad7405c5e07b79ccd06d12da7e8ff4261bdde8598f50796dade3a63ee29d13c *eval/out/tests/solution_manifests.sha256
+# superseded 2026-12-09T16:33Z (amendment4: timestamp corrections only): d653642e421f4bf6fb33e51b537371347a710330850076955ca3253d4b453432 *eval/out/tests/amendment2_2026-12-09.md
+55b0ac64ac894940812bd32a134a64ca173ebd7182b4f996f85fa825da40374a *eval/out/tests/amendment2_2026-12-09.md
+cafdc7e0eaaed0478f55a2390a4b8c60e4516735864d1a1b62b38d539e7956dd *eval/gpu_batch_solcheck.sh
+# superseded 2026-12-09T16:33Z (amendment4: timestamp corrections only): 970ab3782fc1be82fe3e3caed683bb404994225cbdd92a77016dd792ac1002b4 *eval/out/tests/amendment3_2026-12-09.md
+# superseded 2026-12-09T16:41Z (audit QA1 sentence added to amendment 3): 93ce8c0532644ea22dd466116dafa4f151c4d7a24b70769b99ce74f4c630acba *eval/out/tests/amendment3_2026-12-09.md
+# superseded 2026-12-09T16:41Z (addendum time corrected from 16:45Z to 16:41Z, the real clock time): f4e19f4aed25a97cbc6aeb8923f69f359dd385250446402d5e616a22ce4b21f2 *eval/out/tests/amendment3_2026-12-09.md
+# superseded 2026-12-09T16:48Z (audit RA1 wording): 4039f353bec304af52e057d92aa2b398307d7f98beccf9202047f5dc66dfd0f3 *eval/out/tests/amendment3_2026-12-09.md
+0243f4f476f8b75b2673f7b50c04990488b6a88d4ddbe5f8c0de81210a97e8bb *eval/out/tests/amendment3_2026-12-09.md
+8e2c43534534cace99a52dc89dc74ca94ed678c708d660456d233c34bacfc4ed *eval/out/tests/amendment4_2026-12-09.md

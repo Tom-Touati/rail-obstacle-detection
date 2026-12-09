@@ -1,0 +1,18 @@
+# Frozen pre-registration files are hashed byte for byte: never convert their line endings (audit WA1).
+eval/vision_compare/** -text
+eval/out/vision_compare_prereg.md -text
+runs/** -text
+eval/out/vision_compare_deviations.md -text
+reviews/eval_audit.md text eol=crlf
+eval/out/tests/** -text
+eval/gpu_batch_run.sh -text
+eval/gpu_batch_score.py -text
+eval/gpu_batch_server.py -text
+eval/inject_synth4.py -text
+eval/run_suite.py -text
+eval/own_eval.py -text
+eval/inject_synth.py -text
+eval/inject_synth2.py -text
+eval/synth_objects.py -text
+eval/label_crops.py -text
+eval/gpu_batch_solcheck.sh -text
