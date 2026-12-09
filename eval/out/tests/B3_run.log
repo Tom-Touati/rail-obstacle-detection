@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "eval/tests/b3_occluded_rule.py", line 171, in <module>
+    run() if sys.argv[1] == 'run' else report()
+  File "eval/tests/b3_occluded_rule.py", line 44, in run
+    H.run(d, os.path.join(OUT, 'scen' + s), seg=os.path.join(d, 'seg'), debug=True)
+  File "C:\Users\tomto\workspaces\tests-cpu\eval\tests\ride_harness.py", line 59, in run
+    raise RuntimeError(f'run failed {pk}\n{r.stderr[-3000:]}')
+RuntimeError: run failed C:\Users\tomto\workspaces\home_assignment_25x1\eval\synth\scenH
+[perception] segmenter: CACHE C:\Users\tomto\workspaces\home_assignment_25x1\eval\synth\scenH\seg (development mode, not for the submission)
+Traceback (most recent call last):
+  File "C:\Users\tomto\workspaces\tests-cpu\eval\tests\ride_harness.py", line 183, in <module>
+    _main()
+  File "C:\Users\tomto\workspaces\tests-cpu\eval\tests\ride_harness.py", line 164, in _main
+    rows = p.on_frame(dict(index=msg['index'], time_ms=msg['time_ms'], image=None)) or []
+  File "C:\Users\tomto\workspaces\tests-cpu\solution\perception.py", line 75, in on_frame
+    labels, rail = self.seg(frame)
+  File "C:\Users\tomto\workspaces\tests-cpu\solution\camera.py", line 76, in __call__
+    lab = np.array(self.Image.open(os.path.join(self.d, 'labels', stem + '.png')))
+  File "C:\Users\tomto\AppData\Local\Programs\Python\Python38\lib\site-packages\PIL\Image.py", line 2912, in open
+    fp = builtins.open(filename, "rb")
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\tomto\\workspaces\\home_assignment_25x1\\eval\\synth\\scenH\\seg\\labels\\0000_1791375164981.png'
+

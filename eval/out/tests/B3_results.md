@@ -83,3 +83,4 @@ dc6eb81289b7c5f55454899bdabd986679b0b33cb446a000879312d4121d94bc *scenC.debug.js
 2ea34e6bf5eb9939d4016e52d3d42d41c16e28c75f7e2a195ad854fcd9b797b0 *b3_numbers.json
 c1f98151a0c3a98277883f9ce0356dbff8db53b111faa39601a9254fc56e0d06 *b3_report.md
 ```
+(B3_run.log force-added 2026-12-09, audit pass 104 PA2: *.log is git-ignored; sha256 782315ad591dd03bb82ecdc7edcec34161150423fd15ec8904ccd41f479c0691.)

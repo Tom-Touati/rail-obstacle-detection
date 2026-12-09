@@ -50,3 +50,14 @@ a720780e31dc8e8cdd3e993a5af9c66c8f13e18fe4298249a3daebce88820ba9 *v18_bridge_P1.
 8b87633d36d13fffe3f9066338f59c5fec8d2c6379895da4ad78d65b659df129 *v18_control.csv
 3574ea0c60c8c978d110b2875a5e062e86520e60db4799acbb68053d6981e967 *b8_numbers.json
 ```
+
+## own_eval summaries scored (sha256, added 2026-12-09, audit pass 104 PA4)
+
+```
+0a71a05c1a2e0713a7648ab81085e694a6f9a6f902583d08ad4cab4bfd81fed8 *own_v16_bridge_P1/summary.json
+ad2a497419cdd14dfad707cf2e1a21b2729230b4fa09173dc22c9fdd0dfa4c56 *own_v16_bridge_P2/summary.json
+ae6a3a06c718df7f218883d68ceecd84b0df84cea869e72fdc8bb3b5f3df8481 *own_v16_control/summary.json
+2d0a6bdad728c5e86448a544d7d02e946290e4b874326d94e99103308b331655 *own_v18_bridge_P1/summary.json
+5cf7e41bc925d6a0c3b6feed098ed18e0b6ffba2e98d826d4e07d498206f1f1b *own_v18_bridge_P2/summary.json
+50e74dc725b09106d459b922e6f404e7f7059f6357b19ff5ac849121d365771c *own_v18_control/summary.json
+```
