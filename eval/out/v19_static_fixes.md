@@ -160,10 +160,8 @@ improves anything measurable on this ride, which is consistent with the effects 
 - Item 4 (odometer check) is log-only and confirms 0.03 m drift.
 
 Suggested configuration if any of it is kept: items 3a and 4 only (`RADAR_OFFSET_ONLINE`, `FRAME_GRID`,
-`STALE_CAMERA_CLEAR` = False); with those three off the ride and scenarios equal v18 (shown above for grid and 3b off,
-and the offset-off ablation equals v18's ranges). This configuration was run as a whole after the review (section 5.3): the ride is
-byte-identical to v18. Scenarios A/B were not run for this exact configuration (3a and 4 are each byte-neutral on A/B
-with everything else on). The defaults in `solution_v19/params.py`
+`STALE_CAMERA_CLEAR` = False). This configuration was run as a whole after the review, with the committed defaults
+(sections 5.3 and 5.5): the ride and scenarios A and B are each byte-identical to v18. The defaults in `solution_v19/params.py`
 were left as pre-registered at first; after the review they are the suggested configuration (section 5.1). The
 marks above were measured with all switches on.
 
@@ -195,11 +193,12 @@ Remaining limit: a reversing train is not handled (the odometer integrates |spee
 
 ### 5.3 Results of the follow-up checks
 
-- **Stop bound** (`eval/v19_stop_bound_test.py`, tracking module, synthetic INS + radar; object measured for 10 s,
-  then lost): (a) slow approach at 1 m/s: kept for all 400 s (v18 would drop it at 70 s), still 401 m short at the end;
-  (b) train stops at 15 s: kept until 74 s, gone at 75 s, i.e. after 60 s of stop. Both as planned in 5.2.
+- **Stop bound, first run (superseded by 5.5).** Deviation from the plan in 5.2, logged 2026-12-09 after audit pass 99
+  (KA2): this first run used an object at 800 m and 400 s, not the planned 300 m short / 200 s, and had no
+  pass-through case; it was wrongly called "as planned". Its results (slow approach kept for 400 s; stop at 15 s: gone
+  at 75 s) were not committed as output. The planned cases, a pass-through and a restart were run in 5.5.
 - **Full ride with the new defaults** (3a + 4 on, the rest off; dev cache): 2529 rows, sha256 `ee677eb1317bef45…`,
-  **byte-identical to v18** (`runs/v18_dev.csv`), as in the reviewer's run.
+  **byte-identical to v18** (`runs/v18_dev.csv`), as in the reviewer's run. Repeated after the 5.5 fix: same.
 - So 3a remains "harmless on this data, untested where it acts" until the #125 outage test exists.
 
 ### 5.4 Smaller notes
@@ -212,3 +211,23 @@ Remaining limit: a reversing train is not handled (the odometer integrates |spee
   not a drift measurement. (The synthetic stop test uses a fixed GNSS position, so the check warns there, as it should.)
 - Camera-clear release (item 3b): if ever revisited, gate it on the object being inside the camera's reach and the
   segmenter's track mask being valid at that range, not on saturated log-odds alone.
+
+### 5.5 Audit pass 99 (KA1-KA3), 2026-12-09
+
+- **KA1: the stop bound only hid the object.** As committed in a07dd8c, the bound was a filter in `objects()`, so a
+  restart after the 60 s stop brought the stale object back. Now it is a real drop: the track is marked
+  (`stop_dropped_at` = its last measurement time) and stays out when the train moves again; only a new radar measurement
+  of the same track brings it back (the same rule as the camera release). `solution_v19/tracking.py`, `objects()`.
+- **Test** (`eval/v19_stop_bound_test.py`, output committed as `eval/out/v19_stop_bound_test.txt`): the object is
+  measured for 10 s, then lost; synthetic INS at 50 ms, radar at 0.8 s.
+
+| case | 3a on (v19 defaults) | 3a off (= v18 rule) |
+|---|---|---|
+| a planned: 1 m/s, still 310 m short at 200 s | kept 0-200 s | kept 0-69 s |
+| b planned: train stops at 15 s | kept 0-74 s (gone after 60 s of stop) | kept 0-69 s |
+| c restart: stop at 15 s, moves again from 100 s | kept 0-74 s, **stays gone after the restart** | kept 0-69 s |
+| d pass-through: 1 m/s, object at 150 m | kept 0-151 s (until 2 m past, last range -1.0 m; rows need range > 0) | kept 0-69 s |
+
+  Case (a) uses an object 510 m ahead so the train is 310 m short at 200 s ("300 m short" in the plan).
+- **KA3: scenarios A/B with the new defaults** (dev cache, the code after the KA1 fix): A 2465 rows, B 1476 rows,
+  **both byte-identical to v18** (`runs/v18_scen/v18_scen{A,B}.csv`); the ride is again byte-identical to v18.

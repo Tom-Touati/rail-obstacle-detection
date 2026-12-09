@@ -121,6 +121,7 @@ class Track:
         self.tid = tid
         self.meas = []                       # (t_meas_ms, range, rcs, s_obj at offset 0, speed at t_meas)
         self.released_at = None              # v19 C2 (#125): last measurement time when the camera released it
+        self.stop_dropped_at = None          # v19 3a bound: last measurement time when dropped after a long stop
         self.last_report_ms = None
         self.last_tu = None
         self.reports = 0
@@ -217,7 +218,9 @@ class RadarTracks:
                 continue
             # bound: a stopped train never passes the object; held only by 3a, it goes after STALE_STOP_DROP_S stopped
             if since > P.STALE_DROP_S and (now_ms - self.ego.last_moving_ms) / 1000.0 > P.STALE_STOP_DROP_S:
-                continue
+                tr.stop_dropped_at = tr.last_meas_ms()   # a real drop: it stays gone when the train moves again
+            if tr.stop_dropped_at is not None and tr.stop_dropped_at == tr.last_meas_ms():
+                continue                         # only a new radar measurement of the track brings it back
             if tr.released_at is not None and tr.released_at == tr.last_meas_ms():
                 continue                         # v19 C2: the camera saw clear track there; a new measurement revives it
             out.append(dict(tid=tid, track=tr, s_obj=s_obj, range=rng, n=tr.n,
