@@ -21,11 +21,12 @@ Over all 60 placements: alarm time 7.4-81.2 s (mean by gap 29.9 / 16.2 / 23.5 / 
 ## Verdict
 **FAIL: 60 of 60 placements exceed the 2 s bar**, at every gap and behind every object, often at confidence above
 0.9. A still radar track behind a real object is reliably raised to alarm level; this test shows it is systematic, not
-a 1-in-9 event. The likely mechanism is the one found by accident in D50 (the phantom's predicted foot row falls on
-a nearer real object's body, whose blob is then assigned to the phantom), but **that mechanism was not measured in
-this test** (no per-frame debug output was kept for B4; noted 2026-12-09, PR #174 review finding 3). The worst case
+a 1-in-9 event. **The cause is not traced**: no log in this test records which image blob, if any, fed the phantom's
+camera evidence. One untraced hypothesis is the D50 pattern (the phantom's predicted foot row falls on a nearer real
+object, whose blob is then assigned to the phantom); it has not been checked here (no per-frame debug output was kept
+for B4; noted 2026-12-09, PR #174 review finding 3; wording made a hypothesis throughout after audit WA4). The worst case
 is 15 m behind the near person (58-81 s under alarm, up to 0.98); note that this phantom (s = 1156.96 m) sits
-**9.5 m in front of the far person** (1166.45 m), so it is also on top of a second real object (review finding 2).
+**9.5 m in front of the far person** (1166.45 m), so it is also close to a second real object (review finding 2).
 
 Side effects on the real objects (report only; clean v16 run: near 443.7 m, far 426.6 m, tripod 1099.8 m; stated
 fully 2026-12-09, review finding 4): near person unchanged in 56 of 60 runs, 6.7 m later (437.0 m) in the 4 runs with
