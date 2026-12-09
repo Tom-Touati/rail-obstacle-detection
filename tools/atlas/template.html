@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rail Obstacle Atlas</title>
+<meta name="claude:search" content="An interactive atlas of a rail obstacle-detection project: radar-cued, camera-confirmed detection of people and objects on the track ahead. Flowcharts of the per-frame pipeline and offline preparation, all design decisions with their reasons, version lineage, evaluation results and a full error analysis across lighting, weather, image quality, object types and radar faults. Hover or tap any part for detail; sections expand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering reference for a reviewer who will question every number
+   IDEA a railway route atlas: the system drawn as a line with stations, each station opening to its timetable of facts
+   PICTURE the per-frame pipeline as a route diagram across the green band, stations clickable
+   COLOUR deep rail green ground for the first band, lime-white lines, coral for faults, white below
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT finding and figures over the route on a laptop; route scrolls sideways under the title on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1513);--ink:light-dark(#12201c,#e8efe9);--mut:light-dark(#4f615b,#9fb1aa);--line:light-dark(#d6dfdb,#2a3833);--soft:light-dark(#f2f6f4,#16201c);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--good:light-dark(#1d7a55,#6fd3a2);--warn:light-dark(#a35a00,#f0b25a);--bad:light-dark(#c23a24,#ff8a76);--term:light-dark(#1a5fd0,#8ab8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:8px 0;max-width:72ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:#f3faef}
+.hero .lede{color:var(--lime);font-size:17px;max-width:70ch}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px}
+.nav a:hover,.nav a:focus-visible{background:var(--soft)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5em,1fr));gap:12px;margin:22px 0}
+.fig1{border-top:2px solid var(--lime);padding-top:8px}
+.fig1 b{display:block;font:700 clamp(24px,3vw,34px)/1.1 "Inter Tight",sans-serif;color:#fff;overflow-wrap:anywhere}
+.fig1 span{font-size:14px;color:var(--lime)}
+.route{overflow-x:auto;margin-top:12px;border-radius:12px}
+.route svg{display:block;min-width:900px;width:100%;height:auto}
+.node{cursor:pointer}
+.node rect{transition:fill .15s}
+.node:hover rect.st,.node:focus rect.st,.node.on rect.st{fill:#fff8e0}
+.panel{background:#003a32;border:1px solid #2f6b60;border-radius:12px;padding:14px 18px;margin-top:12px;color:#eaf6ee;min-height:120px}
+.panel h3{margin-top:0;color:#fff}
+.panel ul{margin:6px 0;padding-left:20px}
+.hint{font-size:14px;color:var(--lime);margin-top:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.diag{overflow-x:auto}
+.diag svg{display:block;width:100%;min-width:640px;height:auto;color:var(--ink)}
+.diag text{font:13px Inter,sans-serif;fill:currentColor}
+.diag .box{fill:var(--soft);stroke:var(--line)}
+.diag .hot{fill:color-mix(in srgb,var(--coral) 18%,var(--bg));stroke:var(--coral)}
+.diag .ok{fill:color-mix(in srgb,var(--good) 14%,var(--bg));stroke:var(--good)}
+.diag .lnk{stroke:var(--mut);fill:none;stroke-width:1.5}
+.diag .lab{font-size:12px;fill:var(--mut)}
+[data-tip]{cursor:help}
+.tipped{text-decoration:underline dotted;text-underline-offset:3px}
+#tip{position:fixed;z-index:20;max-width:380px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .1s}
+#tip.show{opacity:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr[data-tip]:hover td{background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+input[type=search]{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,360px)}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;padding:10px 0;display:flex;gap:12px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-weight:700;width:1em;flex:none;color:var(--mut)}
+details[open]>summary::before{content:"\2212"}
+.num{font:700 15px "Inter Tight",sans-serif;color:var(--good);flex:none;width:2.6em}
+.cat{font-size:13px;color:var(--mut);flex:none;margin-left:auto;white-space:nowrap}
+.body{padding:0 0 12px 3.6em;font-size:15px}
+.body p{max-width:85ch}
+.why{color:var(--mut)}
+.bars .row{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bars .track{height:18px;background:var(--soft);border-radius:4px;position:relative}
+.bars .fill{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.bars .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.t-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.t-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lineage{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}
+.ver{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--soft)}
+.ver.sub{border:2px solid var(--green)}
+.ver b{font:700 20px "Inter Tight",sans-serif}
+.ver p{font-size:14px;margin:6px 0}
+.foot{font-size:14px;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.body{padding-left:0}.bars .row{grid-template-columns:minmax(0,1fr) 5em}.bars .track{grid-column:1/-1;order:3}}
+.term{color:var(--term);text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.hero .term,.panel .term{color:#9fe7ff}
+.tipped{color:var(--term)}
+.fig1[data-tip]>span{color:#9fe7ff;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero" id="top"><div class="wrap">
+<h1>Radar spots the ride's three obstacles from 800 m or more; the camera recognises people from about 430 m</h1>
+<p class="lede">A train drives for 2.5 minutes. For every camera frame, this system reports what is on the track ahead, how far away it is, and how sure it is. This atlas shows how each frame is processed, every decision and why, how it was tested, and where it fails. New to computer vision? Start with <a href="#primer" style="color:#9fe7ff">the five-minute primer</a>. Blue dotted words explain themselves on hover or tap.</p>
+<div class="figs">
+<div class="fig1" data-tip="The radar sees each person this far out; from then on the output reports them as an obstacle. Source: eval/out/v15_live/summary.md."><b>802 / 946 m</b><span>first reported (near / far person)</span></div>
+<div class="fig1" data-tip="Distance at which the output first calls each person a “person”. The first alarm (confidence ≥ 0.3) is at 444 / 427 m. In-sample: the camera evidence table was tuned to these two people."><b>437 / 427 m</b><span>first called “person”</span></div>
+<div class="fig1" data-tip="Seconds of the ride with an alarm on something that is not a hazard. In-sample: the map penalty that achieves it was chosen knowing about turnout 2 (a railway switch), which peaks at 0.278, just 0.022 below the alarm level. On the held-out scenes A / B: 42 / 18 s."><b>0 s</b><span>of false alarm on the ride (in-sample)</span></div>
+<div class="fig1" data-tip="Confidence AUC asks: if you pick one report that sits on a real hazard and one that does not, how often does the hazard report have the higher confidence? 1.0 = always (perfect ranking), 0.5 = coin flip, below 0.5 = worse than chance. Computed by eval/own_eval.py over every report: each hazard report is compared with each non-hazard report, wins count 1 and ties 0.5, divided by the number of pairs (the area under the ROC curve). Ride: 0.92 (only 84 non-hazard reports, both railway switches; in-sample). Held-out scene A: 0.53, B: 0.08 (one camera-only person was reported at the wrong distance, so its confident reports count as non-hazard reports)."><b>0.92 · 0.53 · 0.08</b><span>confidence AUC: ride (tuned on) · held-out A · held-out B (0.5 = chance)</span></div>
+<div class="fig1" data-tip="Submitted v16 on a Tesla T4 GPU, with the pixel-labelling network running inside the solution (95th percentile 331 ms; v15 290 ms). The faster v17d reaches 200.7 / 203 ms. The brief asks for methods that could plausibly run in real time; 200 ms is the gap between frames, not a hard limit."><b>322 ms</b><span>median per frame (v16); a frame arrives every 200 ms</span></div>
+</div>
+<div class="route" role="img" aria-label="Per-frame pipeline from radar report to output rows">
+<svg id="route" viewBox="0 0 1200 290" aria-hidden="false"></svg>
+</div>
+<div class="panel" id="panel" aria-live="polite"></div>
+<p class="hint">What happens to every frame, left to right. Click a box to open its detail. Dashed boxes are inputs; the coral box is the map penalty added in v15.</p>
+</div></header>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+<a href="#primer">New here?</a><a href="#prep">Offline preparation</a><a href="#confidence">Confidence</a><a href="#versions">Versions</a><a href="#decisions">Decisions</a><a href="#eval">Evaluation</a><a href="#errors">Error analysis</a><a href="#weak">Weaknesses</a><a href="#audit">Audit trail</a>
+</div></nav>
+
+<section class="band" id="primer"><div class="wrap">
+<h2>New here? The problem and the computer-vision ideas in five minutes</h2>
+<p>Written for someone who knows data science (classifiers, train / test splits, AUC) but not computer vision.</p>
+<div class="grid2">
+<div class="card"><b>1. The task</b><p>A locomotive drives for about 2.5 minutes. About 5 times a second a camera picture arrives, and for each one we must list what is on the track ahead, how far away it is along the track, and a confidence from 0 to 1; each such line of output is a <i>report</i>. On this ride the real hazards are two people and a tripod standing on the track. Things that are <i>not</i> hazards: two railway switches (turnouts) and a road bridge.</p></div>
+<div class="card"><b>2. Three sensors</b><p><b>INS</b> (GPS plus motion sensors): where the train is, its speed and its tilt. <b>Radar</b>: every 0.8 s, a list of distances to things on our track, and nothing else: no picture, no direction, no object type. <b>Camera</b>: a 1280 × 720 colour picture, that is a grid of 921,600 pixels with three colour values each.</p></div>
+<div class="card"><b>3. Why we need both</b><p>The radar sees far (about 1.2 km) and measures distance well, but a switch and a person reflect radar about equally, so it cannot tell them apart. The camera can tell what something is, but only once it is big enough in the picture, and it does not measure distance directly. So the radar finds things and the camera decides what they are.</p></div>
+<div class="card"><b>4. Distance from a picture</b><p>Stand on a long straight road: the farther away a person stands, the higher up in your view their feet appear, creeping toward the horizon. If we know the camera’s height and lens (its calibration), every distance on flat ground maps to one picture row. Rows are counted from the top of the picture (row 0) down to the bottom (row 719); the horizon is near row 355, and nearer ground is lower down, at a larger row number: row = horizon row + F / distance, where F = lens zoom (focal length, 4655 pixels) × camera height above the ground beside the rails (about 2.36 m) ≈ 10,994. At 100 m that is about 110 rows below the horizon, at 1000 m only 11. So when the radar says “something at 400 m”, we know exactly which row of the picture to check.</p></div>
+<div class="card"><b>5. What the neural network does</b><p>A pretrained network labels every pixel: rail, person, sky, vegetation, car… This is called segmentation: think of a classifier applied to every pixel. We used it as-is, without retraining. Touching pixels with the same label are grouped into blobs, our candidate objects, and each blob is matched to at most one radar object.</p></div>
+<div class="card"><b>6. Combining the evidence</b><p>Each observation becomes a log-likelihood ratio and they are summed, as in naive Bayes or logistic regression: start at −2 (12 %), radar adds at most +1, camera observations add or subtract. The total is converted back into a probability: that is the confidence. An alarm is confidence ≥ 0.3.</p></div>
+</div>
+<h3>Evaluation words, translated</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Here</th><th>In data-science terms</th></tr></thead><tbody>
+<tr><td>Our own labels on the ride; “in-sample”</td><td>The data we tuned on, like a training or validation set. Scores on it are optimistic.</td></tr>
+<tr><td>Synthetic test scenes A and B; “held-out”</td><td>Close to a test set: cut-out people pasted into real frames, with simulated radar. Mostly not tuned on, but two settings (#30, #32) were changed after seeing their results, so they are only approximately held out.</td></tr>
+<tr><td>The official scorer, evaluate.py</td><td>The hidden test set (surveyed positions of the people). Run once, on v11, and never used for tuning.</td></tr>
+<tr><td>Alarm (confidence ≥ 0.3)</td><td>The classification threshold.</td></tr>
+<tr><td>Coverage per distance band</td><td>Recall, split by how far away the object is.</td></tr>
+<tr><td>Seconds of false alarm</td><td>False positives, counted as time.</td></tr>
+<tr><td>Confidence AUC</td><td>The usual ROC AUC: how well the confidence ranks real hazards above everything else.</td></tr>
+<tr><td>Causality check</td><td>No leakage from the future: each output uses only data received so far.</td></tr>
+<tr><td>Pre-registered pass marks</td><td>Limits written down before running a test, so they cannot be bent to fit the result.</td></tr>
+</tbody></table></div>
+</div></section>
+
+
+<section class="band" id="prep"><div class="wrap">
+<h2>Everything prepared in advance was made without the official scorer; two of the four files used our labels</h2>
+<p>During the run the solution may only use the sensor messages it receives, plus files prepared beforehand (artefacts). Each file, what it was made from, and how it was made. Coral boxes were tuned knowing the ride’s objects (in-sample); green boxes used no labels in their fit (the tilt model was still prompted by, and checked on, the people).</p>
+<div class="diag"><svg viewBox="0 0 1100 330" role="img" aria-label="Offline data sources flowing into the five artefacts loaded at run time">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g id="prepg"></g></svg></div>
+<p class="foot">Hover a box for how it was made. Two more files, used only by v16’s camera-tilt tracker: <span class="tipped" data-tip="band_width.json: how wide the rails appear at each picture row (they look narrower farther away). Fitted by eval/fit_band_width.py on frames 0–449 from the pixel labels and the calibration, no labels. Used by v16 / v17d’s tilt tracker (DECISIONS #41, #52).">band_width.json</span>, <span class="tipped" data-tip="horizon_drift.json (v16): where the horizon normally sits on clear track (offset −3.63 pixels), so the tracker can notice when the camera has tipped. eval/fit_horizon_ref.py, frames 0–449, no labels (#41).">horizon_drift.json</span>.</p>
+</div></section>
+
+<section class="band" id="confidence" style="background:var(--soft)"><div class="wrap grid2">
+<div>
+<h2>Confidence adds up evidence like logistic regression; radar alone stops at 27 %</h2>
+<p>The radar cannot tell a railway switch (turnout) from a person: both reflect about the same amount (median RCS about 3 dBsm). So radar evidence is capped, and only the camera can raise an object to an alarm. (That cuts both ways: a fake radar object reached 0.98 when the camera wrongly confirmed it; see Error analysis.)</p>
+<div class="bars" id="logodds"></div>
+<p class="foot">Sorted from low to high. An object is only reported once the radar has confirmed it (3 agreeing readings) and its confidence is at least 15 %. Levels: below 15 % nothing is reported; 16 % is the minimum for a confirmed radar object; 30 % is an alarm. Hover a bar.</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">The rules, as coded</h3>
+<ul id="rules"></ul>
+</div>
+</div></section>
+
+<section class="band" id="versions"><div class="wrap">
+<h2>Six versions after the official scorer ran once; v16 is submitted</h2>
+<p>The official scorer, <code>evaluate.py</code>, was run exactly once, on v11. Every later version was judged only on our own labels, synthetic scenes and stress tests: like never touching the test set again.</p>
+<div class="lineage" id="lineage"></div>
+</div></section>
+
+<section class="band" id="decisions" style="background:var(--soft)"><div class="wrap">
+<h2>Every decision, with what it was set on</h2>
+<p>All entries of <code>DECISIONS.md</code>, verbatim (so these use the project’s technical wording; hover blue words). Filter by area or search; open an entry for its reason.</p>
+<div class="chips" id="cats" role="group" aria-label="Filter decisions by area"></div>
+<input type="search" id="q" placeholder="Search decisions" aria-label="Search decisions">
+<p class="foot" id="dcount"></p>
+<div id="dlist"></div>
+</div></section>
+
+<section class="band" id="eval"><div class="wrap">
+<h2>On the ride both people are found early and kept; on held-out tests the system does much worse</h2>
+<h3>Ride results (submitted v16, identical to v15 here; our own labels)</h3>
+<div class="scroll"><table class="stack" id="ridet"><thead><tr><th></th><th>Near person</th><th>Far person</th><th>Tripod (on track)</th><th>Turnouts (not hazards)</th></tr></thead><tbody></tbody></table></div>
+<h3>How the evaluation is built</h3>
+<div class="diag"><svg viewBox="0 0 1100 250" role="img" aria-label="Evaluation layers from in-sample ride labels to held-out and external tests, all feeding the audit"><g id="evalg"></g></svg></div>
+<h3>Held-out test scenes A and B (pasted people, simulated radar)</h3>
+<div class="scroll"><table class="stack" id="scent"><thead><tr><th>Case</th><th class="n">First report</th><th class="n">First alarm / “person”</th><th>Frames found at ≥ 0.3</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+<p class="foot">Time under false alarm: scene A 42 s (46 %; the fake radar object ~26 s, turnout 2 ~16 s), scene B 18 s. Running scene A’s radar with the original, un-pasted images gives 0 s: most likely the pasting itself causes them (#53).</p>
+<h3>Other checks</h3>
+<div class="grid2" id="checks"></div>
+</div></section>
+
+<section class="band" id="errors" style="background:var(--soft)"><div class="wrap">
+<h2>Error analysis: bad images and a moving camera hurt; radar faults mostly do not; fake radar objects do</h2>
+<div class="chips" id="egrp" role="group" aria-label="Error analysis groups"></div>
+<div id="epanel"></div>
+</div></section>
+
+<section class="band" id="weak"><div class="wrap">
+<h2>Weaknesses, ranked by production risk</h2>
+<p>From the production-conditions study: an AI planning assistant listed about 75 real-world situations, tests were run with pass marks set in advance, and over 70 audit passes corrected the reading. Open each for the evidence and a direction for fixing it.</p>
+<div id="wlist"></div>
+</div></section>
+
+<section class="band" id="audit" style="background:var(--soft)"><div class="wrap grid2">
+<div>
+<h2>An independent AI reviewer re-checked the evaluation, one pass every ten minutes</h2>
+<p id="auditp"></p>
+<p>The auditor never opened <code>evaluate.py</code>. Each pass checked every quoted number against its output file, whether tests were fixed in advance, whether comparisons were fair, and whether claims went further than the evidence. Findings and responses are in <code>reviews/eval_audit.md</code>.</p>
+</div>
+<div><h3 style="margin-top:0">Corrections that changed a conclusion</h3><div id="alist"></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap foot">
+<p>Sources: REPORT.md, DECISIONS.md, eval/ROBUSTNESS.md, eval/PRODUCTION_CONDITIONS.md, eval/out/*, reviews/eval_audit.md. Built by tools/atlas/build_atlas.py. Distances are the first single frame unless marked “sustained” (4 of 5 frames in a row).</p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* tooltip */
+const tip=$('tip');
+const showTip=(el,x,y)=>{tip.textContent=el.dataset.tip;tip.classList.add('show');const r=tip.getBoundingClientRect();let L=x+14,T=y+14;if(L+r.width>innerWidth-8)L=Math.max(8,x-r.width-14);if(T+r.height>innerHeight-8)T=Math.max(8,y-r.height-14);tip.style.left=L+'px';tip.style.top=T+'px'};
+document.addEventListener('mousemove',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY);else tip.classList.remove('show')});
+document.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left,r.bottom)}});
+document.addEventListener('focusout',()=>tip.classList.remove('show'));
+document.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
+
+/* pipeline route */
+const ST=[{"k": "ins", "x": 20, "y": 20, "t": "Train position", "s": "INS: GPS + motion", "inp": 1, "d": ["The INS (a GPS receiver plus motion sensors) reports the train’s position, speed and tilt many times a second.", "Adding up speed × time gives an odometer: how far the train has travelled. For an object standing still, distance-to-object + odometer stays constant; that is how we know it is still.", "Camera frames arrive about 150–200 ms late compared with the position data, so each frame is matched to the position from 175 ms earlier.", "When the train tilts forward or back (pitch), the whole picture shifts up or down. Measured against the INS pitch reading, the horizon moves 59.8 picture rows per degree (a camera tipping on its own mount moves it more: about 81 rows per degree). We correct for this; the correction was fitted without labels (pitch_row_model.json)."]}, {"k": "radar", "x": 20, "y": 150, "t": "Radar", "s": "distances, every 0.8 s", "inp": 1, "d": ["Gives only distances (no direction, no picture) to things on our track, out to about 1.2 km.", "Noisy, and its clock may disagree with the other sensors; the best-fitting offset lies between −170 and −10 ms, and we use 0 ms, which costs under 1.5 m of distance (#2).", "Cannot tell what an object is: a person and a railway switch reflect about the same amount (RCS about 3 dBsm, #6). That is why the camera is needed."]}, {"k": "track", "x": 190, "y": 85, "t": "Still objects", "s": "distance + odometer", "d": ["Each radar distance plus the odometer gives the object’s fixed position along the line. All five objects on the ride stay put to within 0.26–0.40 m (#3).", "An object is confirmed after 3 radar readings that agree to within 1.5 m (CONFIRM_N, STILL_SD_MAX_M).", "If the radar stops seeing an object (the far person is hidden behind the near one from 361 m), we keep it and keep counting its distance down with the odometer (#5).", "Weak point: something that moves has no fixed position, fails this test and is dropped within seconds (#49)."]}, {"k": "row", "x": 350, "y": 85, "t": "Where to look", "s": "distance → picture row", "d": ["On flat ground, the farther away something stands, the higher its feet appear in the picture, approaching the horizon. So a distance tells us which pixel row the object’s feet should be on.", "Formula: row = horizon row + F / distance, with F = 10994 (focal length × camera height above the ground beside the rails; for the rail tops it is 10572). From the camera calibration (calibration.json, made without labels).", "The horizon row moves with the train’s tilt. Correcting for it cut the picture-row error on the two people from 3.3 to 2.4 pixels (#19).", "Left–right position: the centre of the detected rails at that picture row.", "Limit: beyond about 300 m, objects tens of metres apart land on almost the same picture row, so the camera cannot tell which one it is looking at."]}, {"k": "seg", "x": 350, "y": 200, "t": "Pixel labelling", "s": "pretrained network", "inp": 1, "d": ["A pretrained neural network (Mask2Former, trained by its authors on street photos, Mapillary Vistas) gives every pixel a class: rail track, person, sky, vegetation… This is segmentation. We did not retrain it.", "It runs on a GPU for every frame inside the submitted solution (322 ms per frame on a Tesla T4, mostly this network); during development we reused its saved outputs (#10).", "Weak point: it has never seen a tripod or a concrete block on rails, so it labels them “rail track” and the camera cannot confirm them."]}, {"k": "blob", "x": 510, "y": 85, "t": "Match to radar", "s": "one-to-one pairing", "d": ["Touching pixels near the track with the same non-background label are grouped into blobs: candidate objects.", "Each blob is paired with at most one radar object, choosing the pairing with the lowest total mismatch: is its bottom on the expected picture row, and is its height right for a 1.7 m person at that distance (#20)? A standard assignment problem.", "If something nearer blocks the view of the spot, we treat it as “cannot see”, not “nothing there” (#16).", "Weak point: a fake radar object can be “confirmed” by an unrelated blob that happens to sit on the same picture row (#50)."]}, {"k": "cue", "x": 670, "y": 85, "t": "Camera evidence", "s": "lookup table", "d": ["For each radar object the camera makes a few yes/no observations (cues): is there a matched blob, is it labelled person, are the rails interrupted behind it, are the rails unusually wide (a sign of a switch)?", "Each cue becomes a score, log P(cue | object there) / P(cue | clear track), read from a table fitted on real clear-track frames and on frames with pasted-in people, per object size in pixels (#15, #18). A naive-Bayes style update.", "Evidence fades: the running total is multiplied by 0.97 each frame, and consecutive frames are down-weighted because they are not independent (κ). Table cells with fewer than 3 examples give no evidence (#30)."]}, {"k": "osm", "x": 670, "y": 200, "t": "Map penalty", "s": "OpenStreetMap", "inp": 1, "hot": 1, "d": ["From v15: a radar object within max(8 m, 3 %) of a mapped structure such as a bridge loses 1.0 in log-odds and its minimum confidence (#36).", "This removed the ride’s one false alarm (turnout 2, 5.4 → 0 s), but it was chosen knowing which object was the switch, so the gain is in-sample (optimistic).", "Side effect, measured radar-only (#55): an obstacle seen only by radar near a mapped bridge never alarms, is reported in only 1–23 % of the frames it gets without the map, and goes silent over the last ~240 m. A camera-visible case is untested."]}, {"k": "conf", "x": 830, "y": 85, "t": "Confidence", "s": "add up evidence", "d": ["Built like logistic regression: start from −2 (12 %), add radar evidence (at most +1, so radar alone reaches only 27 %), add the camera evidence, convert to a probability (#14).", "A confirmed radar object never drops below 16 %, also after the radar goes quiet (#22, #32), except near a mapped structure.", "The class “person” needs enough person evidence and a confidence of at least 30 %."]}, {"k": "cam", "x": 830, "y": 200, "t": "Camera alone", "s": "no radar object", "d": ["If the network sees a person on the track (at least 20 pixels tall, in 10 of 12 frames ≈ 2.4 s, feet visible) and no radar object explains it, we report it anyway (#17, #31).", "Its confidence is fixed at 0.6; its distance comes from the feet row and can be up to 25 % off beyond about 150 m.", "Without radar it finds a child from 126 m and an adult from 199 m; poles and beams never."]}, {"k": "out", "x": 990, "y": 140, "t": "Output", "s": "≤ 10 reports per frame", "d": ["For every frame: object id, class (person / obstacle), distance in metres, confidence, and which sensors contributed.", "Confidence ≥ 0.3 = alarm (act on it); below = caution; below 0.15 = not reported.", "The distance is measured from the radar; the scorer measures from the GPS antenna. The gap between them is unknown and shows up as a constant error (#8)."]}];
+const ED=[["ins", "track", "odometer"], ["radar", "track", "distance"], ["track", "row", "distance"], ["ins", "row", "tilt"], ["row", "blob", "feet row"], ["seg", "blob", "pixel labels"], ["blob", "cue", "matched blob"], ["cue", "conf", "evidence"], ["track", "conf", "+1 radar"], ["osm", "conf", "−1.0"], ["seg", "cam", "persons"], ["conf", "out", "probability"], ["cam", "out", "0.6"]];
+const W=140,H=62,R={};ST.forEach(s=>R[s.k]=s);
+const anc=(a,b)=>{const ax=a.x+W/2,ay=a.y+H/2,bx=b.x+W/2,by=b.y+H/2;let x1,y1,x2,y2;if(Math.abs(bx-ax)>Math.abs(by-ay)*2.2){x1=bx>ax?a.x+W:a.x;y1=ay;x2=bx>ax?b.x:b.x+W;y2=by}else{x1=ax;y1=by>ay?a.y+H:a.y;x2=bx;y2=by>ay?b.y:b.y+H}return[x1,y1,x2,y2]};
+let sv='<defs><marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e6f5c8"/></marker></defs>';
+ED.forEach(([a,b,l])=>{const[x1,y1,x2,y2]=anc(R[a],R[b]);const mx=(x1+x2)/2,my=(y1+y2)/2;sv+=`<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" stroke="#e6f5c8" stroke-width="1.6" fill="none" marker-end="url(#ra)" opacity=".85"/><text x="${mx}" y="${my-5}" text-anchor="middle" font-size="11" fill="#bfe6d0" style="paint-order:stroke;stroke:#00463c;stroke-width:4px">${esc(l)}</text>`});
+ST.forEach(s=>{sv+=`<g class="node" tabindex="0" role="button" data-k="${s.k}" aria-label="${esc(s.t)}"><rect class="st" x="${s.x}" y="${s.y}" width="${W}" height="${H}" rx="10" fill="${s.hot?'#ffd9d1':'#ffffff'}" stroke="${s.hot?'#ff6f59':'#e6f5c8'}" stroke-width="2" ${s.inp?'stroke-dasharray="5 4"':''}/><text x="${s.x+W/2}" y="${s.y+26}" text-anchor="middle" font-size="14" font-weight="700" fill="#00463c">${esc(s.t)}</text><text x="${s.x+W/2}" y="${s.y+45}" text-anchor="middle" font-size="12" fill="#2b5a50">${esc(s.s)}</text></g>`});
+$('route').innerHTML=sv;
+const openNode=k=>{const s=R[k];document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',n.dataset.k===k));$('panel').innerHTML=`<h3>${esc(s.t)}: ${esc(s.s)}</h3><ul>${s.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`};
+$('route').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)openNode(g.dataset.k)});
+$('route').addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openNode(g.dataset.k)}});
+openNode('track');
+
+/* offline prep diagram */
+const PS=[{"x": 10, "y": 20, "t": "All frames + INS", "tip": "The 778 camera frames (about 5 per second) and the train-position log. No labels."}, {"x": 10, "y": 110, "t": "Hindsight train path", "tip": "Where the train actually went afterwards, drawn into each earlier frame: it shows where the rails are. Used only to prepare things offline, never during the run."}, {"x": 10, "y": 200, "t": "Frames 0–449 + pastes", "tip": "Frames with clear track (what “nothing there” looks like) and frames with cut-out people pasted in at known distances (what “person there” looks like), then labelled again by the network. The detection rate per size was matched to the two real people (in-sample)."}, {"x": 10, "y": 270, "t": "OpenStreetMap", "tip": "Downloaded from the free OpenStreetMap for the ride’s area (user-approved): the mapped track and 3 bridges."}];
+const PT=[{"x": 330, "y": 20, "t": "tools/calib", "tip": "Camera calibration: works out the lens zoom (focal length 4655 pixels), the camera height (2.271 m) and where the horizon is, from how features move as the train drives and from the rail lines. Their product, F, is accurate to about ±1.5 %."}, {"x": 330, "y": 110, "t": "straight-line fit", "tip": "Least squares: horizon row = 355.3 − 33.6 + 59.8 × INS pitch in degrees. The INS reads about 0.56° when the horizon is at its calibrated row 355.3 (33.6 / 59.8), so the horizon stays near row 355 on average. Prompted by seeing the people’s feet rows, then checked on them (in-sample)."}, {"x": 330, "y": 200, "t": "eval/fit_cue_llr.py", "tip": "Counts how often each camera cue appears with and without an object, per object size, and turns the counts into evidence scores; sparse cells are pulled toward the average and cells with fewer than 3 examples are ignored (#26)."}, {"x": 330, "y": 270, "t": "tools/osm", "tip": "Matches the train’s path to the mapped track (median 1.8 m apart) and keeps structures that cross it."}];
+const PA=[{"x": 650, "y": 20, "t": "calibration.json", "c": "ok", "tip": "No labels used. Gives distance = F / (row − horizon row)."}, {"x": 650, "y": 110, "t": "pitch_row_model.json", "c": "ok", "tip": "No labels used in the fit, but it was added after looking at the people’s feet rows."}, {"x": 650, "y": 200, "t": "cue_llr.json", "c": "hot", "tip": "In-sample: its detection rates were matched to the real people. The test scenes reuse the same background frames."}, {"x": 650, "y": 270, "t": "osm_infra.json", "c": "hot", "tip": "In-sample choice: the penalty size was set knowing which object was turnout 2."}];
+let pg='';PS.forEach((s,i)=>{const t=PT[i],a=PA[i];pg+=`<rect class="box" x="${s.x}" y="${s.y}" width="230" height="44" rx="8" data-tip="${esc(s.tip)}"/><text x="${s.x+115}" y="${s.y+27}" text-anchor="middle">${esc(s.t)}</text><line class="lnk" x1="${s.x+230}" y1="${s.y+22}" x2="${t.x}" y2="${t.y+22}" marker-end="url(#ar)"/><rect class="box" x="${t.x}" y="${t.y}" width="230" height="44" rx="8" data-tip="${esc(t.tip)}"/><text x="${t.x+115}" y="${t.y+27}" text-anchor="middle">${esc(t.t)}</text><line class="lnk" x1="${t.x+230}" y1="${t.y+22}" x2="${a.x}" y2="${a.y+22}" marker-end="url(#ar)"/><rect class="${a.c}" x="${a.x}" y="${a.y}" width="230" height="44" rx="8" stroke-width="1.5" data-tip="${esc(a.tip)}"/><text x="${a.x+115}" y="${a.y+27}" text-anchor="middle" font-weight="600">${esc(a.t)}</text><line class="lnk" x1="${a.x+230}" y1="${a.y+22}" x2="950" y2="160" marker-end="url(#ar)"/>`});
+pg+=`<rect class="box" x="955" y="132" width="130" height="56" rx="8" data-tip="Loaded once at start-up by solution/perception.py, plus the pretrained network’s weights (Mask2Former from Hugging Face, unchanged)."/><text x="1020" y="157" text-anchor="middle" font-weight="600">run time</text><text x="1020" y="174" text-anchor="middle" class="lab">perception.py</text>`;
+$('prepg').innerHTML=pg;
+
+/* log-odds bars */
+const LO=[["Starting score", "−2.0 → 12 %", 12, "Every radar object starts here (#14). Scores are added in log-odds, the scale logistic regression uses."], ["Report cut-off", "15 %", 15, "Reports below 15 % are not written (REPORT_MIN_P)."], ["Minimum (confirmed)", "16 %", 16, "A confirmed radar object never goes below 16 %: the camera can lower it but not delete it (#22), also after the radar goes quiet (#32). Not near a mapped structure (#36)."], ["+ radar (capped)", "≤ +1.0 → 27 %", 27, "Radar adds at most +1, so an object seen only by radar stays a caution, never an alarm."], ["Alarm", "≥ 30 %", 30, "The threshold for “act on this”; fixed before the final comparisons, but after seeing development results (#24)."], ["+ camera person evidence", "up to 100 %", 95, "Only camera evidence can lift an object to an alarm."]];
+$('logodds').innerHTML=LO.map(([a,b,p,t])=>`<div class="row" data-tip="${esc(t)}"><span>${esc(a)}</span><div class="track"><div class="fill" style="width:${p}%;background:${p>=30?'var(--good)':p>=16?'var(--warn)':'var(--mut)'}"></div><div class="ref" style="left:30%"></div></div><span class="n" style="text-align:right">${esc(b)}</span></div>`).join('');
+const RU=["Every object starts as a radar object; the camera confirms it, names it, or lowers its score (#1).", "Railway switches must be kept down by the camera, because radar alone cannot tell them from people (#6).", "“person” needs enough person evidence and at least 30 % confidence.", "Objects seen only by the camera get a fixed 0.6, and only after appearing in 10 of 12 frames.", "At most 10 reports per frame, each with a unique id; class and sources never empty.", "From v15: −1.0 and no minimum near a mapped structure."];
+$('rules').innerHTML=RU.map(x=>`<li>${esc(x)}</li>`).join('');
+
+/* versions */
+const V=[["v11", "Scored once by the official scorer", "First reported at 802.0 / 946.6 m (near / far person), called “person” at 437 / 427 m, reported (at any confidence) in every frame at 0–700 m, never paired with the wrong person. In a test scene it dropped a partly hidden person once the radar stopped seeing them.", ""], ["v13", "Keep the minimum when radar goes quiet; camera-only needs feet", "Same output as v11 on the ride; keeps the hidden person as a caution. Before the map penalty: 5.4 s of false alarm (turnout 2 called a person).", ""], ["v14", "Probabilistic matching (not kept)", "Fewer false alarms offline, but the far person was found in only half as many frames at 200–400 m (#34).", "x"], ["v15", "Map penalty: previous submission", "0 s of false alarm on the ride (in-sample), AUC 0.92; people unchanged; same output as v16. Breaks if the camera tips by 0.25° on its mount: people first called “person” at 95 m on average (128 / 60 m) and 39.6 s of false alarm.", ""], ["v16", "Camera-tilt tracker: submitted", "Same output on the ride (same file from the live run); passes the “no peeking at the future” test (on the clean ride the tracker never acts). With a 0.25° tilt it recovers to 430 m on average (414 / 443 m) and 1.4 s, but its average coverage falls to 69 % (near person / far person / tripod: 1.00 / 0.87 / 0.20, vs clean 1.00 / 1.00 / 0.49 and v15 tilted 0.88 / 0.80 / 0.77): the people are covered better than by v15, so against v15 the drop is the tripod; against clean the far person also falls to 0.87 and does worse than v15 in scene A.", "sub"], ["v16L", "Latch (not kept)", "Holds a strongly confirmed object at 0.5 while the radar still sees it; prompted by a hidden drum in scene D; not kept (#40).", "x"], ["v17d", "Faster candidate", "Skips the sky and uses half-precision numbers on the GPU: 200.7 ms median, 203 ms 95th percentile; people within 5 m, but 33 reports call a non-person a person (v15: 0).", ""]];
+$('lineage').innerHTML=V.map(([v,t,d,c])=>`<div class="ver ${c==='sub'?'sub':''}"><b>${esc(v)}</b> ${c==='sub'?'<span class="tag t-good">submitted</span>':c==='x'?'<span class="tag t-warn">not kept</span>':''}<p style="font-weight:600">${esc(t)}</p><p>${esc(d)}</p></div>`).join('');
+
+/* decisions */
+let cat='All',q='';
+const cats=['All',...D.cats];
+$('cats').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c==='All'}" data-c="${esc(c)}">${esc(c)} <span class="foot">${c==='All'?D.decisions.length:D.decisions.filter(d=>d.c===c).length}</span></button>`).join('');
+const drawD=()=>{const L=D.decisions.filter(d=>(cat==='All'||d.c===cat)&&(!q||(d.d+' '+d.r).toLowerCase().includes(q)));$('dcount').textContent=`${L.length} of ${D.decisions.length} decisions`;$('dlist').innerHTML=L.map(d=>`<details><summary><span class="num">#${d.n}</span><span>${esc(d.d.length>150?d.d.slice(0,147)+'…':d.d)}</span><span class="cat">${esc(d.c)}</span></summary><div class="body"><p>${esc(d.d)}</p><p class="why"><b>Why / evidence:</b> ${esc(d.r)}</p></div></details>`).join('')};
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;document.querySelectorAll('#cats .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawD()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();drawD()});
+drawD();
+
+/* ride table */
+const RT=[["First reported (any class)", "802 m (radar)", "946 m (radar)", "1166 m", "turnout 1: confidence 0.16; turnout 2: 0.15–0.28", "Distance at which the object first appears in the output. The far person is hidden behind the near one from 361 m but kept."], ["First “person” / first alarm", "437 / 444 m", "427 / 427 m", "never called person; alarm from 1100 m in only 7 of 321 frames", "never ≥ 0.3 (v13: 359 m)", "The tripod’s alarm at 1100 m is a score just tipping over 0.3 a few times, not a steady detection."], ["Frames found at ≥ 0.3, by distance: 0–100 / 100–200 / 200–400 / 400–700 m", "109/109, 72/72, 144/144, 27/179", "91/91, 73/73, 146/146, 17/179", "0/39, 85/85, 41/132, 0/201 (below alarm inside 100 m; cause not traced)", "–", "Recall per distance band: frames where the object was reported with confidence ≥ 0.3, out of frames where it was ahead in that band."], ["Gaps, ID changes, duplicates", "none, 0, 0", "none, 0, 0", "gaps at ≥ 0.3", "–", "Each person kept one id and was never reported twice in a frame."], ["Distance error, median (90th percentile of |error|)", "−0.4 m (90 % within 0.6 m)", "−0.8 m (90 % within 0.9 m)", "no independent label to compare", "–", "Negative = reported slightly too close. Compared with labels made from the camera (±1.5 m). The official scorer on v11: −0.5 / −1.2 m."]];
+$('ridet').tBodies[0].innerHTML=RT.map(r=>`<tr data-tip="${esc(r[5])}">${r.slice(0,5).map((c,i)=>i?`<td>${esc(c)}</td>`:`<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('');
+
+/* eval diagram */
+const EL=[[10, "Hindsight labels", "We labelled every 8th frame by eye, without looking at the radar: two people, a tripod, two switches, a bridge. People’s distances come from where their feet are in the picture (at 35–135 m)."], [190, "Ride (in-sample)", "All versions v1–v17d were scored on these same labels, so this is like a training score: optimistic. 0 s false alarm, AUC 0.92."], [370, "Synthetic A / B", "Test scenes: cut-out people pasted into clear-track frames, re-labelled by the network, with simulated radar. Like a held-out test set. AUC 0.53 / 0.08."], [550, "Robustness suite", "48 test packages: scenes C–G and the ride under 10 lighting / weather / camera-mount changes, run on v13 / v15 / v16."], [730, "Production tests", "70 more runs: other object types, 8 image-quality problems, radar faults, moving objects (#47)."], [910, "External data", "Two public rail datasets with real footage (OSDaR23, RailGoerl24), camera part only."]];
+let eg='<defs><marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+EL.forEach(([x,t,tp],i)=>{eg+=`<rect class="${i<2?'hot':'ok'}" x="${x}" y="20" width="170" height="56" rx="8" stroke-width="1.5" data-tip="${esc(tp)}"/><text x="${x+85}" y="53" text-anchor="middle" font-weight="600">${esc(t)}</text><line class="lnk" x1="${x+85}" y1="76" x2="${x+85}" y2="150" marker-end="url(#ae)"/>`});
+eg+=`<rect class="box" x="10" y="155" width="1070" height="44" rx="8" data-tip="Over 70 passes, each appending findings to reviews/eval_audit.md; every accepted finding got a builder's response and a doc fix or rerun."/><text x="545" y="182" text-anchor="middle" font-weight="600">Independent audit every 10 minutes: numbers vs output files, tests fixed in advance, fair comparisons, no overclaiming</text><text x="545" y="230" text-anchor="middle" class="lab">evaluate.py: run once, on v11, never used for tuning</text>`;
+$('evalg').innerHTML=eg;
+
+/* scenarios */
+const SC=[["P1 visible person, radar on", "576 m", "308 / 308 m", "0–200 m all; 200–400 m 63/119", "good", "found, later than the real people"], ["P2 lower body hidden, radar loses it below 350 m", "787 m", "alarm 466 m; never “person”", "200–400 m 13/119; below 200 m 0/70", "warn", "kept as a caution (0.16) by v13, which was built for this case"], ["Fake radar object (nothing there)", "676 m", "360 m", "100–400 m 130/178", "bad", "false alarm: an unrelated blob confirms it"], ["P3 no radar (camera only)", "199 m", "199 / 199 m", "0–200 m 43/119, 1 ID change", "warn", "late; distance up to 25 % off"], ["P4 radar starts at 250 m", "236 m", "160 / 155 m", "0–100 m all; 100–200 m 35/59", "good", "found"]];
+$('scent').tBodies[0].innerHTML=SC.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td>${esc(r[3])}</td><td><span class="tag t-${r[4]}">${esc(r[5])}</span></td></tr>`).join('');
+
+/* checks */
+const CK=[["No peeking at the future (causality)", "Reports up to time t are identical whether or not the run continues past t (cut at 90 / 110 / 130 / 150 s). v16 passes too (eval/out/causality_v16.md), but only on the clean ride, where its tilt tracker never acts."], ["Sensitivity (v13 snapshot)", "Changing each hand-set number by ±20 % moves the first report by at most 7 m (first “person” up to 16 m). Removing the tilt correction: 163 false-alarm frames, AUC 0.70."], ["Leave-one-person-out", "Evidence table refitted using one person only: the held-out far person is still called “person” at 427 m. The near person cannot be held out: the pasted people are cut from it."], ["Camera without radar (v11)", "110 camera detections with no radar object, 97 of them ≤ 0.8 s long; none labelled person, none reported."], ["External: OSDaR23 / RailGoerl24", "People on the track at least 30 pixels tall are found in 84–99 % of frames on simple single-track RailGoerl24 scenes and 64–82 % on OSDaR23; fails at stations, switches, curves, people lying down and flat objects."], ["Our scorer", "own_eval.py; its “first sustained distance” had an off-by-one (up to 1.7 m optimistic), kept as the default so quoted numbers reproduce (#51)."]];
+$('checks').innerHTML=CK.map(([t,d])=>`<div class="card"><b>${esc(t)}</b><p style="font-size:15px">${esc(d)}</p></div>`).join('');
+
+/* error analysis */
+const G={
+'Image & weather':{hdr:'Distance (m) at which the near / far person is first called “person”; clean ride 437 / 427. Bar: near person; tick: clean ride.',rows:[['clean',437,427,0,'good','baseline'],['noise',392,387,0,'good','within 15 %'],['heavy compression',378,394,0,'good','within 15 %'],['overexposed',418,427,0,'good','ok; tripod alarm 1100 → 363 m'],['underexposed',393,386,0,'good','ok; tripod alarm 1100 → 353 m'],['glare',397,406,0,'good','ok'],['low resolution',371,391,0,'warn','15.1 %: borderline'],['overcast',469,385,0,'warn','near earlier, far later'],['rain',323,346,0,'warn','tripod called person in 128 reports'],['dusk',316,338,0,'warn','21–28 % later'],['blur + JPEG',280,311,0,'warn','27–36 % later'],['dirty lens',367,301,0,'bad','16 / 30 % later'],['night (synthetic)',205,205,0,'bad','radar still reports them'],['fog (synthetic)',144,164,0,'bad','radar still reports them'],['motion blur',95,154,0,'bad','alarm 95 / 154 m']]},
+'Camera mount':{hdr:'Distance (m) first called “person” (near / far) and seconds of false alarm, v15 (v16 where different).',rows:[['camera rotated 1.5° (roll)',390,398,0,'good','track centre followed'],['camera turned 0.5° sideways (yaw)',392,415,0,'good','ok'],['shake (frame-to-frame jitter)',378,404,13.6,'bad','13.6 s false alarm, 25.2 s counting all reports'],['camera tipped 0.25° (v15)',128,60,39.6,'bad','v15 breaks'],['camera tipped 0.25° (v16)',414,443,1.4,'warn','restored; average coverage 0.69 (tripod 0.20, people 1.00 / 0.87); scene A worse']]}
+};
+const TB={
+'Objects':{cols:['Object','Radar','First report','First alarm','Note'],rows:[['Adult (ride)','real','802–946 m','427–444 m','reference'],['Pole 2 m','strong','536 m','50 m','camera adds little'],['Rock','ground','656 m','never','reported as far out as the radar sees it'],['Child (×0.65)','person','776 m','96 m (98 sustained)','vs ~275 m for synthetic adults; lost in 7–8 of 12 image conditions'],['Beam, branch, box','weak','< 90 m','never','only inside ~90 m'],['Pole / beam, no radar','none','never','never','the camera alone only looks for people'],['Child, no radar','none','126 m','126 m','adult camera-only: 199 m'],['Six still phantoms','synthetic','–','14.0 s false alarm','fails the 2 s limit set in advance'],['Single still phantom','synthetic','–','2 of 9 runs','20–26 s each']]},
+'Radar faults':{cols:['Fault','Near person: first report / alarm / “person” (m)','Far person','False alarm','Note'],rows:[['none','802 / 444 / 437','946 / 427 / 427','0.0 s','baseline'],['drop 50 %','797 / 444 / 437','940 / 427 / 427','0.0 s','robust'],['8 s outage every 30 s','802 / 439 / 437','946 / 427 / 427','0.0 s','robust'],['clock +0.5 s','799 / 460 / 460','943 / 427 / 427','0.4 s','alarms move ≤ 21 m'],['clock −0.5 s','807 / 457 / 437','951 / 448 / 422','0.0 s','false alarm counting all reports doubles (34.8 s)'],['six still phantoms','802 / 444 / 437','946 / 427 / 422','14.0 s','fails (first run said 2.0 s: bug fixed, #49)'],['two radar ids swapped','802 / 425 / 425','946 / 427 / 422','0.0 s','robust; a reused id is untested']]},
+'Moving objects':{cols:['Speed','Frames reported','Reported for','Note',''],rows:[['still (control)','96–97 %','whole time','6 runs, 4 radar noise patterns',''],['+0.5 m/s','39–47 frames (13–20 %)','9–11 s','then dropped by the stillness test',''],['+1.4 m/s (walking away)','4–8 frames','3–5 s','alarm cannot be tested with radar only (up to 0.80 at the 120 s start)',''],['−1.4 m/s (towards)','0–19 frames','0–5 s','one run no rows',''],['+3 / ±8 m/s','–','–','only from the ride start: not valid','']]},
+'Fake radar objects':{cols:['Test','Setup','Under alarm (≥ 0.3)','Result','Why / note'],rows:[
+['Scenario A (held out)','1 still phantom (turnout 2 reports moved to a clear spot) in a synthetic scene','about 26 s of the scene’s 41.6 s','fails: first report 676 m, called person from 360 m','likely an unrelated blob on the picture rows where its feet would be (cause not traced); a control with the original ride images gives 0 s (#53), but those images were not re-encoded or re-segmented as the scene was'],
+['Radar clutter (stress)','6 still phantoms on the ride, closing with the odometer','14.0 s; reported for 143 s','fails the pre-registered ≤ 2 s (first run said 2.0 s: test bug, rerun #49)','near person unchanged; far person first called person at 422 m (427 m clean)'],
+['Single phantom, 9 runs','6 placements; still controls of the moving-object test','2 of 9 runs: 26.4 s at 382–201 m (peak 0.98); about 20 s at 874–748 m (peak 0.64)','7 of 9 stay below 0.3','the 874 m case has nothing in front: cause not traced (#50)'],
+['Geometry check','does the fake object sit on the same picture rows as a person?','–','not diagnostic','any nearer upright object (person, pole) usually passes it, so it proves nothing'],
+['Not tested','real radar ghosts; bystanders beside phantoms (station test)','–','open','the ride’s radar is pre-gated and has no real ghosts; only the radar half of the station test was run']]},
+'Rail infrastructure':{cols:['Structure','On the ride?','What the system reports','How well','Note'],rows:[
+['Turnout 1','yes (radar from 109 m, weak RCS)','obstacle reports at the 0.16 minimum, 61 frames from 98 m','never alarmed; never called person','not identified as a turnout: kept low by the camera’s rail-width cue and no person evidence'],
+['Turnout 2','yes','obstacle reports 0.15–0.28 from 359 m, 23 frames','0 s alarm, but peak 0.278 is only 0.022 under 0.3','v13 (no map penalty) called it a person, 5.4 s alarm; v15+ suppresses it because a mapped bridge lies 4.8 m away, a coincidence set knowing it (in-sample)'],
+['Road bridge overhead','yes','no rows','fine','map penalty: −1 log-odds within max(8 m, 3 %) of mapped bridges; a radar-only hazard under a mapped bridge never alarms and drops out over the last ~240 m (#55)'],
+['Diverging route at a switch','no (straight ride)','–','not handled','the system follows the rails straight ahead. OSDaR23 (eval/out/osdar23_summary.md): the submitted solution finds our own track (within 0.75 m) in 0 of 10 frames at 30–75 m on the development switch clip, and in 10, 4 and 4 of 10 frames at 30 / 50 / 75 m on the held-out switch clip; a prototype that follows the rails themselves (#44, not adopted) got 10 of 10 on the development clip but only 8, 2 and 1 of 10 on the held-out one'],
+['Crossover, fork, level crossing, signal, platform','no','–','untested','no class for them: output classes are only obstacle and person; infrastructure is handled as a non-hazard by low confidence, not recognised'],
+['Recognition overall','2 turnouts, 1 bridge','–','n = 2, in-sample','the system does not classify rail structures; it only tries not to alarm on them. a map of turnout positions (not used) would be the direct route']]}
+};
+const grp=[...Object.keys(G),...Object.keys(TB)];
+$('egrp').innerHTML=grp.map((g,i)=>`<button class="chip" aria-pressed="${i===0}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+const drawE=g=>{if(G[g]){const o=G[g];$('epanel').innerHTML=`<p class="foot">${esc(o.hdr)}</p><div class="bars">${o.rows.map(([n,a,b,fa,c,t])=>`<div class="row" data-tip="${esc(n+': near '+a+' m, far '+b+' m'+(fa?', '+fa+' s false alarm':'')+'. '+t)}"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${a/480*100}%;background:var(--${c==='good'?'good':c==='warn'?'warn':'bad'})"></div><div class="ref" style="left:${437/480*100}%"></div></div><span style="text-align:right;white-space:nowrap">${a} / ${b}</span></div>`).join('')}</div>`}else{const o=TB[g];const cs=o.cols.filter(Boolean);$('epanel').innerHTML=`<div class="scroll"><table class="stack"><thead><tr>${cs.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${o.rows.map(r=>`<tr>${r.slice(0,cs.length).map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}};
+$('egrp').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;document.querySelectorAll('#egrp .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawE(b.dataset.g)});
+drawE(grp[0]);
+
+/* weaknesses */
+const WK=[["Moving objects", "Reported only in the first seconds, then dropped because they fail the “still object” test. Tested with radar only, no moving people in pictures.", "Track objects with a constant-speed model and confirm them by consistency, not stillness."], ["Objects that are not people, and low objects", "No alarm before 200 m (a pole only at 50 m). How far out they appear depends on the radar, not on what they are. The network labels unknown objects as “rail track”.", "A camera cue for “something unusual on the rails” (a break in the rails, a sudden depth change)."], ["Children and small people", "Called “person” at 98 m (steadily) vs ~275 m for taller synthetic adults; the alarm is lost under 7–8 of 12 image conditions.", "Evidence tables per object size; more pasted examples at small sizes."], ["Motion blur, fog, night", "Called “person” only at 95–205 m; the radar keeps them reported as cautions.", "Real night and weather footage; exposure control."], ["Camera shake and tilt", "Shake: 13.6 s of false alarm. A 0.25° tilt: v15 breaks (95 m on average, 39.6 s); v16 recovers on the ride but is weaker elsewhere.", "A tilt tracker validated on unseen footage."], ["Fake radar objects", "Six fake still objects: 14 s of false alarm; a single one alarms in 2 of 9 runs for 20–26 s, confirmed by the camera. In scene A the pasting most likely causes the false alarms.", "Require camera evidence at the object’s own distance, not just its picture row."], ["Map penalty", "Removes the switch false alarm (in-sample); also suppresses any radar-only object near a mapped bridge: never alarmed, silent over the last ~240 m (#55).", "Keep a caution report near mapped structures."], ["Speed", "322 ms per frame on a Tesla T4, against a frame every 200 ms; v17d reaches 200.7 ms but mislabels 33 reports.", "Faster inference (TensorRT) or a faster GPU."]];
+$('wlist').innerHTML=WK.map(([t,e,f],i)=>`<details><summary><span class="num">${i+1}</span><span><b>${esc(t)}</b></span></summary><div class="body"><p>${esc(e)}</p><p class="why"><b>Direction:</b> ${esc(f)}</p></div></details>`).join('');
+
+/* audit */
+$('auditp').textContent=`${D.audit.passes} audit passes, ${D.audit.responses} replies from the developer. Findings ran from typos to bugs in the test construction itself; each accepted finding was fixed in the docs or rerun, and corrections are kept even when they made results look worse.`;
+const AU=[["Moving-object test bug", "The moving copy only existed while the real object did; fixed and rerun: moving objects are dropped within seconds (#49)."], ["Clutter test bug", "Fake objects approached at a fixed speed instead of the train’s real speed; rerun: false alarm 2.0 → 14.0 s (#49)."], ["Single fake object alarms", "One fake still object alarms in 2 of 9 runs, once with nothing in front of it (#50)."], ["Confidence ranking", "AUC 0.92 is measured on the tuning data; on held-out scenes it is 0.53 / 0.08."], ["Switch margin", "“Both switches at 0.16” was wrong: turnout 2 peaks at 0.278."], ["Map penalty removes the minimum", "Measured (#55): a radar-only object near a mapped structure never alarms and is reported in only 1–23 % of its frames."], ["Scene A false alarms", "Re-running on the original pictures removes them: probably caused by the pasting (#53)."], ["v16 evidence", "Its test scenes share frames with its fit; scene A worse than v15; most of the distance gain comes from one hidden person."], ["Scorer off-by-one", "“First sustained distance” up to 1.7 m optimistic; the old rule is kept as default so numbers reproduce (#51)."], ["Missing artefact", "osm_infra.json was missing from the list of prepared files; added (#52)."]];
+$('alist').innerHTML=AU.map(([t,d])=>`<details><summary><span><b>${esc(t)}</b></span></summary><div class="body" style="padding-left:1.6em"><p>${esc(d)}</p></div></details>`).join('');
+
+/* glossary: wrap the first use of each technical term per section in a coloured span with an explanation */
+const GL=[["picture row","A horizontal line of pixels in the camera picture, counted from the top (row 0) to the bottom (row 719). On flat ground, farther things appear on rows higher up, closer to the horizon; so a picture row stands for a distance."],["report","One line of the output file: one object in one frame, with its class, distance and confidence (the assignment calls these rows)."],["confidence AUC", "How well the confidence ranks real hazards above non-hazards: the chance that a random hazard report scores higher than a random non-hazard report (ties count half). 1.0 perfect, 0.5 coin flip. Same as ROC AUC; computed in eval/own_eval.py over all reports."], ["AUC", "ROC AUC of the confidence: the chance a hazard report outranks a non-hazard report (1.0 perfect, 0.5 chance)."], ["log-likelihood ratio", "log of P(observation | object there) / P(observation | nothing there). Positive means the observation favours an object. Summing these is naive Bayes."], ["log-odds", "log(p / (1 − p)), the scale logistic regression works on: −2 ≈ 12 %, 0 = 50 %, +2 ≈ 88 %. Evidence is added on this scale."], ["false alarm", "An alarm (confidence ≥ 0.3) on something that is not a hazard. Counted as seconds of the ride with at least one: false positives over time."], ["confidence", "The probability (0–1) the system gives that a reported object is a real hazard."], ["alarm", "A report with confidence ≥ 0.3: the classification threshold for “act on this”."], ["caution", "A report below 0.3: maybe something there, not enough evidence for an alarm."], ["in-sample", "Measured on the same data we tuned on, like a training score, so optimistic."], ["held-out", "Measured on data never used for tuning, like a test-set score."], ["segmentation", "Labelling every pixel of a picture with a class (rail, person, sky…): a classifier applied to every pixel."], ["Mask2Former", "The pretrained segmentation network used here, trained by its authors on Mapillary Vistas street photos. Used as-is, not retrained."], ["pixels", "The dots a picture is made of. The camera gives 1280 columns × 720 rows, each with blue, green and red values from 0 to 255."], ["pixel", "One dot of the picture. The camera gives 1280 columns × 720 rows, each with blue, green and red values from 0 to 255."], ["blob", "A group of touching pixels near the track with the same non-background label: a candidate object."], ["feet row", "The picture row where an object’s feet should be if it stands on the ground at a given distance: row = horizon row + F / distance."], ["foot row", "The picture row where an object’s feet should be if it stands on the ground at a given distance: row = horizon row + F / distance."], ["horizon", "The picture row that very distant flat ground converges to (about row 355). It moves when the train tilts."], ["calibration", "Measuring the camera’s lens zoom, height and aim, so that picture rows can be converted to distances."], ["focal length", "How strongly the lens magnifies, in pixels (4655 here): larger means more zoomed in."], ["pitch", "Tilting forward or backward. It shifts the whole picture up or down: about 81 picture rows per degree of camera tilt (the fitted gain against the train’s INS pitch reading is 59.8)."], ["roll", "Rotation of the picture around its centre, like tilting your head sideways."], ["yaw", "Turning left or right."], ["tilt", "Here: the camera or train pointing slightly more up or down than assumed (pitch). A 0.25° tip of the camera moves the horizon by about 20 picture rows."], ["INS", "Inertial navigation system: GPS plus motion sensors. Gives the train’s position, speed and tilt."], ["GNSS", "Satellite positioning (GPS and similar). The scorer measures distances from the GNSS antenna."], ["odometer", "How far the train has travelled, from adding up speed × time. For a still object, distance-to-object + odometer is constant."], ["RCS", "Radar cross-section: how strongly an object reflects radar, in dBsm. A person and a switch both measure about 3 dBsm here, so radar cannot tell them apart."], ["turnout", "A railway switch, where one track splits in two. Not a hazard, but it reflects radar like a person."], ["phantom", "A fake radar object inserted for testing, where nothing is actually there."], ["cue table", "cue_llr.json: for each camera observation and object size, how much more likely it is with an object present than on clear track."], ["cue", "One yes/no camera observation about a radar object: blob present, labelled person, rails interrupted, rails unusually wide."], ["forgetting", "Each frame the evidence total is multiplied by 0.97 before new evidence is added, so old evidence fades."], ["floor", "Minimum confidence 0.16 for a confirmed radar object: the camera can lower it but not delete it."], ["map prior", "From v15: a radar object near a mapped structure (bridge) loses 1.0 in log-odds and its minimum."], ["map penalty", "From v15: a radar object near a mapped structure (bridge) loses 1.0 in log-odds and its minimum confidence."], ["stale", "A radar object the radar has stopped measuring; we keep it and count its distance down with the odometer."], ["causality", "Each output uses only messages received so far: no leakage from the future. Tested by cutting the input short and comparing."], ["sustained", "First distance at which the object is found in 4 of 5 consecutive frames, rather than in a single frame."], ["coverage", "Recall per distance band: frames where the object was reported, out of frames where it was ahead in that band."], ["ID switch", "The same object’s id changes between frames."], ["ID change", "The same object’s id changes between frames."], ["pre-registered", "Pass marks written down before running the test, so they cannot be bent to fit the result."], ["OSDaR23", "Public rail dataset (DB Netz / DZSF, Hamburg) with labelled camera frames; used here as external real test data."], ["RailGoerl24", "Public rail test-site dataset (DZSF / TU Dresden) with staged people and objects; used as external real test data."], ["evaluate.py", "The assignment’s official scorer, using surveyed positions of the people: the hidden test set. Run once, on v11; never used for tuning."], ["OpenStreetMap", "A free, community-made world map; it includes railway lines and bridges."], ["artefacts", "Files prepared before the run (calibration, tables, map) that the solution loads."], ["artefact", "A file prepared before the run (calibration, table, map) that the solution loads."], ["p95", "95th percentile: 95 % of frames were processed faster than this."], ["T4", "NVIDIA Tesla T4, the GPU used for the live run."], ["GPU", "A graphics card, used to run neural networks fast."], ["fp16", "Half-precision (16-bit) numbers on the GPU: faster, slightly less exact."], ["TensorRT", "NVIDIA software that compiles a network to run faster on its GPUs."], ["κ", "Down-weighting for correlated frames: consecutive frames are not independent evidence."]];
+{
+const esc2=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const skip=n=>n.closest&&n.closest('script,style,svg,input,textarea,button,.term,[data-tip],summary .cat,#tip,nav,code');
+for(const band of document.querySelectorAll('.band')){
+  const used=new Set();
+  for(const [term,def] of GL){
+    if(used.has(term))continue;
+    const re=new RegExp('(^|[^A-Za-z0-9_-])('+esc2(term)+')(?![A-Za-z0-9_])',term.length<4?'':'i');
+    const w=document.createTreeWalker(band,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){
+      if(!n.parentElement||skip(n.parentElement))continue;
+      const m=re.exec(n.nodeValue);if(!m)continue;
+      const st=m.index+m[1].length;const mid=n.splitText(st);mid.splitText(m[2].length);
+      const sp=document.createElement('span');sp.className='term';sp.tabIndex=0;sp.dataset.tip=def;sp.textContent=mid.nodeValue;mid.replaceWith(sp);
+      used.add(term);break;
+    }
+  }
+}
+}
+}
+</script>
+</body>
+</html>

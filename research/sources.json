@@ -1,0 +1,3550 @@
+{
+  "generated_by": "rail-obstacle-lit-review workflow",
+  "stop_reason": "Stopped at round cap (5) or exhausted directions; questions below 0.9: a, b, c, d.",
+  "keep_rule": "max question grade >= 3 and assignment grade >= 2, not duplicate, not suspicious",
+  "items": [
+    {
+      "title": "OSDaR23: Open Sensor Data for Rail 2023 (Tagiew et al.)",
+      "url": "https://arxiv.org/abs/2305.03001",
+      "year": "2023",
+      "venue": "ICRAE 2023 / arXiv",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "a-rail-camera-radar-fusion-systems",
+      "grades": {
+        "a": 2,
+        "b": 2,
+        "c": 1,
+        "d": 5,
+        "assignment": 4
+      },
+      "supports": [
+        "a",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "DB Netz multi-sensor rail dataset (Hamburg, Sept 2021): 6 RGB + 3 IR cameras, 6 lidars, a 2D radar, GNSS/IMU. 45 sequences, 204,091 annotations, 20 classes including person. Annotations CC0, sensor data CC BY-SA 3.0 DE. Loaded with the RailLabel package. The only open rail dataset found that includes radar.",
+      "findings": "OSDaR23, recorded in Hamburg in Sept 2021 for driverless mainline operation. Calibrated, synchronised RGB and IR cameras, lidars, a radar, and GNSS/IMU at the front of a rail vehicle. 45 subsequences, 204,091 annotations (polyline, polygon, box, cuboid), 20 classes. The data page (data.fid-move.de/dataset/osdar23) confirms 1,534 multi-sensor frames, sensor data under CC BY-SA 3.0 DE, annotations under CC0, and 73,421 person annotations. Other classes include crowd, track, switch, catenary pole, signal, signal bridge and buffer stop. Neither page gives radar specs."
+    },
+    {
+      "title": "RailGoerl24: Görlitz Rail Test Center CV Dataset 2024",
+      "url": "https://arxiv.org/abs/2504.00204",
+      "year": "2025",
+      "venue": "ERAS 2025; data http://data.fid-move.de/dataset/railgoerl24",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 5,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "12,205 Full HD on-board frames with 33,556 'person' boxes at a rail test center plus terrestrial lidar scan; directly relevant for fine-tuning a person-on-track detector.",
+      "findings": "RailGoerl24: 12,205 on-board Full HD frames with 33,556 boxes of a single class, person. Recorded at the TÜV SÜD Rail test centre in Görlitz, with a terrestrial lidar scan; faces not blurred. The data page states CC0 1.0. The abstract gives no distances."
+    },
+    {
+      "title": "RailSem19: A Dataset for Semantic Rail Scene Understanding",
+      "url": "https://www.wilddash.cc/railsem19",
+      "year": "2019",
+      "venue": "CVPR Workshops 2019 (WAD)",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 5,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "8,500 ego-view train/tram frames from 38 countries with geometric rail/object annotations and dense semantic labels; free for research under bundled license; standard for rail/track segmentation fine-tuning.",
+      "findings": "RailSem19: 8,500 unique ego-view train and tram images. Geometric annotations (rail polylines, rail-relevant polygons) plus dense label maps compatible with Cityscapes. Free to the scientific community under the bundled licence terms. Downloaded via a WildDash account. No public benchmark."
+    },
+    {
+      "title": "A Review of Vision-Based On-Board Obstacle Detection and Distance Estimation in Railways (Ristic-Durrant et al.)",
+      "url": "https://www.mdpi.com/1424-8220/21/10/3452",
+      "year": "2021",
+      "venue": "Sensors 21(10):3452",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "a-rail-camera-radar-fusion-systems",
+      "grades": {
+        "a": 3,
+        "b": 4,
+        "c": 1,
+        "d": 2,
+        "assignment": 4
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Describes itself as the first comprehensive review of on-board railway obstacle detection and distance estimation. Covers traditional CV and DL methods, and active (radar, LiDAR) and passive (mono/stereo, thermal) sensor suites.",
+      "findings": "Review of on-board obstacle detection (Ristic-Durrant, Franke, Michels, 2021). Cameras dominate and most systems fuse them with radar, lidar or a laser rangefinder. Traditional pipeline: rail ROI from geometry, vanishing point, inverse perspective mapping or Hough, then obstacles inside the ROI. Deep-learning methods: Faster R-CNN, YOLO, SSD retrained on rail data; RailNet segmentation at 89.8% mIoU, 20 fps. DisNet (YOLOv3 plus a distance regressor) is the only explicit distance estimator, reported to 1000 m. Stated ranges: 80 m requirement, 250–300 m for small objects, 400 m look-ahead, 500–600 m with telephoto cameras, 1500 m thermal. Stopping distance about 700 m for a 2000 t freight train at 80 km/h. Gaps: scarce public data, rare hazards, distance estimation on curves and at long range, no integrated system, weak evaluation. Human drivers beat the ODAS system at long range."
+    },
+    {
+      "title": "Local and Global Information in Obstacle Detection on Railway Tracks (Brucker, Cramariuc, von Einem, Siegwart, Cadena)",
+      "url": "https://arxiv.org/abs/2307.15478",
+      "year": "2023",
+      "venue": "arXiv (ETH Zurich)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 2,
+        "assignment": 4
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Shallow, limited-receptive-field rail segmentation net trained on RailSem19 plus hallucinated obstacle-free context. Evaluated on FishyRails (7,142 RailSem19 images with pasted PascalVOC objects) and reported to beat learning-based baselines. Matches the idea of a track mask interrupted by an obstacle.",
+      "findings": "Brucker et al. (ETH): a shallow rail-segmentation net with a small receptive field, so it focuses on the local repetitive track texture. It also hallucinates obstacle-free context for global information. Obstacles show up as gaps in the track segmentation. Evaluated on railway images with artificially inserted obstacles; the abstract claims it beats learning-based baselines but gives no numbers."
+    },
+    {
+      "title": "Distant Vehicle Detection Using Radar and Vision (Chadwick, Maddern, Newman)",
+      "url": "https://arxiv.org/abs/1901.10951",
+      "year": "2019",
+      "venue": "ICRA 2019",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 4,
+        "b": 2,
+        "c": 0,
+        "d": 1,
+        "assignment": 4
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Fuses monocular images with Delphi ESR radar to improve detection of small, distant objects where CNN detectors degrade. Labels from a longer-focal-length camera supervise far targets. Directly relevant to far, few-pixel people.",
+      "findings": "Chadwick, Maddern, Newman (ICRA 2019): adds radar data to a camera CNN detector to detect distant vehicles. Training labels are generated automatically with cameras of different focal lengths. The abstract says radar improves the small, distant cases where KITTI-style detectors degrade. No numbers in the abstract, and the PDF could not be parsed."
+    },
+    {
+      "title": "Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection (SAHI)",
+      "url": "https://arxiv.org/abs/2202.06934",
+      "year": "2022",
+      "venue": "IEEE ICIP 2022; code github.com/obss/sahi",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-small-far-object-detection",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 4,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Tile-based inference wrapper for any detector: +~5-7% AP on VisDrone/xView from slicing at inference alone, ~13-15% cumulative with sliced fine-tuning; directly applicable to a cropped track ROI.",
+      "findings": "SAHI: detector-agnostic sliced inference and sliced fine-tuning. On VisDrone and xView, slicing at inference alone gives +6.8 AP (FCOS), +5.1 (VFNet), +5.3 (TOOD). With sliced fine-tuning the totals are +12.7, +13.4 and +14.5. Code at github.com/obss/sahi, integrated with Detectron2, MMDetection and YOLOv5."
+    },
+    {
+      "title": "Radar Cross Section Statistics of Dismounts at Ku-band (Raynal, Burns, Verge, Bickel, Dunkel, Doerry)",
+      "url": "https://www.osti.gov/servlets/purl/1141282",
+      "year": "2011",
+      "venue": "SPIE Defense & Security Symposium (Sandia SAND2011-2567C slides)",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 1,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Measured human (dismount) RCS distributions are consistently Swerling 3 (one dominant scatterer, pulse-to-pulse correlated); studies stance, size, pose, resolution, clutter; RCS mostly well below 1 m^2 (sub-0 dBsm).",
+      "findings": "Sandia slides (Raynal, Burns, Doerry, Bickel; SAND2011-2567C). The PDF text could not be extracted. A search snippet of the slides says dismount RCS is consistently Swerling 3 (dominant scatterer, pulse-to-pulse correlated), that the statistics hold across stance and size, and that width matters most. The companion SPIE paper is doi 10.1117/12.882873."
+    },
+    {
+      "title": "Radar Cross Section Measurements of Pedestrian Dummies and Humans in the 24/77 GHz Frequency Bands (Fortuny Guasch, Chareau)",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC78619",
+      "year": "2013",
+      "venue": "European Commission JRC technical report",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 2,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Reference library of human/dummy RCS at 24 and 77 GHz; frequency/azimuth averages similar across bands, height matters strongly at 77 GHz, clothing minor; dummies slightly below humans.",
+      "findings": "JRC 2013 (EUR 25762): lab RCS library of pedestrian dummies and humans at 24 and 77 GHz, measured at the EMSL in Aug 2012. Frequency- and azimuth-averaged RCS is very similar in the two bands. Height matters, especially at 77 GHz. Dummies come out slightly below humans; clothing is negligible except very thick garments. No numbers on the landing page."
+    },
+    {
+      "title": "Real-Time RCS Extracted Features for Over-ridable Object Classification (Nebhwani, Dashpute)",
+      "url": "https://saemobilus.sae.org/downloads/papers/2022-28-0310/Full%20Text%20PDF",
+      "year": "2022",
+      "venue": "SAE Technical Paper 2022-28-0310",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Classifies static detections into obstacle vs over-ridable ground objects using features from the RCS sequence as a function of range with a probabilistic model; analogous to separating infrastructure clutter from real obstacles.",
+      "findings": ""
+    },
+    {
+      "title": "A Survey on Multi-Sensor Fusion Perimeter Intrusion Detection in High-Speed Railways (Shi et al.)",
+      "url": "https://www.mdpi.com/1424-8220/24/17/5463",
+      "year": "2024",
+      "venue": "Sensors 24(17):5463",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "a-rail-camera-radar-fusion-systems",
+      "grades": {
+        "a": 4,
+        "b": 2,
+        "c": 1,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Has a section on radar-camera fusion (mmWave+YOLO, Kalman tracking, 4D radar-vision). Cites one radar-camera method as 89.42% more accurate than radar-only signal processing. Notes that static foreign-object recognition remains weak, cites a camera-lidar system reaching ~400 m, and gives high-speed braking distance as >2 km.",
+      "findings": "Shi et al. 2024 survey of perimeter intrusion detection for high-speed rail. The radar-camera section covers mmWave-YOLO, unscented Kalman image-plane tracking, RNN fusion of position and speed, and CenterFusion frustum association (over 12% better than vision-only). Wang et al. are reported as 89.42% better than traditional radar processing and 32.76% better than Faster R-CNN. The China Academy of Railway Sciences built radar-video fusion for tracking people intruding on high-speed lines. Open problems: recognising static foreign objects; 4D radar fusion. One single-radar study covered only about 30 m. High-speed braking distance exceeds 2 km, so the authors favour trackside sensing."
+    },
+    {
+      "title": "SynRailObs: A Synthetic Dataset for Obstacle Detection in Railway Scenarios (Guo, Rambach)",
+      "url": "https://arxiv.org/abs/2505.10784",
+      "year": "2025",
+      "venue": "arXiv",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Synthetic rail obstacle dataset (SAM-prompted rail area, pasted and harmonised obstacles, diffusion-generated rare objects), hosted on Kaggle. Authors report consistent performance across distances and zero-shot detection of unseen obstacle classes.",
+      "findings": "SynRailObs (Guo, Rambach 2025): synthetic rail-obstacle dataset with diffusion-generated rare obstacles and varied weather. Hosted on Kaggle (kaggle.com/datasets/qiushi910/synrailobs). The abstract claims consistent performance across distances and zero-shot transfer to real ballasted and ballastless track, with no metrics. Size and data licence are not stated (the CC BY 4.0 on arXiv covers the paper)."
+    },
+    {
+      "title": "Toward the Enhancement of Rail Sustainability: Demonstration of a Holistic Approach to Obstacle Detection in Operational Railway Environments (SMART2 field demo)",
+      "url": "https://www.mdpi.com/2071-1050/16/7/2613",
+      "year": "2024",
+      "venue": "Sustainability (MDPI) 16(7):2613",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-shift2rail-europes-rail-projects",
+      "grades": {
+        "a": 4,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "SMART2 on-board (3 RGB zoom + thermal + SWIR LADAR) + trackside lidar + UAV, fused in a cloud DSS; on-board detection up to ~1.3 km; SWIR saw a person at ~900 m (distance error ~0.5%), ~550 m at night; distance error <10% in most cases; 2022 freight trial, 80 km/h.",
+      "findings": "SMART2 field demo, 2022, Serbia Corridor X, 80 km/h freight. On-board: 3 RGB zoom cameras, thermal, SWIR LADAR. Plus trackside lidar, a UAV, and a cloud decision-support system using GPS and a cm-level track map to decide whether an object is in the ROI. SWIR detected a person at about 900 m (0.5% distance error), over 500 m when partly occluded, 550 m at night. Thermal persons at about 230–400 m; RGB at about 190–290 m. On-board detection up to 1.3 km. Distance errors from -18.5% to +28.5%; the paper says most were under 10%. Limitations: narrow-FOV misses, occlusion on curves, staged obstacles, good weather, few runs."
+    },
+    {
+      "title": "Scale Match for Tiny Person Detection (TinyPerson)",
+      "url": "https://openaccess.thecvf.com/content_WACV_2020/html/Yu_Scale_Match_for_Tiny_Person_Detection_WACV_2020_paper.html",
+      "year": "2020",
+      "venue": "WACV 2020",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-small-far-object-detection",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "TinyPerson benchmark of people <20 px at long distance (maritime/beach); Scale Match pre-training alignment gives ~5% over FPN; data/code at github ucas-vg/TinyBenchmark.",
+      "findings": ""
+    },
+    {
+      "title": "RAWPED railway pedestrian dataset (Toprak et al.)",
+      "url": "https://zenodo.org/records/3741742",
+      "year": "2020",
+      "venue": "Zenodo; paper IEEE Trans. Vehicular Technology 2020",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "~26k on-board railway frames (22,302 with person annotations per later benchmark) for pedestrian detection; restricted access, non-commercial, no redistribution; annotations reported incomplete.",
+      "findings": "RAWPED (Dokuz Eylul University / KentKart), 175.2 GB. Train split has JPG plus TXT annotations; test split is images only. Access is restricted, non-commercial, no redistribution; trained models are allowed as derivatives. Paper: Toprak et al., IEEE T-VT 2020, doi 10.1109/TVT.2020.2983825, log-average miss rate 0.34, AP 0.93."
+    },
+    {
+      "title": "irtrailenium/train-ego-path-detection (TEP-Net code + pretrained weights)",
+      "url": "https://github.com/irtrailenium/train-ego-path-detection",
+      "year": "2024",
+      "venue": "GitHub",
+      "kind": "code",
+      "round_found": 1,
+      "direction_id": "a-track-gating-path-prediction",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "MIT code; weights and RailSem19 ego-path annotations CC BY-NC-SA 4.0; ResNet-18 regression 0.97 IoU at 2.3 ms PyTorch (RTX 6000), EfficientNet-B3 up to 0.977 IoU at ~15-16 ms; usable as a light ego-track gate.",
+      "findings": "TEP-Net: end-to-end ego-path detection with classification, regression or segmentation heads on EfficientNet-B3 or ResNet-18. Code MIT; weights and annotations CC BY-NC-SA 4.0. IoU 0.963–0.977. Latency on an RTX 6000: ResNet-18 regression 2.30 ms in PyTorch, 0.60 ms in TensorRT; EfficientNet-B3 segmentation 16.25 ms in PyTorch."
+    },
+    {
+      "title": "Railway Intrusion Detection Based on Machine Vision: A Survey, Challenges, and Perspectives",
+      "url": "https://doi.org/10.1109/TITS.2024.3412170",
+      "year": "2024",
+      "venue": "IEEE Transactions on Intelligent Transportation Systems 25(7):6427-6448",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "d-surveys-rail-perception",
+      "grades": {
+        "a": 2,
+        "b": 4,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Reviews two decades of machine-vision railway intrusion (obstacle) detection in three parts, with challenges and perspectives.",
+      "findings": "The DOI resolves to IEEE Xplore document 10565301, but the abstract could not be loaded. Content not verified."
+    },
+    {
+      "title": "Alstom takes another step towards Autonomous Train Operation in the Netherlands (Elta/NIART ODS)",
+      "url": "https://www.alstom.com/press-releases-news/2022/4/alstom-takes-another-step-towards-autonomous-train-operation-netherlands",
+      "year": "2022",
+      "venue": "Alstom press release (13 Apr 2022)",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 4,
+        "b": 1,
+        "c": 1,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "NIART obstacle detection system: high-resolution digital radar (scans up to 200x/s) fused with multispectral electro-optics; detected obstacles up to 1000 m in all weather, day/night; tested with ProRail and Lineas on a shunting loco.",
+      "findings": "Elta/NIART obstacle detection system: high-resolution digital radar scanning up to 200 times per second, fused with multispectral electro-optics. Classical and ML detection and classification. Obstacles detected about 1000 m ahead, day and night, any weather. Tested April 2022 at Oosterhout with ProRail and Lineas on a shunting loco; detected a car, an animal and a person."
+    },
+    {
+      "title": "Bosch Engineering Tram Forward Collision Warning / tram assistance brochure",
+      "url": "https://www.bosch-engineering.com/media/downloads/bosch_beg_tram-assist-broschuere_en_06-09-2024.pdf",
+      "year": "2024",
+      "venue": "Vendor brochure",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 4,
+        "b": 1,
+        "c": 1,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Series product: video sensor monitors track course and people/vehicles, radar tracks moving and detects static obstacles; fused object list + tram speed gives warning and autonomous braking.",
+      "findings": "Returned 404; content not verified this round."
+    },
+    {
+      "title": "Radar-based Feature Design and Multiclass Classification for Road User Recognition (Scheiner, Appenrodt, Dickmann, Sick)",
+      "url": "https://arxiv.org/abs/1905.11256",
+      "year": "2018",
+      "venue": "IEEE Intelligent Vehicles Symposium 2018",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "50 hand-crafted cluster features (incl. RCS, range, Doppler spread) with feature selection, random forest and LSTM classifiers for pedestrian/group/bike/car/truck/garbage classes; template for feature-based radar classification.",
+      "findings": "Scheiner et al. (IV 2018): 50 hand-crafted radar cluster features, feature selection, random forest and LSTM classifiers, plus classifier binarisation with a new probability-coupling method for imbalanced road-user classes. The abstract reports substantial improvement over plain multiclass classification, with no numbers."
+    },
+    {
+      "title": "Obstacle Detection in Railway Environment: Filtering the output of an on-board detection system using railway maps (Nisula, MSc thesis)",
+      "url": "https://trepo.tuni.fi/handle/10024/131933",
+      "year": "2021",
+      "venue": "Tampere University MSc thesis",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "c-rail-radar-clutter-infrastructure",
+      "grades": {
+        "a": 2,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "a",
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Prototype that filters on-board radar detections against a railway map so only returns on the track remain. Detections up to ~200 m. Closest found example of map-based suppression for train radar.",
+      "findings": "Blocked by the site's bot protection. The PDF (trepo.tuni.fi/bitstream/10024/131933/2/NisulaEetu.pdf) appeared in search. The snippet says an on-board system detects objects with a camera and measures their distance with mmWave radar. Map-filtering details not verified."
+    },
+    {
+      "title": "Signal processing for radars having clutter maps (US4749994)",
+      "url": "https://patents.google.com/patent/US4749994",
+      "year": "1988",
+      "venue": "US patent",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "c-rail-radar-clutter-infrastructure",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Classic clutter-map CFAR: per-cell background estimates absorb fixed scatterers so only returns above the stored level are declared. Assumes clutter is stationary relative to the radar. For a moving train the map must be indexed by along-track position (e.g. from INS), not by range. The year was not checked.",
+      "findings": "Westinghouse, filed 1986, granted 1988 (inventor J.W. Taylor Jr.). Clutter-map processing: the map interpolates between azimuth samples, cells update slowly so a change must persist over several scans, and detection thresholds are shifted by the stored map values."
+    },
+    {
+      "title": "RRPN: Radar Region Proposal Network for Object Detection in Autonomous Vehicles (Nabati, Qi)",
+      "url": "https://arxiv.org/abs/1905.00526",
+      "year": "2019",
+      "venue": "ICIP 2019 / arXiv",
+      "kind": "code",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 2,
+        "assignment": 4
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Radar detections projected into the image produce anchor-box proposals sized by range. More than 100x faster than Selective Search with higher precision and recall on nuScenes. Code at github.com/mrnabati/RRPN. A template for radar-cued camera attention: range fixes the expected image row and box size.",
+      "findings": "RRPN (Nabati, Qi): radar detections are projected into the image and anchor boxes are generated and scaled by distance. On nuScenes with Fast R-CNN it is more than 100x faster than Selective Search, with higher precision and recall."
+    },
+    {
+      "title": "US 9297892 - Method of operating a radar system to reduce nuisance alerts caused by false stationary targets",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9297892",
+      "year": "2016",
+      "venue": "US patent",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "c-range-only-tracking-stationary",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Addresses overhead structures/tunnels being misclassified as in-path stationary targets; directly analogous to bridge clutter in the rail radar.",
+      "findings": ""
+    },
+    {
+      "title": "RadarScenes: A Real-World Radar Point Cloud Data Set for Automotive Applications (Schumann et al.)",
+      "url": "https://arxiv.org/abs/2104.02493",
+      "year": "2021",
+      "venue": "FUSION 2021 / arXiv; data on Zenodo 4559821",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 4,
+        "assignment": 2
+      },
+      "supports": [
+        "c",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "4 series 77 GHz radars, >7500 manually annotated road users, 11-12 point-wise classes incl. pedestrian; per-detection RCS, range, Doppler; benchmark for sparse radar classification.",
+      "findings": "RadarScenes: four series automotive radars plus a documentary camera, over 4 h of driving, more than 7,500 unique objects, point-wise labels and track IDs for dynamic road users. radar-scenes.com states licence CC BY-NC-SA 4.0."
+    },
+    {
+      "title": "US 6404328: Discrimination of detected objects in a vehicle path",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6404328",
+      "year": "2002",
+      "venue": "US patent",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 5
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Overhead objects (bridges, signs) show large multipath amplitude swings with range and their mean amplitude falls as the sensor closes in; used to reject overhead clutter - directly relevant to bridge false alarms",
+      "findings": ""
+    },
+    {
+      "title": "FMCW Radar Height Estimation of Moving Vehicles by Analyzing Multipath Reflections (Kohnert, Vogt, Stolle)",
+      "url": "https://arxiv.org/abs/2312.11148",
+      "year": "2023",
+      "venue": "EuRAD 2023, pp. 30-33",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Target height from periodicity of two-ray amplitude modulation of echo vs horizontal range; validated with corner reflector at 0-2.5 m height; basis for using amplitude-vs-range oscillation as a height/class cue",
+      "findings": "Kohnert et al., EuRAD 2023. Fixed 77 GHz FMCW traffic radar. Target height is estimated from the periodicity of the multipath (ground-reflection) amplitude modulation of the echo vs horizontal distance. Validated with a corner reflector at 0-2.5 m height. The abstract gives no accuracy numbers."
+    },
+    {
+      "title": "US 12246748: Radar object classification based on radar cross-section data",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12246748",
+      "year": "2025",
+      "venue": "US patent",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Classifies objects by max-min spread of RCS within a range window: high variance = multipath fading = object with height (e.g. pedestrian); low variance = road surface",
+      "findings": ""
+    },
+    {
+      "title": "US 6377205: Method and device for classifying overhead objects",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6377205",
+      "year": "2002",
+      "venue": "US patent",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Classifies overhead vs ground-level objects from periodic behaviour of multipath amplitude variation vs range",
+      "findings": ""
+    },
+    {
+      "title": "RbA: Segmenting Unknown Regions Rejected by All",
+      "url": "https://arxiv.org/abs/2211.14293",
+      "year": "2023",
+      "venue": "ICCV 2023",
+      "kind": "model",
+      "round_found": 2,
+      "direction_id": "d-small-object-person-models",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 4,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Mask2Former-based anomaly score (pixel rejected by all known-class queries); code at github.com/NazirNayal8/RbA; could flag non-rail blobs inside the Mask2Former rail mask",
+      "findings": "RbA (ICCV 2023). Mask-classification object queries act as one-vs-all classifiers. A region rejected by all known classes is scored as unknown. Optional outlier fine-tuning improves results without hurting inliers. Claimed best on outlier benchmarks; the abstract gives no numbers."
+    },
+    {
+      "title": "Autonomous Train Operation Obstacle Detection Based on Night Vision System (Ciric, Pavlovic, Ivacko, Tomov, Nikolic)",
+      "url": "https://acta.uni-obuda.hu/Ciric_Pavlovic_Ivacko_Tomov_Nikolic_165.pdf",
+      "year": "2026",
+      "venue": "Acta Polytechnica Hungarica 23(1), DOI 10.12700/APH.23.1.2026.1.18",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "a-smart2-rail-vision-field-papers",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Pipeline: detect rails, use them as ROI, find interruptions in the rails as obstacle cues, segment the obstacle, homography range (ICCD night-vision camera). This is the same 'track interrupted where the person stands' cue already seen here. No numeric error figures found in snippet.",
+      "findings": "Acta Polytechnica Hungarica 23(1) 2026. ICCD night-vision camera (170 mm lens, 2592x1944). Pipeline: region-based rail detection, ROI, analysis of rail interruptions as obstacle cues, then segmentation and homography range. Humans posed as obstacles. Table 1: 65-330 m measured, max error 19 m (5.76%) at 330 m. Error grows with distance; below 20 m in the 200-300 m band. An object between the rails but not on them still interrupted the detected rail, so the interruption cue also fires for objects near the track. Limitations: weather, homography accuracy at long range, real-time optimisation still needed."
+    },
+    {
+      "title": "Radar cross section measurement with 77 GHz automotive FMCW radar (human body RCS statistics)",
+      "url": "https://www.researchgate.net/publication/311897788_Radar_cross_section_measurement_with_77_GHz_automotive_FMCW_radar",
+      "year": "2016",
+      "venue": "IEEE conference (per ResearchGate; venue unconfirmed)",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-measured-human-rcs-77ghz",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 1,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Human-body RCS at 77 GHz fluctuates about 20 dB and is approximately Gaussian in dB: mean -9.4 dBsm, std 4.2 dBsm. This gives a direct prior for a person-vs-clutter RCS likelihood.",
+      "findings": "ResearchGate returned 403 and the search budget was exhausted. The planner-claimed human RCS numbers (mean -9.4 dBsm, std 4.2 dB, Gaussian in dB) are NOT verified."
+    },
+    {
+      "title": "US 6,765,523 - Stationary object detection method for use with scanning radar (overhead bridge discrimination)",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6765523",
+      "year": "2004",
+      "venue": "USPTO patent",
+      "kind": "industry",
+      "round_found": 2,
+      "direction_id": "c-measured-human-rcs-77ghz",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Overhead bridges show many same-range peaks with relative velocity equal to ego speed and are flagged as structures. The bridge decision is undone if the target persists as the vehicle closes in, using persistence at short range as the discriminator.",
+      "findings": ""
+    },
+    {
+      "title": "US 7,592,945 - Method of estimating target elevation utilizing radar data fusion",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7592945",
+      "year": "2009",
+      "venue": "USPTO patent",
+      "kind": "industry",
+      "round_found": 2,
+      "direction_id": "c-measured-human-rcs-77ghz",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Estimates target elevation from how the return amplitude or range evolves as the vehicle approaches (multipath/beam pattern), to suppress false alerts from overpasses and signs without an elevation antenna. Relevant to range-only bridge rejection.",
+      "findings": ""
+    },
+    {
+      "title": "Ultralytics YOLO11 model docs",
+      "url": "https://docs.ultralytics.com/models/yolo11/",
+      "year": "2024",
+      "venue": "Ultralytics docs",
+      "kind": "model",
+      "round_found": 2,
+      "direction_id": "d-small-person-open-vocab-models",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "YOLO11n: 39.5 COCO mAP50-95 at 640 px, 56.1 ms CPU ONNX, 2.6M params (YOLOv8n 37.3 mAP / 80.4 ms). A cheap CPU detector for a crop or tile around the projected track far field. AGPL-3.0.",
+      "findings": "YOLO11n: 39.5 mAP50-95, 56.1 ms CPU ONNX, 2.6M params. YOLO11s: 47.0 mAP, 90.0 ms, 9.4M params. AGPL-3.0 or Enterprise licence."
+    },
+    {
+      "title": "rail_marking: BiSeNetV2 rail segmentation trained on RailSem19 (with weights)",
+      "url": "https://github.com/xmba15/rail_marking",
+      "year": "2020",
+      "venue": "GitHub",
+      "kind": "model",
+      "round_found": 2,
+      "direction_id": "d-pretrained-rail-models",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 4
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Real-time BiSeNetV2 on a modified RailSem19 (classes rail-raised, rail-track, background); trained weights on Google Drive; MIT licence; README claims ~40 fps. Lightweight CPU-friendlier alternative to Mask2Former for ego-track masks.",
+      "findings": "BiSeNetV2 (unofficial implementation) trained on a modified RailSem19 with classes rail-raised, rail-track and background. Weights on Google Drive. MIT licence. The README claims up to 40 fps, with no hardware stated."
+    },
+    {
+      "title": "Radar Classification of Vehicles Using a Ground-Reflection Model (Kohnert, Zoeke, Stolle)",
+      "url": "https://arxiv.org/abs/2312.11175",
+      "year": "2022",
+      "venue": "APMC 2022, pp. 641-643",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Ground-reflection (multi-ray) model of amplitude vs range yields a height feature that separates two vehicle classes in measurements (no numbers on abstract page)",
+      "findings": "Kohnert et al., APMC 2022. Four-ray ground-reflection model for chirp-sequence FMCW radar, simplified to two-ray. A Lomb-Scargle periodogram of amplitude vs range gives a height estimate used as a feature to separate two vehicle classes. Qualitative results only."
+    },
+    {
+      "title": "Mask2Anomaly: Unmasking Anomalies in Road-Scene Segmentation (code + weights)",
+      "url": "https://github.com/shyam671/Mask2Anomaly-Unmasking-Anomalies-in-Road-Scene-Segmentation",
+      "year": "2023",
+      "venue": "ICCV 2023 (oral), arXiv 2307.13316",
+      "kind": "code",
+      "round_found": 2,
+      "direction_id": "d-small-object-person-models",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "MIT-licensed mask-classification anomaly segmentation with downloadable checkpoints (SMIYC/Fishyscapes/LostAndFound/RoadAnomaly); reported large false-positive reduction",
+      "findings": "Mask2Anomaly (ICCV 2023). MIT licence. Google Drive checkpoints for SMIYC, Fishyscapes, LostAndFound and RoadAnomaly, plus StreetHazards. Inliers from Cityscapes, outlier supervision from COCO. A Singularity image runs it without a GPU. The README gives no numbers."
+    },
+    {
+      "title": "AI Powered Obstacle Distance Estimation for Onboard Autonomous Train Operation (Ciric, Pavlovic, Banic, Simonovic, Nikolic)",
+      "url": "https://hrcak.srce.hr/en/272613",
+      "year": "2022",
+      "venue": "Tehnicki vjesnik 29(2):611-619",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "a-smart2-rail-vision-field-papers",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "SMART-group follow-up: rail-plane homography distance refined by a neural net trained on field data; max distance error 2% against measured distances to human test subjects (thermal camera, poor visibility).",
+      "findings": "Ciric et al., Tehnicki vjesnik 2022. SMART on-board system (RGB, thermal, night vision). Rail-plane homography plus a neural-network correction trained on field data. Thermal camera, low visibility, distance to human subjects; max error 2%."
+    },
+    {
+      "title": "RCS Patterns of Pedestrians at 76-77 GHz (M. Chen, C.-C. Chen)",
+      "url": "https://ieeexplore.ieee.org/abstract/document/7829378",
+      "year": "2014",
+      "venue": "IEEE Antennas and Propagation Magazine 56(4):252-263, DOI 10.1109/MAP.2014.6931711",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-measured-human-rcs-77ghz",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Full-wave simulation plus measurements of human subjects of different size, posture and clothing. Pedestrian RCS patterns vary strongly with aspect and posture. The URL comes from a search result, and its document number may not match this DOI, so prefer the DOI.",
+      "findings": ""
+    },
+    {
+      "title": "Moving camera background-subtraction for obstacle detection on railway tracks (Mukojima, Murase, Deguchi, Kawanishi, Ide, Ukai, Nagamine, Nakasone)",
+      "url": "https://wine.vislab.is.i.nagoya-u.ac.jp/~murase/pdf/1408-pdf.pdf",
+      "year": "2016",
+      "venue": "ICIP 2016 (IEEE), pp. 3967ff",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "b-tits-machine-vision-intrusion-and-long-range-person",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Class-agnostic obstacle detection: aligns the current front-camera sequence to a reference run of the same track (temporal, then pixel-wise registration), then subtracts. Candidates are kept only if box size fits the track gauge at that image row and they lie on the track. Tested on an RTRI test line: 1920x1440 camera, 25 mm lens, 4.54 um pixels, 2.5 m high, 10 fps, 2,117 frames with a pedestrian and a box. Short-range trolley test, no long-range figures. Relevant here: the gauge-consistent size filter and the idea of detecting unknown objects.",
+      "findings": "Mukojima et al., ICIP 2016. Class-agnostic detection by moving-camera background subtraction against a reference run of the same track: frame correspondence, then pixel registration and subtraction. Boxes are filtered by size relative to the track gauge at that image row. Evaluated on an experimental track with frame-accuracy rates (numbers not extracted). Future work: background modelling, lighting variation."
+    },
+    {
+      "title": "Object-level fusion for surround environment perception in automated driving applications (Aeberhard, PhD thesis)",
+      "url": "https://eldorado.tu-dortmund.de/items/1b95f84a-15f0-459f-b5e0-47db614d8ca6",
+      "year": "2017",
+      "venue": "TU Dortmund dissertation",
+      "kind": "report",
+      "round_found": 2,
+      "direction_id": "c-detection-confidence-existence",
+      "grades": {
+        "a": 4,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Object-level (track-to-track) fusion architecture whose object model includes an existence probability. Existence is fused across sensors with Dempster-Shafer evidence theory, weighted by each sensor's measured existence-estimation performance, and evaluated on labelled real traffic data. A template for fusing radar and camera existence into one confidence.",
+      "findings": "Aeberhard PhD thesis (TU Dortmund 2017). Object-level fusion in sensor, fusion and application layers, asynchronous sensor-to-global. Each object carries state, existence probability and class. Existence and class are fused with Dempster-Shafer theory, weighted by each sensor's existence-estimation performance. Evaluated on a 12-sensor prototype against reference hardware and labelled traffic data."
+    },
+    {
+      "title": "Object existence probability fusion using Dempster-Shafer theory in a high-level sensor data fusion architecture (Aeberhard, Paul, Kaempchen, Bertram)",
+      "url": "https://dblp.uni-trier.de/rec/conf/ivs/AeberhardPKB11.html",
+      "year": "2011",
+      "venue": "IEEE Intelligent Vehicles Symposium 2011, pp. 770-775",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-detection-confidence-existence",
+      "grades": {
+        "a": 4,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Dempster-Shafer fusion of per-sensor existence probabilities that accounts for sensor reliability. Evaluated on redundant and partly overlapping automotive sensor configurations.",
+      "findings": "dblp was blocked by bot protection. The paper's content is covered by the Aeberhard thesis, which was read."
+    },
+    {
+      "title": "PixOOD: Pixel-Level Out-of-Distribution Detection (Vojir, Sochman, Matas)",
+      "url": "https://arxiv.org/abs/2405.19882",
+      "year": "2024",
+      "venue": "ECCV 2024",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "b-rail-anomaly-benchmarks-fishyrails",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 3,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Dense pixel-level OOD detector that needs no anomalous training data (online data condensation of in-distribution features); state of the art on 4 of 7 benchmarks. Could flag the people-on-track region as 'not rail' when trained on rail-only scenes.",
+      "findings": "PixOOD (ECCV 2024). Pixel-level OOD detection modelling in-distribution intra-class variability with online data condensation. Needs no anomalous training data. State of the art on 4 of 7 benchmarks. Code at github.com/vojirt/PixOOD."
+    },
+    {
+      "title": "RbA code and model zoo",
+      "url": "https://github.com/misraya/RbA",
+      "year": "2023",
+      "venue": "GitHub",
+      "kind": "code",
+      "round_found": 2,
+      "direction_id": "d-pretrained-rail-models",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Built on the Mask2Former repo; model zoo with checkpoints/configs (e.g. Swin-B) released; claims SOTA on SegmentMeIfYouCan.",
+      "findings": "Not opened. The official repo, NazirNayal8/RbA, was used instead."
+    },
+    {
+      "title": "FuzzyH Method for Distance Estimation in Autonomous Train Operation (Ciric, Pavlovic, Ristic-Durrant, Dimitrov, Nikolic)",
+      "url": "https://mdpi.com/2073-8994/17/4/509",
+      "year": "2025",
+      "venue": "Symmetry 17(4):509",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "b-thermal-night-multispectral-rail",
+      "grades": {
+        "a": 0,
+        "b": 4,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Thermal camera (640x480) + multiple image-plane homographies + Mamdani fuzzy correction for night obstacle range; homographies for 400-950 m; field test 435-775 m with people on track: error cut from up to 90 m (13.5%) to max 32 m (7.1%), min 7 m (1.5%).",
+      "findings": "FuzzyH (Symmetry 2025). Thermal camera; multiple range-specific homographies plus Mamdani fuzzy correction. With humans on track, the max error fell from 90 m (13.5% at 665 m) with homography only to 32 m (7.1% at 450 m). At a second site outside the 400-950 m calibration band, errors were much larger: 41 m (41%) at 100 m and 72 m (14.4%) at 500 m."
+    },
+    {
+      "title": "Integrated probabilistic data association (Musicki, Evans, Stankovic)",
+      "url": "https://dblp.uni-trier.de/rec/journals/tac/MusickiES94.html",
+      "year": "1994",
+      "venue": "IEEE Transactions on Automatic Control 39(6):1237-1241",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-detection-theory-confidence",
+      "grades": {
+        "a": 2,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "a",
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "IPDA: recursive formulas for data association and for the probability that a track exists, so track initiation, confirmation and termination share one framework. Costs about as much as PDA and performs comparably to IMM-PDA. DOI 10.1109/9.293185. A direct basis for a per-frame existence confidence from sparse radar returns.",
+      "findings": "dblp was blocked. DOI 10.1109/9.293185 resolves to IEEE Xplore document 293185, so the paper exists, but its content was not read this round. Planner claim: recursive track-existence probability integrated with PDA."
+    },
+    {
+      "title": "Long-Range Perception System for Road Boundaries and Objects Detection in Trains (Pan, Fan, Li, He)",
+      "url": "https://mdpi.com/2072-4292/15/14/3473",
+      "year": "2023",
+      "venue": "Remote Sensing 15(14):3473",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-rail-camera-radar-fusion-systems",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "On-board 77 GHz cascaded MIMO radar (4x TI AWR2243, 12Tx/16Rx) on a Chinese main line: track boundary >400 m, stationary/oncoming trains to ~400 m, max range >500 m. It removes multipath ghosts from guardrails and tunnel walls with a scattering model and an azimuth filter, and estimates ego-velocity to split static from dynamic returns. Also relevant to direction c.",
+      "findings": "Read in an earlier round (Pan et al. 2023). Track boundary beyond 400 m, max range beyond 500 m, multipath ghost filter, ego-velocity static/dynamic split."
+    },
+    {
+      "title": "Human intrusion detection for high-speed railway perimeter under all-weather condition (Guo, Shi, Ma, Wang)",
+      "url": "https://emerald.com/insight/content/doi/10.1108/RS-11-2023-0043",
+      "year": "2024",
+      "venue": "Railway Sciences 3(1):97-110",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-rail-camera-radar-fusion-systems",
+      "grades": {
+        "a": 3,
+        "b": 2,
+        "c": 2,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Wayside system, not on-board: mmWave radar cues a zoom dome camera, followed by YOLOv8+RFB. Effective to 200 m, >80% recognition accuracy in severe weather, and radar-only tracking when video is obscured. 30 false alarms in 166 interference tests (mostly vegetation). A one-month line test had 0 FN and 0 FP.",
+      "findings": "Guo et al., Railway Sciences 2024. Wayside, not on-board. mmWave radar gives range, angle and speed and slews a zoom dome camera, followed by YOLOv8+RFB; the fusion layer tracks radar targets. Radar-only tracking sustains the alarm when video is obscured. Vegetation is filtered by movement variability. Range 0-200 m. Miss rate below 20% in rain and below 15% in fog. 30 false alarms in 166 interference tests (18 from vegetation). One-month line trial: 0 FN, 0 FP."
+    },
+    {
+      "title": "A Universal Railway Obstacle Detection System based on Semi-supervised Segmentation And Optical Flow (Q. Guo)",
+      "url": "https://arxiv.org/abs/2406.18908",
+      "year": "2024",
+      "venue": "arXiv; VEHITS 2025",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Treats obstacle detection as binary rail/non-rail segmentation for class-agnostic obstacles. Trains on synthetic obstacles (SAM/YOLO pasting, random DTD-textured polygons for OOD) with optical-flow guidance. The abstract gives no numbers.",
+      "findings": "Guo 2024 (VEHITS 2025). Class-agnostic railway obstacle detection as binary segmentation. Semi-supervised, optical-flow guided, trained on synthetic data generated with SAM and YOLO. The abstract gives no numbers."
+    },
+    {
+      "title": "Radar-interference-based bridge identification for collision avoidance systems (Diewald, Klappstein, Sarholz, Dickmann, Dietmayer)",
+      "url": "https://doi.org/10.1109/IVS.2011.5940422",
+      "year": "2011",
+      "venue": "IEEE Intelligent Vehicles Symposium (IV)",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "c-elevated-target-multipath-height",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 5,
+        "d": 0,
+        "assignment": 5
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Separates bridges from on-road stationary targets with an elevation-less automotive radar, using the multipath (two-ray) interference pattern of received amplitude against range as the platform approaches. This is the closest match to the bridge-clutter problem with a range-only radar. Crossref metadata verified.",
+      "findings": "Semantic Scholar metadata confirms the title, the authors (Diewald, Klappstein, Sarholz, Dickmann, Dietmayer), IEEE IV 2011 and 44 citations. The abstract is elided and IEEE Xplore returned an empty page, so the content claim (bridges identified from the two-ray interference pattern of amplitude vs range) is not verified. Its cited-by list was read and is a useful map of the overhead-structure line: Laribi 2017 (ARS), Park 2024 (TIM, BiLSTM), Deusch 2013 (spatial memory against stationary ACC false alarms), Kohnert 2022/2023, and 'Recognition of the upper structure using the RCS characteristic' (ICOIN 2018)."
+    },
+    {
+      "title": "US6812882B2 Stationary on-road object detection method for use with radar (Fujitsu Ten)",
+      "url": "https://patents.google.com/patent/US6812882B2/en",
+      "year": "2004",
+      "venue": "",
+      "kind": "standard",
+      "round_found": 3,
+      "direction_id": "c-patent-forward-citations-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Cites US6404328. Classifies an object as on-road and not passable when the multipath fluctuation of received level against distance is large: big level difference between extremes, steep slope, or closely spaced maxima. Thresholds depend on distance and relative speed.",
+      "findings": "Fujitsu Ten. A target is classified as a stationary on-road object (tall, not passable) when the reception level fluctuates strongly with distance because of multipath. Three tests: (1) the max-min level difference exceeds dP; (2) the slope between extremes exceeds d(P/D); (3) the spacing between successive maxima or minima is below a threshold. dP and d(P/D) peak at the distance Dr where multipath is strongest, fall either side, and are lowered at high relative speed because fewer samples are taken. The filter constant depends on speed. No numeric thresholds. Cites US6404328."
+    },
+    {
+      "title": "US10585183B2 Method for measuring the height of a target relative to the ground using a moving radar (Thales)",
+      "url": "https://patents.google.com/patent/US10585183B2/en",
+      "year": "2020",
+      "venue": "",
+      "kind": "standard",
+      "round_found": 3,
+      "direction_id": "c-patent-forward-citations-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Cites US6377205. Computes target height from the frequency of amplitude modulation over range, caused by direct and ground-bounce interference, together with radar height, closing speed and wavelength. Main use is detecting bridge decks beyond 200 m and telling them from stopped vehicles. It does not mention rail.",
+      "findings": "Thales. Target height comes from the frequency of the direct/ground-bounce amplitude modulation as range closes, roughly h2 ~ lambda*d0^2*f/(2*h1*V) (garbled rendering, check against the PDF). The aim is to assess targets beyond 200 m, telling bridge decks from stopped vehicles. 76-81 GHz, antenna height about 40 cm. Worked example: a 4.6 m target at 300 m, closing at 100 km/h, reflection coefficient 0.7. Works best when range changes little per cycle."
+    },
+    {
+      "title": "US8731816B2 Method for classifying an object as an obstacle (Conti Temic)",
+      "url": "https://patents.google.com/patent/US8731816B2/en",
+      "year": "2014",
+      "venue": "",
+      "kind": "standard",
+      "round_found": 3,
+      "direction_id": "c-patent-forward-citations-stationary",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c",
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Combines several observers. One feature is how detection confirmation density varies with distance: for vehicles it is higher and rises at close range, for gantries and bridges it is lower and falls at close range. Other observers use lateral extent beyond the road edges and other traffic passing under the object.",
+      "findings": "Conti Temic. Several observers are fused into an obstacle / non-obstacle decision. (1) Mean maximum detection 'confirmation density' vs longitudinal distance: vehicles are high and rise at close range, gantries and bridges are low and fall at close range, and a separating line over distance divides them. (2) Lateral extent beyond the road borders points to a bridge. (3) Traffic passing under the object makes it passable. No numeric thresholds."
+    },
+    {
+      "title": "Generic Centralized Multi Sensor Data Fusion Based on Probabilistic Sensor and Environment Models for Driver Assistance Systems (Munz, Mahlisch, Dietmayer)",
+      "url": "https://doi.org/10.1109/MITS.2010.937293",
+      "year": "2010",
+      "venue": "IEEE Intelligent Transportation Systems Magazine",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "a-ipda-existence-confidence-open",
+      "grades": {
+        "a": 4,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "JIPDA-based centralized fusion where each sensor contributes a detection probability and a false-alarm (clutter) model to a shared existence probability. That existence probability is reported as the object confidence for driver assistance. IEEE ITS Magazine 2(1):6-17. Metadata checked through Crossref.",
+      "findings": "Semantic Scholar metadata confirms Munz, Maehlisch, Dietmayer, IEEE ITS Magazine 2010. The abstract is elided, so the JIPDA existence-fusion content is not verified first-hand this round."
+    },
+    {
+      "title": "US7623061B2 Method and apparatus for discriminating with respect to low elevation target objects (Autoliv/M/A-Com)",
+      "url": "https://patents.google.com/patent/US7623061B2/en",
+      "year": "2009",
+      "venue": "",
+      "kind": "standard",
+      "round_found": 3,
+      "direction_id": "c-patent-forward-citations-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Cites US6377205. Estimates target height by correlating the measured amplitude-vs-range multipath pattern of peaks and nulls with stored replica patterns for 0 to 50 cm heights. It uses curve shape rather than absolute amplitude, with a discrimination height of 17 cm.",
+      "findings": "Autoliv/M/A-Com. The amplitude-vs-range multipath pattern is correlated with stored replicas for heights 0-50 cm in 1 cm steps, using curve shape rather than absolute amplitude. Discrimination height 17 cm. Maximum range about 30 m, decision window about 30-10 m. Short-range automotive use only."
+    },
+    {
+      "title": "Joint integrated probabilistic data association: JIPDA (Musicki, Evans)",
+      "url": "https://doi.org/10.1109/TAES.2004.1337482",
+      "year": "2004",
+      "venue": "IEEE Transactions on Aerospace and Electronic Systems",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "a-ipda-existence-confidence-open",
+      "grades": {
+        "a": 4,
+        "b": 0,
+        "c": 2,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Multi-target extension of IPDA with joint association and an existence probability per track. It is the basis of the Ulm radar/camera/lidar existence-fusion line. IEEE TAES 40(3):1093-1099. Metadata checked through Crossref.",
+      "findings": "The DOI resolves to IEEE Xplore document 1337482 (JIPDA, Musicki and Evans 2004). Content not read."
+    },
+    {
+      "title": "Track-to-Track Fusion With Asynchronous Sensors Using Information Matrix Fusion for Surround Environment Perception (Aeberhard et al.)",
+      "url": "https://doi.org/10.1109/TITS.2012.2202229",
+      "year": "2012",
+      "venue": "IEEE Transactions on Intelligent Transportation Systems",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "a-ipda-existence-confidence-open",
+      "grades": {
+        "a": 4,
+        "b": 0,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "BMW object-level fusion of asynchronous radar, camera and lidar tracks. The fused objects carry an existence probability. Relevant to fusing an asynchronous radar (0.8 s period, clock offset) with 5 fps camera tracks. IEEE T-ITS 13(4):1717-1726. Metadata checked through Crossref.",
+      "findings": "Semantic Scholar confirms Aeberhard, Schlichtharle, Kaempchen, Bertram, IEEE T-ITS 2012: track-to-track fusion of asynchronous sensors using information matrix fusion. The abstract is elided."
+    },
+    {
+      "title": "Off-the-shelf sensor vs. experimental radar: How much resolution is necessary in automotive radar classification? (Scheiner et al.)",
+      "url": "https://arxiv.org/abs/2006.05485",
+      "year": "2020",
+      "venue": "FUSION 2020",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "c-micro-doppler-human",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Compares an off-the-shelf and a high-resolution automotive radar for road-user detection and classification (clustering, features, RNN ensemble). The higher resolution helps mostly at the clustering stage. Relevant to how much a low-resolution radar can classify. The abstract gives no numbers.",
+      "findings": "Scheiner et al. FUSION 2020. A high-resolution radar beats an off-the-shelf one for road-user classification, but the gain comes mostly from clustering, not from the classification stage. The abstract gives no numbers."
+    },
+    {
+      "title": "RailGoerl25: Goerlitz Rail Test Center CV Dataset 2025 (XRAISE project)",
+      "url": "https://data.fid-move.de/dataset/railgoerl25",
+      "year": "2026",
+      "venue": "DZSF / TIB data portal, DOI 10.57806/b5d8-cj20",
+      "kind": "dataset",
+      "round_found": 3,
+      "direction_id": "d-rail-radar-data-osdar23-details",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "d",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Multimodal rail obstacle-detection data recorded 9 Sep 2025 at the TUV SUD Goerlitz test center: RGB camera, FLIR thermal and LiDAR, with automatically generated RGB annotations. No radar listed, size not stated. CC0. A follow-up to RailGoerl24 (a person-on-track dataset).",
+      "findings": "RailGoerl25. RGB JPEG frames, FLIR thermal, and LiDAR as a ROS 2 .db3 bag. Automatically generated RGB annotations in XML. Recorded 9 Sep 2025 at the TUV SUD Goerlitz test center, XRAISE project, DZSF-funded. CC0 1.0. DOI 10.57806/b5d8-cj20. Size not stated, no radar. RGB, FLIR and annotation ZIPs are downloadable."
+    },
+    {
+      "title": "Radar-based Road User Classification and Novelty Detection with Recurrent Neural Network Ensembles",
+      "url": "https://arxiv.org/abs/1905.11703",
+      "year": "2019",
+      "venue": "IEEE Intelligent Vehicles Symposium (IV) 2019",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "c-micro-doppler-human-relevance",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Scheiner et al. (Daimler) classify radar tracks over time with an ensemble of LSTMs, each on its own subset of 98 hand-crafted features, and add novelty detection for unknown classes. It is an established pattern for track-level radar classification that could be reduced to range, RCS and track-age features.",
+      "findings": "Scheiner et al. IV 2019. Radar road-user classification with an ensemble of RNNs (one-vs-one plus one-vs-all correction), each member on its own subset of 98 features. Detects novel classes 'much more accurately'. The abstract gives no numbers."
+    },
+    {
+      "title": "The Autonomous Siemens Tram (Palmer et al.)",
+      "url": "https://arxiv.org/abs/2102.04034",
+      "year": "2020",
+      "venue": "IEEE ITSC 2020",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rail-radar-clutter-infrastructure",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 2,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Tram with 9 cameras, lidars and a tracking radar (up to 100 objects). Reports that radar detections were dominated by metal infrastructure (power poles, sleepers), which made object fusion harder. Direct evidence of the infrastructure clutter problem.",
+      "findings": "Autonomous Siemens Combino tram (ITSC 2020). Full text read. 3 automotive radars (fields of view up to 70 m and 250 m, built-in tracking of up to 100 objects), lidars, 9 cameras. Kalman fusion with Mahalanobis plus nearest-neighbour association. Radar's strongest returns came from metal: power poles and sleepers were the most common detections, pedestrian returns were indistinguishable among infrastructure detections, and large objects split into several. Lidar was also dominated by infrastructure, which made fusion hard."
+    },
+    {
+      "title": "Development of FMCW Radar Signal Processing for High-Speed Railway Collision Avoidance (Putri et al.)",
+      "url": "https://jurnalet.brin.go.id/jet/article/view/482",
+      "year": "2022",
+      "venue": "Jurnal Elektronika dan Telekomunikasi 22(1):40-47",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rail-radar-clutter-infrastructure",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c",
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Locomotive FMCW radar using 2D-CFAR (CA, GOCA) plus robust PCA to separate targets from strong trackside wall clutter. Detects stationary or moving obstacles at ~675 m. Reported to beat average background subtraction.",
+      "findings": "Putri et al. 2022. Railway FMCW radar using 2D-CFAR (CA, GOCA) plus robust PCA to pull moving targets out of strong trackside wall clutter. Detected stationary and moving obstacles at about 675 m ahead of the locomotive. Beats average background subtraction. Band not stated."
+    },
+    {
+      "title": "CenterFusion: Center-based Radar and Camera Fusion for 3D Object Detection (Nabati, Qi)",
+      "url": "https://arxiv.org/abs/2011.04841",
+      "year": "2021",
+      "venue": "WACV 2021",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 2,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Middle fusion: image center detections, then frustum-based association of radar points by depth, then radar feature maps. Improves nuScenes NDS by more than 12% over the camera-only baseline. Code at github.com/mrnabati/CenterFusion. The frustum depth association carries over to range-only radar.",
+      "findings": "CenterFusion (WACV 2021). Image centre detections, then frustum association of radar points to objects by depth, then radar feature maps for depth, rotation and velocity. More than 12% NDS over the best camera-only method on nuScenes. Code at github.com/mrnabati/CenterFusion."
+    },
+    {
+      "title": "Radar-Camera Sensor Fusion for Joint Object Detection and Distance Estimation in Autonomous Vehicles (Nabati, Qi)",
+      "url": "https://arxiv.org/abs/2009.08428",
+      "year": "2020",
+      "venue": "arXiv",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Follow-up to RRPN: radar proposals are refined (Radar Proposal Refinement) and the network jointly estimates object distance. Close to the task of reporting along-track range.",
+      "findings": "Nabati and Qi 2020. Radar proposals from 3D priors projected into the image and refined by RPR (objectness plus box), merged with image RPN proposals that carry a distance-regression layer. Detection and distance are estimated jointly. No numbers in the abstract."
+    },
+    {
+      "title": "Machine Learning Techniques for Autonomous Multi-Sensor Long-Range Environmental Perception System (Haseeb PhD thesis, DisNet)",
+      "url": "https://media.suub.uni-bremen.de/handle/elib/4668",
+      "year": "2021",
+      "venue": "University of Bremen PhD thesis",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "a-shift2rail-europes-rail-projects",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "DisNet: learned monocular distance from bounding-box size for SMART rail obstacle detection targeting 200 m mid and 1000 m long range, tested on a Serbian locomotive; useful baseline for box-height-to-range for people.",
+      "findings": "Blocked by the Anubis bot-protection page; content not read."
+    },
+    {
+      "title": "LiDAR-Guided Monocular 3D Object Detection for Long-Range Railway Monitoring",
+      "url": "https://arxiv.org/abs/2504.18203",
+      "year": "2025",
+      "venue": "IEEE IV 2025 workshop (DDLIVA)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-shift2rail-europes-rail-projects",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Modified YOLOv9 + depth net + short/long-range 3D heads (Faraway-Frustum style), LiDAR only at training, monocular at inference; trained on OSDaR23; effective up to 250 m.",
+      "findings": "Monocular 3D detection for trains in Faraway-Frustum style: modified YOLOv9 (2.5D), a depth network, and short- and long-range 3D heads. LiDAR is used only in training. Trained on OSDaR23, effective up to 250 m. Notes that trains need more than 1 km of perception, against about 70 m car braking distance."
+    },
+    {
+      "title": "Exploiting Temporal Context for Tiny Object Detection (Corsel et al.)",
+      "url": "https://openaccess.thecvf.com/content/WACV2023W/RWS/papers/Corsel_Exploiting_Temporal_Context_for_Tiny_Object_Detection_WACVW_2023_paper.pdf",
+      "year": "2023",
+      "venue": "WACV 2023 Workshops",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-temporal-moving-camera-change",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Two-stream detector with frame differencing for tiny objects; finds generic video feature aggregation ineffective for tiny objects, explicit motion cues help.",
+      "findings": ""
+    },
+    {
+      "title": "Train Ego-Path Detection on Railway Tracks Using End-to-End Deep Learning (TEP-Net)",
+      "url": "https://arxiv.org/abs/2403.13094",
+      "year": "2024",
+      "venue": "arXiv (cs.CV)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-track-gating-path-prediction",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Regression-based ego-path detector framed as the ROI for downstream obstacle detection; 97.5% IoU on its test set; adds ego-path annotations to RailSem19.",
+      "findings": "TEP-Net. End-to-end regression ego-path detection with configurable architecture, dynamic augmentation and a domain-specific loss. 97.5% IoU on its test set. Faster than the compared methods. Adds ego-path annotations to RailSem19."
+    },
+    {
+      "title": "Polarimetric Radar Cross-Sections of Pedestrians at Automotive Radar Frequencies (Deep et al.)",
+      "url": "https://arxiv.org/abs/1910.13706",
+      "year": "2020",
+      "venue": "IET Radar, Sonar & Navigation",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Simulated polarimetric pedestrian RCS validated against 77 GHz radar measurements, NMSE < 10% and SSIM > 81%; gives pedestrian RCS vs aspect/pose for priors.",
+      "findings": "Deep et al. 77 GHz pedestrian model: a scattering-centre model plus shooting-and-bouncing rays, reflectivities from linear regression. Simulated signatures vs measurement: NMSE below 10%, SSIM above 81%. No RCS values in the abstract."
+    },
+    {
+      "title": "Near-incident detection in railroad environments: lateral distance estimation from train-mounted monocular camera (Wang, D'Amicantonio, Bondarev)",
+      "url": "https://openaccess.thecvf.com/content/CVPR2025W/USM3D/papers/Wang_Near-incident_detection_in_railroad_environments_lateral_distance_estimation_from_train-mounted_CVPRW_2025_paper.pdf",
+      "year": "2025",
+      "venue": "CVPR 2025 Workshops (USM3D)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-monocular-range-estimation-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Monocular metric distance using track gauge as scale, with two-stage calibration (near-field sleeper spacing, far-field rail geometry) plus depth-guided point matching; own multi-station dataset.",
+      "findings": "HTTP 403; content not read."
+    },
+    {
+      "title": "RailSafeNet: Visual Scene Understanding for Tram Safety (Valach, Gruber)",
+      "url": "https://arxiv.org/abs/2509.12125",
+      "year": "2025",
+      "venue": "EPIA 2025 (arXiv)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-monocular-range-estimation-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Monocular pipeline: SegFormer-B3 rail segmentation (65% IoU) + fine-tuned YOLOv8 (75.6% mAP@0.5) on RailSem19, with distance/risk from 1435 mm gauge scaling, no camera calibration needed.",
+      "findings": "RailSafeNet (EPIA 2025). SegFormer-B3 rail segmentation at 65% IoU plus fine-tuned YOLOv8 at 75.6% mAP@0.5 on RailSem19. A rule-based distance assessor compares projected distances with the 1435 mm gauge. Code at github.com/oValach/RailSafeNet; code licence not stated."
+    },
+    {
+      "title": "Real-time vehicle distance estimation using single view geometry (Ali et al.)",
+      "url": "https://openaccess.thecvf.com/content_WACV_2020/papers/Ali_Real-time_vehicle_distance_estimation_using_single_view_geometry_WACV_2020_paper.pdf",
+      "year": "2020",
+      "venue": "WACV 2020",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-monocular-range-estimation-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Flat-ground single-view geometry (vanishing point/horizon + camera height) for real-time monocular distance; same Z = f*h/(v - v_h) principle as the assignment's calibration.",
+      "findings": ""
+    },
+    {
+      "title": "DisNet: A novel method for distance estimation from monocular camera (Haseeb, Guan, Ristic-Durrant, Graeser)",
+      "url": "https://project.inria.fr/ppniv18/files/2018/10/presentationHaseeb.pdf",
+      "year": "2018",
+      "venue": "PPNIV workshop at IROS 2018",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-rail-camera-obstacle-detection-dl",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "MLP (3 hidden layers x 100 neurons) maps detector bounding-box size features to object distance; trained on 2000 samples with LiDAR ground truth; evaluated on railway scenes (SMART project). Directly relevant: box-height-based range for people.",
+      "findings": "DisNet slides (PPNIV 2018). Features are 1/box height, 1/box width and 1/box diagonal (normalised) plus class-average height, width and breadth. MLP with 3x100 hidden units, 2000 training samples, LiDAR ground truth. SMART targets mid range (200 m) and long range (1000 m); freight braking is about 700 m at 80 km/h. Static rail test (ground truth / RGB / thermal): 50 m gave 54.3 / 48.4; 100 m gave 132.3 / 161.0; 150 m gave 167.6 / 157.0; 300 m gave 338.5 / not visible; 500 m was not visible in RGB and 469.9 in thermal. Errors are roughly 10-60%."
+    },
+    {
+      "title": "Bounding Box Dataset Augmentation for Long-Range Object Distance Estimation (Franke et al.)",
+      "url": "https://openaccess.thecvf.com/content/ICCV2021W/ILDAV/html/Franke_Bounding_Box_Dataset_Augmentation_for_Long-Range_Object_Distance_Estimation_ICCVW_2021_paper.html",
+      "year": "2021",
+      "venue": "ICCV 2021 Workshops (ILDAV)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-rail-camera-obstacle-detection-dl",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Augments long-range box data to retrain DisNet for railway long-range distance; search snippet reports total relative error dropping from 38.2% to 10.9%.",
+      "findings": "HTTP 403; the claim of relative error falling from 38.2% to 10.9% is unverified."
+    },
+    {
+      "title": "Objektklassifikation und Freiraumdetektion auf Basis bildgebender Radarsensorik fuer die Fahrzeugumfelderfassung (PhD thesis, F. Diewald, Univ. Ulm)",
+      "url": "https://oparu.uni-ulm.de/xmlui/handle/123456789/2538",
+      "year": "2013",
+      "venue": "Dissertation, Universitaet Ulm (DOI 10.18725/OPARU-2511), open PDF",
+      "kind": "report",
+      "round_found": 4,
+      "direction_id": "c-diewald-deusch-bridge-stationary",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 4
+      },
+      "supports": [
+        "c",
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Readable source for the Diewald IV 2011 bridge method: ground-bounce multipath makes received power oscillate vs range as the sensor approaches; high oscillation frequency = high object (bridge/sign), low frequency = object near road (stopped car). Reports 98% TPR for stationary obstacles at 5% FPR on representative scenarios. Directly transferable to a range-only rail radar: track amplitude/RCS vs range per track and look at its oscillation period (period depends on target height and sensor height).",
+      "findings": "Diewald PhD thesis (Univ. Ulm, DOI 10.18725/OPARU-2511, open PDF 19 MB; the year is not shown on the page). Classifies crossing bridges and overhead objects versus stationary obstacles from the power oscillation caused by multipath while approaching. A high oscillation frequency means a high object (bridge); a low frequency means a low object such as a car at the end of a traffic jam. Reports a 98% true-positive rate for stationary obstacles at a 5% false-positive rate. Also covers free-space detection using Lucy-Richardson deconvolution of radar images. No distance ranges are given on the landing page."
+    },
+    {
+      "title": "Bidirectional LSTM-Based Overhead Target Classification for Automotive Radar Systems (Park, Kwak, Lee, Lee)",
+      "url": "https://doi.org/10.1109/TIM.2023.3343741",
+      "year": "2024",
+      "venue": "IEEE Transactions on Instrumentation and Measurement",
+      "kind": "paper",
+      "round_found": 4,
+      "direction_id": "c-diewald-deusch-bridge-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Separates overhead structures (bridges, overpasses, signs) from ground targets using only how estimated range, relative velocity and amplitude change during approach (no elevation antenna), fed to a BiLSTM. About 98.18% accuracy within 13 m and 94.97% within 20 m using metal reflectors at different heights. A modern data-driven version of Diewald's feature.",
+      "findings": "Not reopened this round; the claim was already recorded from the Semantic Scholar record: a BiLSTM on how range, velocity and amplitude change during the approach, 98.18% accuracy within 13 m and 94.97% within 20 m."
+    },
+    {
+      "title": "Recognition of the upper structure using the RCS characteristic of the automotive radar (Oh, Song, Shin)",
+      "url": "https://doi.org/10.1109/ICOIN.2018.8343264",
+      "year": "2018",
+      "venue": "International Conference on Information Networking (ICOIN) 2018",
+      "kind": "paper",
+      "round_found": 4,
+      "direction_id": "c-diewald-deusch-bridge-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 4,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Tells overhead structures apart from on-road targets using RCS-vs-range behaviour, which fits a range-only radar. Seen in the Semantic Scholar record; the abstract is elided, so no numbers.",
+      "findings": "Semantic Scholar record: Oh, Song and Shin, ICOIN 2018, 3 citations. Recognises overhead structures from automotive radar RCS characteristics. The abstract is elided by the publisher, so there are no numbers."
+    },
+    {
+      "title": "RailSafeNet code (oValach/RailSafeNet)",
+      "url": "https://github.com/oValach/RailSafeNet",
+      "year": "2025",
+      "venue": "",
+      "kind": "code",
+      "round_found": 4,
+      "direction_id": "d-railgoerl25-frsign-licences",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "MIT licence. Pipeline: SegFormer-B3 rail segmentation plus YOLOv8s object detection, then distance assessment (TheDistanceAssessor.py). Fine-tuned on RailSem19 and the Pisel railway dataset. Fine-tuned weights are included. Its paper (arXiv 2509.12125) is already known.",
+      "findings": "MIT licence. SegFormer-B3 rail segmentation plus YOLOv8 detection, then TheDistanceAssessor.py; the README does not describe the distance method. Fine-tuned on RailSem19 and the Pisel Railway Dataset. Fine-tuned SegFormer-B3 and YOLOv8s weights are in assets/models_pretrained and a Google Drive folder. Training scripts for SegFormer, YOLO and DeepLabv3."
+    },
+    {
+      "title": "A Range-Only Multiple Target Particle Filter Tracker",
+      "url": "https://infoscience.epfl.ch/record/151447/files/A%20RANGE-ONLY%20MULTIPLE%20TARGET%20PARTICLE%20FILTER%20TRACKER.pdf?version=2",
+      "year": "2006",
+      "venue": "IEEE ICASSP (per EPFL record; year not verified)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-range-only-tracking-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Range-only multi-target tracking in clutter treating range returns as an image to avoid explicit data association; Gaussian range noise, constant miss probability and clutter density.",
+      "findings": ""
+    },
+    {
+      "title": "SMART2 - Advanced integrated obstacle and track intrusion detection system (CORDIS 881784)",
+      "url": "https://cordis.europa.eu/project/id/881784",
+      "year": "2022",
+      "venue": "Shift2Rail / CORDIS",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 3,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "On-board (RGB, thermal, night vision, SWIR) + trackside + drone obstacle detection; field tests in Serbia 2022 reporting detection beyond 2 km, TRL 6/7; predecessor SMART: 200 m mid / 1000 m long range.",
+      "findings": "SMART2, H2020 grant 881784, Dec 2019 to Nov 2022, coordinated by Univ. Bremen, EU contribution about EUR 1.5M. Goals: on-board long-range all-weather obstacle and track-intrusion detection, plus trackside and airborne systems feeding a central decision support system, targeting TRL 6/7. The CORDIS summary page gives no sensor details or measured ranges; the 'beyond 2 km' claim was not verified there."
+    },
+    {
+      "title": "Track-Cued Radar Point Cloud Target Classification (Chen, Hassan, Ravindran, Wu)",
+      "url": "https://research.tudelft.nl/en/publications/track-cued-radar-point-cloud-target-classification/",
+      "year": "2024",
+      "venue": "Asilomar 2024",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Accumulates points of tracked objects across frames for spatial+temporal features; ~8.5% accuracy gain on 5 combined RadarScenes classes; edge-efficient. Supports track-level (multi-scan) features over single-scan.",
+      "findings": "Chen, Hassan, Ravindran and Wu, Asilomar 2024, DOI 10.1109/IEEECONF60004.2024.10942901. Classifies tracked objects from multi-frame radar point sequences using temporal-spatial sampling and grouping. Tested on a proprietary 4D radar set and RadarScenes; edge-efficient. The portal gives no numbers."
+    },
+    {
+      "title": "Swerling target models (MathWorks Phased Array documentation)",
+      "url": "https://uk.mathworks.com/help/phased/ug/swerling-2-target-models.html",
+      "year": "n/a",
+      "venue": "MathWorks documentation",
+      "kind": "other",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Reference for RCS fluctuation statistics (Swerling 1/2, chi-square 2 DoF): basis for using RCS variance over a track to separate extended/rigid infrastructure from small fluctuating targets.",
+      "findings": "Swerling 1 and 2 are chi-square with 2 degrees of freedom (many equal small scatterers). Swerling 1 fluctuates scan to scan, Swerling 2 pulse to pulse. The page does not cover Swerling 3 or 4."
+    },
+    {
+      "title": "Real-Time Railway Obstacle Detection Based on Multitask Perception Learning (MTP-Rail; Chen, Qin, Qin, Bai)",
+      "url": "https://researchwith.njit.edu/en/publications/real-time-railway-obstacle-detection-based-on-multitask-perceptio/",
+      "year": "2025",
+      "venue": "IEEE T-ITS 26(5)",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "a-china-hsr-radar-video-intrusion",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Onboard end-to-end multitask (track + obstacle) camera model with S/M/L variants for real-time railway obstacle detection",
+      "findings": "MTP-Rail by Chen, Qin, Qin and Bai, IEEE T-ITS 26(5):7142-7155, 2025, DOI 10.1109/TITS.2025.3536024. On-board multitask model with a detection decoder and a track-segmentation decoder, plus post-processing that assigns a risk level from where the object is relative to the track. MTP-Rail-M: 54.3% mAP, 181 FPS at 640x640 on an RTX 3060Ti, 89.6% risk-level accuracy, 64.9% mIoU. Uses the authors' own dataset."
+    },
+    {
+      "title": "US 12416720: Scintillation-based neural network for radar target classification",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12416720",
+      "year": "2025",
+      "venue": "US patent",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Uses RCS scintillation (fluctuation) statistics as NN input; states pedestrian RCS follows Swerling-3 (dominant trunk + minor limb scatterers)",
+      "findings": ""
+    },
+    {
+      "title": "US 7053817: Target determination apparatus",
+      "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7053817",
+      "year": "2006",
+      "venue": "US patent",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-range-rcs-only-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Human reflected intensity rises/falls roughly periodically over time while vehicle intensity stays roughly constant; used to tell humans from vehicles",
+      "findings": ""
+    },
+    {
+      "title": "Have We Ever Encountered This Before? Retrieving Out-of-Distribution Road Obstacles from Driving Scenes",
+      "url": "https://arxiv.org/abs/2309.04302",
+      "year": "2023",
+      "venue": "arXiv (WACV 2024)",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "d-small-object-person-models",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Uses RbA-style Mask2Former (Cityscapes + COCO outliers) restricted to road ROI to retrieve obstacle segments - analogous to restricting to rail mask",
+      "findings": "Text-based retrieval of out-of-distribution road obstacles from unlabelled driving videos, combining OOD segmentation with multimodal foundation models. The abstract gives no numbers. Low relevance for real-time detection."
+    },
+    {
+      "title": "US 12,403,942 B2 - Elta Systems: alerting on objects in a vehicle's path (train variant identifies its own rails to gate alerts)",
+      "url": "https://patentsgazette.uspto.gov/week35/OG/html/1538-1/US12403942-20250902.html",
+      "year": "2025",
+      "venue": "USPTO Official Gazette",
+      "kind": "industry",
+      "round_found": 2,
+      "direction_id": "a-smart2-rail-vision-field-papers",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Elta (Israel) patent, filed 2019: for a train, the path is found by identifying the rails it runs on, and alerts are limited to objects in that path. This is the only Elta rail item found, and no field-trial paper was located.",
+      "findings": "Returned 404; read via Google Patents instead."
+    },
+    {
+      "title": "RCS measurement of vehicles and pedestrians at 26 and 79 GHz (Matsunami, Nakamura)",
+      "url": "https://www.jstage.jst.go.jp/article/transfun/E99.A/1/E99.A_204/_article/-char/en",
+      "year": "2016",
+      "venue": "IEICE Trans. Fundamentals E99.A(1):204",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "c-measured-human-rcs-77ghz",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "c",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Anechoic-chamber RCS measurements of cars and pedestrians at 26 and 79 GHz. One of the few measured 79 GHz human RCS datasets.",
+      "findings": "Matsunami and Nakamura, IEICE 2016. Anechoic-chamber RCS measurements of vehicles and a pedestrian at 26 and 79 GHz. The abstract has no numbers and the full text is restricted."
+    },
+    {
+      "title": "Assessing Performance with the Tracker Operating Characteristic (MathWorks Radar Toolbox)",
+      "url": "https://www.mathworks.com/help/radar/ug/assessing-performance-with-the-tracker-operating-characteristic.html",
+      "year": "2024",
+      "venue": "MathWorks documentation",
+      "kind": "other",
+      "round_found": 2,
+      "direction_id": "c-detection-theory-confidence",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c",
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "M-of-N confirmation analysed with the common gate history method and tracker operating characteristic (target-track vs false-track probability). For P_FA=1e-6: 2/4 logic needs Pd 0.55 and gives about 18 false tracks; 3/4 needs Pd 0.81 and gives about 1; 4/4 needs Pd 0.97. Example: 2/3 logic at 12 dB SNR gives P_DT=0.96, P_FT=1.6e-12. Can be used to pick M/N for radar reports that arrive every 0.8 s.",
+      "findings": "Tracker operating characteristic for M-of-N confirmation at P_FA 1e-6 with target-track probability >= 0.9. 2/4 needs Pd 0.55 (SNR 10.76 dB) and gives about 18 false tracks. 3/4 needs Pd 0.81 (12.03 dB) and gives about 1. 4/4 needs Pd 0.97 (13.37 dB) and gives about 1."
+    },
+    {
+      "title": "Mask2Former official repository (licence and model zoo)",
+      "url": "https://github.com/facebookresearch/Mask2Former",
+      "year": "2022",
+      "venue": "GitHub (CVPR 2022)",
+      "kind": "code",
+      "round_found": 2,
+      "direction_id": "d-dataset-model-licence-verification",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 3
+      },
+      "supports": [
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Code mostly MIT (Swin-Seg MIT, Deformable-DETR Apache-2.0); Mapillary Vistas listed as supported dataset, numbers in MODEL_ZOO.md; basis for RbA/Mask2Anomaly add-ons.",
+      "findings": ""
+    },
+    {
+      "title": "facebook/mask2former-swin-large-mapillary-vistas-semantic model card",
+      "url": "https://huggingface.co/facebook/mask2former-swin-large-mapillary-vistas-semantic",
+      "year": "2022",
+      "venue": "Hugging Face",
+      "kind": "model",
+      "round_found": 2,
+      "direction_id": "d-dataset-model-licence-verification",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 3
+      },
+      "supports": [
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Model card lists licence only as 'other' (card written by HF, not the authors); trained on Mapillary Vistas -- weights inherit dataset terms, so check before any commercial use.",
+      "findings": ""
+    },
+    {
+      "title": "Automotive Radar Multipath Propagation in Uncertain Environments (Kamann, Held, Perras, Zaumseil, Brandmeier, Schwarz)",
+      "url": "https://doi.org/10.1109/ITSC.2018.8570016",
+      "year": "2018",
+      "venue": "IEEE ITSC 2018",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "c-elevated-target-multipath-height",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Models ground-reflection multipath for automotive radar under uncertain geometry and surface. Useful background for a two-ray amplitude-vs-range model that tells elevated targets from ground-level ones. Crossref metadata verified; abstract numbers not read.",
+      "findings": ""
+    },
+    {
+      "title": "Outlier detection by ensembling uncertainty with negative objectness (UNO)",
+      "url": "https://arxiv.org/abs/2402.15374",
+      "year": "2024",
+      "venue": "BMVC 2024",
+      "kind": "paper",
+      "round_found": 3,
+      "direction_id": "b-brucker-ciric-citedby-rail-anomaly",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Delic, Grcic and Segvic propose UNO, a Mask2Former-based method that ensembles in-distribution uncertainty with negative objectness. The abstract claims it beats the prior state of the art on image-wide and pixel-level outlier benchmarks, with or without real negative training data (the abstract gives no numbers). It could be run on rail frames to flag unknown objects that interrupt the track mask.",
+      "findings": "UNO by Delic, Grcic and Segvic, BMVC 2024. K+1 logits including an outlier class; the anomaly score combines in-distribution uncertainty with the outlier posterior ('negative objectness'). Mask-level architecture with K+2 classes trained on pasted negatives. Claims state of the art on image-wide and pixel-level outlier benchmarks; the abstract gives no numbers or code link."
+    },
+    {
+      "title": "A Novel Target-Height Estimation Approach Using Radar-Wave Multipath Propagation for Automotive Applications (Laribi, Hahn, Dickmann, Waldschmidt)",
+      "url": "https://ars.copernicus.org/articles/15/61/2017/",
+      "year": "2017",
+      "venue": "Advances in Radio Science 15, 61-67 (open access)",
+      "kind": "paper",
+      "round_found": 4,
+      "direction_id": "c-diewald-deusch-bridge-stationary",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Geometric multipath (ground bounce) height formula for FMCW radar, with RELAX super-resolution in range. Mean height error 0.03 m for low corner reflectors. Gives the physics needed to tell a ~1.7 m person from a bridge deck several metres high.",
+      "findings": ""
+    },
+    {
+      "title": "Intelligent Railway Foreign Object Detection: A Semi-supervised Convolutional Autoencoder Based Method (Wang, Zhang, Yang, Tsui)",
+      "url": "https://arxiv.org/abs/2108.02421",
+      "year": "2021",
+      "venue": "arXiv",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": true,
+      "claim": "Adversarial convolutional autoencoder trained only on obstacle-free track images. Flags foreign objects by thresholding reconstruction error, giving presence, location and shape. The abstract gives no numbers.",
+      "findings": ""
+    },
+    {
+      "title": "SegmentMeIfYouCan: A Benchmark for Anomaly Segmentation (Chan, Lis et al.)",
+      "url": "https://arxiv.org/abs/2104.14812",
+      "year": "2021",
+      "venue": "NeurIPS 2021 Datasets and Benchmarks",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Road anomaly benchmark: anomaly track (100 images) and obstacle track (327 images, any object on the drivable surface). The reference protocol for class-agnostic 'object on the path' segmentation.",
+      "findings": ""
+    },
+    {
+      "title": "Lost and Found: Detecting Small Road Hazards for Self-Driving Vehicles (Pinggera et al.)",
+      "url": "https://arxiv.org/abs/1609.04653",
+      "year": "2016",
+      "venue": "IROS 2016",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "b-anomaly-detection-rail",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 2
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Stereo obstacle detection without a global road model. Detects obstacles as small as 5 cm at 20 m with low false positives. Dataset of >2000 frames with pixelwise obstacle and free-space labels (no redistribution).",
+      "findings": ""
+    },
+    {
+      "title": "CRAFT: Camera-Radar 3D Object Detection with Spatio-Contextual Fusion Transformer (Kim et al.)",
+      "url": "https://arxiv.org/abs/2209.06535",
+      "year": "2023",
+      "venue": "AAAI 2023",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Proposal-level fusion that associates image proposals with radar points in polar (range-azimuth) coordinates, then applies cross-attention. 41.1% mAP and 52.3% NDS on the nuScenes test set. Argues against pure late fusion.",
+      "findings": "CRAFT, AAAI 2023. Associates image proposals with radar points in polar coordinates, then fuses them with cross-attention. 41.1% mAP and 52.3% NDS on nuScenes test, +8.7 mAP and +10.8 NDS over camera-only."
+    },
+    {
+      "title": "Radar and Camera Fusion for Object Detection and Tracking: A Comprehensive Survey (K. Shi, S. He et al.)",
+      "url": "https://arxiv.org/abs/2410.19872",
+      "year": "2024",
+      "venue": "arXiv",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 1,
+        "d": 2,
+        "assignment": 2
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Survey of radar-camera fusion for detection and tracking, 2019-2024. Covers data alignment, fusion taxonomy and datasets.",
+      "findings": "Shi, He et al. 2024 survey of radar-camera fusion for detection and tracking. Covers calibration, modal representation, data alignment, fusion operations and a taxonomy (categories not in the abstract)."
+    },
+    {
+      "title": "Obstacle detection and classification fusing radar and vision (Bertozzi, Bombini, Cerri, Medici, Antonello, Miglietta)",
+      "url": "https://doi.org/10.1109/IVS.2008.4621304",
+      "year": "2008",
+      "venue": "IEEE Intelligent Vehicles Symposium",
+      "kind": "paper",
+      "round_found": 5,
+      "direction_id": "a-radar-cued-camera-roi-rail",
+      "grades": {
+        "a": 4,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Classic radar-cued vision fusion: radar detections define image regions where the camera refines vehicle boundaries and rejects likely radar false positives; a symmetry-based pedestrian detector runs in parallel and is merged with motion-stereo ROIs (no numbers in the metadata).",
+      "findings": "The DOI resolves to IEEE Xplore document 4621304, but the abstract did not load. The claim (radar-defined image ROIs refined by vision, plus a parallel pedestrian detector) is unverified. The search budget was exhausted before an alternative source could be tried."
+    },
+    {
+      "title": "Open-set-M2F: official code for UNO (BMVC 2024) and EAM (CVPR-W VAND 2023), built on Mask2Former",
+      "url": "https://github.com/matejgrcic/Open-set-M2F",
+      "year": "2024",
+      "venue": "",
+      "kind": "code",
+      "round_found": 5,
+      "direction_id": "d-pisel-railway-dataset-uno-code",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 4,
+        "assignment": 3
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Public code and pretrained weights (Google Drive) for UNO (K+2-class model fine-tuned on ADE20k or synthetic negatives) and EAM (Cityscapes, Cityscapes+Vistas). MIT licence, with Swin parts MIT and Deformable-DETR Apache-2.0. Evaluation scripts cover Fishyscapes static/L&F and Road Anomaly. Answers the direction's question: UNO code and weights are public. Its Mask2Former base matches the rail-segmentation backbone already in use, so the track-occluder anomaly score could be tried offline.",
+      "findings": "Official code for UNO and EAM.\n- Licence: MIT; Swin parts MIT, Deformable-DETR Apache-2.0.\n- Weights on Google Drive. EAM: Swin-L Mask2Former trained on Cityscapes, or on Cityscapes plus Mapillary Vistas, optionally fine-tuned with ADE20k negatives. UNO: Swin-L K+2 classes, CS+MV, fine-tuned with ADE20k or synthetic negatives.\n- Evaluation splits: fs_static_val, fs_laf_val, road_anomaly.\n- No metrics in the README. predict.py exists but is undocumented."
+    },
+    {
+      "title": "SMART2 D1.2 Analysis of requirements and definition of specifications for obstacle detection & track intrusion",
+      "url": "https://smart2rail-project.net/wp-content/uploads/2021/07/S2RSM2-WP1-D-S2R-002-03_-_D1.2_Analysis_of_requirements_and_definition_of_specifications_for_obst_detection__track_intrusion.pdf",
+      "year": "2021",
+      "venue": "Shift2Rail SMART2 (GA 881784) public deliverable",
+      "kind": "report",
+      "round_found": 5,
+      "direction_id": "a-smart2-results-in-brief-final-deliverable",
+      "grades": {
+        "a": 3,
+        "b": 2,
+        "c": 1,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Requirement FR-T-21: radar shall detect hazardous objects (persons, vehicles) >0.5 m at up to 2000 m ahead with +/-0.25 m range error; on-board sensors RGB, SWIR, thermal (FLIR Tau2, ~17 cm/px at 1000 m) and a Raymarine Quantum 2 CHIRP marine radar (6 m-45 km, MARPA tracking); mid range up to 200 m, long range raised from 1000 m (SMART) to 2000 m; speeds up to 120-180 km/h.",
+      "findings": "SMART2 D1.2, 179 pages, May 2021.\n- Radar requirement (FR-T-21, in line with FR-T-03): reliably detect hazardous objects such as persons and vehicles larger than 0.5 m in diameter at up to 2000 m ahead, with a maximum range error of +/-0.25 m, within the braking distance. With Doppler, also detect direction and speed.\n- On-board system: thermal camera, SWIR sensor, multiple RGB zoom cameras (TIS DFK Z12GP031, plus a DFK Z30GP031 with larger zoom for 2000 m), and a Raymarine Quantum 2 CHIRP pulse-compression marine radar (6 m to 45 km, Doppler, MARPA tracking), all on a gimbal.\n- Ranges: SMART mid range up to 200 m and long range up to 1000 m; SMART2 extends long range to 2000 m, independent of light and weather."
+    },
+    {
+      "title": "SMART on-board multi-sensor obstacle detection system for improvement of rail transport safety (Ristic-Durrant, Haseeb, Banic, Stamenkovic, Simonovic, Nikolic)",
+      "url": "https://doi.org/10.1177/09544097211032738",
+      "year": "2021",
+      "venue": "Proc. IMechE Part F: J. Rail and Rapid Transit",
+      "kind": "paper",
+      "round_found": 5,
+      "direction_id": "a-smart2-results-in-brief-final-deliverable",
+      "grades": {
+        "a": 3,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 3
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Journal description of the SMART RGB/thermal/night-vision/laser on-board system and its field tests (publisher page returned 403; listed on SMART2 publications page).",
+      "findings": "Not opened: the publisher returned 403 in an earlier round. Not re-attempted."
+    },
+    {
+      "title": "Pedestrian Detection: An Evaluation of the State of the Art (Dollar, Wojek, Schiele, Perona)",
+      "url": "https://pdollar.github.io/files/papers/DollarPAMI12peds.pdf",
+      "year": "2012",
+      "venue": "IEEE TPAMI",
+      "kind": "paper",
+      "round_found": 5,
+      "direction_id": "b-far-person-track-gap-gt-numbers",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 3
+      },
+      "supports": [
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Caltech scale bins near >=80 px, medium 30-80 px, far <=30 px; at 0.1 FPPI ~80% of medium-scale pedestrians missed, and at far scale (<30 px) the best of 16 detectors still has 93-95% log-average miss rate ('abysmal'); annotators found <30 px hard to label reliably.",
+      "findings": "Caltech pedestrian benchmark scale bins:\n- near: 80 px or more;\n- medium: 30-80 px (69% of pedestrians);\n- far: 30 px or less.\nResults and observations:\n- Pixel height follows h/f = H/d.\n- Below 30 px, annotators have difficulty identifying pedestrians reliably.\n- At the far scale, the best detectors still have about 93-98% log-average miss rate. The authors call this 'abysmal' and outside the state of the art (2012).\n- In the 'reasonable' setting (50 px or more), the best detectors score 51-57%."
+    },
+    {
+      "title": "Radar-Camera Fusion for Object Detection and Semantic Segmentation in Autonomous Driving: A Comprehensive Review",
+      "url": "https://arxiv.org/abs/2304.10410",
+      "year": "2023",
+      "venue": "arXiv (IEEE T-IV)",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "a-radar-camera-fusion-automotive-transfer",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 1,
+        "d": 2,
+        "assignment": 2
+      },
+      "supports": [
+        "a"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Review of radar-camera fusion levels (early, feature, late), radar representations and datasets. Venue not checked.",
+      "findings": "Review of radar-camera fusion for object detection and semantic segmentation (IEEE T-IV 2023, 11 authors).\n- Covers sensing principles, radar representations and datasets, with an interactive website.\n- Organises the methods around why, what, where, when and how to fuse.\n- Argues radar and camera are complementary and low-cost, working regardless of lighting and weather."
+    },
+    {
+      "title": "SMART - Smart Automation of Rail Transport (Shift2Rail project 730836), CORDIS page and results",
+      "url": "https://cordis.europa.eu/project/id/730836",
+      "year": "2016-2019",
+      "venue": "CORDIS / Shift2Rail",
+      "kind": "report",
+      "round_found": 1,
+      "direction_id": "a-shift2rail-europes-rail-projects",
+      "grades": {
+        "a": 3,
+        "b": 2,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "On-board fusion of thermal camera, image-intensified night vision, multi-stereo and laser scanner for mid (<=200 m) and long range (<=1000 m) obstacle detection; 2018 freight trial showed reliable detection up to 500 m.",
+      "findings": "SMART, GA 730836, 1 Oct 2016 to 30 Sep 2019, coordinated by the University of Bremen.\n- Obstacle detection prototype: thermal camera, image intensifier (night vision), multi-stereo vision and a laser scanner, fused.\n- Ranges: mid range up to 200 m, long range up to 1000 m, day and night.\n- No field results on the page."
+    },
+    {
+      "title": "Towards Large-Scale Small Object Detection: Survey and Benchmarks (SODA-D / SODA-A)",
+      "url": "https://arxiv.org/abs/2207.14096",
+      "year": "2023",
+      "venue": "IEEE TPAMI 45(11)",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "b-small-far-object-detection",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Survey of small-object detection plus SODA-D (24,828 driving images, 278,433 instances, 9 classes incl. people) and SODA-A (2,513 aerial images, 872,069 instances).",
+      "findings": "SODA benchmark (TPAMI 2023).\n- SODA-D: 24,828 traffic images, 278,433 instances, 9 categories.\n- SODA-A: aerial images.\n- The abstract attributes the difficulty of small objects to poor appearance and noisy representation. Size definitions and results were not on the abstract page."
+    },
+    {
+      "title": "TruckDrive: long-range highway perception dataset (2D labels to 1 km)",
+      "url": "https://arxiv.org/abs/2603.02413",
+      "year": "2026",
+      "venue": "arXiv",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "b-small-far-object-detection",
+      "grades": {
+        "a": 2,
+        "b": 2,
+        "c": 1,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "a",
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Highway dataset with 8MP cameras, stereo, 4D lidar and 4D radar; 2D annotations to 1 km, 3D to 400 m; 475k samples (165k labeled); closest road-domain analogue to km-range camera+radar perception.",
+      "findings": "TruckDrive (2026), highway long-range dataset.\n- Sensors: 7 long-range FMCW lidars, 3 short-range lidars, 11 cameras (8MP), 10 4D FMCW radars.\n- Size: about 475k samples, 165k densely annotated; 2D labels to 1000 m, 3D to 400 m.\n- Key finding: state-of-the-art driving models do not generalise beyond 150 m, with drops of 31-99% in 3D tasks.\n- No data licence stated."
+    },
+    {
+      "title": "Small Object Detection: A Comprehensive Survey on Challenges, Techniques and Real-World Applications",
+      "url": "https://arxiv.org/abs/2503.20516",
+      "year": "2025",
+      "venue": "arXiv",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "b-small-far-object-detection",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      },
+      "supports": [
+        "b"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Recent survey of small-object detection techniques (multi-scale features, super-resolution, context, tiling) and applications.",
+      "findings": ""
+    },
+    {
+      "title": "Rail Detection: An Efficient Row-based Network and A New Benchmark (Rail-DB)",
+      "url": "https://arxiv.org/abs/2304.05667",
+      "year": "2022",
+      "venue": "ACM Multimedia 2022; code github.com/Sampson-Lee/Rail-Detection",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Rail-DB: 7,432 images with polyline rail annotations in 9 scene categories; row-based fast rail detector (alternative to Mask2Former for track ROI).",
+      "findings": "Rail-DB benchmark and Rail-Net (ACM MM 2022).\n- Rail-DB: 7,432 images with polyline rail annotations across 9 scenes.\n- Rail-Net: row-based rail detection with a lightweight CNN and anchor classifier. The light version runs at 312 FPS with 92.77% accuracy, +5.86% over segmentation-based methods.\n- Code and data: github.com/Sampson-Lee/Rail-Detection."
+    },
+    {
+      "title": "RAIL-BENCH: Railway Artificial Intelligence Learning Benchmark",
+      "url": "https://arxiv.org/abs/2604.22507",
+      "year": "2026",
+      "venue": "arXiv; https://www.mrt.kit.edu/railbench/",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Benchmark suite with curated datasets and scoreboards for rail track detection, object detection, vegetation segmentation, MOT and visual odometry.",
+      "findings": "RAIL-BENCH (KIT, 2026).\n- Five challenges: rail track detection, object detection, vegetation segmentation, MOT and monocular visual odometry; the paper demonstrates the first three.\n- Curated datasets with public scoreboards at mrt.kit.edu/railbench.\n- Introduces LineAP, a segment-based AP for rails with a track-width-based distance threshold."
+    },
+    {
+      "title": "A Multi-Sensor Dataset for Monitoring the Operational Environment of Rail Vehicles (DB InfraGO)",
+      "url": "https://arxiv.org/abs/2608.04704",
+      "year": "2026",
+      "venue": "arXiv (ICITT 2025)",
+      "kind": "dataset",
+      "round_found": 1,
+      "direction_id": "d-rail-image-datasets",
+      "grades": {
+        "a": 1,
+        "b": 1,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Multi-sensor rail dataset with >7 million annotations of rail-specific and general objects for GoA2-4; available on request from DB InfraGO.",
+      "findings": "DB InfraGO multi-sensor rail dataset (ICITT 2025).\n- More than 7 million annotations of rail-specific and general objects.\n- Available on request from DB InfraGO AG. Sensors and dataset licence not stated in the abstract."
+    },
+    {
+      "title": "Radar Cross Section Statistics of Ground Vehicles at Ku-band (Raynal, Bickel, Denton, Bow, Doerry)",
+      "url": "https://www.osti.gov/servlets/purl/1140880",
+      "year": "2011",
+      "venue": "SPIE Defense & Security (Sandia report)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "Measured RCS distributions of civilian/military vehicles vs aspect, polarization, resolution; fits Swerling models; Swerling 1 conservative choice, long tails from cardinal-angle flashes, ~13 dB spread with vehicle size/type.",
+      "findings": "Raynal et al., Sandia, SPIE 2011: ground-vehicle RCS statistics at X and Ku band.\n- Aspect dependence: oblique mean about 7 dBsm, with cardinal peaks of 10-20 dBsm.\n- Size and type: large vehicles about 13 dB above civilian ones; trucks span -10 to 30 dBsm.\n- Scattering model: most cases show a dominant scatterer, i.e. Swerling 3; only 2 of 28 tank cases look Swerling 1.\n- Recommendation: Swerling 1 as the conservative design choice, because the pose is unknown. Distributions are chi-square."
+    },
+    {
+      "title": "DEEPREFLECS: Deep Learning for Automotive Object Classification with Radar Reflections",
+      "url": "https://arxiv.org/abs/2010.09273",
+      "year": "2020",
+      "venue": "arXiv (Bosch)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-rcs-statistics-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "c"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Lightweight network classifies individual radar reflections (range, radial velocity, RCS, azimuth) into pedestrian, cyclist, car, non-obstacle; shows what reflection-level features incl. RCS can do.",
+      "findings": "DeepReflecs (Bosch, 2020).\n- A lightweight network classifies individual radar reflections, given as unordered lists, into pedestrian, cyclist, car and non-obstacle.\n- Uses local and global features and outperforms hand-crafted and learned baselines. No numbers in the abstract."
+    },
+    {
+      "title": "Railroad perception survey with dataset census (Discover Artificial Intelligence)",
+      "url": "https://link.springer.com/article/10.1007/s44163-023-00066-4",
+      "year": "2023",
+      "venue": "Discover Artificial Intelligence (Springer)",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "d-surveys-rail-perception",
+      "grades": {
+        "a": 2,
+        "b": 2,
+        "c": 1,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Survey of railway perception sensor setups (RGB/IR cameras, LiDAR, radar, ultrasonic); notes only 3 rail perception datasets in 2020 (RailSem19, FRSign, RAWPED). Exact title not verified (page behind redirect).",
+      "findings": "Redirects to a Springer login; not read."
+    },
+    {
+      "title": "SMART project: multi-sensor on-board obstacle detection for railways (thermal, night vision, stereo, laser)",
+      "url": "https://zenodo.org/records/1446119/files/Contribution_10429_fullpaper.pdf",
+      "year": "2018",
+      "venue": "Zenodo (Shift2Rail SMART project conference paper)",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "d-surveys-rail-perception",
+      "grades": {
+        "a": 3,
+        "b": 2,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Fusion system aimed at mid-range (up to 200 m) and long-range (up to 1000 m) obstacle detection day/night; precursor of SMART2 (on-board + trackside + UAV).",
+      "findings": "Ristic-Durrant et al., TRA 2018: SMART concept for an integrated multi-sensory on-board obstacle detection system.\n- Sensors: thermal, night vision, multi-stereo and laser, aimed at mid range up to 200 m and long range up to 1000 m.\n- Prior combinations reached only about 100 m, mostly by day.\n- Preliminary results: a laser distance of 54.947 m against a true 55 m, while stereo vision gave 51.278 m.\n- A thermal night test detected a break in the detected rails as a potential obstacle: a pedestrian crossing at 75 m. This is a second independent source for the rail-interruption cue."
+    },
+    {
+      "title": "Open AI datasets in the railway sector: systematic review (Pappaterra et al.)",
+      "url": "https://mdpi.com/2412-3811/6/10/136",
+      "year": "2021",
+      "venue": "Infrastructures (MDPI) 6(10):136",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "d-surveys-rail-perception",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Systematic review of open railway AI datasets; finds very few open datasets relative to the AI-in-rail literature.",
+      "findings": "Pappaterra et al. 2021, systematic review.\n- 62 open railway datasets (1990-2021), with 0 for autonomous train driving and 10 for safety and security.\n- Only 7 open image datasets; poor documentation.\n- Recommends a central data hub."
+    },
+    {
+      "title": "Integrating Object Detection, LiDAR-Enhanced Depth Estimation, and Segmentation Models for Railway Environments",
+      "url": "https://arxiv.org/abs/2604.14781",
+      "year": "2026",
+      "venue": "arXiv",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "b-monocular-range-estimation-rail",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      },
+      "supports": [
+        "b",
+        "d"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Railway obstacle pipeline combining detection, segmentation and monocular depth fused with LiDAR; reports distance errors as low as 0.63 m; notes lack of public rail datasets with distance ground truth.",
+      "findings": "Modular rail pipeline (2026).\n- Combines object detection, rail track segmentation and monocular depth fused with lidar.\n- Best mean absolute distance error is about 0.63 m on the synthetic SynDRA dataset.\n- Notes that few works estimate obstacle distance and that ground truth is lacking."
+    },
+    {
+      "title": "Rail Vision Main Line fact sheet / brochure",
+      "url": "https://railway-news.com/wp-content/uploads/2021/03/RailVision-MAINE_LINE.pdf",
+      "year": "2021",
+      "venue": "Vendor brochure (Railway-News)",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 3,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": false,
+      "claim": "Electro-optical (visible + thermal) AI system; brochure claims detection of vehicles to 2000 m, humans to 1500 m, end of rail to 600 m; Israel Railways bought 10 units for ~$1.4M.",
+      "findings": "Rail Vision Main Line brochure: narrow-FOV camera, wide-FOV camera and thermal camera with AI; no radar.\n- Spec table detection ranges: vehicle up to 2000 m, human up to 1500 m, end of rail up to 600 m, pathfinder up to 900 m, switch state up to 300 m.\n- Classifies humans, animals, vehicles, vegetation and signals. These are vendor claims."
+    },
+    {
+      "title": "Sensors4Rail (Digitale Schiene Deutschland)",
+      "url": "https://digitale-schiene-deutschland.de/en/Sensors4Rail",
+      "year": "2023",
+      "venue": "DB project page",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "4-year DB/industry project on ICE TD Advanced TrainLab: track clearance detection on own and neighbouring track, classification of trains on adjacent tracks to avoid false obstacles, digital map + GNSS localisation; feeds AutomatedTrain.",
+      "findings": "HTTP 404; not read."
+    },
+    {
+      "title": "Thales: Teaching trains to see",
+      "url": "https://www.thalesgroup.com/en/worldwide/transport/news/teaching-trains-see",
+      "year": "2020",
+      "venue": "Thales news article (date not verified)",
+      "kind": "industry",
+      "round_found": 1,
+      "direction_id": "a-industry-oem-systems",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "a"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Thales position: camera alone insufficient; fuse video (classification) with radar (velocity) and lidar (distance/3D) for driverless train obstacle detection (RailBot Eye).",
+      "findings": "The page returned empty content; not read."
+    },
+    {
+      "title": "Comparison of random forest and LSTM network performances in classification tasks using radar (Schumann et al.)",
+      "url": "https://unpaywall.org/10.1109%2FSDF.2017.8126350",
+      "year": "2017",
+      "venue": "Sensor Data Fusion (SDF) 2017, Bonn",
+      "kind": "paper",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      },
+      "supports": [
+        "c"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Classifies dynamic objects from radar only, comparing feature-based random forest vs LSTM on temporal sequences.",
+      "findings": ""
+    },
+    {
+      "title": "Towards Deep Radar Perception for Autonomous Driving: Datasets, Methods, and Challenges (Zhou et al.)",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9185239/",
+      "year": "2022",
+      "venue": "Sensors",
+      "kind": "survey",
+      "round_found": 1,
+      "direction_id": "c-low-res-radar-ml-classification",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 3,
+        "assignment": 2
+      },
+      "supports": [
+        "c",
+        "d"
+      ],
+      "read": false,
+      "exists_verified": false,
+      "link_checked_by_finder": false,
+      "claim": "Survey of radar datasets (10 new in 2021-22), detection/classification on point clouds and pre-CFAR data; discusses sparsity, multipath, low elevation resolution limiting static-object classification.",
+      "findings": ""
+    },
+    {
+      "title": "Automatic Obstacle Detection Method for the Train Based on Deep Learning (Zhang, Yan, Song, Wang, Li; Beijing Jiaotong Univ.)",
+      "url": "https://www.mdpi.com/2071-1050/15/2/1184",
+      "year": "2023",
+      "venue": "Sustainability 15(2):1184",
+      "kind": "paper",
+      "round_found": 2,
+      "direction_id": "a-china-hsr-radar-video-intrusion",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      },
+      "supports": [
+        "a",
+        "b"
+      ],
+      "read": true,
+      "exists_verified": true,
+      "link_checked_by_finder": true,
+      "claim": "BJTU train-borne deep-learning obstacle detection; page opened but abstract/sensors/numbers did not load, so content unverified",
+      "findings": "Zhang et al. 2023, Sustainability, BJTU; metro deployment on the Hong Kong Tsuen Wan Line.\n- Sensors: short-focal and long-focal industrial cameras (1280x720) plus lidar.\n- Pipeline: CNN rail segmentation; SSD-style obstacle detector; post-fusion with RANSAC rail-surface fit and clustering of lidar points above it; rail-boundary curve fit decides whether the obstacle is on track.\n- Trials: 9 months on 5 trains, more than 200,000 km.\n- Results: false alarm rate 0.008%, miss rate 0. Fusion distance error about +/-3%; vision-only distance error up to about 10% at 220 m.\n- Range: more than 240 m on straight track, 100 m on a 3% ramp, 70 m on an R312 curve."
+    }
+  ],
+  "kept_but_unread": [
+    {
+      "title": "Multi-Sensor Fusion Based Railway Transit Environment Intelligent Perception",
+      "url": "https://ieeexplore.ieee.org/abstract/document/11178822/",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 1,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Research on obstacle detection between train tracks based on multi-sensor fusion",
+      "url": "https://remotesensing.spiedigitallibrary.org/conference-proceedings-of-spie/13064/130640U/Research-on-obstacle-detection-between-train-tracks-based-on-multi/10.1117/12.3016012.short",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Robust AI-Aided Multimodal Rail-Obstacle Detection Method by Rail Track Topology Reconstruction (Cao, Li, Du; Nanjing Univ.)",
+      "url": "https://mdpi.com/2076-3417/14/7/2795",
+      "grades": {
+        "a": 2,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Machine-learning MMW radar target classification from statistical RCS, time-domain RCS, range-azimuth and 3D radar images (static and dynamic targets)",
+      "url": "https://ieeexplore.ieee.org/document/9319548",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "High Resolution Radar Based Road User Classification (thesis, RPTU Kaiserslautern)",
+      "url": "https://kluedo.ub.rptu.de/files/6279/high_resolution_radar_based_road_user_classification.pdf",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "TOV_mmdetection TinyPerson configs",
+      "url": "https://github.com/ucas-vg/TOV_mmdetection/blob/main/configs2/TinyPerson/TinyPerson.md",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "SSPNet: Scale Selection Pyramid Network for Tiny Person Detection from UAV Images",
+      "url": "https://arxiv.org/pdf/2107.01548",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "DETRs Beat YOLOs on Real-time Object Detection (RT-DETR)",
+      "url": "https://arxiv.org/abs/2304.08069",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "CrowdHuman: A Benchmark for Detecting Human in a Crowd",
+      "url": "https://arxiv.org/abs/1805.00123",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "On the Potential of Open-Vocabulary Models for Object Detection in Unusual Street Scenes",
+      "url": "https://arxiv.org/abs/2408.11221",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "RODNet: Radar Object Detection using Cross-Modal Supervision",
+      "url": "https://arxiv.org/abs/2003.01816",
+      "grades": {
+        "a": 2,
+        "b": 0,
+        "c": 3,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "DisNet: A novel method for distance estimation from monocular camera (Haseeb, Guan, Ristic-Durrant, Graser)",
+      "url": "https://paperswithcode.com/paper/disnet-a-novel-method-for-distance-estimation",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Railway Gazette: Tram assist suite developed as the next step toward automation (Bosch, InnoTrans 2024)",
+      "url": "https://railwaygazette.com/light-rail-and-tram/tram-assist-suite-developed-as-the-next-step-toward-automation/67489.article",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "NHTSA: RCS measurement repeatability of adult and child pedestrian test mannequins (DOT 88137)",
+      "url": "https://rosap.ntl.bts.gov/view/dot/88137/dot_88137_DS1.pdf",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Radar cross section measurement of road debris in 79 GHz-band (Yamada, Shibao, Kajiwara)",
+      "url": "https://www.jstage.jst.go.jp/article/comex/10/2/10_2020XBL0163/_article",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Scaling Open-Vocabulary Object Detection (OWLv2 / OWL-ST)",
+      "url": "https://arxiv.org/abs/2306.09683",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Grounding DINO: Marrying DINO with Grounded Pre-Training for Open-Set Object Detection",
+      "url": "https://arxiv.org/abs/2303.05499",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "A Review of Intrusion Detection for Railway Perimeter Using Deep Learning-Based Methods",
+      "url": "https://doaj.org/article/1baefd7f8dba40c4ab3e2c12e3e559f5",
+      "grades": {
+        "a": 2,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Frontal Obstacle Detection Using Background Subtraction and Frame Registration (Nakasone, Nagamine, Ukai, Mukojima et al.)",
+      "url": "https://cir.nii.ac.jp/crid/1390001204463316992",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "M-of-N vs sequential probability ratio test for track confirmation (ProQuest abstract)",
+      "url": "https://www.proquest.com/docview/1637583057",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "A Novel Sensor Model-Based Object Existence Probability Fusion for Automotive Track-to-Track Fusion",
+      "url": "https://trid.trb.org/View/2732062",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Generic Centralized Multi Sensor Data Fusion Based on Probabilistic Sensor and Environment Models for Driver Assistance Systems (Munz, Mählisch, Dietmayer)",
+      "url": "https://manuscript.isc.ac/Inventory/49/1305607.htm",
+      "grades": {
+        "a": 3,
+        "b": 0,
+        "c": 1,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Towards Real-Time PixOOD: Efficient Anomaly Segmentation for Autonomous Vehicles (de Martino, Aromolo, Nesti, Buttazzo)",
+      "url": "https://arxiv.org/abs/2607.28483",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "OSDaR-AR: Enhancing Railway Perception Datasets via Multi-modal Augmented Reality (Nesti, D'Amico, Marinoni, Buttazzo)",
+      "url": "https://arxiv.org/abs/2602.22920",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "The Mapillary Vistas Dataset for Semantic Understanding of Street Scenes (Neuhold et al.)",
+      "url": "https://openaccess.thecvf.com/content_ICCV_2017/papers/Neuhold_The_Mapillary_Vistas_ICCV_2017_paper.pdf",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Obstacle detection on railway from a moving train with a monocular thermal camera (Springer chapter)",
+      "url": "https://link.springer.com/chapter/10.1007/978-3-319-19665-7_42",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Hugging Face models fine-tuned on RailSem19 (BhavanaMalla Mask2Former/OneFormer)",
+      "url": "https://huggingface.co/BhavanaMalla/Mask2Former_Finetuning_cityscapes_swin_railSem19_50epchs_1ptch_1024",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Pedestrian recognition using automotive radar sensors (Bartsch, Fitzek, Rasshofer)",
+      "url": "https://ars.copernicus.org/articles/10/45/2012/",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Sensor Fusion Method for Train Forward Surveillance (Kageyama, Nagamine; Railway Technical Research Institute)",
+      "url": "https://www.jstage.jst.go.jp/article/ieejias/144/3/144_70/_article/-char/en/",
+      "grades": {
+        "a": 3,
+        "b": 2,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "The use of spatial memory for advanced driver assistance systems: Preventing stationary ACC false alarms (Deusch, Graf, Fritzsche, Dietmayer)",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1109/IVS.2013.6629644",
+      "grades": {
+        "a": 1,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "A Machine Learning Approach for Radar Based Height Estimation (Laribi, Hahn, Dickmann, Waldschmidt)",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1109/ITSC.2018.8569923",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Statistical Characteristic-Based Road Structure Recognition in Automotive FMCW Radar Systems (Lee, Lee, Lee, Kim)",
+      "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1109/TITS.2018.2865588",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Height estimation for automotive MIMO radar with group-sparse reconstruction (Simoni, Mateos-Nunez, Gonzalez-Huici, Correas-Serrano)",
+      "url": "https://arxiv.org/abs/1904.09715",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "TransVisDrone: Spatio-Temporal Transformer for Vision-based Drone-to-Drone Detection in Aerial Videos",
+      "url": "https://arxiv.org/abs/2210.08423",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Dogfight: Detecting Drones from Drones Videos",
+      "url": "https://arxiv.org/abs/2103.17242",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Deep learning-based obstacle detection and distance estimation using object bounding box (Ristic-Durrant, Franke, Michels, Nikolic, Banic, Simonovic)",
+      "url": "http://casopisi.junis.ni.ac.rs/index.php/FUAutContRob/article/view/7589",
+      "grades": {
+        "a": 1,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Small-scale Pedestrian Detection Based on Somatic Topology Localization and Temporal Feature Aggregation (TLL)",
+      "url": "https://arxiv.org/abs/1807.01438",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Road Environment Recognition for Automotive FMCW RADAR Systems Through Convolutional Neural Network (Sim, Do, Lee, Kim, Kim)",
+      "url": "https://doi.org/10.1109/ACCESS.2020.3013263",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Periodic clutter suppression in iron road structures for automotive radar systems (Lee, Yoon, Yoon, Sim, Kim)",
+      "url": "https://doi.org/10.1049/IET-RSN.2018.5270",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "Short Range Height Classification in FMCW Radar (Vijayaraghavan, Koppelaar, Laghezza)",
+      "url": "https://doi.org/10.1109/EuRAD48048.2021.00040",
+      "grades": {
+        "a": 0,
+        "b": 0,
+        "c": 3,
+        "d": 0,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "mrnabati/CenterFusion (repository, MIT License)",
+      "url": "https://github.com/mrnabati/CenterFusion",
+      "grades": {
+        "a": 3,
+        "b": 1,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "ucas-vg/TinyBenchmark dataset page (TinyPerson download and terms)",
+      "url": "https://github.com/ucas-vg/TinyBenchmark/tree/master/dataset",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "On Advantages of Mask-level Recognition for Outlier-aware Segmentation (EAM)",
+      "url": "https://arxiv.org/abs/2301.03407",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 2,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "DenseHybrid: Hybrid Anomaly Detection for Dense Open-set Recognition",
+      "url": "https://arxiv.org/abs/2207.02606",
+      "grades": {
+        "a": 0,
+        "b": 3,
+        "c": 0,
+        "d": 1,
+        "assignment": 2
+      }
+    },
+    {
+      "title": "DenseHybrid official code and weights",
+      "url": "https://github.com/matejgrcic/DenseHybrid",
+      "grades": {
+        "a": 0,
+        "b": 2,
+        "c": 0,
+        "d": 3,
+        "assignment": 2
+      }
+    }
+  ]
+}

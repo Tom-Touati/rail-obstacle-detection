@@ -1,0 +1,104 @@
+{
+ "description": "Hindsight labels made by hand (offline, for our own evaluation only). s_label_m is the along-track position in odometer metres (INS speed integrated from the first INS sample). Persons: from CAMERA foot rows at 35-135 m (independent of the radar, audit M1); the radar position is kept as a check (1.6-2.1 m nearer at a -170 ms radar offset; 0.34 / 0.75 m at the adopted 0 ms). Other objects: radar position, identity from frames with projected markers (eval/mark_frames.py). Never derived from evaluate.py. Uncertainty of s_label for persons: F 1.5 % and horizon sd 3.7 px give about +-1.5 m at 60-110 m; spread of the per-frame values 1.7-2.4 m sd.",
+ "radar_clock_offset_ms": "0 (same as the solution); positions for -170/-90/0 ms kept for the sensitivity",
+ "objects": [
+  {
+   "name": "person_near",
+   "track": 3,
+   "class": "person",
+   "hazard": true,
+   "evidence": "frames 700, 740: feet of the right-hand person on the projected ground row; train stops ~11 m before it",
+   "s_radar_m": 1141.96,
+   "s_label_m": 1142.3,
+   "s_camera_frames": "660,680,700,710,720",
+   "s_camera_values": [
+    1141.1,
+    1146.4,
+    1145.9,
+    1141.8,
+    1142.3
+   ],
+   "label_source": "camera: median over frames of Z = 10994/(foot_row - 355.3) + odometer(exposure); F for the ballast between the rails (tools/calib four-foot value); foot rows from eval/foot_rows.py, checked by eye on eval/labels/feet_a.png; rows cut by the frame bottom excluded",
+   "radar_minus_camera_m": -0.34,
+   "s_radar_m_by_clock_offset": {
+    "-170": 1140.68,
+    "-90": 1141.27,
+    "0": 1141.96
+   }
+  },
+  {
+   "name": "person_far",
+   "track": 1,
+   "class": "person",
+   "hazard": true,
+   "evidence": "frames 700, 740: feet of the left-hand person on the projected ground row; radar stops measuring it at 361 m (105.7 s), most likely shadowed by the nearer person, and repeats the stale range after that",
+   "s_radar_m": 1166.45,
+   "s_label_m": 1167.2,
+   "s_camera_frames": "660,680,700,710,720,730,740",
+   "s_camera_values": [
+    1164.3,
+    1168.2,
+    1170.4,
+    1163.5,
+    1167.0,
+    1167.2,
+    1167.2
+   ],
+   "label_source": "camera: median over frames of Z = 10994/(foot_row - 355.3) + odometer(exposure); F for the ballast between the rails (tools/calib four-foot value); foot rows from eval/foot_rows.py, checked by eye on eval/labels/feet_a.png; rows cut by the frame bottom excluded",
+   "radar_minus_camera_m": -0.75,
+   "s_radar_m_by_clock_offset": {
+    "-170": 1165.06,
+    "-90": 1165.73,
+    "0": 1166.45
+   }
+  },
+  {
+   "name": "tripod",
+   "track": 0,
+   "class": "obstacle",
+   "hazard": true,
+   "evidence": "frames 700, 740: surveying tripod standing between the rails; strongest RCS (median 21.6 dBsm)",
+   "s_radar_m": 1221.92,
+   "s_label_m": 1221.92,
+   "label_source": "radar still-object position (identity from frames); not a person, so not used for the person metrics",
+   "s_radar_m_by_clock_offset": {
+    "-170": 1220.67,
+    "-90": 1221.24,
+    "0": 1221.92
+   }
+  },
+  {
+   "name": "turnout_2",
+   "track": 2,
+   "class": "turnout",
+   "hazard": false,
+   "evidence": "frame 640: switch blades / frog of a turnout at the ground point; the train runs over it (range reaches 1.7 m)",
+   "s_radar_m": 1091.49,
+   "s_label_m": 1091.49,
+   "label_source": "radar still-object position (identity from frames); not a person, so not used for the person metrics",
+   "s_radar_m_by_clock_offset": {
+    "-170": 1090.2,
+    "-90": 1090.78,
+    "0": 1091.49
+   }
+  },
+  {
+   "name": "turnout_1",
+   "track": 4,
+   "class": "turnout",
+   "hazard": false,
+   "evidence": "frames 540, 565: turnout at the ground point; detected only from 109 m, weak RCS",
+   "s_radar_m": 932.86,
+   "s_label_m": 932.86,
+   "label_source": "radar still-object position (identity from frames); not a person, so not used for the person metrics",
+   "s_radar_m_by_clock_offset": {
+    "-170": 931.56,
+    "-90": 932.2,
+    "0": 932.86
+   }
+  }
+ ],
+ "not_tracked_by_radar": [
+  "road bridge over the line at about odometer 890-900 m (frames 300-570)"
+ ]
+}

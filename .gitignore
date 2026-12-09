@@ -1,0 +1,35 @@
+# Whitelist: code and docs only. Ride data, assignment-provided files, caches and run outputs stay local.
+/*
+!/.gitignore
+!/README.md
+!/REPORT.md
+!/REPORT.pdf
+!/DECISIONS.md
+!/STRATEGY.md
+!/results.csv
+!/results.csv.run.json
+!/solution/
+!/solution_v*/
+!/eval/
+!/tools/
+!/research/
+!/reviews/
+# inside the kept folders
+__pycache__/
+*.pyc
+*.png
+*.jpg
+*.jpeg
+*.npz
+*.npy
+*.mp4
+*.log
+.venv/
+/eval/synth*/
+/eval/external/**/*.json
+/eval/external/osdar23/*/
+/eval/external/railgoerl24/*/
+/tools/rails/seg_m2f/
+/tools/calib/out/
+/tools/dashboard/data.js
+/tools/dashboard/rails.js

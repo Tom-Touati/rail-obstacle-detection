@@ -1,0 +1,86 @@
+{
+ "rails": [
+  {
+   "id": 413733866,
+   "railway": "rail",
+   "name": null,
+   "n_nodes": 7,
+   "median_dist_m": 883.43,
+   "p90_dist_m": 1354.0,
+   "share_within_5m": 0.0
+  },
+  {
+   "id": 413733872,
+   "railway": "rail",
+   "name": null,
+   "n_nodes": 5,
+   "median_dist_m": 883.43,
+   "p90_dist_m": 1354.0,
+   "share_within_5m": 0.0
+  },
+  {
+   "id": 673352815,
+   "railway": "rail",
+   "name": null,
+   "n_nodes": 9,
+   "median_dist_m": 883.43,
+   "p90_dist_m": 1354.0,
+   "share_within_5m": 0.0
+  },
+  {
+   "id": 1431150521,
+   "railway": "construction",
+   "name": "\u05d4\u05de\u05e1\u05d9\u05dc\u05d4 \u05d4\u05de\u05d6\u05e8\u05d7\u05d9\u05ea",
+   "n_nodes": 23,
+   "median_dist_m": 1.78,
+   "p90_dist_m": 2.38,
+   "share_within_5m": 1.0
+  },
+  {
+   "id": 1431150522,
+   "railway": "construction",
+   "name": "\u05d4\u05de\u05e1\u05d9\u05dc\u05d4 \u05d4\u05de\u05d6\u05e8\u05d7\u05d9\u05ea",
+   "n_nodes": 22,
+   "median_dist_m": 5.78,
+   "p90_dist_m": 6.25,
+   "share_within_5m": 0.0
+  }
+ ],
+ "bridges": [
+  {
+   "id": 33806421,
+   "kind": "primary",
+   "name": "\u05e8\u05d0\u05e9 \u05d4\u05e2\u05d9\u05df",
+   "closest_m": 106.4,
+   "odometer_m": 0.0
+  },
+  {
+   "id": 55837996,
+   "kind": "unclassified",
+   "name": "\u05de\u05e2\u05d1\u05e8 \u05d7\u05e7\u05dc\u05d0\u05d9 \u05e2\u05d9\u05e0\u05ea",
+   "closest_m": 0.0,
+   "odometer_m": 1096.3
+  },
+  {
+   "id": 116856898,
+   "kind": "primary",
+   "name": "\u05e8\u05d0\u05e9 \u05d4\u05e2\u05d9\u05df",
+   "closest_m": 114.8,
+   "odometer_m": 0.0
+  },
+  {
+   "id": 1052021984,
+   "kind": "footway",
+   "name": null,
+   "closest_m": 125.0,
+   "odometer_m": 0.0
+  },
+  {
+   "id": 1374168266,
+   "kind": "track",
+   "name": null,
+   "closest_m": 432.1,
+   "odometer_m": 1129.4
+  }
+ ]
+}

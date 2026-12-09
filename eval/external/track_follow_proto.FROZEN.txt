@@ -1,0 +1,2 @@
+46a0e9c619d880897c31e4ba9bca7986360bb195be9d655ec64db9565e62972d *eval/external/track_follow_proto.py
+frozen 2026-12-08 15:02 UTC; dev = 9_station_ruebenkamp_9.1, 15_construction_vehicle_15.1, 20_vegetation_squirrel_20.1, 7_approach_underground_station_7.1 (looked at), 1_calibration_1.1, 3_fire_site_3.2 (seen before the INS change); fresh held-out = 19_vegetation_curve_19.1, 18_vegetation_switch_18.1, 14_signals_station_14.1, 13_station_ohlsdorf_13.1, 16_under_bridge_16.1

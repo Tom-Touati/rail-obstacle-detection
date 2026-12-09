@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ride explorer: camera, radar, GNSS/INS</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f4f4f2;
+  --surface-1: #ffffff;
+  --border: #dddddd;
+  --grid: #ececec;
+  --axis: #b5b5b5;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --accent: #191919;
+  --cursor: #ec4647;
+  --path: #b5b5b5;
+  --path-done: #191919;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --border: #333333; --grid: #262626; --axis: #555555;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #efefef; --cursor: #eb6263;
+    --path: #4a4a4a; --path-done: #efefef;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-0: #111111; --surface-1: #191919; --border: #333333; --grid: #262626; --axis: #555555;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --accent: #efefef; --cursor: #eb6263;
+  --path: #4a4a4a; --path-done: #efefef;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body.viz-root { background: var(--surface-0); color: var(--text-primary);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.num { font-variant-numeric: tabular-nums; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--surface-1);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+header h1 { font-size: 14px; margin: 0 8px 0 0; font-weight: 600; }
+button { font: inherit; color: var(--text-primary); background: var(--surface-0); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { border-color: var(--axis); }
+button.on { background: var(--accent); color: var(--surface-1); border-color: var(--accent); }
+select, input[type=number] { font: inherit; color: var(--text-primary); background: var(--surface-0);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px; }
+#scrub { flex: 1; min-width: 240px; accent-color: var(--accent); }
+.clock { color: var(--text-secondary); white-space: nowrap; }
+.clock b { color: var(--text-primary); font-weight: 600; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 10px; padding: 10px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.card h2 { font-size: 12px; font-weight: 600; margin: 0 0 6px; display: flex; justify-content: space-between;
+  align-items: baseline; gap: 8px; }
+.card h2 small { font-weight: 400; color: var(--text-secondary); }
+.hint { color: var(--text-secondary); font-size: 11px; }
+#camWrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px;
+  overflow: hidden; cursor: grab; }
+#camWrap.drag { cursor: grabbing; }
+#cam { width: 100%; height: 100%; display: block; }
+#camInfo { position: absolute; left: 8px; bottom: 6px; color: #fff; font-size: 11px; text-shadow: 0 0 3px #000;
+  pointer-events: none; }
+.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; align-items: center; margin-top: 8px; }
+.controls label { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.controls input[type=range] { width: 100%; accent-color: var(--accent); }
+.controls output { font-size: 12px; min-width: 64px; text-align: right; }
+.toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+.toggles label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+#side { display: flex; flex-direction: column; gap: 10px; }
+#map { width: 100%; height: 300px; display: block; cursor: crosshair; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { text-align: right; padding: 3px 5px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; }
+th:first-child, td:first-child { text-align: left; }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.sw.hollow { background: transparent !important; border: 2px solid; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; font-size: 12px; }
+dt { color: var(--text-secondary); }
+dd { margin: 0; text-align: right; }
+#charts { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; }
+.chart { position: relative; }
+.chart canvas { width: 100%; display: block; }
+.chartHead { display: flex; gap: 14px; align-items: baseline; font-size: 12px; padding: 2px 0 0 56px; flex-wrap: wrap; }
+.chartHead b { font-weight: 600; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; color: var(--text-secondary); }
+.legend span { cursor: pointer; user-select: none; }
+.legend span.off { opacity: .35; text-decoration: line-through; }
+#tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 8px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.25); display: none; z-index: 20;
+  white-space: nowrap; }
+.empty { color: var(--text-secondary); font-size: 12px; padding: 4px 0; }
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <h1>Ride explorer</h1>
+  <button id="prev" title="previous frame (←)">◀</button>
+  <button id="play" title="play / pause (space)">Play</button>
+  <button id="next" title="next frame (→)">▶</button>
+  <select id="rate" title="playback speed">
+    <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    <option value="5">5×</option><option value="10">10×</option>
+  </select>
+  <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+  <span class="clock num" id="clock"></span>
+  <button id="theme" title="toggle light / dark">◐</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Camera <small id="camTitle" class="num"></small></h2>
+    <div id="camWrap"><canvas id="cam"></canvas><div id="camInfo" class="num"></div></div>
+    <div class="hint">Wheel to zoom, drag to pan, double-click to reset. The overlay projects radar ranges onto a flat, straight track with the calibration below (nominal values, not measured).</div>
+    <div class="toggles">
+      <label><input type="checkbox" id="ovRadar" checked> radar ranges</label>
+      <label><input type="checkbox" id="ovProp" checked> advance radar range by train travel since measurement</label>
+      <label><input type="checkbox" id="ovTicks" checked> distance ticks</label>
+      <label><input type="checkbox" id="ovHorizon" checked> horizon / centre</label>
+      <label><input type="checkbox" id="ovInsPitch"> add INS pitch change</label>
+      <label class="railOpt"><input type="checkbox" id="ovRailMask" checked> rail mask (Mask2Former)</label>
+      <label class="railOpt"><input type="checkbox" id="ovRailRef" checked> rail reference (later INS path)</label>
+      <button class="railOpt" id="useFit" type="button">use fitted calibration</button>
+    </div>
+    <div class="hint railOpt" id="railHint"></div>
+    <div class="controls" id="calib"></div>
+  </section>
+
+  <aside id="side">
+    <section class="card">
+      <h2>Track from GNSS/INS <small>east / north, m</small></h2>
+      <canvas id="map"></canvas>
+      <div class="hint">Wheel to zoom, drag to pan, click to jump to the nearest moment. Radar targets are placed at their range along the train's later path (hindsight view, offline only).</div>
+    </section>
+    <section class="card">
+      <h2>Radar report in effect <small id="radarAge" class="num"></small></h2>
+      <div id="radarTable"></div>
+    </section>
+    <section class="card">
+      <h2>GNSS/INS at frame time <small>interpolated</small></h2>
+      <dl id="insList" class="num"></dl>
+    </section>
+  </aside>
+
+  <section class="card" id="charts">
+    <h2>Timelines <small>drag to zoom in time, double-click to reset, click to jump. Time in seconds from the first message.</small></h2>
+  </section>
+</main>
+<div id="tip"></div>
+
+<script src="data.js"></script>
+<script src="rails.js" onerror="window.RAILS = null"></script>
+<script src="app.js"></script>
+</body>
+</html>

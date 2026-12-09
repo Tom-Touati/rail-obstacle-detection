@@ -1,0 +1,53 @@
+run record: 2529 rows, solution perception.py sha256 3a30d7242fe4...
+rows: 2529; match gate max(5 m, 3% of true range); true range = horizontal distance from the GNSS antenna
+
+=== person_far
+  [any class]
+    first reported at      : 946.6 m
+    continuous to the end  : from 946.6 m
+    longest continuous     : 946.6 m -> 38.2 m  (gaps <= 1 s)
+    frames covered         : 81.7%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 100%, 700+ m 51%
+    wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
+    range error (range_m - true), median / 90th pct of |error|, frames:
+         0-100 m:   -1.17 m /   1.19 m   (90)
+       100-200 m:   -1.16 m /   1.17 m   (74)
+       200-400 m:   -1.16 m /   1.28 m   (145)
+       400-700 m:   -1.02 m /   1.26 m   (180)
+          700+ m:   -1.25 m /   1.34 m   (147)
+  [as person]
+    first reported at      : 427.0 m
+    continuous to the end  : from 427.0 m
+    longest continuous     : 427.0 m -> 38.2 m  (gaps <= 1 s)
+    frames covered         : 42.0%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 10%, 700+ m 0%
+    wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
+    range error (range_m - true), median / 90th pct of |error|, frames:
+         0-100 m:   -1.17 m /   1.19 m   (90)
+       100-200 m:   -1.16 m /   1.17 m   (74)
+       200-400 m:   -1.16 m /   1.28 m   (145)
+       400-700 m:   -1.27 m /   1.30 m   (18)
+
+=== person_close
+  [any class]
+    first reported at      : 802.0 m
+    continuous to the end  : from 802.0 m
+    longest continuous     : 802.0 m -> 13.0 m  (gaps <= 1 s)
+    frames covered         : 72.6%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 100%, 700+ m 22%
+    wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
+    range error (range_m - true), median / 90th pct of |error|, frames:
+         0-100 m:   -0.48 m /   0.51 m   (109)
+       100-200 m:   -0.44 m /   0.47 m   (71)
+       200-400 m:   -0.55 m /   0.62 m   (145)
+       400-700 m:   -0.33 m /   0.40 m   (179)
+          700+ m:   -0.34 m /   0.50 m   (61)
+  [as person]
+    first reported at      : 437.0 m
+    continuous to the end  : from 437.0 m
+    longest continuous     : 437.0 m -> 13.0 m  (gaps <= 1 s)
+    frames covered         : 44.7%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 13%, 700+ m 0%
+    wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
+    range error (range_m - true), median / 90th pct of |error|, frames:
+         0-100 m:   -0.48 m /   0.51 m   (109)
+       100-200 m:   -0.44 m /   0.47 m   (71)
+       200-400 m:   -0.55 m /   0.62 m   (145)
+       400-700 m:   -0.56 m /   0.59 m   (23)
+
