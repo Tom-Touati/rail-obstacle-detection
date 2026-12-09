@@ -63,6 +63,8 @@ marks shows the change does no harm here, not that it helps elsewhere.
 ## 3. Results (CPU, dev segmentation cache, full-ride `inject.py` runs, 2026-12-09)
 
 Everything below was added after the runs; sections 1-2 are unchanged from the frozen pre-registration (commit 89c6d20).
+One unscored 10 s smoke run (90-100 s, crash check only; `runs/v19/smoke.csv`, 17:08:02) came 39 s before the
+pre-registration commit (17:08:41); the online offset is not active before ~105 s, so it could not inform the marks.
 Outputs in `runs/v19/` (local, git-ignored): ride and ablation CSVs, scenario CSVs, `causality_v19.txt`; own_eval in
 `eval/out/v19_dev/<run>/`; map-penalty suite in `runs/map_penalty_v19/` (`summary.md`, `marks.md`). v18 references:
 `runs/v18_dev.csv`, `runs/v18_scen/v18_scen{A,B}.csv`, `eval/out/v18_dev/`. Ablation = `PERCEPTION_OVERRIDE` with one
@@ -140,9 +142,16 @@ Not a mark but worse than v18: item 3b removes a real (pasted) person's sub-alar
 v19 as pre-registered (all switches on) **fails** M2, M3 and M5 and passes M1, M4 and M6. None of the four items
 improves anything measurable on this ride, which is consistent with the effects of ≤ 0.1-0.3 m estimated in #92:
 
-- Item 1 (online offset) is unstable before the speed has varied enough: the minimum Σ(v - v̄)² of 200 m²/s² lets
-  a -44 ms estimate act for 50 s. It needs a stricter use condition (e.g. its own standard error below ~10 ms) before
-  it can help; not tuned here, because the only check is this ride.
+- Item 1 (online offset): the fit reads -44 … -35 ms between 110 and 155 s and -9.2 ms at the stop. With ~0.3 m
+  range noise per measurement the standard error at Σ(v - v̄)² ≈ 600 m²/s² is about 12 ms, so the two disagree by
+  about 2.5σ: more than their noise. The final value is set almost entirely by the deceleration into the stop, so a
+  speed- or acceleration-dependent range bias would look like this; which estimate is right is not shown by this
+  ride. The 200 m²/s² gate restricts nothing: Σ goes 145 → 470 between 100 and 106 s, i.e. it is crossed within one
+  report. A 10 ms standard-error gate would only open in the final stop, so it would not make the item useful here.
+  The two ride rows the all-on run loses come from this item (they return with the offset off): the last row of
+  turnout 1 (`r4`, frame 591, 118.2 s, range 0.25 m) and the last row of turnout 2 (`r2`, frame 705, 141.0 s, range
+  0.16 m). The -40 ms offset moves each object ~0.3 m nearer, so these last rows fall to range ≤ 0 and are not
+  emitted (`range > 0` rule).
 - Item 2 (frame grid) mainly re-phases the frame against the 50 ms INS samples and so changes the pitch window; its
   apparent gain (earlier near-person alarm) is aliasing, not accuracy. A grid would need a pitch lookup that
   interpolates instead of averaging whole samples.
@@ -152,9 +161,11 @@ improves anything measurable on this ride, which is consistent with the effects 
 
 Suggested configuration if any of it is kept: items 3a and 4 only (`RADAR_OFFSET_ONLINE`, `FRAME_GRID`,
 `STALE_CAMERA_CLEAR` = False); with those three off the ride and scenarios equal v18 (shown above for grid and 3b off,
-and the offset-off ablation equals v18's ranges). This configuration was not separately run as a whole; it is the
-all-off run (byte-identical to v18) plus two items that changed nothing here. The defaults in `solution_v19/params.py`
-are left as pre-registered so that the numbers above match the code.
+and the offset-off ablation equals v18's ranges). This configuration was run as a whole after the review (section 5.3): the ride is
+byte-identical to v18. Scenarios A/B were not run for this exact configuration (3a and 4 are each byte-neutral on A/B
+with everything else on). The defaults in `solution_v19/params.py`
+were left as pre-registered at first; after the review they are the suggested configuration (section 5.1). The
+marks above were measured with all switches on.
 
 In-sample: the ride is what everything was tuned on, and scenarios A/B are built from it. `evaluate.py` was not read
 or run.
@@ -181,3 +192,23 @@ only, synthetic messages): a still radar object measured for 10 s, then lost, wi
 (1 m/s, 300 m short of it) for 200 s: kept the whole time; (b) the train stopped after the loss: kept for at least 60 s
 of stop and gone after 60 s of stop + 1 INS step. And: the full ride with the new defaults byte-identical to v18.
 Remaining limit: a reversing train is not handled (the odometer integrates |speed|).
+
+### 5.3 Results of the follow-up checks
+
+- **Stop bound** (`eval/v19_stop_bound_test.py`, tracking module, synthetic INS + radar; object measured for 10 s,
+  then lost): (a) slow approach at 1 m/s: kept for all 400 s (v18 would drop it at 70 s), still 401 m short at the end;
+  (b) train stops at 15 s: kept until 74 s, gone at 75 s, i.e. after 60 s of stop. Both as planned in 5.2.
+- **Full ride with the new defaults** (3a + 4 on, the rest off; dev cache): 2529 rows, sha256 `ee677eb1317bef45…`,
+  **byte-identical to v18** (`runs/v18_dev.csv`), as in the reviewer's run.
+- So 3a remains "harmless on this data, untested where it acts" until the #125 outage test exists.
+
+### 5.4 Smaller notes
+
+- Frame grid (item 2): the grid origin is a running minimum that only moves earlier, so a camera clock running slow
+  against the receiver would push every frame past `FRAME_GRID_MAX_LAG_MS` and silently fall back to `time_ms`
+  (not seen here: lag 1-6 ms throughout).
+- Odometer check (item 4): the GNSS path is a sum of 20 m chords, which under-measures curved track and biases the gap
+  toward positive odometer - GNSS; irrelevant at the 2 m / 1 % warning level, and the -0.03 m figure is a check,
+  not a drift measurement. (The synthetic stop test uses a fixed GNSS position, so the check warns there, as it should.)
+- Camera-clear release (item 3b): if ever revisited, gate it on the object being inside the camera's reach and the
+  segmenter's track mask being valid at that range, not on saturated log-odds alone.
