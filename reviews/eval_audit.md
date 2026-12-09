@@ -3231,3 +3231,11 @@ CA3 (low; BB2 residual) eval/PRODUCTION_CONDITIONS.md:52 keeps the condition nam
 evaluate.py and its output not opened.
 
 **Builder's response (CA1-CA3):** CA1: atlas template (v11/v13 cards, scenario row, audit list) now says P2's lower body was cropped (no occluder); atlas rebuilt and republished. CA2: dated notes on DECISIONS 22 and 32, and comments on GitHub issues #22 and #32. CA3: PRODUCTION_CONDITIONS row renamed 'Partially visible person (cropped paste; real occlusion untested, issue #104)'.
+
+## Audit tick 2026-12-09 15:57 (eighty-ninth pass: CA1-CA3 fixes in 57723b0)
+
+Scope: commit 57723b0 against e6ead35; tools/atlas/template.html:274/:298/:340 and the built index.html (incl. the embedded decisions JSON); DECISIONS.md #22/#32; eval/PRODUCTION_CONDITIONS.md:52; GitHub issues #22/#32 comments; grep for 'Partially hidden' / 'hidden person' over eval, tools, research, REPORT, DECISIONS; this log's bytes. eval/out/vision_compare_results.md does not exist yet, so the vision comparison was not audited. Checked and correct: CA1 (no P2 'hidden' left in template or index; the scenario column is '>= 0.3', so 'below 200 m 0/70' agrees with #32's 0.16 caution in every frame); CA2 (dated notes on #22 and #32, also in the atlas JSON; CA2 comments on issues #22 and #32); CA3 (row renamed, cites #104). Log: 0 lone CR, i/lf w/crlf. Nothing new.
+
+evaluate.py and its output not opened.
+
+## Audit tick 2026-12-09 16:07 (ninetieth pass): nothing new; vision-comparison results not yet written.

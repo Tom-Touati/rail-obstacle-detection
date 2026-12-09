@@ -1,0 +1,268 @@
+{
+ "thresholds": {
+  "depth|any": null,
+  "gdino:dets|any": 0.25,
+  "gdino:dets|objq": 0.25,
+  "gdino:dets|person": 0.2,
+  "m2f|any": 1.0,
+  "m2f|person": 1.0,
+  "oneformer|any": 1.0,
+  "oneformer|person": 1.0,
+  "owlv2:dets|any": 0.15,
+  "owlv2:dets|objq": 0.15,
+  "owlv2:dets|person": 0.1,
+  "rtdetr18:dets|any": 0.2,
+  "rtdetr18:dets|objq": 0.15,
+  "rtdetr18:dets|person": 0.2,
+  "rtdetr18:dets_hi|any": 0.2,
+  "rtdetr18:dets_hi|objq": 0.2,
+  "rtdetr18:dets_hi|person": 0.25,
+  "rtdetr:dets|any": 0.15,
+  "rtdetr:dets|objq": 0.15,
+  "rtdetr:dets|person": 0.15,
+  "rtdetr:dets_hi|any": 0.1,
+  "rtdetr:dets_hi|objq": 0.1,
+  "rtdetr:dets_hi|person": 0.15,
+  "vlm_qwen2|q1": 0.6,
+  "vlm_qwen2|q2": 0.45,
+  "vlm_qwen25|q1": 0.7,
+  "vlm_qwen25|q2": 0.6,
+  "vlm_smol|q1": 0.55,
+  "vlm_smol|q2": 0.3
+ },
+ "pass_marks": {
+  "rtdetr:dets": {
+   "P1": {
+    "ok": true,
+    "detail": "0.83 vs 0.62, diff CI +0.06..+0.39, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 7.62/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 44.29/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "264 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr:dets_hi": {
+   "P1": {
+    "ok": true,
+    "detail": "0.91 vs 0.62, diff CI +0.10..+0.49, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 6.67/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 59.05/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "264 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr18:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.74 vs 0.62, diff CI +0.03..+0.24, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 4.76/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 42.38/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "228 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr18:dets_hi": {
+   "P1": {
+    "ok": true,
+    "detail": "0.87 vs 0.62, diff CI +0.09..+0.45, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 4.76/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 48.10/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "228 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "owlv2:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.77 vs 0.65, diff CI +0.02..+0.23, n=60"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 4.76/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 44.76/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "637 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "gdino:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.65 vs 0.62, diff CI +0.00..+0.09, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 5.24/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 41.90/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "678 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "oneformer": {
+   "P1": {
+    "ok": false,
+    "detail": "0.71 vs 0.62, diff CI +0.04..+0.15, n=69"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "nan vs nan, diff CI +nan..+nan, n=0"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 4.29/3.81; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 29.05/27.62; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "546 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "depth": {
+   "P1": {
+    "ok": false,
+    "detail": "n/a"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "n/a"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "clear-probe false rate 0.00 (0.00-0.16, n=20) [small n] (upper CI <= 0.10)"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "323 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "vlm_smol": {
+   "V1": false,
+   "V2": true,
+   "V3": false,
+   "V4": false,
+   "verdict": "FAIL"
+  },
+  "vlm_qwen25": {
+   "V1": false,
+   "V2": true,
+   "V3": false,
+   "V4": true,
+   "verdict": "FAIL"
+  },
+  "vlm_qwen2": {
+   "V1": false,
+   "V2": true,
+   "V3": false,
+   "V4": true,
+   "verdict": "FAIL"
+  }
+ },
+ "dry_run": false,
+ "phi": {
+  "rtdetr:dets": 0.4620494432829154,
+  "rtdetr:dets_hi": 0.37333584057120345,
+  "rtdetr18:dets": 0.4980910278336456,
+  "rtdetr18:dets_hi": 0.4812598276773847,
+  "owlv2:dets": 0.5068386221907047,
+  "gdino:dets": -0.16465240512262017,
+  "oneformer": 0.5631941204224513
+ },
+ "latency_ms": {
+  "rtdetr": {
+   "alone_med": 120.81204900005105,
+   "alone_p95": 123.06848370026273,
+   "pair_p95": 263.51827759990556,
+   "m2f_crop_p95": 140.03467880002063
+  },
+  "rtdetr18": {
+   "alone_med": 89.88782000005813,
+   "alone_p95": 91.59476399986488,
+   "pair_p95": 228.30353990011645,
+   "m2f_crop_p95": 144.88583070001368
+  },
+  "owlv2": {
+   "alone_med": 486.59282799962966,
+   "alone_p95": 489.9144652996256,
+   "pair_p95": 636.7553556997336,
+   "m2f_crop_p95": 140.2387968999392
+  },
+  "gdino": {
+   "alone_med": 526.7514380002467,
+   "alone_p95": 532.1756320001441,
+   "pair_p95": 678.1799371002307,
+   "m2f_crop_p95": 140.54539459993975
+  },
+  "oneformer": {
+   "alone_med": 395.42493099997955,
+   "alone_p95": 398.7695736000205,
+   "pair_p95": 545.83197869988,
+   "m2f_crop_p95": 140.46559709995563
+  },
+  "depth": {
+   "alone_med": 159.64232499982245,
+   "alone_p95": 185.70135899981324,
+   "pair_p95": 323.27358909992654,
+   "m2f_crop_p95": 140.2074101000835
+  },
+  "vlm_smol": {
+   "q1_med": 887.2,
+   "q1_p95": 904.1700000000001
+  },
+  "vlm_qwen25": {
+   "q1_med": 252.0,
+   "q1_p95": 257.6
+  },
+  "vlm_qwen2": {
+   "q1_med": 176.5,
+   "q1_p95": 180.29999999999998
+  }
+ }
+}
