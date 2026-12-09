@@ -45,3 +45,13 @@ Held-out external data; nothing was tuned on it.
 - Group and children scenes dominate the behind group, and frames of one scene are strongly correlated.
 - Segmenter level only; says nothing about range or the solution's confirmation logic (scene G3 shows the system
   never reported a person 4 m behind another).
+
+## Raw outputs scored (sha256, files under `<main>/runs/tests/B2/`, added 2026-12-09 for audit pass 101 MA3)
+
+```
+dc871988d0d3bc796a70605437c98488f262ec589b1a752d5a74bd8b5f2fe514 *b2_records.json
+7a60485d60cc80a0b64d43113585c5bc7235afdfd268fd9fa27bff3792369bf3 *b2_table.md
+a107f75388b89d920e96a3d097323108dc35148f9a4f071e3ed41580a6f3744c *b2_exploratory.json
+```
+
+The exploratory table cited under Deviations is committed as `eval/out/tests/B2_exploratory_table.md`, labelled exploratory: it is not a verdict and carries no pass mark.
