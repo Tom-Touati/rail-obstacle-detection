@@ -237,7 +237,10 @@ Remaining limit: a reversing train is not handled (the odometer integrates |spee
 - **LA4: code used by the default-configuration runs.** The runs of 5.5 (ride, A, B, 17:40 local time) ran on the
   worktree files that were then committed unchanged as 8c38cf7. `inject.py` recorded only `perception.py`; the other
   hashes below are of the same files checked out again from 8c38cf7 on this Windows machine (CRLF line endings, as at
-  run time). That checkout's `perception.py` hash matches the one in each run's `.run.json`, so the bytes of the checkout match the files used at run time.
+  run time). What was checked: that checkout's `perception.py` hash matches the one in each run's `.run.json`. That
+  verifies `perception.py` only. That `tracking.py` and `params.py` were the 8c38cf7 versions at run time is an inference: they were
+  edited, the runs started, and the files were committed without further edits. No run-time hash of them was recorded,
+  so this cannot be proven after the fact. The code tree is `solution_v19/` at 8c38cf7, git tree `29aca5e08fa7c582…`.
 
 | run | results sha256 | perception.py (from .run.json) | tracking.py (8c38cf7 checkout) | params.py (8c38cf7 checkout) |
 |---|---|---|---|---|
