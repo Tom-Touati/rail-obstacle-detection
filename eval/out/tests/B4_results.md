@@ -20,8 +20,9 @@ Over all 60 placements: alarm time 7.4-81.2 s (mean by gap 29.9 / 16.2 / 23.5 / 
 
 ## Verdict
 **FAIL: 60 of 60 placements exceed the 2 s bar**, at every gap and behind every object, often at confidence above
-0.9. A still radar track behind a real object is reliably raised to alarm level; this test shows it is systematic, not
-a 1-in-9 event. **The cause is not traced**: no log in this test records which image blob, if any, fed the phantom's
+0.9. A still radar track behind a real object is reliably raised to alarm level here. Earlier, in the still controls
+(decision 50, audit KK2), a single still phantom alarmed in 2 of 9 runs, 1 of them behind the people; this test placed
+phantoms behind the real objects on purpose and all 60 alarmed (reworded after audit XA1). **The cause is not traced**: no log in this test records which image blob, if any, fed the phantom's
 camera evidence. One untraced hypothesis is the D50 pattern (the phantom's predicted foot row falls on a nearer real
 object, whose blob is then assigned to the phantom); it has not been checked here (no per-frame debug output was kept
 for B4; noted 2026-12-09, PR #174 review finding 3; wording made a hypothesis throughout after audit WA4). The worst case
