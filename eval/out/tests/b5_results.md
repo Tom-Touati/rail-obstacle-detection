@@ -55,8 +55,8 @@ laptop links into the main folder (the copies in `<main>/runs/tests/b5/` were fe
 Removal rule: `shutil.rmtree` on a package folder (as `inject_synth4.py make` does when it rebuilds `eval/synth4/<pkg>` or
 `<pkg>__<variant>`) is safe: Python's `rmtree` unlinks symlinks inside the tree and never follows them, and these folders
 hold no hard links or junctions. Not safe: `rm -r` with a trailing `/` on a link (`rm -r frames/` deletes the target's
-contents), any recursive delete run *through* a link, and any recursive delete of `~/gpubatch` itself while its data links
-point at `~/suite` and `~/rail_explore`; those top-level links are removed only with `unlink`.
+contents) and any recursive delete run *through* a link. `rm -r ~/gpubatch` would not follow the links either, but as a
+precaution the top-level data links to `~/suite` and `~/rail_explore` are removed only with `unlink` before any cleanup.
 
 Timing: the listing below was made at 2026-12-09T17:11Z, after the B5 runs had finished (driver `done` 16:16:05Z); the links
 were created by the generation at 16:02-16:03Z and not changed since (the same targets and the file hashes match the
