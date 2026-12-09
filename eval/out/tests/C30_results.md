@@ -29,6 +29,15 @@ v18 and v19 give the same stale errors, first alarms and FA s >= 0.3 in every ca
   >= 0.3, the same 5.4 s as running with no map at all (`runs/map_penalty`, ref-nomap). Both directions give the
   same numbers.
 
+**Added 2026-12-09 (audit pass 105 QA2; verdicts unchanged).**
+- Under both GNSS shifts, v16's false-alarm time over **all rows** (any confidence) rises from **16.8 s** (clean) to
+  **103.4 s**: the turnout_2 radar object, no longer explained by the shifted bridge, stays in the output at the 0.16
+  floor from 37.8 s to 141.0 s (517 frames). Source: `c30_report.md` rows v16 clean / gnssN30 / gnssS30 (column
+  "FA s all") and `own_v16_gnssN30/summary.json`, `own_v16_gnssS30/summary.json` (`false_alarms.conf>=0.by_target`).
+- The gnssS30 output is **byte-identical** between v18 and v19 (both `v18_gnssS30.csv` and `v19_gnssS30.csv` have
+  sha256 `d3ef3da2df71d7fcedab4ca10ffe2f6f07d7a34f3cfcd8f25a795f7b82baf6a0`); gnssN30 is identical between them too
+  (checked with `cmp`).
+
 ## In-sample vs held-out
 In-sample ride; synthetic INS / GNSS faults.
 
