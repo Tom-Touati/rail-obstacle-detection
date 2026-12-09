@@ -56,7 +56,7 @@ The opacity-1.0 re-render of scenB differs from the existing frames in 384 of 45
 inside the hue-shifted cut-out of P3 (the only hue-shifted paste in these scenes): about 40-60 pixels at columns 664-671,
 rows 360-375 in the first frames, growing with the paste to 11,830 pixels near the end. Source: `b10_g0_scenB_diff.txt`
 (per-frame maximum difference, pixel count and bounding box; the diff was re-run on the server at 18:40Z with the command
-in its header; sha256 in the commit). The existing scenB package was made on 2026-12-07; the difference is most likely the
+in its header; sha256 7fd6ab7b59f35eff59abc86f2de6821c0ed2a62eb6339e4d1ac6312bc26a0b34). The existing scenB package was made on 2026-12-07; the difference is most likely the
 colour conversion in another OpenCV build, which was not checked. Consequence: scenB's 0.8 / 0.6 packages differ from its
 1.0 baseline slightly more than by opacity alone. scenA, F and G are byte-identical, and the four baseline runs reproduce
 the existing CSVs exactly. The verdicts do not depend on scenB: without it G2 is 14 of 16, G3 4 of 7, G4 3 of 8 and G5 5
