@@ -52,8 +52,8 @@ never alarms.
   counts. Every first-alarm row (condition and control, all versions) comes from a radar track with sources
   `radar+camera`. With the scorer's own matching (each row to the nearest labelled object within the gate) these are the
   synthetic tracks `r96` (person, 600 m), `r97` (block, 800 m), `r98` (person at the bridge) and `r99` (block at the
-  bridge, control runs only); audit pass 115 read `r1`, `r2`, `r96`, `r99`, presumably with another matching, so both
-  readings are recorded. *Untested hypothesis:* the camera evidence on that track, not the radar pattern, sets when it
+  bridge, control runs only). Note 2026-12-09 (audit pass 116): the `r1` / `r2` reading of audit pass 115 took the first
+  row of any object and is withdrawn; the scored first alarms are `r96`-`r99` (`r99` in the control runs only). *Untested hypothesis:* the camera evidence on that track, not the radar pattern, sets when it
   crosses 0.3.
 * The real-bridge packages use frames 250-720, where the two real persons stand 46 and 71 m beyond the bridge; rows are
   matched to the nearest labelled object, so some rows near the persons could be matched to them instead.
