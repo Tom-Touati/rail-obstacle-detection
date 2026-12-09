@@ -88,7 +88,10 @@ beyond about 150 m).
 - Only one camera network; no second detector (the comparison of 11 candidates passed none, see #88, #121).
 - The map only lowers scores; it never adds evidence, and it knows bridges only, not switches or signals.
 - The camera's own distance estimate is used only on the camera-only path, never to correct a radar distance.
-- There is no camera-health signal: a blind camera looks like an empty track (#166).
+- There is no camera-health signal, and a blind camera is not treated as "no evidence": with no rail band every
+  frame falls in the cue-table cell `none|na`, which counts against the object (e.g. -0.261 per frame at 20-25 px,
+  before the 0.15 discount), so radar objects inside about 400 m sink to the 16 % minimum, as if the camera saw a
+  clear track. The `sources` column still says `radar+camera` for them (#166).
 
 Where each number comes from, and whether it was tuned on the ride: `eval/out/magic_numbers.md`.
 
@@ -105,8 +108,8 @@ implicitly, by how the score is built. Case by case:
 | Camera sees a person, radar sees nothing | Only the strict camera-only path: 10 of 12 frames, fixed 0.6 | Child from 126 m, adult from 199 m without radar | Range from the picture is up to 25 % off beyond ~150 m |
 | A nearer object blocks the camera's view of the spot | Camera gives no evidence ("can't see", not "clear") | Never measured (#127) | A phantom behind a real person was confirmed by the person's body |
 | Blob is at the wrong picture row or size for the radar distance | Not paired with that object; the camera reports "nothing there" for it | — | A real object at a slightly wrong row loses its camera support |
-| One bad frame (glare, blur) | Limited damage: each frame counts at most ±2 after the 0.15 discount, and old frames fade by 0.97 | Single-frame flickers rarely change an alarm | Long stretches of bad images are not detected at all (#166) |
-| Camera degraded for a long time (dirt, fog, night) | Nothing special; the evidence is just weaker or wrong | Person label 95-205 m under blur / fog / night; dirty lens fails the production test | No camera-health signal (#166) |
+| One bad frame (glare, blur) | Limited damage: each frame counts at most ±2 after the 0.15 discount, and old frames fade by 0.97. A frame where the rail band is lost counts as mild "clear track" evidence, not as no evidence | Single-frame flickers rarely change an alarm | Long stretches of bad images are not detected at all (#166) |
+| Camera degraded for a long time (dirt, fog, night) | Nothing special. Where the rail band is still found, the evidence is weaker or wrong; where it is lost, every frame counts *against* the object (cell `none\|na` of `solution/cue_llr.json`: -0.065 to -0.944 per frame from 16 px up, settling at about -0.3 to -4), so radar objects inside about 396 m are held at the 16 % minimum, as if the track were clear. `sources` still says `radar+camera` (`confidence.py` counts every frame with cue parts) | Person label 95-205 m under blur / fog / night; dirty lens fails the production test; a dead (black) camera was never tested | No camera-health signal; a blind camera reads as "clear track", not "no evidence" (#166) |
 | Train tilts (pitch) or the camera mount drifts | Picture rows corrected by the INS tilt every frame; v16 also tracks a slow mount drift | A 0.25° drift: v15 breaks (95 m, 39.6 s false alarm), v16 recovers (430 m, 1.4 s) | Fast shake: 13.6 s of false alarm (C-issue on shake) |
 | Radar object near a mapped bridge | −1 penalty and no 16 % minimum | A radar-only obstacle there never alarms and drops out over the last ~240 m (DECISIONS 55) | Fixed in candidate v18 (PR #106), alarm still missed |
 | Camera frames arrive late | Each frame is matched to the train position from 175 ms earlier | The delay itself is uncertain (80-185 ms candidates) | Affects which blob is paired, not the reported distance |
