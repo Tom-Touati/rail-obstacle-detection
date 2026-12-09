@@ -123,8 +123,10 @@ other change.
   0.16 for a confirmed object at a mapped structure, and changes no tracker or belief state. 0.16 < 0.3, so v18 cannot
   add an alarm on any input, rows are emitted for confirmed objects with p >= 0.15 and capped at 10 per frame by confidence
   (`perception.py:172-174`), so a v16 row can only be displaced in a frame that already has 10 rows, and only a row
-  below 0.16 (never an alarm row); that did not happen on the ride or in scenarios A/B (audit TA3). Elsewhere v18's output equals v16's. This covers the robustness suite and stress runs, which were not
-  rerun: there, rows can only be added (on mapped structures), alarms are unchanged.
+  at or below 0.16 (ties at 0.16 included: v16 itself emits rows at exactly 0.16; never an alarm row); that did not
+  happen on the ride or in scenarios A/B (audits TA3, UA2). Away from mapped structures v18's output equals v16's. For the
+  robustness suite and stress runs, which were not rerun: rows are added at mapped structures, alarms are unchanged, and
+  a v16 row could be displaced only in the 10-row case above.
 - Dev cache segmentation, not the live segmenter; v16's cache and live outputs agree on the ride (same own_eval numbers).
 - `evaluate.py` was not read or run.
 - The all-rows false-alarm time (66.5 % of the ride with a row on turnout 2) counts a mapped, harmless structure; a
