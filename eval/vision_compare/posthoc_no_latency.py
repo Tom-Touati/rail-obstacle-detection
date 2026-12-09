@@ -20,10 +20,10 @@ REPORTS = [('main', 'results/score.json'),
 def verdict(r):
     if 'P1' in r:
         if not ((r['P1']['ok'] or r['P2']['ok']) and r['P3']['ok']):
+            # list every check not met; when P1 or P2 holds, P3 is the binding one (audit GA2)
             fails = [k for k in ('P1', 'P2', 'P3') if not r[k]['ok']]
-            if r['P1']['ok'] or r['P2']['ok']:
-                fails = ['P3']
-            return 'FAIL (' + ', '.join(fails) + ')'
+            note = '; P3 binding' if (r['P1']['ok'] or r['P2']['ok']) else ''
+            return 'FAIL (' + ', '.join(fails) + ' not met' + note + ')'
         return 'PASS' if r['P1']['ok'] else 'PROVISIONAL (P2 only)'
     if 'V1' not in r:
         return 'FAIL (no threshold)'

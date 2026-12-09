@@ -164,18 +164,20 @@ is scored against the baseline on its own truncated subset (P1 base 0.67, so mar
 secondary and no model should be dropped for latency alone (a frame can be skipped or the delay taken; the brake
 decision is accumulated over frames anyway). This section re-reads the three `score.json` files written by the frozen
 `score.py` (unchanged) and applies the same verdict rule without P4 / V4: frame model = (P1 or P2) and P3; VLM = V1
-and V2 and V3. Script: `eval/vision_compare/posthoc_no_latency.py`. Nothing was re-scored or re-tuned. The checks
-that fail are named in brackets.
+and V2 and V3. Script: `eval/vision_compare/posthoc_no_latency.py`. Nothing was re-scored or re-tuned. Every check
+not met is named in brackets; where P1 or P2 holds, P3 is the binding check. (Corrected 2026-12-09, audit GA2: the
+first version of the script showed only P3 whenever P1 or P2 held, hiding P2/P1 failures.) In the scenario-excluded
+report P2 has n = 0 (not assessable) and counts as not met.
 
 | candidate | main | scenario-excluded | include-pilot |
 |---|---|---|---|
-| RT-DETR-R50 640 | FAIL (P1, P2, P3) | FAIL (P3) | FAIL (P1, P2, P3) |
-| RT-DETR-R50 hi | **FAIL (P3 only)** | **FAIL (P3 only)** | **FAIL (P3 only)** |
+| RT-DETR-R50 640 | FAIL (P1, P2, P3) | FAIL (P2, P3; P3 binding) | FAIL (P1, P2, P3) |
+| RT-DETR-R50 hi | **FAIL (P2, P3; P3 binding)** | **FAIL (P2, P3; P3 binding)** | **FAIL (P2, P3; P3 binding)** |
 | RT-DETR-R18 640 | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) |
-| RT-DETR-R18 hi | FAIL (P1, P2, P3) | FAIL (P3) | FAIL (P1, P2, P3) |
-| OWLv2 (truncated) | FAIL (P3) | FAIL (P1, P2, P3) | FAIL (P3) |
+| RT-DETR-R18 hi | FAIL (P1, P2, P3) | FAIL (P2, P3; P3 binding) | FAIL (P1, P2, P3) |
+| OWLv2 (truncated) | FAIL (P1, P3; P3 binding) | FAIL (P1, P2, P3) | FAIL (P1, P3; P3 binding) |
 | Grounding DINO-T | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) |
-| OneFormer | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P3) |
+| OneFormer | FAIL (P1, P2, P3) | FAIL (P1, P2, P3) | FAIL (P1, P3; P3 binding) |
 | Depth Anything V2-S | FAIL (P1, P2: no fitted τ_E) | FAIL (P1, P2, P3) | FAIL (P1, P2) |
 | SmolVLM (partial) | FAIL (V1, V3) | FAIL (V1, V3) | FAIL (V1, V3) |
 | Qwen2.5-VL-3B | FAIL (V3) | FAIL (V1, V3) | FAIL (V3) |
@@ -185,12 +187,17 @@ that fail are named in brackets.
 - **Frame models fail on P3 (added false detections at 0-100 m; mark: ensemble ≤ base + 0.5 per 100 frames).**
   Every thresholded detector, and OneFormer, adds more than that in every report.
 - **Closest: RT-DETR-R50 at high resolution.** It meets the small-person mark (P1) in all three reports (0.85 vs
-  0.66 main, 0.91 vs 0.62 scenario-excluded) and fails only P3: +3.8 person and +26.5 thing false detections per 100
-  frames at 0-100 m (main). A false-detection filter is the missing piece.
+  0.66 main, 0.91 vs 0.62 scenario-excluded), does not meet the obstacle mark P2 (main 0.77 vs 0.68, mark 0.83;
+  include-pilot 0.75 vs 0.67; n = 0 scenario-excluded) and fails P3, the binding check: +3.8 person and +26.5 thing
+  false detections per 100 frames at 0-100 m (main). A false-detection filter is the missing piece.
 - OneFormer comes closest on P3 (person +0.6, thing +1.3 per 100 frames, just over the 0.5 margin), but its gain on
   small people is too small for P1.
 - **Depth** has no fitted threshold (no τ_E met the fit rule), so P1/P2 cannot be scored.
-- **VLMs fail V3** (hazard yes-rate 0.22-0.40 vs 0.60) in every report; Qwen2-VL-2B and SmolVLM also fail V1.
+- **VLMs fail V3 in every report** (hazard yes-rate 0.22-0.40 main, 0.28-0.56 scenario-excluded, 0.23-0.42
+  include-pilot; mark 0.60). V1 (clear false-yes ≤ 0.05 with Wilson upper ≤ 0.10) varies by report, as tabled:
+  SmolVLM fails it in all three; Qwen2-VL-2B fails it in main and scenario-excluded and passes in include-pilot;
+  Qwen2.5-VL-3B fails it only in scenario-excluded (0.00, Wilson upper 0.16, n = 20). Source: `score.md` of each
+  report (VLM table).
 - These frame-level checks score single frames. The solution decides over several frames, so a persistence filter
   could remove part of the P3 excess. That is a new question and needs its own pre-registration (new issue opened from
   #90); it is not tested here.
