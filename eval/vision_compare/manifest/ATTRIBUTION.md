@@ -4,9 +4,9 @@
 the annotations of two public datasets. The images themselves and the full ground truth (`gt.json`) are not in this
 repository.
 
-- **OSDaR23** (DZSF / DB Netz AG). Sensor data and annotations under CC BY-SA 3.0. Boxes and classes in these
-  manifests that come from OSDaR23 are a derived work and are shared under the same licence (CC BY-SA 3.0), with this
-  attribution.
+- **OSDaR23** (DZSF / DB Netz AG). Annotations under CC0 1.0; sensor data (the images, not included here) under
+  CC BY-SA 3.0 DE. The boxes and classes in these manifests come from the annotations, so CC0 applies; credited here
+  anyway (audit AC2).
 - **RailGoerl24** (DZSF / TU Dresden). Released under CC0 1.0; no restriction, credited here anyway.
 
 Get the images and full annotations from the publishers. The licence descriptions follow the project's literature

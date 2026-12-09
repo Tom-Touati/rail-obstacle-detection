@@ -14,4 +14,6 @@ e11adb0227a84a14c9da41346405969c3d3e38697b560d300de6a1dbb525bcc9 *eval/vision_co
 975dd99c7d467602bbfebe898f34dd1754255e485ef5975293f53ae57d39841d *eval/vision_compare/oneformer_coco_id2label.ref.json
 91f71ccded338e3c87265b5121b925a366e6a2d09cd4590fd772b59e12c800e7 *eval/vision_compare/dist/vision_compare_pkg.tar
 # Deviation log frozen 2026-12-09 between 14:40 and 14:48 local (bounded by audit passes 81 and 82), before any GPU result was scored (audit XA3); not part of the original freeze:
+# hash frozen in that window (superseded, kept for the record): a62c08082032d13c096c1356343de07c3c47b5eeb84b64692df9a668ae5c9f7b *eval/out/vision_compare_deviations.md
+# Re-hashed 2026-12-09 15:14 local after the PR 141 review edits to the deviation log (audit AC1); still before any GPU result was scored:
 20800b8d82536ffee261d2ecc26f58caea14ede06abe7c6c1f5e87ce0e7f1803 *eval/out/vision_compare_deviations.md
