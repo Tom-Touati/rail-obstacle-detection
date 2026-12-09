@@ -34,3 +34,31 @@ displayed of test-split results, exactly:
 - Consequence: those 10 frames are all "previously scored" (the first comparison scored every OSDaR23 test frame), so
   the primary report already excludes them. They enter only the secondary "include previous" reports, where this
   note applies.
+
+## A1 (2026-12-09, ~19:45 UTC). Part A done: manifest and baseline numbers. Written before any candidate model ran on the sequence manifest (part B not started).
+
+Part A: frame selection and resizing (CPU, 18:52:33-18:54:13Z), baseline segmentation of 3,945 frames (GPU, 18:54:13-19:24:16Z, 1,803 s, rc 0), ground truth and baseline-only reports (CPU, done 19:39:28Z).
+
+**Pipeline checks.** The 3,794 RailGoerl24 frames cut from the raw folders are byte-identical to the cached frames
+wherever both exist (200 of 200 checked). The fresh Mask2Former labels are identical to the cached labels on every
+frame checked (241 frames, pixel agreement 1.000). Same model load report as the run that made the cache.
+
+**Manifest SHA-256**: the six files of `~/vc142/pkg/manifest/` (frames, windows, images, probes, gt, corr) are
+hashed in `PREREG_FROZEN_142.txt` under "Amendment A1" (copied from `MANIFEST.sha256` on the server).
+
+**Counts as built.** Frames: RailGoerl24 fit 1,923 / test 1,871; OSDaR23 61 / 50; ride 40 (latency only). Scored
+frames: RailGoerl24 fit 1,135, test 1,127 of which 858 new (primary) and 269 previously scored; OSDaR23 fit 13, test
+10 (all previously scored). Expected in the prereg: ~2,290 scored; built 2,285. RailGoerl24 test persons 14-30 px:
+408 on primary frames (+44 previously scored). Probes: RailGoerl24 hazard 180 / 180, clear 120 / 120 (fit / test);
+OSDaR23 structure 27 / 23, clear 12 / 12, hazard 4 / 0.
+
+**Filtered baseline on test (Mask2Former, k3n5, primary: 858 RailGoerl24 frames).** These fix the numbers the
+frozen rules in prereg section 7 compare against; the rules and margins are unchanged.
+- P1: persons 14-30 px **0.56** (Wilson 0.52-0.61, n = 408) → a pass needs ens ≥ **0.71** (plus CI and n rules).
+- P2: obstacles on the corridor **0.68** (0.55-0.79, n = 53) → a pass needs ens ≥ **0.83**.
+- P3: false detections per 100 frames, person / thing: 0-100 m **6.64 / 34.50**; 100-200 and 200-400 m **0.00 /
+  0.00** → ens may add at most 0.5 in each band.
+- Fit split (thresholds): 0-100 m 8.89 / 35.48; 100-200 m 0.00 / 0.09.
+- Context, not deciding: include-previous 0.55 (n = 452), 0.66 (n = 105), FD 9.32 / 43.98; k2n3 primary 0.62, 0.68,
+  FD 7.11 / 38.23; k1n1 (no filter) primary 0.68, 0.72, FD 9.09 / 47.44. The filter costs the baseline 0.12 small-
+  person recall and removes about 27 % of its person and thing false detections at 0-100 m.

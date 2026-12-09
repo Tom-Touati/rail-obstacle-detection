@@ -13,7 +13,7 @@ e11adb0227a84a14c9da41346405969c3d3e38697b560d300de6a1dbb525bcc9 *eval/vision_co
 06c9a94386e5df3eecb2d03b7829988807662f459df8c25d4f7a9ad6efdd2852 *eval/vision_compare/manifest/images.json
 # tools/rails/segment_rails.py (not -text, so line endings vary by checkout): git blob 77e108c46001275b61f4fcde6969893f58d61afe at commit f86b639; server copy ~/rail_explore/segment_rails.py identical modulo CRLF
 # Amendment A0, 2026-12-09 ~19:00 UTC (audit pass 119, CA1/CA2), before any scoring of the sequence data. Details: eval/out/tests/142_amendments.md
-6b590d8a01588346e5a58ae5c3d91545163be2be76961352a645678c28364fa6 *eval/out/tests/142_amendments.md
+# A0 version of 142_amendments.md (superseded by the appended A1; kept for the record): 6b590d8a01588346e5a58ae5c3d91545163be2be76961352a645678c28364fa6 *eval/out/tests/142_amendments.md
 # CA1 data inputs (git-ignored; check by hand in the main checkout or on the server). None changed after the freeze commit 0e5674e:
 # f8e7d10ade556b51eaf892f4de462f13583851b76462ac6864dceaa073d8bbd0 *runs/q_vision_pilot/probes.json (= server pkg/data/pilot_probes.json)
 # ff1d67c0d1659197dc258b1c0ed50cb72830db6f0e58a83033dac37d6a981316 *eval/external/railgoerl24/e2e.json (= server pkg/data/e2e.json)
@@ -23,3 +23,12 @@ e11adb0227a84a14c9da41346405969c3d3e38697b560d300de6a1dbb525bcc9 *eval/vision_co
 # 07206a0bad3399bcbb21d070a3967445c7bfdcb3033eea7371213456106f116e *~/vc142/pkg/data/scen_index.json (server)
 # f67de2d2596a6f32116eb2701f036e45cf2ebd8c0324269a5e587d753d793733 *~/vc142/pkg/data/frozen_images.json (server; re-serialised eval/vision_compare/manifest/images.json)
 # d06be85b901afcbba1e09037c454bb1f7ae4c9c4583dd1a916907d9892b41815 *pkg142.tar (package uploaded to the server)
+# Amendment A1, 2026-12-09 ~19:45 UTC, before any candidate model ran: manifest built on the server (~/vc142/pkg/manifest)
+# 24771029202b2b651aa6f901ccd8a9b0a7473aa3acb9119f2319d5aea2f30b53 *~/vc142/pkg/manifest/frames.json
+# 16cd578ead5753c1bbae8e98c7dcc6845d779ab1db99b7e873213e4caa807a34 *~/vc142/pkg/manifest/windows.json
+# 10139645c4453bd4548501690caf8338078a5168b5a49dd792b58dbaac70723a *~/vc142/pkg/manifest/images.json
+# d353e00bdc5bde224d4594f14d634a0e6a0c1609bd011f0c6398e7126abfc608 *~/vc142/pkg/manifest/probes.json
+# f5ace5c502999603222ee713552ba76b5ba7ec00e11c19f99f393a9454d654b3 *~/vc142/pkg/manifest/gt.json
+# b998e9c29dd1a899c1ee1cda95f54a3ff2731c4b99b7d84028e2dd4a6a809024 *~/vc142/pkg/manifest/corr.json
+# 142_amendments.md after A1 (the A0 text is its first section, unchanged):
+a91082d909ce46f816dc6d371427fac7744991562524cb9d80b9ce595433b1d3 *eval/out/tests/142_amendments.md
