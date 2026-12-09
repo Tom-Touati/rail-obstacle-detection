@@ -15,8 +15,8 @@ the same for all versions by construction.
 | test | result | |
 |---|---|---|
 | Test 4, vehicles (first alarm >= 300 m and alarm coverage 30-400 m >= 0.9) | 2 of 14 placements | **FAIL** |
-| Test 5, flat objects / animal (Rail Track share < 0.5 and first alarm >= 200 m) | 1 of 5 objects | **FAIL** |
-| **B11 overall** (all three versions) | | **FAIL** |
+| Test 5, flat objects / animal (Rail Track share < 0.5 and first alarm >= 200 m) | 1 of 5 objects | **FAIL (provisional**: the Rail Track shares come from the hand-started `pixels` run; final once the queue's own run is compared, see Deviations) |
+| **B11 overall** (all three versions) | | **FAIL** (test 4 alone fails it; the candidate column of test 4 is a log, not a mark) |
 
 ## Test 4: road vehicles (radar T0, strong)
 
@@ -39,9 +39,10 @@ the same for all versions by construction.
 
 Every vehicle has a radar row from 476 m (s 500) or 676 m (s 700), the start of the transplanted tripod track, but the
 camera almost never accepts a truck (blob wider than 6 m, or taller than 2 x 1.7 m) and accepts a van in only 7-26 % of
-the frames, so their confidence stays below 0.3. This is the failure the code predicted (`camera.py` width and height
-rules). The off-centre car, centred 2.5 m right of the track, is never a candidate (lateral outside the corridor). The two
-cars at 700 m alarm early but lose the alarm on the way in (coverage 0.6).
+the frames. The trucks' confidence stays below 0.3; the vans pass 0.3 in some frames (first alarm 299-474 m, alarm
+coverage 0.08-0.34) but do not hold it. This is the failure the code predicted (`camera.py` width and height rules). The off-centre car, centred 2.5 m right of the track, is never a candidate (lateral outside the corridor). The two
+cars at 700 m alarm early but lose the alarm on the way in (coverage 0.60 over 220 frames, against 0.97 over 223 frames
+at s = 500); the cause was not analysed.
 
 ## Test 5: long / flat objects and an animal
 
@@ -55,15 +56,14 @@ cars at 700 m alarm early but lose the alarm on the way in (coverage 0.6).
 
 The segmenter absorbs the beam, the rock pile and, unexpectedly, the dark cow silhouette into "Rail Track" (85-97 % of
 their pixels). The beam and the rock pile still alarm far out, on radar evidence. The centred trunk is seen as an object
-(21 % Rail Track) but never reaches an alarm; the same trunk off-centre does (451.6 m), so the difference comes from
-the scene or the radar pattern, not the drawing.
+(21 % Rail Track) but never reaches an alarm; the same drawing off-centre does (451.6 m). The cause is not known: the
+two placements differ in position (s 560 vs 760), lateral offset and radar onset, and none was varied alone.
 
 ## Limits
 
 * Drawn objects (flat colours, simple shapes), not photographs; a real truck or cow has texture that may segment
   differently. The cow result in particular may reflect the drawing.
 * One radar pattern per class (T0 for vehicles, T2 / T3 for the rest), transplanted from real tracks.
-* Coverage for s = 700 objects covers fewer close frames because the frame block ends at odometer 736 m.
 * No A4 (#74) or A5 (#76) candidate exists yet, so the fix the issue asks to compare was not run.
 
 ## Deviations (dated)

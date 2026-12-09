@@ -7,7 +7,8 @@ on the server); solution runs and metrics are CPU. Times are UTC.
 |---|---|---|---|---|---|---|
 | B5 first start (aborted) | 2026-12-09T15:57:05Z | ~15:59Z (stopped) | < 1 | 0 (empty folders) | 75 GB | generation skipped (log folder missing), nothing generated, run or scored; all deleted. See `amendment_2026-12-09.md` |
 | B5 | 16:02:53Z | 16:12:20Z | 9.5 | 3 (189 s each) | 74 GB | 18 runs ok (v16, v18, v19 x 6 packages), driver `done` 16:16:05Z |
-| B11 | queue 16:12:33Z, generation done and seg start 16:15:55Z (solution check 16:16:00Z) | in progress (10 of 16 packages segmented at 16:48Z, 189-198 s each) | | 16 | 73 GB at 16:48Z | |
+| B11 | queue 16:12:33Z; seg 16:15:55Z (solution check 16:16:00Z) | 17:06:42Z | 50.8 | 16 (189-198 s each) | 73 GB | 48 runs ok, driver `done` 17:16:18Z (`logs/tests/b11.seg.log`, `b11.run.log`); `pixels` and `cands` started by hand 17:16Z (deviation in `b11_results.md`) |
+| B12 | queue 17:06:55Z; seg 17:07:39Z (solution check 17:07:42Z) | 17:21:29Z | 13.8 | 3 (304, 285, 241 s; CPU shared with B11 runs) | 73 GB | 54 runs ok, driver `done` 17:37:02Z |
 
 ## Solution-copy checks (pinned commits; `eval/out/tests/solution_manifests.sha256`, 108 files)
 
