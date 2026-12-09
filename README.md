@@ -9,7 +9,7 @@ Code, documentation and evaluation outputs only. Not included: the ride data (ca
 files provided with the assignment (brief, `inject.py` harness, scorer, example solution), the segmentation cache, run
 outputs and the external datasets (OSDaR23, RailGoerl24; download them from their publishers). The commands below
 assume those files sit next to this code. Open problems and proposed work are tracked as GitHub issues; the full list
-is `eval/out/open_problems.md`.
+is `eval/out/open_problems.md`. Paths under `runs/` (run outputs, frozen pre-registration hashes, logs) and `CLAUDE.md` (local agent notes) are cited in the docs but are local working files, not part of this repository.
 
 ## Run
 
@@ -71,10 +71,9 @@ PERCEPTION_DEV=1 PERCEPTION_SEG=cache:tools/rails/seg_m2f python inject.py --sol
 | `python eval/lopo.py` | leave-one-person-out check of the in-sample cue recalibration |
 | `python eval/run_debug.py --tag x` | per-frame diagnostics (cues, evidence parts) to `runs/x.debug.json` |
 
-Outputs go to `eval/out/`. Exploration tools: `tools/` (see `CLAUDE.md`).
+Outputs go to `eval/out/`. Exploration tools: `tools/` (each folder has its own README or header; `CLAUDE.md` is local only).
 
 Offline candidates not submitted: `solution_v14/` (probabilistic data association, a trade-off; `DECISIONS.md` #34);
-Robustness findings: `eval/ROBUSTNESS.md`.
 `solution_v17d/` (v16 + real-time changes, #42): live median 200.7 ms per frame on a T4 with the same results within
 noise (`runs/results_v17d_live.csv`); benchmarks in `tools/rails/bench_seg.py`, `bench_crop2.py`.
 
@@ -91,3 +90,34 @@ download them in a browser):
 - RailGoerl24: `python eval/external/railgoerl_eval.py prep <extracted root> eval/external/railgoerl24 2`, segment
   `frames` -> `seg`, then `railgoerl_eval.py eval eval/external/railgoerl24` (person recall),
   `railgoerl_e2e.py eval/external/railgoerl24` (the solution's camera stage), `railgoerl_sheet.py` (contact sheets).
+
+Known-answer tests (#170, `tests/`, plain Python, no extra dependency; need the local ride data, the dev
+segmentation cache and `inject.py` in the package folder):
+
+| command | what it checks |
+|---|---|
+| `python tests/run_all.py` | all known-answer tests (scene builders, `own_eval.py`, post hoc verdict, v16 on the 30 s window vs `tests/reference/v16_window.csv`, causality); exit 0 if all pass, ~20 s |
+| `python tests/mutations.py` | puts four historical bugs back one at a time and checks that a test fails each time (~80 s) |
+
+When the solution changes on purpose, the window reference must be regenerated on purpose (with a `DECISIONS.md`
+note). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
+`TESTS_MAIN` (default: this checkout).
+
+Running the tests from another checkout or worktree (the ride data is git-ignored and stays in one data folder):
+
+1. Set up: `python tests/link_data.py <folder with the ride data>` (or env `TESTS_MAIN`). Small files (frames.csv,
+   ins.csv, radar.json, inject.py) are copied; the large folders (frames/, tools/rails/seg_m2f/, eval/synth/,
+   eval/external/osdar23/, eval/external/railgoerl24/, runs/pk/) become directory links (junctions on Windows).
+2. Run: `python tests/run_all.py` (the `test_unlink_data.py` cases build fake data folders in the system temp folder).
+3. Tear down: `TESTS_MAIN=<same data folder> python tests/unlink_data.py`. It removes only the links listed in
+   the manifest `tests/.data_links.json` written by `link_data.py` (each checked against its recorded target; never
+   a recursive delete). It refuses to run without that manifest or in the data folder itself (exit 2), refuses real
+   folders and re-targeted links, reports any other link it finds without touching it, and exits non-zero if any
+   link remains. Add `--copies` to delete the unchanged copies too. NEVER RUN IT IN THE MAIN DATA FOLDER.
+4. Only then remove the worktree (`git worktree remove <path>`).
+
+**WARNING: RUN `python tests/unlink_data.py` BEFORE REMOVING THE WORKTREE OR DELETING THE FOLDER. A RECURSIVE DELETE
+(`rm -rf`, Explorer, `Remove-Item -Recurse`, some `git worktree remove --force` cases) CAN FOLLOW A DIRECTORY LINK AND
+DELETE THE REAL RIDE DATA IN THE DATA FOLDER.**
+
+Robustness findings: `eval/ROBUSTNESS.md`.

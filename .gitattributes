@@ -1,0 +1,11 @@
+# Frozen pre-registration files are hashed byte for byte: never convert their line endings (audit WA1).
+eval/vision_compare/** -text
+eval/out/vision_compare_prereg.md -text
+runs/** -text
+eval/out/vision_compare_deviations.md -text
+reviews/eval_audit.md text eol=crlf
+
+# CPU test batch: pre-registrations, scripts and commands are hashed byte for byte (audit pass 100, LA1).
+eval/out/tests/** -text
+eval/tests/** -text
+tests/** -text

@@ -60,11 +60,11 @@ whose FA is mostly scene A's phantom radar track):
 | yaw | 405 / 405 | 0.83 / 0.83 | 0 / 0 | 208 / 208 | 0.43 / 0.43 | 46.8 / 46.8 | scenF, scenG, scenA |
 | pitch | 95 / 430 | 0.82 / 0.69 | 40 / 1 | 126 / 278 | 0.55 / 0.42 | 45.0 / 42.2 | scenF, scenG, scenA |
 
-[Note, audit AG1: the scenes' 278 m under pitch with v16 exceeds the clean 185 m because v16 gives person labels that clean never gives (scene A's half-hidden P2 from 485 m, scene G's G2 pair from 385 m instead of 161 m; suite_table.md): the pasted people are real, but their image support at 485 / 385 m is doubtful, and the mean counts misses as 0 m: scene A's P2 going from a miss to 485 m (while P1 falls 310 -> 250 m) accounts for about 71 of the 93 m excess (audit AH1). Scene A's clean false-alarm level is 41.6 s.]
+[Note, audit AG1: the scenes' 278 m under pitch with v16 exceeds the clean 185 m because v16 gives person labels that clean never gives (scene A's P2 (lower body cropped, no occluder) from 485 m, scene G's G2 pair from 385 m instead of 161 m; suite_table.md): the pasted people are real, but their image support at 485 / 385 m is doubtful, and the mean counts misses as 0 m: scene A's P2 going from a miss to 485 m (while P1 falls 310 -> 250 m) accounts for about 71 of the 93 m excess (audit AH1). Scene A's clean false-alarm level is 41.6 s.]
 
 v16 equals v15 everywhere except under pitch drift (by construction: the tracker does not act on the clean ride, whose
 output is byte-identical to the submitted file). Under pitch, v15's higher *coverage* is false support: wrong rows
-match unrelated blobs (the ride's tripod 0.49 -> 0.77, scene A's hidden P2 0.07 -> 0.76); v16 removes these, but
+match unrelated blobs (the ride's tripod 0.49 -> 0.77, scene A's cropped P2 (no occluder) 0.07 -> 0.76); v16 removes these, but
 overshoots for the tripod (0.20, clean 0.49) and leaves scene A's P1 below clean (audit AG2).
 
 **New scenes, clean conditions (v15)** (hazards alarmed / mean first sustained alarm m / mean person m / cov 0-400 /
@@ -107,7 +107,7 @@ confidence >= 0.3; numbers are v15 (submitted until 2026-12-09; v16 since, same 
 3. **Lighting and weather shorten the camera's reach, not the radar's.** [Overcast 428 m is a mean: the near person is labelled earlier than clean (469 vs 437 m single-frame), the far one later (385 vs 427 m); audit VV2.] [Caveat added 2026-12-09, audits SS1-SS2, TT1-TT2: the "scenes person m" column averages with a missed person
 counted as 0 m, so it mixes detection rate with range. On the synthetic scenes, overcast, rain, dusk and fog all make some person
 labels appear earlier than clean and others later (single-frame first person label at conf >= 0.3, not the sustained
-values of the table; dusk: scene A P2 never -> 426 m, G3 200 -> 337 m; fog: G1 152 -> 319 m, while F R2 347 -> 109 m; scene A P2, half hidden, never -> 451 m under both;
+values of the table; dusk: scene A P2 never -> 426 m, G3 200 -> 337 m; fog: G1 152 -> 319 m, while F R2 347 -> 109 m; scene A P2, lower body cropped (no occluder), never -> 451 m under both;
 scene G G2 159 -> 344 / 339 m, G3 200 -> 275 / 451 m; scene F R1 193 -> 457 m in rain), probably false person evidence,
 as with the 128 tripod rows called person in rain on the ride. Scene G also gets false alarms under weather (clean 0 s;
 overcast 3.2, rain 2.6, dusk 2.0, fog 0.4 s). "No condition produced false alarms" below holds for the ride only.] Person range on the real ride: overcast 428,

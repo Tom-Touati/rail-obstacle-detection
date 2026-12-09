@@ -1,0 +1,13 @@
+M1 (moving-object copy only while the real track T3 exists (#56, D49 audit V1)): CAUGHT
+    test_scene_builders.py::test_moving_copy_starts_at_first_report_and_v0_is_still    0.0 s  FAIL  copied track starts 45.6 s after the first radar report (requested: from the first report)
+M2 (clutter tracks close at a fixed 6.7 m/s (#57, D49 audit V2)): CAUGHT
+    test_scene_builders.py::test_clutter_tracks_are_still    0.6 s  FAIL  clutter track 200: range + odometer drifts -0.69 m/s (a still object: 0)
+M3 (first sustained range at the window start, also under --fixed-sustained (#64, D51 audit AI1)): CAUGHT
+    test_own_eval.py::test_own_eval_known_answers    4.9 s  FAIL  first sustained (fixed) 513.3 != 511.6
+M4 (posthoc verdict shows only P3 when P1 or P2 holds (audit pass 95 GA2; code before b58abb3)): CAUGHT
+    test_posthoc.py::test_posthoc_lists_every_failed_check    0.0 s  FAIL  P1 ok, P2/P3 failed -> 'FAIL (P3)' must list P2 and P3
+4 of 4 mutations caught
+
+real	1m17.534s
+user	0m0.000s
+sys	0m0.031s

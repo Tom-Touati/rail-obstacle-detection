@@ -1,0 +1,10 @@
+test_own_eval.py::test_own_eval_known_answers    5.1 s  PASS
+test_posthoc.py::test_posthoc_lists_every_failed_check    0.0 s  PASS
+test_scene_builders.py::test_clutter_tracks_are_still    0.9 s  PASS
+test_scene_builders.py::test_moving_copy_starts_at_first_report_and_v0_is_still    0.0 s  PASS
+test_solution_window.py::test_window_matches_reference_and_is_causal   14.0 s  PASS
+5 of 5 passed, 20.3 s wall clock
+
+real	0m20.459s
+user	0m0.000s
+sys	0m0.030s
