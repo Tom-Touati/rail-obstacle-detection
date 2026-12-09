@@ -1,60 +1,93 @@
-"""Remove the directory links made by tests/link_data.py, safely (audit pass 108 TA2). Run it BEFORE removing a
-worktree or deleting the checkout.
+"""Remove the data links in this checkout, safely (audit passes 108 TA2, 109 UA3). Run it BEFORE removing a worktree
+or deleting the checkout.
 
     python tests/unlink_data.py            (add --copies to also delete the copied small files, if unchanged)
 
-For every path recorded in tests/.data_links.json (and, as a safety net, every known data path): if it is a
-directory link (Windows junction or symlink) the LINK ONLY is removed (os.rmdir on a junction / os.unlink on a
-symlink; never a recursive delete, so the data behind it is untouched). Anything that is not a link is refused and
-reported. Copied files are deleted only with --copies and only if their hash still equals the one recorded at copy
-time. Exit code 1 if anything was refused.
+It scans the whole checkout (except .git) WITHOUT following links and finds every directory link: Windows junctions
+(reparse points) and symlinks, wherever they are, e.g. a junction for the whole runs/ folder, for frames/, or for
+tools/rails/seg_m2f/ (made by tests/link_data.py or by hand). Each link itself is removed (os.rmdir on a junction,
+os.unlink on a symlink), never with a recursive delete, so the data behind it is untouched. Real folders are never
+touched; a path recorded by link_data.py as a link that is now a real folder is refused and reported.
+Copied files are deleted only with --copies and only if their hash equals the one recorded at copy time.
+Afterwards the checkout is scanned again: exit code 1 if any link remains or anything was refused, else 0.
 """
 import hashlib, json, os, stat, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MANIFEST = os.path.join(ROOT, 'tests', '.data_links.json')
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from link_data import DIRS  # noqa: E402
+REPARSE = 0x400                                   # FILE_ATTRIBUTE_REPARSE_POINT (junctions, symlinks on Windows)
 
 
-def is_dir_link(p):
+def is_link(p):
+    """True for a symlink or a Windows junction/reparse point; None if the path does not exist."""
     try:
         st = os.lstat(p)
     except FileNotFoundError:
         return None
-    if stat.S_ISLNK(st.st_mode):
-        return True
-    return bool(getattr(st, 'st_file_attributes', 0) & 0x400)   # FILE_ATTRIBUTE_REPARSE_POINT (junction)
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, 'st_file_attributes', 0) & REPARSE)
+
+
+def find_links(root):
+    """Every link under root (relative paths), found without following any link; .git is skipped."""
+    out, stack = [], [root]
+    while stack:
+        d = stack.pop()
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for n in names:
+            p = os.path.join(d, n)
+            if d == root and n == '.git':
+                continue
+            if is_link(p):
+                out.append(os.path.relpath(p, root))
+            elif os.path.isdir(p):
+                stack.append(p)
+    return sorted(out)
+
+
+def remove_link(p):
+    st = os.lstat(p)
+    if stat.S_ISLNK(st.st_mode) and (os.name != 'nt' or not os.path.isdir(p)):
+        os.unlink(p)                              # POSIX symlink, or a file symlink on Windows
+    else:
+        os.rmdir(p)                               # junction / Windows directory symlink: removes the link only
+
+
+def unlink_all(root, copies=False):
+    """Returns (removed, refused, remaining)."""
+    man_p = os.path.join(root, 'tests', '.data_links.json')
+    man = json.load(open(man_p)) if os.path.exists(man_p) else {'links': [], 'copies': {}}
+    removed, refused = [], []
+    for rel in find_links(root):
+        remove_link(os.path.join(root, rel)); removed.append(rel)
+    for rel in man['links']:
+        p = os.path.join(root, rel)
+        if is_link(p) is False and os.path.isdir(p):
+            refused.append(f'{rel}: recorded as a link but is a real folder; not touched')
+    if copies:
+        for f, h in man['copies'].items():
+            p = os.path.join(root, f)
+            if not os.path.exists(p):
+                continue
+            if is_link(p) or hashlib.sha256(open(p, 'rb').read()).hexdigest() != h:
+                refused.append(f'{f}: not the unchanged copy made by link_data.py'); continue
+            os.remove(p)
+    remaining = find_links(root)
+    if not refused and not remaining and os.path.exists(man_p):
+        os.remove(man_p)
+    return removed, refused, remaining
 
 
 def main():
-    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {'links': [], 'copies': {}}
-    refused = 0
-    for d in sorted(set(man['links']) | set(DIRS)):
-        p = os.path.join(ROOT, d)
-        k = is_dir_link(p)
-        if k is None:
-            continue
-        if not k:
-            if d in man['links']:
-                print(f'REFUSED {d}: recorded as a link but is a real folder; not touched'); refused += 1
-            continue                     # a real folder in a checkout that holds its own data: leave it
-        if os.name == 'nt' and not stat.S_ISLNK(os.lstat(p).st_mode):
-            os.rmdir(p)                  # removes the junction itself, never its target's contents
-        else:
-            os.unlink(p)
-        print(f'removed link {d}')
-    if '--copies' in sys.argv:
-        for f, h in man['copies'].items():
-            p = os.path.join(ROOT, f)
-            if not os.path.exists(p):
-                continue
-            if os.path.islink(p) or hashlib.sha256(open(p, 'rb').read()).hexdigest() != h:
-                print(f'REFUSED {f}: not the unchanged copy made by link_data.py'); refused += 1; continue
-            os.remove(p); print(f'deleted copy {f}')
-    if not refused and os.path.exists(MANIFEST):
-        os.remove(MANIFEST)
-    sys.exit(1 if refused else 0)
+    removed, refused, remaining = unlink_all(ROOT, '--copies' in sys.argv)
+    for r in removed:
+        print('removed link', r)
+    for r in refused:
+        print('REFUSED', r)
+    for r in remaining:
+        print('LINK STILL PRESENT', r)
+    sys.exit(1 if refused or remaining else 0)
 
 
 if __name__ == '__main__':

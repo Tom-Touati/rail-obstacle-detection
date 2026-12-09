@@ -108,9 +108,10 @@ Running the tests from another checkout or worktree (the ride data is git-ignore
 1. Set up: `python tests/link_data.py <folder with the ride data>` (or env `TESTS_MAIN`). Small files (frames.csv,
    ins.csv, radar.json, inject.py) are copied; the large folders (frames/, tools/rails/seg_m2f/, eval/synth/,
    eval/external/osdar23/, eval/external/railgoerl24/, runs/pk/) become directory links (junctions on Windows).
-2. Run: `python tests/run_all.py` (5/5 from a fresh worktree, checked).
-3. Tear down: `python tests/unlink_data.py`. It removes only the links (never a recursive delete) and refuses
-   anything that is not a link; add `--copies` to delete the unchanged copies too.
+2. Run: `python tests/run_all.py` (6/6 from a fresh worktree, checked; the sixth test checks `unlink_data.py` itself).
+3. Tear down: `python tests/unlink_data.py`. It scans the whole checkout for junctions and symlinks (any place,
+   including a link for the whole runs/ folder), removes only the links (never a recursive delete), refuses real
+   folders, and exits non-zero if any link remains; add `--copies` to delete the unchanged copies too.
 4. Only then remove the worktree (`git worktree remove <path>`).
 
 **WARNING: RUN `python tests/unlink_data.py` BEFORE REMOVING THE WORKTREE OR DELETING THE FOLDER. A RECURSIVE DELETE

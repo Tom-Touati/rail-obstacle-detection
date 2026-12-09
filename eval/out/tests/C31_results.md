@@ -23,10 +23,13 @@ row comes when the object is already 16 m ahead, below the 20 m bar, even if it 
 **Why (corrected 2026-12-09, audit pass 102 NA1).** The first version of this file said the object was radar-only
 and sat at the floor because radar evidence alone tops out below 0.3. That was wrong about the mechanism. The test
 is not radar-only in the solution's eyes: every one of the r95 rows has sources `radar+camera` (82 of 82 at
-D = 150 m), because the object's ground point is in the camera's view and the camera looks there. Radar alone would
-give p = 0.27 (prior -2 + radar cap 1.0), as the pre-registration predicted. The camera, seeing empty track at that
-spot (nothing was pasted), adds negative evidence, and the confidence falls to the 0.16 floor (`RADAR_FLOOR_P`),
-where it stays. Either way it is below 0.3, so the verdict is unchanged. This is the same "camera sees nothing, so
+D = 150 m), because the camera computes a cue for the object's ground point. Radar alone would give p = 0.27 (prior
+-2 + radar cap 1.0), as the pre-registration predicted. At D = 150 and 60 m the spot is in the camera's view and the
+camera, seeing empty track there (nothing was pasted), adds negative evidence; the confidence falls to the 0.16 floor
+(`RADAR_FLOOR_P`), where it stays. **At D = 30 m the spot is mostly not in view** (corrected 2026-12-09, audit pass
+109 UA1): the feet are below the image bottom in 6 of the 7 frames with a camera cue, and every row is inside the
+blind zone; the camera's negative evidence there comes from the visible rail beyond the spot (see the review section
+below). Either way it is below 0.3, so the verdict is unchanged. This is the same "camera sees nothing, so
 the score goes down" effect described in #166; with a real person in view the camera would push the other way,
 which is what the GPU image part of test 2 will show.
 

@@ -21,3 +21,4 @@ test it belongs to is run, except where noted here.
 - 2026-12-09 (PR #174 review): ride_harness.py and B3_run.log redacted (user name); new harness hash listed, old kept as a superseded comment; amendment file hashed.
 - 2026-12-09 (audit pass 107 SA2): tests/link_data.py added (new file; frozen tests/*.py unchanged).
 - 2026-12-09 (audit pass 108 TA2): tests/link_data.py changed (small files copied, not hard-linked; link manifest) and tests/unlink_data.py added; old link_data hash kept as a superseded comment. Not part of any scored run.
+- 2026-12-09 (audit pass 109 UA3): tests/unlink_data.py rewritten (finds every junction/symlink in the checkout, exits 1 if any remains); tests/test_unlink_data.py added (run_all now 6 tests). Not part of any scored run.
