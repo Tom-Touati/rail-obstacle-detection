@@ -1,0 +1,255 @@
+{
+ "thresholds": {
+  "depth|any": 0.05,
+  "gdino:dets|any": 0.05,
+  "gdino:dets|objq": 0.05,
+  "gdino:dets|person": 0.15,
+  "m2f|any": 1.0,
+  "m2f|person": 1.0,
+  "oneformer|any": 1.0,
+  "oneformer|person": 1.0,
+  "owlv2:dets|any": 0.05,
+  "owlv2:dets|objq": 0.05,
+  "owlv2:dets|person": 0.05,
+  "rtdetr18:dets|any": 0.05,
+  "rtdetr18:dets|objq": 0.05,
+  "rtdetr18:dets|person": 0.05,
+  "rtdetr18:dets_hi|any": 0.05,
+  "rtdetr18:dets_hi|objq": 0.05,
+  "rtdetr18:dets_hi|person": 0.1,
+  "rtdetr:dets|any": 0.05,
+  "rtdetr:dets|objq": 0.05,
+  "rtdetr:dets|person": 0.1,
+  "rtdetr:dets_hi|any": 0.05,
+  "rtdetr:dets_hi|objq": 0.05,
+  "rtdetr:dets_hi|person": 0.05,
+  "vlm_qwen25|q1": 0.45,
+  "vlm_qwen25|q2": 0.4,
+  "vlm_smol|q1": 0.35,
+  "vlm_smol|q2": 0.45
+ },
+ "pass_marks": {
+  "rtdetr:dets": {
+   "P1": {
+    "ok": true,
+    "detail": "0.81 vs 0.65, diff CI +0.09..+0.25, n=254"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.88 vs 0.67, diff CI +0.12..+0.33, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 19.30/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 74.69/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "515 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr:dets_hi": {
+   "P1": {
+    "ok": false,
+    "detail": "0.78 vs 0.65, diff CI +0.08..+0.21, n=254"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.87 vs 0.67, diff CI +0.10..+0.31, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 20.70/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 76.64/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "515 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr18:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.74 vs 0.65, diff CI +0.04..+0.16, n=254"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.83 vs 0.67, diff CI +0.06..+0.25, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 21.40/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 75.38/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "502 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "rtdetr18:dets_hi": {
+   "P1": {
+    "ok": false,
+    "detail": "0.78 vs 0.65, diff CI +0.07..+0.20, n=254"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.81 vs 0.67, diff CI +0.06..+0.23, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 21.12/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 75.66/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "502 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "owlv2:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.77 vs 0.65, diff CI +0.07..+0.17, n=254"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.87 vs 0.67, diff CI +0.10..+0.31, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 20.42/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 72.73/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "497 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "gdino:dets": {
+   "P1": {
+    "ok": false,
+    "detail": "0.75 vs 0.65, diff CI +0.04..+0.17, n=254"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.87 vs 0.67, diff CI +0.10..+0.29, n=52"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 17.62/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 71.75/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "517 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "oneformer": {
+   "P1": {
+    "ok": false,
+    "detail": "0.65 vs 0.65, diff CI +0.00..+0.00, n=254"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.67 vs 0.67, diff CI +0.00..+0.00, n=52"
+   },
+   "P3": {
+    "ok": true,
+    "detail": "p0-100: 10.07/10.07; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 53.01/53.01; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "517 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "depth": {
+   "P1": {
+    "ok": false,
+    "detail": "n/a"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.85 vs 0.67, diff CI +0.08..+0.29, n=52"
+   },
+   "P3": {
+    "ok": true,
+    "detail": "clear-probe false rate 0.04 (0.02-0.08, n=175) (upper CI <= 0.10)"
+   },
+   "P4": {
+    "ok": false,
+    "detail": "473 ms"
+   },
+   "verdict": "FAIL"
+  },
+  "vlm_smol": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "verdict": "PASS"
+  },
+  "vlm_qwen25": {
+   "V1": true,
+   "V2": true,
+   "V3": true,
+   "V4": true,
+   "verdict": "PASS"
+  }
+ },
+ "dry_run": true,
+ "phi": {
+  "rtdetr:dets": 0.23265691057678076,
+  "rtdetr:dets_hi": 0.2458454348243259,
+  "rtdetr18:dets": 0.28387286887890284,
+  "rtdetr18:dets_hi": 0.23558456784888318,
+  "owlv2:dets": 0.26475311201320423,
+  "gdino:dets": 0.20815140918635872,
+  "oneformer": 1.0
+ },
+ "latency_ms": {
+  "rtdetr": {
+   "alone_med": 182.2411734974597,
+   "alone_p95": 385.161688006003,
+   "pair_p95": 515.1616880060029,
+   "m2f_crop_p95": 130.0
+  },
+  "rtdetr18": {
+   "alone_med": 190.2703693877803,
+   "alone_p95": 372.2768773047262,
+   "pair_p95": 502.27687730472616,
+   "m2f_crop_p95": 130.0
+  },
+  "owlv2": {
+   "alone_med": 149.74682269959945,
+   "alone_p95": 366.85319752067517,
+   "pair_p95": 496.85319752067517,
+   "m2f_crop_p95": 130.0
+  },
+  "gdino": {
+   "alone_med": 204.49298455152046,
+   "alone_p95": 386.82945406684826,
+   "pair_p95": 516.8294540668484,
+   "m2f_crop_p95": 130.0
+  },
+  "oneformer": {
+   "alone_med": 218.2456858127701,
+   "alone_p95": 387.2511108952799,
+   "pair_p95": 517.25111089528,
+   "m2f_crop_p95": 130.0
+  },
+  "depth": {
+   "alone_med": 148.33763918968606,
+   "alone_p95": 342.77339787061595,
+   "pair_p95": 472.77339787061595,
+   "m2f_crop_p95": 130.0
+  },
+  "vlm_smol": {
+   "q1_med": 120.0,
+   "q1_p95": 120.0
+  },
+  "vlm_qwen25": {
+   "q1_med": 120.0,
+   "q1_p95": 120.0
+  }
+ }
+}

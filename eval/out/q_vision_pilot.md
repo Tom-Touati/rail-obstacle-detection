@@ -105,3 +105,130 @@ External (held out from the pilot's point of view; no threshold is set on them e
 - Environment as installed: Python 3.12 venv (the global 3.8 cannot take transformers >= 4.50), torch 2.15.0+cpu,
   transformers 5.27.0, no torchvision (RT-DETR uses the PIL image processor fallback). Results follow below; §1 is
   left unchanged.
+
+## 3. Setup as run
+- venv `runs/q_vision_pilot/.venv` (Python 3.12.x from the user's install; global Python 3.8 untouched), torch 2.15.0+cpu,
+  transformers 5.27.0, scipy (needed by the OWLv2 PIL processor; OWLv2's first attempt failed on the missing scipy,
+  was rerun after the VLM with no other change), no torchvision. `pip --no-cache-dir`. HF cache in
+  `runs/q_vision_pilot/hf` (1.7 GB); venv about 1.2 GB; C: free after the pilot 5.6 GB. Delete both folders to undo.
+- Models loaded as first choice, safetensors, no remote code: `PekingU/rtdetr_r50vd_coco_o365`,
+  `google/owlv2-base-patch16-ensemble`, `HuggingFaceTB/SmolVLM-500M-Instruct` (fp32, no image splitting, about 130 input
+  tokens). VLM yes/no tokens carried >= 0.99 of the first-token probability mass on every probe.
+- CPU: this laptop, 4 torch threads, fp32, one crop per call, sequential runs (no contention except the scoring
+  script at the very end). 170 probes. Raw outputs `out_*.json`, per-probe table `per_probe.csv`, tables `tables.md`,
+  examples `examples/*.jpg` (first 2 probes of each set by list order; left tile RT-DETR boxes >= 0.3, right tile OWLv2
+  boxes >= 0.1 and the VLM P(yes); the red box is the probe). The whole-file hash in `PREREG_FROZEN.txt` changes by design as results are appended;
+  section 1 (lines 1-93) is unchanged (sha256 149108e3..., recorded post hoc by audit TA2 and in `PREREG_FROZEN.txt`).
+
+## 4. Results (PILOT: n = 5-40 per cell; ride rows are in-sample with hindsight labels; external rows are not a
+## fit/held-out split, just untouched data)
+
+### Per set (hit or yes count / n, 95 % Wilson interval)
+
+| set | n | seg person | RT-DETR person | RT-DETR any | OWLv2 person | OWLv2 any | VLM Q1 object | VLM Q2 person |
+|---|---|---|---|---|---|---|---|---|
+| R-near | 8 | 7/8 (0.53-0.98) | 7/8 (0.53-0.98) | 7/8 (0.53-0.98) | 7/8 (0.53-0.98) | 7/8 (0.53-0.98) | 5/8 (0.31-0.86) | 5/8 (0.31-0.86) |
+| R-far | 8 | 6/8 (0.41-0.93) | 5/8 (0.31-0.86) | 5/8 (0.31-0.86) | 5/8 (0.31-0.86) | 5/8 (0.31-0.86) | 6/8 (0.41-0.93) | 5/8 (0.31-0.86) |
+| R-tripod | 8 | 5/8 (0.31-0.86) | 1/8 (0.02-0.47) | 1/8 (0.02-0.47) | 0/8 (0.00-0.32) | 1/8 (0.02-0.47) | 7/8 (0.53-0.98) | 4/8 (0.22-0.78) |
+| R-tripod uncontaminated | 5 | 4/5 (0.38-0.96) | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 1/5 (0.04-0.62) | 5/5 (0.57-1.00) | 3/5 (0.23-0.88) |
+| R-turnout2 | 8 | 5/8 (0.31-0.86) | 4/8 (0.22-0.78) | 4/8 (0.22-0.78) | 4/8 (0.22-0.78) | 5/8 (0.31-0.86) | 5/8 (0.31-0.86) | 6/8 (0.41-0.93) |
+| R-turnout2 uncontaminated | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| R-turnout1 | 8 | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 4/8 (0.22-0.78) | 3/8 (0.14-0.69) | 1/8 (0.02-0.47) |
+| R-turnout1 uncontaminated | 0 | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
+| R-clear | 8 | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) |
+| G-person | 30 | 19/30 (0.46-0.78) | 29/30 (0.83-0.99) | 29/30 (0.83-0.99) | 27/30 (0.74-0.97) | 29/30 (0.83-0.99) | 23/30 (0.59-0.88) | 21/30 (0.52-0.83) |
+| G-object | 16 | 0/16 (0.00-0.19) | 0/16 (0.00-0.19) | 7/16 (0.23-0.67) | 0/16 (0.00-0.19) | 2/16 (0.03-0.36) | 8/16 (0.28-0.72) | 2/16 (0.03-0.36) |
+| G-clear | 20 | 0/20 (0.00-0.16) | 0/20 (0.00-0.16) | 1/20 (0.01-0.24) | 0/20 (0.00-0.16) | 4/20 (0.08-0.42) | 8/20 (0.22-0.61) | 5/20 (0.11-0.47) |
+| O-hazard | 16 | 6/16 (0.18-0.61) | 6/16 (0.18-0.61) | 7/16 (0.23-0.67) | 6/16 (0.18-0.61) | 8/16 (0.28-0.72) | 6/16 (0.18-0.61) | 6/16 (0.18-0.61) |
+| O-clear | 40 | 0/40 (0.00-0.09) | 0/40 (0.00-0.09) | 7/40 (0.09-0.32) | 0/40 (0.00-0.09) | 17/40 (0.29-0.58) | 8/40 (0.10-0.35) | 0/40 (0.00-0.09) |
+
+### Hazard probes by object pixel height (all hazard sets pooled; ride is in-sample)
+
+| source | px | n | seg person | RT-DETR person | RT-DETR any | OWLv2 person | OWLv2 any | VLM Q1 object | VLM Q2 person |
+|---|---|---|---|---|---|---|---|---|---|
+| ride persons | 14-30 | 7 | 4/7 (0.25-0.84) | 3/7 (0.16-0.75) | 3/7 (0.16-0.75) | 3/7 (0.16-0.75) | 3/7 (0.16-0.75) | 2/7 (0.08-0.64) | 2/7 (0.08-0.64) |
+| ride persons | 30-60 | 4 | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) | 4/4 (0.51-1.00) |
+| ride persons | 60-120 | 2 | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) |
+| ride persons | 120- | 3 | 3/3 (0.44-1.00) | 3/3 (0.44-1.00) | 3/3 (0.44-1.00) | 3/3 (0.44-1.00) | 3/3 (0.44-1.00) | 3/3 (0.44-1.00) | 2/3 (0.21-0.94) |
+| ride tripod | 14-30 | 4 | 2/4 (0.15-0.85) | 1/4 (0.05-0.70) | 1/4 (0.05-0.70) | 0/4 (0.00-0.49) | 0/4 (0.00-0.49) | 3/4 (0.30-0.95) | 2/4 (0.15-0.85) |
+| ride tripod | 30-60 | 2 | 2/2 (0.34-1.00) | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 2/2 (0.34-1.00) | 0/2 (0.00-0.66) |
+| ride tripod | 60-120 | 2 | 1/2 (0.09-0.91) | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 1/2 (0.09-0.91) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) |
+| RailGoerl24 persons | 14-30 | 10 | 3/10 (0.11-0.60) | 9/10 (0.60-0.98) | 9/10 (0.60-0.98) | 7/10 (0.40-0.89) | 9/10 (0.60-0.98) | 7/10 (0.40-0.89) | 7/10 (0.40-0.89) |
+| RailGoerl24 persons | 30-60 | 10 | 6/10 (0.31-0.83) | 10/10 (0.72-1.00) | 10/10 (0.72-1.00) | 10/10 (0.72-1.00) | 10/10 (0.72-1.00) | 9/10 (0.60-0.98) | 8/10 (0.49-0.94) |
+| RailGoerl24 persons | 60-120 | 1 | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) | 1/1 (0.21-1.00) |
+| RailGoerl24 persons | 120- | 9 | 9/9 (0.70-1.00) | 9/9 (0.70-1.00) | 9/9 (0.70-1.00) | 9/9 (0.70-1.00) | 9/9 (0.70-1.00) | 6/9 (0.35-0.88) | 5/9 (0.27-0.81) |
+| RailGoerl24 objects | 14-30 | 5 | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 0/5 (0.00-0.43) | 1/5 (0.04-0.62) | 0/5 (0.00-0.43) |
+| RailGoerl24 objects | 30-60 | 8 | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 4/8 (0.22-0.78) | 0/8 (0.00-0.32) | 0/8 (0.00-0.32) | 4/8 (0.22-0.78) | 2/8 (0.07-0.59) |
+| RailGoerl24 objects | 60-120 | 1 | 0/1 (0.00-0.79) | 0/1 (0.00-0.79) | 1/1 (0.21-1.00) | 0/1 (0.00-0.79) | 0/1 (0.00-0.79) | 1/1 (0.21-1.00) | 0/1 (0.00-0.79) |
+| RailGoerl24 objects | 120- | 2 | 0/2 (0.00-0.66) | 0/2 (0.00-0.66) | 2/2 (0.34-1.00) | 0/2 (0.00-0.66) | 2/2 (0.34-1.00) | 2/2 (0.34-1.00) | 0/2 (0.00-0.66) |
+| OSDaR23 hazards | 30-60 | 10 | 0/10 (0.00-0.28) | 0/10 (0.00-0.28) | 1/10 (0.02-0.40) | 0/10 (0.00-0.28) | 2/10 (0.06-0.51) | 0/10 (0.00-0.28) | 0/10 (0.00-0.28) |
+| OSDaR23 hazards | 120- | 6 | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) | 6/6 (0.61-1.00) |
+
+### Pooled (decision rule 1.5)
+
+- seg person: hazards 37/70 (0.41-0.64); clear 0/68 (0.00-0.05)
+- RT-DETR person: hazards 42/70 (0.48-0.71); clear 0/68 (0.00-0.05)
+- RT-DETR any: hazards 49/70 (0.58-0.79); clear 8/68 (0.06-0.22)
+- OWLv2 person: hazards 39/70 (0.44-0.67); clear 0/68 (0.00-0.05)
+- OWLv2 any: hazards 44/70 (0.51-0.73); clear 21/68 (0.21-0.43)
+- VLM Q1 object: hazards 49/70 (0.58-0.79); clear 16/68 (0.15-0.35)
+- VLM Q2 person: hazards 37/70 (0.41-0.64); clear 5/68 (0.03-0.16)
+
+### CPU seconds per probe (this laptop, fp32, crop input)
+
+- rtdetr: median 1.22 s, p90 1.39 s (first call 1.21 s excluded), n = 170; meta {"model": "PekingU/rtdetr_r50vd_coco_o365", "torch": "2.15.0+cpu", "transformers": "5.27.0", "threads": 4, "n": 170, "wall_s": 217.9}
+- owlv2: median 11.60 s, p90 16.65 s (first call 6.87 s excluded), n = 170; meta {"model": "google/owlv2-base-patch16-ensemble", "torch": "2.15.0+cpu", "transformers": "5.27.0", "threads": 4, "n": 170, "wall_s": 2093.0}
+- vlm: median 2.58 s, p90 3.03 s (first call 6.68 s excluded), n = 170; meta {"model": "HuggingFaceTB/SmolVLM-500M-Instruct", "torch": "2.15.0+cpu", "transformers": "5.27.0", "threads": 4, "n": 170, "wall_s": 1247.9}
+
+VLM time is per question (two questions per probe). T4 fp16 times were not measured; they will be far lower
+(an order of magnitude or more is typical) and must be measured in step G1 of `q_vision_models.md`.
+
+### Post-hoc observations (not pre-registered; read as anecdotes)
+- What fired. RT-DETR "any" on clear probes: OSDaR23 4 x car + 4 x train (seq. 16 under the bridge), RailGoerl24 1 x
+  train. Its G-object hits are all class "bicycle", and the RailGoerl24 "objects on track" ARE bicycles (seen in the
+  examples), a COCO class. So the 7/16 is not evidence that RT-DETR finds unknown objects. OWLv2 "any" false hits are
+  almost all the "debris on railway track" query (17/17 on O-clear, 4/4 on R-turnout1). That query fires on bare track.
+  The "tripod" query hit 1 of the 8 ride tripod probes.
+- VLM P(yes) is poorly separated around 0.5. Clear-track probes in OSDaR23 seq. 16 sit at 0.33-0.59. Hazard vs clear AUC is
+  0.81 for Q1 and 0.86 for Q2 (persons only). Both are post-hoc, threshold-free numbers.
+- 10 of the 20 G-clear crops contain an annotated person or object outside the probe box but inside the crop
+  (example `G-clear_02_00001680_0.jpg`: a person below the box, VLM Q1 0.79). Q1 said yes on 5 of those 10 and on 3 of
+  the 10 clean ones, so the VLM partly answers about the crop rather than the box.
+- Ride turnouts: under the frozen foot-row rule the detectors' R-turnout2 "hits" are the real persons 51 m behind the
+  turnout (foot row within the window at long range), not the turnout. On R-turnout1 (210 m before the persons) RT-DETR
+  and OWLv2-person give 0/8. VLM Q1 says yes on 3/8 (Z 100-190 m, with the persons 20-25 px tall in the crop), so a
+  "turnout = no" answer is not established.
+- OSDaR23 squirrel (10 probes, ~35 m, really a few px): no model finds it. The 44-54 px "height" is the annotated
+  cuboid's projected box, so the bin is misleading.
+
+## 5. Verdict (pilot; triage only, not evidence for the report)
+
+Decision rule 1.5 as frozen:
+- **RT-DETR-R50 (person class): passes.** RailGoerl24 on-track persons at 14-30 px: 9/10 vs `seg_person` 3/10.
+  30-60 px: 10/10 vs 6/10. Zero false person hits on 68 clear probes (95 % upper bound 0.05). RT-DETR "any" also passes
+  the rule (clear 8/68 = 0.12), but only through COCO classes. Ride: no better than the segmenter (persons 14-30 px 3/7
+  vs 4/7), and it misses the tripod (0/5 uncontaminated).
+- **OWLv2 (person query): passes the rule but adds nothing over RT-DETR**: 7/10 at 14-30 px, 0/68 clear, at about
+  10x the CPU time. **OWLv2 open-vocabulary ("any"): fails** (clear 21/68 = 0.31, driven by "debris"). It also gives
+  no gain on objects (G-object 2/16, ride tripod 1/8).
+- **VLM verifier (SmolVLM-500M, Q1): fails narrowly.** Hazard yes-rate 49/70 = 0.70 against clear 16/68 = 0.24. The
+  gap (0.46) passes; the clear rate is over the 0.2 cap. Where it is interesting: it said yes on
+  the bicycles (8/16, RT-DETR any class 7/16) and on the uncontaminated ride tripod (5/5; the segmenter proxy 4/5), where
+  both detectors are blind on the tripod (audit TA1). But it also says yes on
+  turnout probes and on crops with something elsewhere in view, and it is worst on small far persons (ride 14-30 px:
+  2/7). Q2 (person) has a lower clear rate (5/68) but no better person recall than RT-DETR.
+- Caveats: n is tiny (Wilson intervals are mostly 0.3-0.5 wide). The `seg_person` reference is a pixel proxy, not the
+  solution's full cue chain, and it is by construction blind to non-person objects. Probe rows on the ride use a
+  static horizon. The ride is in-sample with hindsight labels. RailGoerl24's 14-30 px bin is a different lens
+  (f 913 px, near range), not the ride's far field.
+
+**Recommendation for the full GPU comparison:**
+1. **RT-DETR-R50 goes in** as the main second model. It is the clear win on small external persons, has no person
+   false alarms here, and is fast. Also test R18 there for latency.
+2. **OWLv2 is dropped** from the per-frame path: it repeats RT-DETR's person result at 10x cost, and its open-vocabulary
+   queries false-alarm on bare track. At most, keep it as an offline labelling aid.
+3. **The VLM verifier survives only as a conditional, re-pre-registered experiment.** It does not pass as asked. If tried
+   again it needs: (a) a tighter crop limited to the probe (the context crop leaks), (b) a threshold and prompt chosen on
+   the external fit split, not 0.5, and (c) a larger model (2-3 B) on the GPU, because 500M is weak below about 30 px.
+   Its unique value is unknown objects (bicycles, tripod), which is exactly the gap the depth/plane cue (E) also targets.
+   So compare the two on the RailGoerl24 objects and the synthetic pastes before spending on both.

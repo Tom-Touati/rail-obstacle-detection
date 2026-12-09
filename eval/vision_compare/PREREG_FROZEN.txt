@@ -1,0 +1,17 @@
+# SHA-256, frozen 2026-12-09 before any GPU run. Check from the repo root: grep -v '^#' eval/vision_compare/PREREG_FROZEN.txt | sha256sum -c
+4044c3299a22fa6cddd75a5cfa83d53328b7cc355df59e0c5a5b2ca296e79442 *eval/out/vision_compare_prereg.md
+06c9a94386e5df3eecb2d03b7829988807662f459df8c25d4f7a9ad6efdd2852 *eval/vision_compare/manifest/images.json
+81d8fb82877d88df1c39909b1d0a97b7bf233c45db54a275ee3e5cca11f9899c *eval/vision_compare/manifest/probes.json
+7ea6c7a27a71f495ac0c08a6de8d1d67dc7208cb2818b4131f6e0f26b7b77f58 *eval/vision_compare/manifest/gt.json
+838c969f1f7155519f38c3298b520803116fde2791327a98ec5dbef7e021dc5e *eval/vision_compare/build_manifest.py
+79ac4064aceccf5d99251c49365ce778e5867dbf56c162757b03fa8db468e7fb *eval/vision_compare/package.py
+3f6f99546e21a053c5c3e5085fdf9ca0dfc6666853a3ac9ad61c295370e6fd32 *eval/vision_compare/score.py
+11cce22a79ea51ca9cbfff20db4e679deebe48edf7497642a738f444a6e127d5 *eval/vision_compare/fake_outputs.py
+88b4ff50def6b06c7bd89d34ef40ed6d6093c67eb7314f99fccba7a71e394902 *eval/vision_compare/server/run_all.sh
+e11adb0227a84a14c9da41346405969c3d3e38697b560d300de6a1dbb525bcc9 *eval/vision_compare/server/run_models.py
+73b8820c6302603f82eac1e05365e811924095b4de4c2cde1e3637d5a234a2ec *eval/vision_compare/server/requirements.txt
+9d46eab8523181d2db8fbbb513b8a1033b2bdcd0f54548270675daef049f0125 *eval/vision_compare/README.md
+975dd99c7d467602bbfebe898f34dd1754255e485ef5975293f53ae57d39841d *eval/vision_compare/oneformer_coco_id2label.ref.json
+91f71ccded338e3c87265b5121b925a366e6a2d09cd4590fd772b59e12c800e7 *eval/vision_compare/dist/vision_compare_pkg.tar
+# Deviation log frozen 2026-12-09 14:4x local, before any GPU result was scored (audit XA3); not part of the original freeze:
+a62c08082032d13c096c1356343de07c3c47b5eeb84b64692df9a668ae5c9f7b *eval/out/vision_compare_deviations.md

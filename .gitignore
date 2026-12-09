@@ -1,6 +1,7 @@
 # Whitelist: code and docs only. Ride data, assignment-provided files, caches and run outputs stay local.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/REPORT.md
 !/REPORT.pdf
@@ -33,3 +34,5 @@ __pycache__/
 /tools/calib/out/
 /tools/dashboard/data.js
 /tools/dashboard/rails.js
+/eval/vision_compare/dist/
+/eval/vision_compare/manifest/gt.json
