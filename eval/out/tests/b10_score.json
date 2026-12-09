@@ -1,0 +1,477 @@
+{
+ "per_person": [
+  {
+   "scene": "scenA",
+   "opacity": 0.6,
+   "person": "P1",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenA",
+   "opacity": 0.6,
+   "person": "P2",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenA",
+   "opacity": 0.8,
+   "person": "P1",
+   "first_alarm_m": 37.6,
+   "cov0_400_alarm": 0.097,
+   "first_as_person_m": 25.9
+  },
+  {
+   "scene": "scenA",
+   "opacity": 0.8,
+   "person": "P2",
+   "first_alarm_m": 481.3,
+   "cov0_400_alarm": 0.333,
+   "first_as_person_m": 481.3
+  },
+  {
+   "scene": "scenA",
+   "opacity": 1.0,
+   "person": "P1",
+   "first_alarm_m": 308.4,
+   "cov0_400_alarm": 0.765,
+   "first_as_person_m": 308.4
+  },
+  {
+   "scene": "scenA",
+   "opacity": 1.0,
+   "person": "P2",
+   "first_alarm_m": 466.2,
+   "cov0_400_alarm": 0.069,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.6,
+   "person": "P3",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.6,
+   "person": "P4",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.8,
+   "person": "P3",
+   "first_alarm_m": 75.9,
+   "cov0_400_alarm": 0.008,
+   "first_as_person_m": 75.9
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.8,
+   "person": "P4",
+   "first_alarm_m": 76.4,
+   "cov0_400_alarm": 0.099,
+   "first_as_person_m": 76.4
+  },
+  {
+   "scene": "scenB",
+   "opacity": 1.0,
+   "person": "P3",
+   "first_alarm_m": 198.6,
+   "cov0_400_alarm": 0.181,
+   "first_as_person_m": 198.6
+  },
+  {
+   "scene": "scenB",
+   "opacity": 1.0,
+   "person": "P4",
+   "first_alarm_m": 160.4,
+   "cov0_400_alarm": 0.329,
+   "first_as_person_m": 155.4
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.6,
+   "person": "R2_person_a",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.6,
+   "person": "R1_person_a",
+   "first_alarm_m": 440.0,
+   "cov0_400_alarm": 0.367,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.8,
+   "person": "R2_person_a",
+   "first_alarm_m": 399.6,
+   "cov0_400_alarm": 0.676,
+   "first_as_person_m": 275.0
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.8,
+   "person": "R1_person_a",
+   "first_alarm_m": 443.4,
+   "cov0_400_alarm": 0.923,
+   "first_as_person_m": 292.0
+  },
+  {
+   "scene": "scenF",
+   "opacity": 1.0,
+   "person": "R2_person_a",
+   "first_alarm_m": 480.6,
+   "cov0_400_alarm": 1.0,
+   "first_as_person_m": 347.4
+  },
+  {
+   "scene": "scenF",
+   "opacity": 1.0,
+   "person": "R1_person_a",
+   "first_alarm_m": 196.1,
+   "cov0_400_alarm": 0.452,
+   "first_as_person_m": 192.8
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.6,
+   "person": "G1_person",
+   "first_alarm_m": 325.7,
+   "cov0_400_alarm": 0.269,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.6,
+   "person": "G2_left+G2_right",
+   "first_alarm_m": 482.4,
+   "cov0_400_alarm": 0.164,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.6,
+   "person": "G3_front",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.6,
+   "person": "G3_behind",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.8,
+   "person": "G1_person",
+   "first_alarm_m": 450.1,
+   "cov0_400_alarm": 1.0,
+   "first_as_person_m": 63.2
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.8,
+   "person": "G2_left+G2_right",
+   "first_alarm_m": 485.7,
+   "cov0_400_alarm": 0.601,
+   "first_as_person_m": 114.0
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.8,
+   "person": "G3_front",
+   "first_alarm_m": 287.9,
+   "cov0_400_alarm": 0.45,
+   "first_as_person_m": 287.9
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.8,
+   "person": "G3_behind",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 1.0,
+   "person": "G1_person",
+   "first_alarm_m": 479.7,
+   "cov0_400_alarm": 1.0,
+   "first_as_person_m": 152.4
+  },
+  {
+   "scene": "scenG",
+   "opacity": 1.0,
+   "person": "G2_left+G2_right",
+   "first_alarm_m": 484.1,
+   "cov0_400_alarm": 0.597,
+   "first_as_person_m": 159.4
+  },
+  {
+   "scene": "scenG",
+   "opacity": 1.0,
+   "person": "G3_front",
+   "first_alarm_m": 335.0,
+   "cov0_400_alarm": 0.54,
+   "first_as_person_m": 200.4
+  },
+  {
+   "scene": "scenG",
+   "opacity": 1.0,
+   "person": "G3_behind",
+   "first_alarm_m": null,
+   "cov0_400_alarm": 0.0,
+   "first_as_person_m": null
+  }
+ ],
+ "per_scene": [
+  {
+   "scene": "scenA",
+   "opacity": 0.6,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 0,
+   "G5": true
+  },
+  {
+   "scene": "scenA",
+   "opacity": 0.8,
+   "fa_alarm_s": 15.4,
+   "person_rows_not_on_person": 77,
+   "G5": true
+  },
+  {
+   "scene": "scenA",
+   "opacity": 1.0,
+   "fa_alarm_s": 41.6,
+   "person_rows_not_on_person": 99,
+   "G5": null
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.6,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 0,
+   "G5": true
+  },
+  {
+   "scene": "scenB",
+   "opacity": 0.8,
+   "fa_alarm_s": 1.4,
+   "person_rows_not_on_person": 6,
+   "G5": true
+  },
+  {
+   "scene": "scenB",
+   "opacity": 1.0,
+   "fa_alarm_s": 17.8,
+   "person_rows_not_on_person": 89,
+   "G5": null
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.6,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 0,
+   "G5": true
+  },
+  {
+   "scene": "scenF",
+   "opacity": 0.8,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 74,
+   "G5": true
+  },
+  {
+   "scene": "scenF",
+   "opacity": 1.0,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 54,
+   "G5": null
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.6,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 0,
+   "G5": true
+  },
+  {
+   "scene": "scenG",
+   "opacity": 0.8,
+   "fa_alarm_s": 8.6,
+   "person_rows_not_on_person": 43,
+   "G5": false
+  },
+  {
+   "scene": "scenG",
+   "opacity": 1.0,
+   "fa_alarm_s": 0.0,
+   "person_rows_not_on_person": 0,
+   "G5": null
+  }
+ ],
+ "marks": [
+  {
+   "scene": "scenA",
+   "person": "P1",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenA",
+   "person": "P2",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenA",
+   "person": "P1",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": false
+  },
+  {
+   "scene": "scenA",
+   "person": "P2",
+   "opacity": 0.8,
+   "G2": false,
+   "G3": true
+  },
+  {
+   "scene": "scenB",
+   "person": "P3",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenB",
+   "person": "P4",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenB",
+   "person": "P3",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": false
+  },
+  {
+   "scene": "scenB",
+   "person": "P4",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": false
+  },
+  {
+   "scene": "scenF",
+   "person": "R2_person_a",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenF",
+   "person": "R1_person_a",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": true
+  },
+  {
+   "scene": "scenF",
+   "person": "R2_person_a",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": false
+  },
+  {
+   "scene": "scenF",
+   "person": "R1_person_a",
+   "opacity": 0.8,
+   "G2": false,
+   "G3": true
+  },
+  {
+   "scene": "scenG",
+   "person": "G1_person",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": true
+  },
+  {
+   "scene": "scenG",
+   "person": "G2_left+G2_right",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": true
+  },
+  {
+   "scene": "scenG",
+   "person": "G3_front",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenG",
+   "person": "G3_behind",
+   "opacity": 0.6,
+   "G2": true,
+   "G4": false
+  },
+  {
+   "scene": "scenG",
+   "person": "G1_person",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": true
+  },
+  {
+   "scene": "scenG",
+   "person": "G2_left+G2_right",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": true
+  },
+  {
+   "scene": "scenG",
+   "person": "G3_front",
+   "opacity": 0.8,
+   "G2": true,
+   "G3": false
+  },
+  {
+   "scene": "scenG",
+   "person": "G3_behind",
+   "opacity": 0.8,
+   "G2": true
+  }
+ ],
+ "G6_mean_first_person_AFG": {
+  "0.6": 0.0,
+  "0.8": 192.4,
+  "1.0": 170.1
+ },
+ "G6_restatement_triggered": true
+}
