@@ -15,7 +15,7 @@ the same for all versions by construction.
 | test | result | |
 |---|---|---|
 | Test 4, vehicles (first alarm >= 300 m and alarm coverage 30-400 m >= 0.9) | 2 of 14 placements | **FAIL** |
-| Test 5, flat objects / animal (Rail Track share < 0.5 and first alarm >= 200 m) | 1 of 5 objects | **FAIL (provisional**: the Rail Track shares come from the hand-started `pixels` run; final once the queue's own run is compared, see Deviations) |
+| Test 5, flat objects / animal (Rail Track share < 0.5 and first alarm >= 200 m) | 1 of 5 objects | **FAIL** (final: the queue's own `pixels` run gave byte-identical output, see Deviations) |
 | **B11 overall** (all three versions) | | **FAIL** (test 4 alone fails it; the candidate column of test 4 is a log, not a mark) |
 
 ## Test 4: road vehicles (radar T0, strong)
@@ -72,3 +72,8 @@ two placements differ in position (s 560 vs 760), lateral offset and radar onset
   runs had finished, instead of at the end of the queue, so B11 could be scored before the rest of the queue. Same
   commands as `gpu_batch_commands.sh` (3 `cands` in parallel instead of 4). The queue will run them again at its end; the
   outputs will be compared and the comparison added here.
+* 2026-12-09T18:31Z: comparison done. The queue ran `pixels` again at 18:23:34Z and `cands` for all 42 runs after it
+  (`logs/b11_pixels.log`, `logs/b11_cands.log`, 42 `wrote` lines). `pixels.json` is byte-identical to the hand-started
+  copy that was scored (b11_t5a 9d5674a5aad567c21080f40fe74c3da49ec080abf32a24ffb57811055e1789e3, b11_t5b
+  dc87c4c18cae0fb7dabbcae6c2d5ecb1f7ed6053155025a129d39eece1d95ea1), and all 42 `cands` files are byte-identical (sha256 of
+  the sorted hash list 15a134e59bac19717b2f9c31cc72a5a60202e100ceeb0b65d1594e758d06ff4a). The test 5 verdict is final.
