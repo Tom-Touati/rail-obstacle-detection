@@ -100,7 +100,9 @@ segmentation cache and `inject.py` in the package folder):
 | `python tests/mutations.py` | puts four historical bugs back one at a time and checks that a test fails each time (~80 s) |
 
 When the solution changes on purpose, the window reference must be regenerated on purpose (with a `DECISIONS.md`
-note). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
+note). To run from another checkout or worktree, first link the git-ignored data into it:
+`python tests/link_data.py <folder with the ride data>` (or env `TESTS_MAIN`); then `run_all.py` passes 5/5 there
+(checked from a fresh worktree). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
 `TESTS_MAIN` (default: this checkout).
 
 Robustness findings: `eval/ROBUSTNESS.md`.

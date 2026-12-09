@@ -52,8 +52,13 @@ efe911c27f369b91cff39e0c6f081b5a6ad6f4306f237931fecf19dd6feef3d3 *v16_D30.csv
   original wording (they are hashed).
 - **D = 30 m: every row is inside the camera's blind zone.** The 10 rows for r95 have ranges 16.2 m down to 1.2 m,
   all closer than the image bottom (~29 m), so the camera cannot see the object when it is reported. A replay with
-  debug output (`<main>/runs/tests/C31/review_debug/`, not a scored run) shows why it still sits at 0.16: while the
-  track was being confirmed (29.7-24.6 m, before any row), its spot was still at the bottom of the image and the
-  camera saw empty track there (camera log-odds -1.2 by 24.6 m); once confirmed, radar log-odds reach 1.0 but the
-  camera term stays at about -1.4 (it decays slowly without new evidence), so p is below the 0.16 floor and the
-  floor is reported. At D = 150 m the camera term saturates at -4.0 while the object is in view.
+  debug output (`<main>/runs/tests/C31/review_debug/`, not a scored run) shows why it still sits at 0.16
+  (corrected 2026-12-09, audit pass 107 SA1; the first version said "the camera saw empty track there, -1.2"):
+  while the track was being confirmed (29.7-19.6 m, before any row) the camera term was computed in 7 frames, but
+  the object's foot point was **outside the image in 6 of them** (foot row 734.8-882.4 > 720; inside only at
+  29.7 m, row 714.1). The cue is still computed while the foot row is less than half a person height below the
+  image, and in each of those frames it read the rail band above the foot point as unbroken (no body hiding it,
+  joint cue -2.05). So the camera kept pulling the score down to a camera log-odds of **-1.96** at 19.6 m, mostly
+  about a spot it could not see. After that (foot row too far below the image) no camera evidence is added and the
+  term decays slowly (-1.85 at confirmation, -1.36 at the end). Radar log-odds reach 1.0, so p stays below the
+  0.16 floor and the floor is reported. At D = 150 m the camera term saturates at -4.0 while the object is in view.
