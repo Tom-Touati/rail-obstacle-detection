@@ -11,7 +11,9 @@ on the server); solution runs and metrics are CPU. Times are UTC.
 | B12 | queue 17:06:55Z; seg 17:07:39Z (solution check 17:07:42Z) | 17:21:29Z | 13.8 | 3 (304, 285, 241 s; CPU shared with B11 runs) | 73 GB | 54 runs ok, driver `done` 17:37:02Z |
 | B6 | queue 17:21:39Z; seg 17:22:29Z (solution check 17:22:34Z) | 17:35:06Z | 12.6 | 2 (438, 320 s; CPU shared with B12 runs) | 73 GB | 12 runs ok, driver `done` 17:38:12Z |
 | B7 | queue 17:35:09Z; seg 17:37:07Z (solution check in the log below) | 17:53:15Z | 16.1 | 5 (188-215 s) | 72 GB | 15 runs ok, driver `done` 17:56:11Z |
-| B10 | queue 17:53:27Z; seg 17:56:14Z (solution check 17:56:17Z) | in progress at 18:10Z | | 8 | | v16 only; G0 frame check and baseline runs in the queue |
+| B10 | queue 17:53:27Z; seg 17:56:14Z (solution check 17:56:17Z) | 18:21:29Z | 25.3 | 8 (189-190 s) | 71 GB | 12 runs ok (v16), driver `done` 18:23:30Z; G0 checks `b10_g0.txt` |
+| queue end | | 18:30:05Z (`all done`) | | | 71 GB | B11 `pixels` / `cands` rerun by the queue 18:23-18:30Z, byte-identical to the scored copies |
+| **total** | 15:57Z | 18:21:29Z | **128.1** (+ < 1 for the abort) | 37 | 71 GB (floor 15 GB never reached) | one GPU job at a time throughout |
 
 ## Solution-copy checks (pinned commits; `eval/out/tests/solution_manifests.sha256`, 108 files)
 
@@ -28,7 +30,7 @@ head 5f637907 (tree 29aca5e0); plus the `_nomap` / `_fakemap` variants (only `os
 | 16:15:55Z | B11 driver's built-in check (silent) | OK (the driver went on) |
 | 16:16:00Z | watcher, "start of b11" | OK (108 files) |
 
-### Verbatim lines of the server's `logs/solcheck.log` (copy `<main>/runs/tests/solcheck.log`, sha256 `dc17c3f95e7a26588efd77483f74d854eb16bc9cd967b5da0becf4af50a76c5d`, copied 2026-12-09T18:00Z)
+### Verbatim lines of the server's `logs/solcheck.log` (copy `<main>/runs/tests/solcheck.log`, sha256 `d9705a565a30159e98093090a8c350a69489fc57d2a9ac089f56ff966af8e333`, copied 2026-12-09T18:35Z)
 
 ```
 2026-12-09T16:11:20Z [after b5 runs started (b5 driver check passed at its start; b11 driver started)] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
@@ -38,6 +40,7 @@ head 5f637907 (tree 29aca5e0); plus the `_nomap` / `_fakemap` variants (only `os
 2026-12-09T17:22:34Z [start of b6] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
 2026-12-09T17:37:15Z [start of b7] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
 2026-12-09T17:56:17Z [start of b10] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
+2026-12-09T18:30:09Z [queue end] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
 ```
 
 Every test start after B11 has a logged line (watcher). In addition each driver ran its own silent `sha256sum -c` before
