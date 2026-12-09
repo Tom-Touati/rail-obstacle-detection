@@ -42,8 +42,19 @@ rule's geometry. It fires far more often on objects 25-90 m behind another objec
 - Scenes H and I have no cached segmentation in the main folder (they were segmented on the GPU server only), so
   the pre-registered `run` step stopped at scene H. Scenes H and I are left out of Part 1 (report only; no mark
   depends on them). The remaining steps were run with the frozen script unchanged, through:
-  `python -c "import b3_occluded_rule as B, ride_harness as H; B.SCENES='ABCDEFG'; <scenG_g3 replay as in run()>; B.report()"`
-  (from `eval/tests`). The ride and scenes A-G replays from the first `run` call were kept.
+  run at about 2026-12-09 18:04 +02:00 (the `scenG_g3.debug.json` file time; report written 18:05), from the
+  worktree root:
+  ```
+  python -c "
+  import sys,os; sys.path.insert(0,'eval/tests'); import b3_occluded_rule as B, ride_harness as H
+  B.SCENES='ABCDEFG'
+  pk=H.make_package(os.path.join(B.OUT,'pk_scenG_g3'), src=os.path.join(B.SYN,'scenG'), radar=B.g3_radar())
+  H.run(pk, os.path.join(B.OUT,'scenG_g3'), seg=os.path.join(B.SYN,'scenG','seg'), debug=True)
+  B.report()
+  "
+  ```
+  The ride and scenes A-G replays from the first `run` call (17:58-18:03 +02:00) were kept. (Placeholder command
+  and missing time filled in 2026-12-09, audit pass 102 NA3.)
 
 ## In-sample vs held-out
 All in-sample: the ride and pasted objects on the same ride.

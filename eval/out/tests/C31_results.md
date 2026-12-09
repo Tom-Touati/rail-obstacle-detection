@@ -17,9 +17,18 @@ from te = 60.5 s after the first radar report, at D = 150 / 60 / 30 m ahead (tra
 
 ## Verdict
 **FAIL** on all three entry ranges, as expected beforehand. The radar confirms the new object quickly (a row after
-3 measured reports, 1.6 s, well inside the 2.4 s budget), but a radar-only object never reaches the alarm level:
-its confidence sits at the 0.16 floor (radar evidence alone tops out below 0.3). At D = 30 m the first row comes
-when the object is already 16 m ahead, below the 20 m bar, even if it had alarmed.
+3 measured reports, 1.6 s, well inside the 2.4 s budget), but it never reaches the alarm level. At D = 30 m the first
+row comes when the object is already 16 m ahead, below the 20 m bar, even if it had alarmed.
+
+**Why (corrected 2026-12-09, audit pass 102 NA1).** The first version of this file said the object was radar-only
+and sat at the floor because radar evidence alone tops out below 0.3. That was wrong about the mechanism. The test
+is not radar-only in the solution's eyes: every one of the r95 rows has sources `radar+camera` (82 of 82 at
+D = 150 m), because the object's ground point is in the camera's view and the camera looks there. Radar alone would
+give p = 0.27 (prior -2 + radar cap 1.0), as the pre-registration predicted. The camera, seeing empty track at that
+spot (nothing was pasted), adds negative evidence, and the confidence falls to the 0.16 floor (`RADAR_FLOOR_P`),
+where it stays. Either way it is below 0.3, so the verdict is unchanged. This is the same "camera sees nothing, so
+the score goes down" effect described in #166; with a real person in view the camera would push the other way,
+which is what the GPU image part of test 2 will show.
 
 ## In-sample vs held-out
 In-sample ride; synthetic radar track (pattern copied from a real track).
