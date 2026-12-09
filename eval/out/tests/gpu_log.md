@@ -23,7 +23,7 @@ head 5f637907 (tree 29aca5e0); plus the `_nomap` / `_fakemap` variants (only `os
 | 16:15:55Z | B11 driver's built-in check (silent) | OK (the driver went on) |
 | 16:16:00Z | watcher, "start of b11" | OK (108 files) |
 
-### Verbatim lines of the server's `logs/solcheck.log` (copy `<main>/runs/tests/solcheck.log`, sha256 `d86836c52d888a29446430c79ef492356a4f7ea3674c5c59fee73b7c6367f878`, copied 2026-12-09T16:36Z)
+### Verbatim lines of the server's `logs/solcheck.log` (copy `<main>/runs/tests/solcheck.log`, sha256 `d86836c52d888a29446430c79ef492356a4f7ea3674c5c59fee73b7c6367f878`, copied 2026-12-09T16:30Z)
 
 ```
 2026-12-09T16:11:20Z [after b5 runs started (b5 driver check passed at its start; b11 driver started)] v16 main 7c259728 tree 6e59717; v18 PR106 51c7bf29 tree 36850350; v19 PR167 5f637907 tree 29aca5e0 (+ _nomap/_fakemap): OK (108 files)
