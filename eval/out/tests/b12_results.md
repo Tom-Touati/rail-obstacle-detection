@@ -48,8 +48,10 @@ never alarms.
 
 ## Limits
 
-* One person cut-out and one drawn block; two transplanted radar patterns, which made no difference here (the first
-  alarm is set by the camera).
+* One person cut-out and one drawn block; two transplanted radar patterns, which gave the same first alarms and row
+  counts. Every first-alarm row (condition and control, all versions) comes from a radar track (`r96`-`r99`, sources
+  `radar+camera`); the camera evidence on that track, not the radar pattern, appears to set when it crosses 0.3 (not
+  traced further).
 * The real-bridge packages use frames 250-720, where the two real persons stand 46 and 71 m beyond the bridge; rows are
   matched to the nearest labelled object, so some rows near the persons could be matched to them instead.
 * The fictitious bridges are points added to the OpenStreetMap file, not real structures in the image.
