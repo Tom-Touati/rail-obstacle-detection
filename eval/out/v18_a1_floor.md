@@ -121,7 +121,7 @@ other change.
   baseline floor holds. The test confirms the implementation, not a new estimate.
 - Invariant (the strongest evidence, `solution_v18/perception.py` lines 139-149): the change only raises a local `p` to
   0.16 for a confirmed object at a mapped structure, and changes no tracker or belief state. 0.16 < 0.3, so v18 cannot
-  add an alarm on any input, rows are emitted for confirmed objects with p >= 0.15 and capped at 10 per frame by confidence
+  add an alarm on any input. Rows are emitted for confirmed objects with p >= 0.15 and capped at 10 per frame by confidence
   (`perception.py:172-174`), so a v16 row can only be displaced in a frame that already has 10 rows, and only a row
   at or below 0.16 (ties at 0.16 included: v16 itself emits rows at exactly 0.16; never an alarm row); that did not
   happen on the ride or in scenarios A/B (audits TA3, UA2). Away from mapped structures v18's output equals v16's. For the
