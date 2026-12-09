@@ -49,7 +49,7 @@ marked.
 | Crouching / sitting person | X: RailGoerl24 | Recall 0.84; on corridor as person 0.51 (clean) | X | M x H |
 | Children | X: RailGoerl24 | Recall 0.75 (median 37 px); on corridor 0.32 on all scenarios (all child scenes are geometry-excluded) | X, excluded geometry | M x H |
 | Groups | X: RailGoerl24; S: scene G | Recall 0.79; on corridor 0.92 clean / 0.45 all; scene G: clusters reported once at the radar range, 3 of 7 labels alarmed, a block 10 m in front of two persons missed (`ROBUSTNESS.md` s2) | X + S | M x M |
-| Partially hidden person | S: scene A P2 (lower 60 % hidden, radar stale < 350 m) | P2 never classed person; v13+ keeps it as a 0.16 caution in every frame, never an alarm (`REPORT.md` s3; `suite_table.md`: P2 cov 0.07) | S single example; v13 built for it | M x H |
+| Partially visible person (cropped paste; real occlusion untested, issue #104) | S: scene A P2 (lower 60 % cropped from the paste, no occluder; radar stale < 350 m) | P2 never classed person; first alarm 466-468 m, then v13+ keeps it as a 0.16 caution (`REPORT.md` s3; `suite_table.md:244` first alarm 467.9 m, P2 cov 0.07; audit BB2) | S single example; v13 built for it | M x H |
 | Hi-vis, costumes, backlit persons | X: RailGoerl24 | Recall 0.96 / 0.93 / 0.91; on corridor 0.90 / 0.86 / 0.95 (clean) | X | L x M |
 | Person 1.6-2.5 m beside the track (gauge edge) | X: RailGoerl24 (audit E2) | Put on the corridor 36 % (all) / 3.6 % (isolated) (`ROBUSTNESS.md` s4) | X | M x M (false alarm; also ambiguous whether it is a hazard) |
 | Bystander 2.5-8 m beside the track | X: RailGoerl24; S: scene D (3 m, own radar track) | Isolated: 0.9 % (9/965) on corridor; with someone near the track inside the range window: 65 % (596/918). Scene D bystander stays 0.16-0.25 | X + S single | M x M (false alarms in stations) |
@@ -64,7 +64,7 @@ marked.
 | Overhead hazards (fallen catenary, low branch) | none | Not in scope: cues are read at a foot row on the ground, so a hanging object has no foot row to match (code reading) | none | M x H |
 | Debris / ballast washout, track damage | none | Out of scope (no track-integrity cue) | none | L x H |
 | Several objects close together | S: scenes E, G | One report per cluster at the radar range; nearest invisible member (block 10 m before two people) gives a report 10 m too far (`ROBUSTNESS.md` s3.5) | S | M x M |
-| Occlusion by a nearer object | S: scene A P2; R: far person shadowed by near person (T1 stale < 361 m) | Ride: far person kept through staleness (cov 1.0); P2 caution only | R + S | M x H |
+| Occlusion by a nearer object | R: far person shadowed by near person (T1 stale < 361 m); scene A P2 is not evidence here (cropped paste, no occluder; occluder test R5 not run, audit BB3) | Ride: far person kept through staleness (cov 1.0) | R single | M x H |
 | **Range** | | | | |
 | 0-28 m (camera dead zone; bottom row ~29 m with F = 10572 px m) | R: radar on persons | Ride persons 0-100 m covered 109/109 and 91/91 by radar + memory. Tripod 0-100 m 0/39 at >= 0.3. Camera-only cannot start from a blob touching the image bottom (v12). Object entering the track inside 28 m: untested | R (still objects only) | M x H |
 | 28-100 m | R, S, X | People fully covered; barrier only from 90 m; drum demoted to caution at 100 m | R + S | M x H |

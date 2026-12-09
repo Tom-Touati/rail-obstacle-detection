@@ -1,0 +1,8 @@
+rows 2012 2012
+('person_far', 'class person->obstacle', 'c>=0.3') 42 e.g. (1791375254983, 'r1')
+('person_far', 'value', 'c>=0.3') 1 e.g. (1791375292183, 'r1')
+('tripod', 'class person->obstacle', 'c>=0.3') 33 e.g. (1791375274383, 'r0')
+('tripod', 'value', 'c<0.3') 27 e.g. (1791375292183, 'r0')
+('tripod', 'value', 'c>=0.3') 104 e.g. (1791375292183, 'r0')
+A wrong person rows >=0.3: 33
+B wrong person rows >=0.3: 0

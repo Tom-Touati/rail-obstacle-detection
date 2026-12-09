@@ -3,6 +3,9 @@
 Status: plan (2026-12-09). Nothing here changes the submitted v16 code or `results.csv`. `evaluate.py` was not read or
 run. The only thing executed was one CPU anecdote (section 5), on a model that was already in the local HF cache.
 
+Update 2026-12-09: the comparison was run and scored with the frozen protocol; no candidate passed. See
+`eval/out/vision_compare_results.md`. The plan below is kept as written.
+
 Baseline to beat (current single segmenter, Mask2Former Swin-L Mapillary Vistas, about 254 ms of 322 ms per frame on the T4):
 - OSDaR23 person recall by box height (dev and held-out sequences pooled, any lateral position): 14-30 px 0.47 (n = 19),
   30-60 px 0.64-0.72 (n = 213), 60-120 px 0.82 (n = 95) (`eval/out/osdar23_summary.md`). Too few small boxes to test a
@@ -31,6 +34,7 @@ only when a source states it. Otherwise it is marked *est.*, an estimate from mo
 
 Recommended pair: **A (RT-DETR-R50 on a full-resolution corridor crop) + E (depth/plane anomaly)** next to the current
 Mask2Former.
+(Note 2026-12-09: superseded by the results in `eval/out/vision_compare_results.md`; neither A nor E passed.)
 - A covers the small, far people the segmenter misses, with errors largely independent of it: a different architecture,
   task and training set (COCO, not Vistas).
 - E is the only candidate that answers "is something standing on the track" without a class, which is the tripod/block
@@ -158,6 +162,7 @@ positive residual. Overlays are in `runs/q_vision/depth_*.jpg` and the crops in 
 - Everywhere: a false band near the horizon, where the linear plane model fails. This confirms the need to gate by range.
 
 RT-DETR, OWLv2 and YOLO-World were not run. Their weights are not cached, and downloading them needs the user's approval.
+(Note 2026-12-09: superseded; OWLv2 was run (stopped at its time cap, 1292 of 1798 images) and Grounding DINO-T replaced YOLO-World (prereg :32), which was not run (audit FB1); see `eval/out/vision_compare_results.md`.)
 
 ## Sources
 1. RT-DETR README (licence, T4 TensorRT FPS): https://github.com/lyuwenyu/RT-DETR
@@ -170,6 +175,8 @@ RT-DETR, OWLv2 and YOLO-World were not run. Their weights are not cached, and do
 8. Ultralytics licence (AGPL-3.0 / Enterprise): https://github.com/ultralytics/ultralytics
 
 ## Addendum (user suggestion, 2026-12-09): a vision-language model as an obstacle verifier [proposed, not run]
+
+(Note 2026-12-09: superseded; the VLMs were run in the comparison and none passed, see `eval/out/vision_compare_results.md` section 4.)
 
 Idea: ask a VLM a closed question about the track ahead, e.g. "Is there an object standing on or across the rails
 inside the box? Answer yes or no", and use the model's probability of "yes" as one more camera cue.

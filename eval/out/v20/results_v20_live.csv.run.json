@@ -1,0 +1,30 @@
+{
+ "injector_version": "1.1",
+ "solution_file": "/home/ubuntu/sub20/solution/perception.py",
+ "solution_sha256": "a428271b80b4b95bd6faf7f8a09fa951ddb78b6a3697ff32f155847b2bf6187f",
+ "class": "Perception",
+ "package": "/home/ubuntu/sub20",
+ "window_ms": [
+  1791375160007,
+  1791375325457
+ ],
+ "full_ride": true,
+ "messages_delivered": {
+  "ins": 3311,
+  "radar": 205,
+  "frame": 778
+ },
+ "rows_written": 2012,
+ "results_sha256": "cbf4595c989230961c3615658b934f3c858d39e24c14d4b1eb8a534af32a557e",
+ "rows_rejected": 0,
+ "first_rejections": [],
+ "seconds": {
+  "constructor": 13.352,
+  "run": 167.4
+ },
+ "on_frame_ms": {
+  "median": 204.0,
+  "p95": 210.8,
+  "max": 1685.3
+ }
+}
