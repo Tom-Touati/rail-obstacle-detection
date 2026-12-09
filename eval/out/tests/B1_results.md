@@ -5,8 +5,8 @@ Pre-registration: `eval/out/tests/B1_prereg.md` (sha256 in `PREREG_FROZEN.txt`).
 ## Setup
 - Script `eval/tests/b1_osdar_occlusion.py`, one process per sequence, `osdar_eval.eval_seq` unchanged, submitted
   `solution/camera.py` (v16) person classes. Existing segmentation (no re-segmentation).
-- Outputs: full table `eval/out/tests/B1_table.md`; per-sequence JSON and the merged list in `runs/tests/b1/` (main
-  folder, not committed); `eval/external/osdar23/persons2d_all.json` now holds the 339 merged boxes (was empty).
+- Outputs: full table `eval/out/tests/B1_table.md`; per-sequence JSON and the merged list in `runs/tests/B1/` (main
+  folder, not committed); the merged 339-box list is in `runs/tests/B1/persons2d_all.json`. The run also wrote it to `eval/external/osdar23/persons2d_all.json` in the main checkout; that copy was reset to `[]` on 2026-12-09 (audit pass 100, LA3: outputs only under `runs/tests/<key>/`).
 - Consistency: the pooled numbers reproduce `eval/out/osdar23_summary.md` exactly (14-30 px 0.47, 30-60 px 0.64,
   60-120 px 0.82, 120+ px 1.00; per sequence 13: 70/80, 14: 137/229, 1: 19/20, 9: 10/10).
 

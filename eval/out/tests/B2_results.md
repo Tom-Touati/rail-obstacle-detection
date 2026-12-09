@@ -4,7 +4,7 @@ Pre-registration: `eval/out/tests/B2_prereg.md` (sha256 in `PREREG_FROZEN.txt`).
 
 ## Setup
 - Script `eval/tests/b2_railgoerl_behind.py` on `eval/external/railgoerl24` (5993 frames, existing segmentation).
-  Full table: `eval/out/tests/B2_table.md`; per-box records `runs/tests/b2/b2_records.json` (main folder).
+  Full table: `eval/out/tests/B2_table.md`; per-box records `runs/tests/B2/b2_records.json` (main folder).
 - Consistency check (pre-registered): the pooled row reproduces `eval/out/railgoerl24_summary.md` exactly
   (0.11 / 0.58 / 0.77 / 0.99 / 1.00 with n 602 / 3723 / 7482 / 2451 / 1914). Valid.
 - 16,172 untruncated person boxes: 2,711 *behind* a nearer box, 2,370 *front*, 11,091 *isolated*.
