@@ -22,3 +22,4 @@ test it belongs to is run, except where noted here.
 - 2026-12-09 (audit pass 107 SA2): tests/link_data.py added (new file; frozen tests/*.py unchanged).
 - 2026-12-09 (audit pass 108 TA2): tests/link_data.py changed (small files copied, not hard-linked; link manifest) and tests/unlink_data.py added; old link_data hash kept as a superseded comment. Not part of any scored run.
 - 2026-12-09 (audit pass 109 UA3): tests/unlink_data.py rewritten (finds every junction/symlink in the checkout, exits 1 if any remains); tests/test_unlink_data.py added (run_all now 6 tests). Not part of any scored run.
+- 2026-12-09 (audit pass 110 VA1/VA2): link_data.py records exactly its links with targets and never writes through a runs/ link; unlink_data.py removes only manifest links and refuses without a manifest or in the data folder; test_unlink_data.py has 4 cases on fake folders. Not part of any scored run.

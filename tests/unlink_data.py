@@ -1,29 +1,23 @@
-"""Remove the data links in this checkout, safely (audit passes 108 TA2, 109 UA3). Run it BEFORE removing a worktree
-or deleting the checkout.
+"""Remove the data links that tests/link_data.py made in this checkout, and nothing else (audit passes 108 TA2,
+109 UA3, 110 VA1). Run it BEFORE removing a worktree or deleting the checkout.
 
-    python tests/unlink_data.py            (add --copies to also delete the copied small files, if unchanged)
+    TESTS_MAIN=<data folder> python tests/unlink_data.py     (add --copies to also delete the unchanged copies)
 
-It scans the whole checkout (except .git) WITHOUT following links and finds every directory link: Windows junctions
-(reparse points) and symlinks, wherever they are, e.g. a junction for the whole runs/ folder, for frames/, or for
-tools/rails/seg_m2f/ (made by tests/link_data.py or by hand). Each link itself is removed (os.rmdir on a junction,
-os.unlink on a symlink), never with a recursive delete, so the data behind it is untouched. Real folders are never
-touched; a path recorded by link_data.py as a link that is now a real folder is refused and reported.
-Copied files are deleted only with --copies and only if their hash equals the one recorded at copy time.
-Afterwards the checkout is scanned again: exit code 1 if any link remains or anything was refused, else 0.
+Refuses to run (exit 2, nothing removed):
+- when there is no manifest tests/.data_links.json (so it never acts in a folder link_data.py did not set up);
+- when this checkout is the data folder (TESTS_MAIN, or the manifest's own 'data' entry), e.g. the main folder,
+  whose own deliberate links (package frames junctions, model caches, ...) must never be touched.
+Then, for each link recorded in the manifest only: removed if it is still a link to the recorded target (os.rmdir on
+a junction, os.unlink on a symlink; never a recursive delete, so the data behind it is untouched); refused if it is
+now a real folder or points elsewhere. Copies are deleted only with --copies and only if unchanged.
+Afterwards the checkout is scanned (without following links) for any remaining link: they are reported, never
+removed. Exit code 1 if anything was refused or any link remains, else 0.
 """
 import hashlib, json, os, stat, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPARSE = 0x400                                   # FILE_ATTRIBUTE_REPARSE_POINT (junctions, symlinks on Windows)
-
-
-def is_link(p):
-    """True for a symlink or a Windows junction/reparse point; None if the path does not exist."""
-    try:
-        st = os.lstat(p)
-    except FileNotFoundError:
-        return None
-    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, 'st_file_attributes', 0) & REPARSE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from link_data import MANIFEST_REL, is_link  # noqa: E402
 
 
 def find_links(root):
@@ -54,17 +48,35 @@ def remove_link(p):
         os.rmdir(p)                               # junction / Windows directory symlink: removes the link only
 
 
-def unlink_all(root, copies=False):
-    """Returns (removed, refused, remaining)."""
-    man_p = os.path.join(root, 'tests', '.data_links.json')
-    man = json.load(open(man_p)) if os.path.exists(man_p) else {'links': [], 'copies': {}}
+def _same(a, b):
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def unlink_all(root, main=None, copies=False):
+    """Returns (status, removed, refused, remaining). status 2 = refused to run, 1 = refusals or links left, 0 = ok."""
+    root = os.path.abspath(root)
+    man_p = os.path.join(root, MANIFEST_REL)
+    if not os.path.exists(man_p):
+        return 2, [], [f'no manifest {MANIFEST_REL}: not set up by link_data.py, nothing removed'], []
+    man = json.load(open(man_p))
+    for m in (main, man.get('data')):
+        if m and _same(m, root):
+            return 2, [], [f'this checkout is the data folder ({m}): nothing removed'], []
     removed, refused = [], []
-    for rel in find_links(root):
-        remove_link(os.path.join(root, rel)); removed.append(rel)
-    for rel in man['links']:
+    for e in man['links']:
+        rel, target = (e['path'], e['target']) if isinstance(e, dict) else (e, None)
         p = os.path.join(root, rel)
-        if is_link(p) is False and os.path.isdir(p):
-            refused.append(f'{rel}: recorded as a link but is a real folder; not touched')
+        k = is_link(p)
+        if k is None:
+            continue
+        if not k:
+            refused.append(f'{rel}: recorded as a link but is a real folder; not touched'); continue
+        if target is None or not _same(p, target):
+            refused.append(f'{rel}: link no longer points to the recorded target {target}; not touched'); continue
+        remove_link(p); removed.append(rel)
     if copies:
         for f, h in man['copies'].items():
             p = os.path.join(root, f)
@@ -74,20 +86,20 @@ def unlink_all(root, copies=False):
                 refused.append(f'{f}: not the unchanged copy made by link_data.py'); continue
             os.remove(p)
     remaining = find_links(root)
-    if not refused and not remaining and os.path.exists(man_p):
+    if not refused and not remaining:
         os.remove(man_p)
-    return removed, refused, remaining
+    return (1 if refused or remaining else 0), removed, refused, remaining
 
 
 def main():
-    removed, refused, remaining = unlink_all(ROOT, '--copies' in sys.argv)
+    status, removed, refused, remaining = unlink_all(ROOT, os.environ.get('TESTS_MAIN'), '--copies' in sys.argv)
     for r in removed:
         print('removed link', r)
     for r in refused:
         print('REFUSED', r)
     for r in remaining:
-        print('LINK STILL PRESENT', r)
-    sys.exit(1 if refused or remaining else 0)
+        print('LINK STILL PRESENT (not made by link_data.py or not removable; remove by hand with rmdir, never recursively):', r)
+    sys.exit(status)
 
 
 if __name__ == '__main__':
