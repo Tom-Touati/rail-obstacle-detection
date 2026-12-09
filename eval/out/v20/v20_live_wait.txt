@@ -1,0 +1,13 @@
+2026-12-09T20:46:16Z gpu_procs=1 run_142=1
+2026-12-09T20:56:16Z gpu_procs=1 run_142=1
+2026-12-09T21:06:16Z gpu_procs=1 run_142=1
+2026-12-09T21:16:16Z gpu_procs=1 run_142=1
+2026-12-09T21:26:16Z gpu_procs=1 run_142=1
+2026-12-09T21:36:16Z gpu_procs=1 run_142=1
+2026-12-09T21:46:17Z gpu_procs=1 run_142=1
+2026-12-09T21:56:17Z gpu_procs=1 run_142=1
+2026-12-09T22:06:17Z gpu_procs=1 run_142=1
+2026-12-09T22:16:17Z gpu_procs=1 run_142=1
+2026-12-09T22:26:17Z gpu_procs=0 run_142=1
+2026-12-09T22:29:13Z waiter stopped: no GPU compute process (run_142 driver only running CPU scoring score_seq.py); START manual, load 1.20 1.14 1.08 2/266 77595
+2026-12-09T22:32:17Z DONE rc=0

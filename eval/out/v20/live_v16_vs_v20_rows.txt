@@ -1,0 +1,12 @@
+rows 2035 2012
+('person_far', 'class person->obstacle', 'c>=0.3') 41 e.g. (1791375255183, 'r1')
+('person_far', 'value', 'c<0.3') 157 e.g. (1791375211982, 'r1')
+('person_far', 'value', 'c>=0.3') 208 e.g. (1791375211982, 'r1')
+('person_near', 'class person->obstacle', 'c>=0.3') 3 e.g. (1791375250984, 'r3')
+('person_near', 'value', 'c<0.3') 105 e.g. (1791375211982, 'r3')
+('person_near', 'value', 'c>=0.3') 225 e.g. (1791375211982, 'r3')
+('tripod', 'value', 'c<0.3') 507 e.g. (1791375171185, 'r0')
+('tripod', 'value', 'c>=0.3') 215 e.g. (1791375171185, 'r0')
+('turnout_2', 'only_A', 'c<0.3') 23 e.g. (1791375254182, 'r2')
+A wrong person rows >=0.3: 0
+B wrong person rows >=0.3: 0
