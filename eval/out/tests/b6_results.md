@@ -27,8 +27,8 @@ Runs: 12 (v16, v18, v19 x 4 packages), all `ok`. Hashes: `b6_outputs.sha256`, `b
 In every case the first row is already an alarm and is already labelled a person (first row = first row >= 0.16 = first
 alarm = first "person" label). Traced from the `object_id` and `sources` of the first alarm row in each v16 CSV: in the
 three passing T4 cases it is a camera-only object (`c0` / `c2`, sources `camera`, confidence 0.60), before any radar
-report; in the failing case the first alarm row that the scoring gate matches is the radar track (`r70`, sources
-`radar+camera`, 0.974, at 83.3 m). The camera-only path did report that person earlier: object `c6`, class person,
+report; in the failing case the first alarm row that the scoring gate matches is the person's radar track (`r71`,
+sources `radar+camera`, 0.877, reported at 83.6 m, true range 83.3 m). The camera-only path did report that person earlier: object `c6`, class person,
 confidence 0.60, from a true range of about 102 m (frames at 101.8, 100.1, 98.4, 96.7, 95.0 m), but with a range 8-9 m too
 far (reported 111.0-103.4 m), outside the max(5 m, 3 %) gate, so those rows do not count for the person. Under the frozen
 mark the case still fails (83.3 m < 100 m); with a gate-free reading the camera alarmed at about 102 m. In the T2 variant

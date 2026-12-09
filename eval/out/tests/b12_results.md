@@ -49,9 +49,12 @@ never alarms.
 ## Limits
 
 * One person cut-out and one drawn block; two transplanted radar patterns, which gave the same first alarms and row
-  counts. Every first-alarm row (condition and control, all versions) comes from a radar track (`r96`-`r99`, sources
-  `radar+camera`); the camera evidence on that track, not the radar pattern, appears to set when it crosses 0.3 (not
-  traced further).
+  counts. Every first-alarm row (condition and control, all versions) comes from a radar track with sources
+  `radar+camera`. With the scorer's own matching (each row to the nearest labelled object within the gate) these are the
+  synthetic tracks `r96` (person, 600 m), `r97` (block, 800 m), `r98` (person at the bridge) and `r99` (block at the
+  bridge, control runs only); audit pass 115 read `r1`, `r2`, `r96`, `r99`, presumably with another matching, so both
+  readings are recorded. *Untested hypothesis:* the camera evidence on that track, not the radar pattern, sets when it
+  crosses 0.3.
 * The real-bridge packages use frames 250-720, where the two real persons stand 46 and 71 m beyond the bridge; rows are
   matched to the nearest labelled object, so some rows near the persons could be matched to them instead.
 * The fictitious bridges are points added to the OpenStreetMap file, not real structures in the image.
