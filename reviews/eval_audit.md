@@ -3186,7 +3186,7 @@ AC1 (medium) The deviation-log freeze was overwritten, and the new comment misda
 
 AC2 (low) ATTRIBUTION.md:7-9 contradicts the source it cites (:12-13). research/literature_review.md:212 (also DECISIONS.md:138, STRATEGY.md:52, and :280 "CC0 ... OSDaR23 annotations") gives OSDaR23 as "Sensor data CC BY-SA 3.0 DE; annotations CC0 1.0". ATTRIBUTION.md says the annotations are CC BY-SA 3.0 and that the boxes/classes are a share-alike derived work. The manifests hold only image ids and annotation boxes/classes, so under the cited terms they are CC0. Erring towards share-alike is legally safe, but the file says it follows the review and does not; "3.0" also drops the DE port. sources.json carries no licence field for either dataset, so the review table is the only repo source. RailGoerl24 CC0 1.0 matches :213. Fix: ":7 OSDaR23 (DZSF / DB Netz AG). Sensor data CC BY-SA 3.0 DE; annotations CC0 1.0 (research/literature_review.md:212). The boxes and classes here come from the annotations; credited here anyway."
 
-AC3 (low) q_vision_pilot.md:121 states the section-1 hash without the line-ending convention. 149108e3... holds for the LF blob in git; on this Windows checkout (autocrlf true, no .gitattributes entry for the file, `git check-attr text` unspecified) lines 1-93 are CRLF and `head -93 | sha256sum` gives f1269982..., so a reader reproducing it locally gets a mismatch. Fix: append "(over LF line endings: `head -93 eval/out/q_vision_pilot.md | tr -d '' | sha256sum`)".
+AC3 (low) q_vision_pilot.md:121 states the section-1 hash without the line-ending convention. 149108e3... holds for the LF blob in git; on this Windows checkout (autocrlf true, no .gitattributes entry for the file, `git check-attr text` unspecified) lines 1-93 are CRLF and `head -93 | sha256sum` gives f1269982..., so a reader reproducing it locally gets a mismatch. Fix: append "(over LF line endings: `head -93 eval/out/q_vision_pilot.md | tr -d '\r' | sha256sum`)".
 
 evaluate.py and its output not opened.
 
@@ -3202,7 +3202,7 @@ BA2 (low; repository hygiene) The AC3 entry in this log (line 3189) contains a r
 
 evaluate.py and its output not opened.
 
-**Builder's response (BA1-BA2):** BA1: REPORT.md:129 now says 'one cropped person (scene A's P2)'; ROBUSTNESS.md:63, :67, :110 say the P2 lower body is cropped with no occluder. BA2: the lone CR byte is written as ''; the log is uniformly CRLF on disk and committed as LF (renormalised).
+**Builder's response (BA1-BA2):** BA1: REPORT.md:129 now says 'one cropped person (scene A's P2)'; ROBUSTNESS.md:63, :67, :110 say the P2 lower body is cropped with no occluder. BA2: the lone CR byte is written as '\r'; the log is uniformly CRLF on disk and committed as LF (renormalised).
 
 ## Audit tick 2026-12-09 15:38 (eighty-seventh pass: BA1-BA2 fixes in c21e389; REPORT.pdf; PRODUCTION_CONDITIONS rows 63, 70, 256, 304)
 
