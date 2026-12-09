@@ -118,7 +118,8 @@ External (held out from the pilot's point of view; no threshold is set on them e
   script at the very end). 170 probes. Raw outputs `out_*.json`, per-probe table `per_probe.csv`, tables `tables.md`,
   examples `examples/*.jpg` (first 2 probes of each set by list order; left tile RT-DETR boxes >= 0.3, right tile OWLv2
   boxes >= 0.1 and the VLM P(yes); the red box is the probe). The whole-file hash in `PREREG_FROZEN.txt` changes by design as results are appended;
-  section 1 (lines 1-93) is unchanged (sha256 149108e3..., recorded post hoc by audit TA2 and in `PREREG_FROZEN.txt`).
+  section 1 (lines 1-93) is unchanged (sha256 149108e3..., recorded post hoc by audit TA2 and in `runs/q_vision_pilot/PREREG_FROZEN.txt`, a local file not in the repository;
+  the value is also in reviews/eval_audit.md, pass 77).
 
 ## 4. Results (PILOT: n = 5-40 per cell; ride rows are in-sample with hindsight labels; external rows are not a
 ## fit/held-out split, just untouched data)

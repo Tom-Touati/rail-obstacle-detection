@@ -25,5 +25,7 @@ unchanged (audit WA4). Section 11 of the frozen file is therefore not updated.
   73b8820c6302603f82eac1e05365e811924095b4de4c2cde1e3637d5a234a2ec server/requirements.txt;
   b0f8535828797676782c9135ec656df99f2b741eb55b88d0de0e7469fae02de1 server/run_all.sh;
   d35174566186062586d67f9256f2e53479aa07f3671ee69ea2d1bf335cf29109 server/run_models.py.
-- The 547 MB package tar (eval/vision_compare/dist/) is not committed (GitHub's 100 MB limit); a fresh clone verifies
-  the 13 hashed files other than the tar; the tar's hash is checked locally (audit XA1).
+- Two hashed files are not committed and fail the check on a fresh clone: the 547 MB package tar
+  (eval/vision_compare/dist/, GitHub's 100 MB limit) and manifest/gt.json (27 MB of external-dataset ground truth).
+  A fresh clone verifies the other 13 entries; the two are checked locally (audits XA1, PR 141 review). Clone check:
+  `grep -v '^#' eval/vision_compare/PREREG_FROZEN.txt | grep -v -e 'gt.json' -e 'dist/' | sha256sum -c`.
