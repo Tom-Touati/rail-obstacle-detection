@@ -91,3 +91,27 @@ beyond about 150 m).
 - There is no camera-health signal: a blind camera looks like an empty track (#166).
 
 Where each number comes from, and whether it was tuned on the ride: `eval/out/magic_numbers.md`.
+
+## When the sources disagree or one of them is bad
+
+There is **no explicit "these sources disagree" check and no per-frame quality flag**. Disagreements are handled
+implicitly, by how the score is built. Case by case:
+
+| Situation | What the system does | Measured effect | Weak point |
+|---|---|---|---|
+| Radar stops measuring an object (hidden, missed reports) | Keeps the object; distance keeps counting down with the odometer; −0.01 log-odds per second; the 16 % minimum holds for up to 60 s, then the object is dropped | Radar faults on the ride: half the reports dropped, an 8 s outage every 30 s, or two track ids swapped left alarms unchanged; radar clock ±0.5 s moved alarms by up to 21 m (eval/PRODUCTION_CONDITIONS.md, radar faults) | Dropped silently after 60 s (#125) |
+| Radar sees something, camera sees clear track | Camera evidence goes negative and pulls the score down, but the 16 % minimum keeps a low-confidence report; no alarm | Turnout 1 stays at 0.16 on the ride | A real thin or camera-invisible obstacle stays a caution, never an alarm (tripod inside 100 m) |
+| Radar sees something, camera sees an unrelated blob at the same picture row | Counted as support: the score goes up | Fake radar objects alarmed in 2 of 9 runs; six fakes 14 s of false alarm (DECISIONS 50) | Main false-alarm cause (A2, A3) |
+| Camera sees a person, radar sees nothing | Only the strict camera-only path: 10 of 12 frames, fixed 0.6 | Child from 126 m, adult from 199 m without radar | Range from the picture is up to 25 % off beyond ~150 m |
+| A nearer object blocks the camera's view of the spot | Camera gives no evidence ("can't see", not "clear") | Never measured (#127) | A phantom behind a real person was confirmed by the person's body |
+| Blob is at the wrong picture row or size for the radar distance | Not paired with that object; the camera reports "nothing there" for it | — | A real object at a slightly wrong row loses its camera support |
+| One bad frame (glare, blur) | Limited damage: each frame counts at most ±2 after the 0.15 discount, and old frames fade by 0.97 | Single-frame flickers rarely change an alarm | Long stretches of bad images are not detected at all (#166) |
+| Camera degraded for a long time (dirt, fog, night) | Nothing special; the evidence is just weaker or wrong | Person label 95-205 m under blur / fog / night; dirty lens fails the production test | No camera-health signal (#166) |
+| Train tilts (pitch) or the camera mount drifts | Picture rows corrected by the INS tilt every frame; v16 also tracks a slow mount drift | A 0.25° drift: v15 breaks (95 m, 39.6 s false alarm), v16 recovers (430 m, 1.4 s) | Fast shake: 13.6 s of false alarm (C-issue on shake) |
+| Radar object near a mapped bridge | −1 penalty and no 16 % minimum | A radar-only obstacle there never alarms and drops out over the last ~240 m (DECISIONS 55) | Fixed in candidate v18 (PR #106), alarm still missed |
+| Camera frames arrive late | Each frame is matched to the train position from 175 ms earlier | The delay itself is uncertain (80-185 ms candidates) | Affects which blob is paired, not the reported distance |
+
+In short: radar gaps are bridged for a while, a camera that disagrees can lower a radar object only to a
+low-confidence report and never delete it, the camera alone needs a long consistent run, and single bad frames are
+damped. What is missing is an explicit signal that one source is unhealthy and a check that the sources agree on
+*where* the object is (beyond the picture row).
