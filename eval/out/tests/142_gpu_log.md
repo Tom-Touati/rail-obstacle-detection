@@ -10,6 +10,7 @@ Free disk is given at the row's last update: server `~` (floor 15 GB) and local 
 
 | job | start (UTC) | end (UTC) | GPU min | status | free disk server / local |
 |---|---|---|---|---|---|
-| m2f_baseline (segment_rails.py, 3,945 frames) | 2026-12-09T18:54:13Z | running | 23.5 so far (at 19:17:45Z, 3,051/3,945 frames) | running | 70 GB / 4 GB (19:17:45Z); at stage start 70 GB server |
+| m2f_baseline (segment_rails.py, 3,945 frames) | 2026-12-09T18:54:13Z | 2026-12-09T19:24:16Z | 30.1 | done, rc 0 | 69 GB / 4 GB (19:41Z) |
+| part B started (candidate stages, frozen run_models.py); A1 committed 19:41:28Z, part B launched 19:41:49Z (A1's text says ~19:45 UTC; the commit time is the correct one) | 2026-12-09T19:41:49Z | | | running | 69 GB / 4 GB |
 
-Running total at 19:17:45Z: **23.5 GPU min** (0.39 h of 12 h).
+Running total at 19:41:49Z: **30.1 GPU min** (0.50 h of 12 h).
