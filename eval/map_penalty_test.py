@@ -199,6 +199,11 @@ def summary():
     print('\n'.join(L))
 
 
+def r90_frames(path):
+    """time_ms of the frames in which the injected object r90 has a row in a results CSV."""
+    return {int(r['time_ms']) for r in csv.DictReader(open(path)) if r['object_id'] == 'r90'}
+
+
 def marks():
     """P1-P3 exactly as pre-registered: a-* cases of this tag against the b-* cases of the baseline summary."""
     B = json.load(open(ARGS.baseline, encoding='utf-8'))
@@ -210,10 +215,15 @@ def marks():
             a, b = A.get(f'a-{k}-{d}'), B.get(f'b-{k}-{d}')
             if a is None or b is None:
                 L.append(f'| P1/P2 | a-{k}-{d} | missing | | FAIL |'); ok_all['P1'] = ok_all['P2'] = False; continue
-            p1 = a['n_rows'] >= 0.9 * b['n_rows']
+            # P1 as pre-registered: r90 has a row in >= 90 % of the frames in which the baseline's r90 has a row
+            # (frame-set overlap on time_ms, not a row-count ratio)
+            fa = r90_frames(os.path.join(HERE, 'out', f'a-{k}-{d}.csv'))
+            fb = r90_frames(os.path.join(os.path.dirname(os.path.abspath(ARGS.baseline)), 'out', f'b-{k}-{d}.csv'))
+            n_ov = len(fa & fb)
+            p1 = len(fb) > 0 and n_ov >= 0.9 * len(fb)
             p2 = a['first_row'] is not None and b['first_row'] is not None and a['first_row'] >= 0.9 * b['first_row']
             ok_all['P1'] &= p1; ok_all['P2'] &= p2
-            L.append(f"| P1 rows | a-{k}-{d} | {a['n_rows']} | {b['n_rows']} ({100 * a['n_rows'] / max(b['n_rows'], 1):.0f} %) | {'PASS' if p1 else 'FAIL'} |")
+            L.append(f"| P1 baseline row frames also with a row | a-{k}-{d} | {n_ov} (rows {len(fa)}) | {len(fb)} ({100 * n_ov / max(len(fb), 1):.0f} %) | {'PASS' if p1 else 'FAIL'} |")
             fr = lambda x: '-' if x is None else f'{x:.0f}'
             L.append(f"| P2 first row m | a-{k}-{d} | {fr(a['first_row'])} | {fr(b['first_row'])} | {'PASS' if p2 else 'FAIL'} |")
         for k in ('Cm', 'Cp'):
