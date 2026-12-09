@@ -52,8 +52,15 @@ The `__occnoradar` packages are made by `eval/inject_synth4.py make b5_d5 b5_d15
 `frames.csv`, `ins.csv`, `labels.json` and `masks.npz`, plus its own `radar.json` and `truth.json`. All on the server only.
 The main `~/gpubatch` folder also links to the shared ride data (last lines). No junctions or hard links; nothing on the
 laptop links into the main folder (the copies in `<main>/runs/tests/b5/` were fetched with `tar -h`, i.e. as files).
-Removal rule: these links are removed only with `unlink` (or `rm` on the link itself, never `rm -r`, never a trailing `/`),
-so the targets, including `~/suite` and `~/rail_explore`, are never touched.
+Removal rule: `shutil.rmtree` on a package folder (as `inject_synth4.py make` does when it rebuilds `eval/synth4/<pkg>` or
+`<pkg>__<variant>`) is safe: Python's `rmtree` unlinks symlinks inside the tree and never follows them, and these folders
+hold no hard links or junctions. Not safe: `rm -r` with a trailing `/` on a link (`rm -r frames/` deletes the target's
+contents), any recursive delete run *through* a link, and any recursive delete of `~/gpubatch` itself while its data links
+point at `~/suite` and `~/rail_explore`; those top-level links are removed only with `unlink`.
+
+Timing: the listing below was made at 2026-12-09T17:11Z, after the B5 runs had finished (driver `done` 16:16:05Z); the links
+were created by the generation at 16:02-16:03Z and not changed since (the same targets and the file hashes match the
+copies scored).
 
 ```
 b5_d5__occnoradar/frames -> /home/ubuntu/gpubatch/eval/synth4/b5_d5/frames (symlink, directory; content hash in b5_input_folders.sha256)
