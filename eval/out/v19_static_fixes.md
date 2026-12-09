@@ -231,3 +231,22 @@ Remaining limit: a reversing train is not handled (the odometer integrates |spee
   Case (a) uses an object 510 m ahead so the train is 310 m short at 200 s ("300 m short" in the plan).
 - **KA3: scenarios A/B with the new defaults** (dev cache, the code after the KA1 fix): A 2465 rows, B 1476 rows,
   **both byte-identical to v18** (`runs/v18_scen/v18_scen{A,B}.csv`); the ride is again byte-identical to v18.
+
+### 5.6 Audit pass 100 (LA4, LA5), 2026-12-09
+
+- **LA4: code used by the default-configuration runs.** The runs of 5.5 (ride, A, B, 17:40 local time) ran on the
+  worktree files that were then committed unchanged as 8c38cf7. `inject.py` recorded only `perception.py`; the other
+  hashes below are of the same files checked out again from 8c38cf7 on this Windows machine (CRLF line endings, as at
+  run time). That checkout's `perception.py` hash matches the one in each run's `.run.json`, so the bytes of the checkout match the files used at run time.
+
+| run | results sha256 | perception.py (from .run.json) | tracking.py (8c38cf7 checkout) | params.py (8c38cf7 checkout) |
+|---|---|---|---|---|
+| ride (`runs/v19/ride_defaults2.csv`) | `ee677eb1317bef45…` (= v18) | `9f9db46998b78ef8…` | `598bd6081f1cbe24…` | `b7b3d4f8f6445916…` |
+| scenario A (`runs/v19/scenA_defaults.csv`) | `8b87633d36d13fff…` (= v18) | `9f9db46998b78ef8…` | `598bd6081f1cbe24…` | `b7b3d4f8f6445916…` |
+| scenario B (`runs/v19/scenB_defaults.csv`) | `2f828f573a26f746…` (= v18) | `9f9db46998b78ef8…` | `598bd6081f1cbe24…` | `b7b3d4f8f6445916…` |
+
+  The same files hash differently with LF line endings: git blob content gives `perception.py` `c23f2502…` and `tracking.py` `ce95eb43…`.
+- **LA5: revival tested.** Case (e) of `eval/v19_stop_bound_test.py` (output `eval/out/v19_stop_bound_test.txt`): the
+  train stops at 15 s and the object is dropped at 75 s. New radar measurements of the same track arrive at
+  120.0/120.8/121.6 s, and the object is back from 120 s. It is dropped again at 182 s (stale > 60 s and stopped
+  > 60 s). With 3a off (v18 rule) the revival is the same (back at 120 s).

@@ -3,8 +3,10 @@ STALE_KEEP_UNTIL_PASSED = True (STALE_DROP_S 60.0, STALE_STOP_DROP_S 60.0, DROP_
   b planned: stop 5 s after the loss (15 s): kept spans [(0.0, 74.0)] s; last kept range 495.0 m
   c restart: stop at 15 s, move again at 1 m/s from 100 s: kept spans [(0.0, 74.0)] s; last kept range 495.0 m
   d pass-through: 1 m/s, object at 150 m: kept spans [(0.0, 151.0)] s; last kept range -1.0 m
+  e revive: stop at 15 s (dropped at 75 s), new radar measurements at 120.0/120.8/121.6 s: kept spans [(0.0, 74.0), (120.0, 181.0)] s; last kept range 495.0 m
 STALE_KEEP_UNTIL_PASSED = False (STALE_DROP_S 60.0, STALE_STOP_DROP_S 60.0, DROP_BEHIND_M 2.0)
   a planned: 1 m/s, still 300 m short at 200 s: kept spans [(0.0, 69.0)] s; last kept range 441.0 m
   b planned: stop 5 s after the loss (15 s): kept spans [(0.0, 69.0)] s; last kept range 495.0 m
   c restart: stop at 15 s, move again at 1 m/s from 100 s: kept spans [(0.0, 69.0)] s; last kept range 495.0 m
   d pass-through: 1 m/s, object at 150 m: kept spans [(0.0, 69.0)] s; last kept range 81.0 m
+  e revive: stop at 15 s (dropped at 75 s), new radar measurements at 120.0/120.8/121.6 s: kept spans [(0.0, 69.0), (120.0, 181.0)] s; last kept range 495.0 m
