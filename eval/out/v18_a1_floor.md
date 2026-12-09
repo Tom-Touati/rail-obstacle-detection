@@ -11,7 +11,7 @@ Candidate only. The submission stays v16 (`solution/` = `solution_v16/`, `result
   `if ob['confirmed'] and P.INFRA_KEEP_FLOOR: p = max(p, P.RADAR_FLOOR_P)`.
 
 The map still removes 1.0 log-odds from a radar object at a mapped structure, but a radar-confirmed object there no
-longer falls below the 0.16 floor (it did in v15/v16). Radar-only it stays at 0.16-0.24, below the 0.3 alarm level.
+longer falls below the 0.16 floor (it did in v15/v16). Radar-only it stays at 0.16-0.28 (max 0.28), below the 0.3 alarm level.
 
 **Scope: v18 fixes the silent drop, not the missed alarm.** A radar-only obstacle at a mapped structure is now reported
 on every frame the no-map baseline reports it, but at 0.16-0.28, never at alarm level: a strong, still, radar-only
@@ -84,7 +84,7 @@ byte-identical to `runs/v18_dev.csv`.
 | range errors, coverage, ID switches | | identical tables |
 
 The only ride cost is the one predicted: turnout 2 (a real mapped structure) is reported at 0.16 (below alarm) for 517
-frames instead of 23, i.e. it has a row for **66.5 % of the ride** (v16: 10.8 %). These rows carry `class=obstacle`,
+frames instead of 23, i.e. it has a row for **66.5 % of the ride** (v16: 3.0 %; 10.8 % is v16's all-rows false-alarm share, audit TA4). These rows carry `class=obstacle`,
 `sources=radar+camera`, exactly like a real floored obstacle, so a consumer cannot tell them apart. Alarm-level false alarms stay 0 s; people and tripod ranges and rows are unchanged.
 
 Marks note (review of PR 106, finding 3): the first version of `eval/map_penalty_test.py` computed P1 as a row-count
@@ -121,8 +121,9 @@ other change.
   baseline floor holds. The test confirms the implementation, not a new estimate.
 - Invariant (the strongest evidence, `solution_v18/perception.py` lines 139-149): the change only raises a local `p` to
   0.16 for a confirmed object at a mapped structure, and changes no tracker or belief state. 0.16 < 0.3, so v18 cannot
-  add an alarm on any input, and since rows are emitted for confirmed objects with p >= 0.15, it cannot drop a v16 row
-  on any input. Elsewhere v18's output equals v16's. This covers the robustness suite and stress runs, which were not
+  add an alarm on any input, rows are emitted for confirmed objects with p >= 0.15 and capped at 10 per frame by confidence
+  (`perception.py:172-174`), so a v16 row can only be displaced in a frame that already has 10 rows, and only a row
+  below 0.16 (never an alarm row); that did not happen on the ride or in scenarios A/B (audit TA3). Elsewhere v18's output equals v16's. This covers the robustness suite and stress runs, which were not
   rerun: there, rows can only be added (on mapped structures), alarms are unchanged.
 - Dev cache segmentation, not the live segmenter; v16's cache and live outputs agree on the ride (same own_eval numbers).
 - `evaluate.py` was not read or run.
