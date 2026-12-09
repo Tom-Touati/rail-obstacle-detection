@@ -81,3 +81,9 @@ d8cc78e12d73222152249b0a1398eaa2eb73bb64d4f849356ffb7e062c3a48c2 *own_v19_gap3s/
 344afe3fd89a1132f97a8dd07e66f847fa9395f155bba8ddd7818dd13ab62d3d *own_v19_gnssS30/summary.json
 89562cbb37f7ea91dabd031e983d58f9507e38a7e3db250fb1c5a8697937e1bf *own_v19_spd102/summary.json
 ```
+
+## Review of PR #174 (2026-12-09, finding 6)
+Under the gnssS30 shift, **v16's output is byte-identical to v18's and v19's** (all three `*_gnssS30.csv` have sha256
+`d3ef3da2df71d7fcedab4ca10ffe2f6f07d7a34f3cfcd8f25a795f7b82baf6a0`). Under gnssN30, v18 = v19
+(`3376ad6b...`) but v16 differs (`0569ccfd...`; first difference at line 285), as it does on the clean ride (v18 keeps
+the 0.16 floor for objects at mapped structures).

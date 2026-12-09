@@ -20,12 +20,18 @@ Over all 60 placements: alarm time 7.4-81.2 s (mean by gap 29.9 / 16.2 / 23.5 / 
 
 ## Verdict
 **FAIL: 60 of 60 placements exceed the 2 s bar**, at every gap and behind every object, often at confidence above
-0.9. A still radar track behind a real object is reliably "confirmed" by the real object's body in the image, as
-found by accident in D50; this test shows it is systematic, not a 1-in-9 event. The worst case is 15 m behind the
-near person (58-81 s under alarm, up to 0.98).
+0.9. A still radar track behind a real object is reliably raised to alarm level; this test shows it is systematic, not
+a 1-in-9 event. The likely mechanism is the one found by accident in D50 (the phantom's predicted foot row falls on
+a nearer real object's body, whose blob is then assigned to the phantom), but **that mechanism was not measured in
+this test** (no per-frame debug output was kept for B4; noted 2026-12-09, PR #174 review finding 3). The worst case
+is 15 m behind the near person (58-81 s under alarm, up to 0.98); note that this phantom (s = 1156.96 m) sits
+**9.5 m in front of the far person** (1166.45 m), so it is also on top of a second real object (review finding 2).
 
-Side effects on the real objects (report only): near person first alarm 443.7 m in 56 of 60 runs and 437.0 m in the
-4 runs with the phantom 150 m behind the tripod. In 5 runs (all with pattern T0: near +15/+30/+60 m, far +15/+30 m)
+Side effects on the real objects (report only; clean v16 run: near 443.7 m, far 426.6 m, tripod 1099.8 m; stated
+fully 2026-12-09, review finding 4): near person unchanged in 56 of 60 runs, 6.7 m later (437.0 m) in the 4 runs with
+the phantom 150 m behind the tripod. Far person unchanged in 40 runs, 5.0 m later (421.6 m) in 14, 1.7 m earlier
+(428.3 m) in 3, and in 3 runs credited by the scorer at 1077-1103 m with phantom rows. Tripod unchanged in 58 runs,
+credited at 1120 / 1129 m with phantom rows in 2. In 5 runs (all with pattern T0: near +15/+30/+60 m, far +15/+30 m)
 the phantom falls within the max(5 m, 3 %) scoring gate of the next real object at long range, and own_eval credits
 the far person or tripod with a first alarm at 1077-1129 m; those are phantom rows, not real detections.
 

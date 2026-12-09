@@ -18,3 +18,4 @@ test it belongs to is run, except where noted here.
   folder). `PREREG_FROZEN.txt` now holds only files in git and is checkable from a clean checkout. The segmentation
   caches the tests read are listed by folder hash in `SEG_DIR_HASHES.txt` (post hoc; method `eval/tests/dir_hash.py`).
 - 2026-12-09T16:16Z: I170 suite (tests/*.py, reference csv) and commands frozen before the scored run. The suite was developed and dry-run against the current code before this (5/5 pass, 57 s; 4/4 mutations caught); that dry run is not the scored run. `tests/` added to the .gitignore whitelist.
+- 2026-12-09 (PR #174 review): ride_harness.py and B3_run.log redacted (user name); new harness hash listed, old kept as a superseded comment; amendment file hashed.

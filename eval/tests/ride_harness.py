@@ -12,7 +12,7 @@ import argparse, copy, csv, json, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-MAIN = os.environ.get('TESTS_MAIN', r'C:\Users\tomto\workspaces\home_assignment_25x1')
+MAIN = os.environ.get('TESTS_MAIN', ROOT)       # folder with the git-ignored ride data (default: this checkout)
 RIDE_SEG = os.path.join(MAIN, 'tools', 'rails', 'seg_m2f')
 TESTS_RUNS = os.path.join(MAIN, 'runs', 'tests')
 SOL = {'v16': os.path.join(ROOT, 'solution'),

@@ -91,4 +91,16 @@ download them in a browser):
   `frames` -> `seg`, then `railgoerl_eval.py eval eval/external/railgoerl24` (person recall),
   `railgoerl_e2e.py eval/external/railgoerl24` (the solution's camera stage), `railgoerl_sheet.py` (contact sheets).
 
+Known-answer tests (#170, `tests/`, plain Python, no extra dependency; need the local ride data, the dev
+segmentation cache and `inject.py` in the package folder):
+
+| command | what it checks |
+|---|---|
+| `python tests/run_all.py` | all known-answer tests (scene builders, `own_eval.py`, post hoc verdict, v16 on the 30 s window vs `tests/reference/v16_window.csv`, causality); exit 0 if all pass, ~20 s |
+| `python tests/mutations.py` | puts four historical bugs back one at a time and checks that a test fails each time (~80 s) |
+
+When the solution changes on purpose, the window reference must be regenerated on purpose (with a `DECISIONS.md`
+note). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
+`TESTS_MAIN` (default: this checkout).
+
 Robustness findings: `eval/ROBUSTNESS.md`.

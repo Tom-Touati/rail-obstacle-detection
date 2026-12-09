@@ -1,4 +1,4 @@
-# C31 (#165) results: object entering the track late (radar-only part of test 2)
+# C31 (#165) results: object entering the track late (radar part of test 2: added radar track, no image change)
 
 Pre-registration: `C31_prereg.md` (frozen in `PREREG_FROZEN.txt` before the run). Run 2026-12-09, CPU, v16, cached
 segmentation, harness `eval/tests/ride_harness.py`. Numbers: `<main>/runs/tests/C31/c31_numbers.json`, `c31_report.md`.
@@ -34,7 +34,7 @@ which is what the GPU image part of test 2 will show.
 In-sample ride; synthetic radar track (pattern copied from a real track).
 
 ## Limits
-- Radar-only lower bound. For D = 150 / 60 m a real person would also be in the camera's view and could raise the
+- Lower bound without an image of the object. For D = 150 / 60 m a real person would also be in the camera's view and could raise the
   confidence; that image part (a pasted person stepping in) needs the GPU and is left to the GPU run.
 - One entry time, one speed (8.4 m/s), one noise pattern (T3's first reports were measured back to back).
 
@@ -45,3 +45,15 @@ efe911c27f369b91cff39e0c6f081b5a6ad6f4306f237931fecf19dd6feef3d3 *v16_D30.csv
 64833691ce9d4be1fc07101099f2d4b7055cf7299fb3bededfbda29a80f40908 *v16_D60.csv
 236548d3fdba008c829da9f1bdcb2526db4b8af79368656061fa625bded4b7fc *c31_numbers.json
 ```
+
+## Review of PR #174 (2026-12-09, finding 5)
+- "Radar-only" wording removed from this file: the object had a radar track only, but the solution's camera looked at
+  its spot, so the rows are radar+camera. The frozen `C31_prereg.md` and `eval/tests/c31_late_entry.py` keep their
+  original wording (they are hashed).
+- **D = 30 m: every row is inside the camera's blind zone.** The 10 rows for r95 have ranges 16.2 m down to 1.2 m,
+  all closer than the image bottom (~29 m), so the camera cannot see the object when it is reported. A replay with
+  debug output (`<main>/runs/tests/C31/review_debug/`, not a scored run) shows why it still sits at 0.16: while the
+  track was being confirmed (29.7-24.6 m, before any row), its spot was still at the bottom of the image and the
+  camera saw empty track there (camera log-odds -1.2 by 24.6 m); once confirmed, radar log-odds reach 1.0 but the
+  camera term stays at about -1.4 (it decays slowly without new evidence), so p is below the 0.16 floor and the
+  floor is reported. At D = 150 m the camera term saturates at -4.0 while the object is in view.
