@@ -93,7 +93,7 @@ those of the table fit; the background frames are shared.
 Time under alarm (≥ 0.3) for v15 was 42 s (46 %) in scenario A and 18 s (20 %) in B, mostly the phantom track, turnout 2 in A
 (16 s; 0 s with the original images: likely from the pastes, #53) and a mis-ranged camera-only person in B.
 
-**The less biased estimate, and much worse than the ride;** only approximately held out (#30 was made for them). Pastes are opaque: at 60 % opacity none of the 8 people in scenes A/F/G is labelled a person (3 still alarm; B10, open PR #180).
+**The less biased estimate, and much worse than the ride;** only approximately held out (#30 was made for them). Pastes are opaque: at 60 % opacity none of the 8 scored persons in scenes A/F/G (one is a pair) is labelled a person (3 still alarm; B10, open PR #180).
 
 **Other checks:**
 - **Causality:** outputs up to time t are identical with and without later messages (cuts at 90/110/130/150 s;
