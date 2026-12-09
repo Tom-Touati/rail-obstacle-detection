@@ -2,7 +2,7 @@
 
 Pre-registration: `b5_prereg.md` (frozen in commit 87ae8b2, amendments 1-3). Synthetic data on the real ride (pasted
 person, drawn concrete block, transplanted radar), **not real objects**. Scored 2026-12-09 with `eval/gpu_batch_score.py`
-(final version, amendment 3). GPU: 3 packages, 9.5 min (16:02:53-16:12:20 UTC). Runs: 18 (v16, v18, v19 x 6 packages),
+(version of amendment 3). GPU: 3 packages, 9.5 min (16:02:53-16:12:20 UTC). Runs: 18 (v16, v18, v19 x 6 packages),
 all `ok`. Raw output hashes: `b5_outputs.sha256` (server) and `b5_scored_inputs.sha256` (everything scored); numbers:
 `b5_score.json`; per-run own_eval outputs in `<main>/runs/tests/b5/own/` (not committed).
 
@@ -48,6 +48,6 @@ obstacle stands 5-15 m nearer on the same track), but the class and the confiden
 ## Deviations (dated)
 
 * 2026-12-09: the scorer's `hidden.json` lookup for the radar-variant packages was fixed after the outputs were copied and
-  before any mark was computed (amendment 3). B5 was re-scored with the final scorer: `score.json` byte-identical, verdict
+  before any mark was computed (amendment 3). the full B5 score (all 18 runs, with the fixed scorer) already existed at 16:29Z, before this amendment was committed at 16:30:34Z; the later check after the commit reused all 18 own_eval outputs (inputs identical) and recomputed only the marks, so no number changed. Verdict
   unchanged.
 * 2026-12-09T15:57Z: an aborted first start generated nothing (amendment 1, `gpu_log.md`).

@@ -24,5 +24,6 @@ dad7405c5e07b79ccd06d12da7e8ff4261bdde8598f50796dade3a63ee29d13c *eval/out/tests
 55b0ac64ac894940812bd32a134a64ca173ebd7182b4f996f85fa825da40374a *eval/out/tests/amendment2_2026-12-09.md
 cafdc7e0eaaed0478f55a2390a4b8c60e4516735864d1a1b62b38d539e7956dd *eval/gpu_batch_solcheck.sh
 # superseded 2026-12-09T16:33Z (amendment4: timestamp corrections only): 970ab3782fc1be82fe3e3caed683bb404994225cbdd92a77016dd792ac1002b4 *eval/out/tests/amendment3_2026-12-09.md
-93ce8c0532644ea22dd466116dafa4f151c4d7a24b70769b99ce74f4c630acba *eval/out/tests/amendment3_2026-12-09.md
+# superseded 2026-12-09T16:45Z (audit QA1 sentence added to amendment 3): 93ce8c0532644ea22dd466116dafa4f151c4d7a24b70769b99ce74f4c630acba *eval/out/tests/amendment3_2026-12-09.md
+f4e19f4aed25a97cbc6aeb8923f69f359dd385250446402d5e616a22ce4b21f2 *eval/out/tests/amendment3_2026-12-09.md
 8e2c43534534cace99a52dc89dc74ca94ed678c708d660456d233c34bacfc4ed *eval/out/tests/amendment4_2026-12-09.md
