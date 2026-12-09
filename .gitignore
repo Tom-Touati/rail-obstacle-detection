@@ -16,6 +16,7 @@
 !/tools/
 !/research/
 !/reviews/
+!/tests/
 # inside the kept folders
 __pycache__/
 *.pyc
