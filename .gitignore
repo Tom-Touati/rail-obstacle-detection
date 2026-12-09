@@ -38,3 +38,4 @@ __pycache__/
 /tools/dashboard/rails.js
 /eval/vision_compare/dist/
 /eval/vision_compare/manifest/gt.json
+/tests/.data_links.json

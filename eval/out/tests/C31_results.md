@@ -60,5 +60,5 @@ efe911c27f369b91cff39e0c6f081b5a6ad6f4306f237931fecf19dd6feef3d3 *v16_D30.csv
   image, and in each of those frames it read the rail band above the foot point as unbroken (no body hiding it,
   joint cue -2.05). So the camera kept pulling the score down to a camera log-odds of **-1.96** at 19.6 m, mostly
   about a spot it could not see. After that (foot row too far below the image) no camera evidence is added and the
-  term decays slowly (-1.85 at confirmation, -1.36 at the end). Radar log-odds reach 1.0, so p stays below the
+  term decays slowly (-1.85 at confirmation, -1.40 at the last row, 1.2 m ahead; corrected after audit pass 108 TA3). Radar log-odds reach 1.0, so p stays below the
   0.16 floor and the floor is reported. At D = 150 m the camera term saturates at -4.0 while the object is in view.

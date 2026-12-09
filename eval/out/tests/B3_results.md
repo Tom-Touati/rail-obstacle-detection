@@ -86,8 +86,10 @@ c1f98151a0c3a98277883f9ce0356dbff8db53b111faa39601a9254fc56e0d06 *b3_report.md
 (B3_run.log force-added 2026-12-09, audit pass 104 PA2: *.log is git-ignored; sha256 782315ad591dd03bb82ecdc7edcec34161150423fd15ec8904ccd41f479c0691.)
 (2026-12-09, PR #174 review finding 1: B3_run.log redacted, user name replaced by <user>; the hash above is superseded by a18d2558c5c1ea3bc31843db69dd503f647205ca27021712c26ae022a13d65ce, see AMENDMENT_2026-12-09_pr174_review.md.)
 
-(2026-12-09, audit pass 107 SA4: B3 created no `__occnoradar` symlinks or files. Its only links were the worktree's data
+(2026-12-09, note on data links, answering an audit pass 107 question (it was labelled SA4 there; relabelled after audit
+pass 108 TA1): B3 created no `__occnoradar` symlinks or files; those come from the GPU batch's test B5. Its only links were the worktree's data
 junctions/hard links to the main folder (frames/, runs/, tools/rails/seg_m2f/, eval/synth/, eval/external/osdar23/,
 eval/external/railgoerl24/; frames.csv, ins.csv, radar.json, inject.py), made with `cmd /c mklink /J <link> <main>\<dir>`
-and `mklink /H`, now scripted in `tests/link_data.py`; targets are listed by hash in `DATA_HASHES.txt` and
+and `mklink /H` (a later version of `tests/link_data.py` copies the small files instead of hard-linking them, audit
+pass 108 TA2); targets are listed by hash in `DATA_HASHES.txt` and
 `SEG_DIR_HASHES.txt`. The `__occnoradar` outputs under `<main>/runs/tests/b5/` belong to the GPU batch's B5 test.)

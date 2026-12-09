@@ -100,9 +100,21 @@ segmentation cache and `inject.py` in the package folder):
 | `python tests/mutations.py` | puts four historical bugs back one at a time and checks that a test fails each time (~80 s) |
 
 When the solution changes on purpose, the window reference must be regenerated on purpose (with a `DECISIONS.md`
-note). To run from another checkout or worktree, first link the git-ignored data into it:
-`python tests/link_data.py <folder with the ride data>` (or env `TESTS_MAIN`); then `run_all.py` passes 5/5 there
-(checked from a fresh worktree). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
+note). The CPU test batch scripts (`eval/tests/`, results in `eval/out/tests/`) read data from the folder in env
 `TESTS_MAIN` (default: this checkout).
+
+Running the tests from another checkout or worktree (the ride data is git-ignored and stays in one data folder):
+
+1. Set up: `python tests/link_data.py <folder with the ride data>` (or env `TESTS_MAIN`). Small files (frames.csv,
+   ins.csv, radar.json, inject.py) are copied; the large folders (frames/, tools/rails/seg_m2f/, eval/synth/,
+   eval/external/osdar23/, eval/external/railgoerl24/, runs/pk/) become directory links (junctions on Windows).
+2. Run: `python tests/run_all.py` (5/5 from a fresh worktree, checked).
+3. Tear down: `python tests/unlink_data.py`. It removes only the links (never a recursive delete) and refuses
+   anything that is not a link; add `--copies` to delete the unchanged copies too.
+4. Only then remove the worktree (`git worktree remove <path>`).
+
+**WARNING: RUN `python tests/unlink_data.py` BEFORE REMOVING THE WORKTREE OR DELETING THE FOLDER. A RECURSIVE DELETE
+(`rm -rf`, Explorer, `Remove-Item -Recurse`, some `git worktree remove --force` cases) CAN FOLLOW A DIRECTORY LINK AND
+DELETE THE REAL RIDE DATA IN THE DATA FOLDER.**
 
 Robustness findings: `eval/ROBUSTNESS.md`.

@@ -44,4 +44,6 @@ fb214f7ad6472eb227f41b69304149954443968281abc2e75b3239fcbd19b6ca *tests/test_pos
 dd290f8599b766bef5b4a6658ee5fc4e52007d257b11758495975c61c622f50d *tests/reference/v16_window.csv
 a54c4d55fb9349d54806b863220009f1532d986145786d0f73fa62a1fff6519a *eval/out/tests/I170_commands.sh
 739345e56e1095f78a6ea9a25c04189c0aaf72c97dc6564b3549dc2fc5e769ff *eval/out/tests/AMENDMENT_2026-12-09_pr174_review.md
-3df17a76795fcbb9a2726d291ea75e959bd8feef3fa936b738808c76aa1bbf7d *tests/link_data.py
+# superseded 2026-12-09 (audit pass 108 TA2: copies instead of hard links, manifest for unlink): 3df17a76795fcbb9a2726d291ea75e959bd8feef3fa936b738808c76aa1bbf7d *tests/link_data.py
+43a55a8eae909552a5fd43c400b36015c4c55abb7cf86f9b7da8a3b0682a5f48 *tests/link_data.py
+e9b4027ef84b33005da1bd9499adc7bd3fd29cd667359c6eb3df529d9b825988 *tests/unlink_data.py
