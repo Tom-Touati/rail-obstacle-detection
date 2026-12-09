@@ -30,14 +30,14 @@ GPU = needs the GPU server (off). Rows are not in priority order; the builder's 
 | B2 (#98) | RailGoerl24 person-behind-person recall | no | R2 |
 | B3 (#100) | Measure how often the "can't see" (occluded) rule fires | no | R3 |
 | B4 (#102) | Fake radar object 15-150 m behind each real person / the tripod | no | R4 |
-| B5 (#104) | Real occluder in front of a full person with stale radar (replaces P2) | yes | R5 |
-| B6 (#107) | Person emerging from behind a mast | yes | R6 |
-| B7 (#109) | Semi-transparent occluder (foliage, mesh) | yes | R7 |
+| B5 (#104) | Real occluder in front of a full person with stale radar (replaces P2). **Result 2026-12-09 (GPU batch, PR #180): FAIL** (hidden person takes the occluder's evidence; `eval/out/tests/b5_results.md`). | yes | R5 |
+| B6 (#107) | Person emerging from behind a mast. **Result 2026-12-09 (PR #180): FAIL**, 3 of 4 alarmed by 100 m (`eval/out/tests/b6_results.md`). | yes | R6 |
+| B7 (#109) | Semi-transparent occluder (foliage, mesh). **Result 2026-12-09 (PR #180): FAIL**, never alarmed behind mesh (`eval/out/tests/b7_results.md`). | yes | R7 |
 | B8 (#111) | Occluded person at a mapped structure | no | R8 |
 | B9 (#113) | Radar outage while the camera is degraded (both sensors blind) | no | R9 |
-| B10 (#115) | Pastes at opacity 1.0 / 0.8 / 0.6 × 3 render modes (36 packages), plus 0.4 in one mode (4) and 3 fit-set packages: 43 packages, ~2 GPU h | yes | q_eval_honesty.md §3 |
-| B11 (#117) | Car / van / truck and tree / beam scenes (pre-registered earlier, never run) | yes | q_objects.md, PRODUCTION_CONDITIONS test 4 |
-| B12 (#119) | Camera-visible obstacle at a mapped bridge | yes | map_penalty_side_effect.md |
+| B10 (#115) | Pastes at opacity 1.0 / 0.8 / 0.6 × 3 render modes (36 packages), plus 0.4 in one mode (4) and 3 fit-set packages: 43 packages, ~2 GPU h. **Run 2026-12-09 in reduced form (owner: v16 only, opacity 0.8 and 0.6, 8 packages, 25 GPU min; PR #180): FAIL, G6 restatement trigger fired**; REPORT.md qualified on #141 (f86b639, c507eae) (`eval/out/tests/b10_results.md`). | yes | q_eval_honesty.md §3 |
+| B11 (#117) | Car / van / truck and tree / beam scenes (pre-registered earlier, never run). **Result 2026-12-09 (PR #180): FAIL**, trucks never alarm (`eval/out/tests/b11_results.md`). | yes | q_objects.md, PRODUCTION_CONDITIONS test 4 |
+| B12 (#119) | Camera-visible obstacle at a mapped bridge. **Result 2026-12-09 (PR #180): FAIL**; v18/v19 keep the rows, the alarm is delayed (`eval/out/tests/b12_results.md`). | yes | map_penalty_side_effect.md |
 | B13 (#121) | Full vision-model and VLM comparison on held-out OSDaR23 / RailGoerl24 (planned ~3.5-4.5 GPU h; the run used 85 of its 150 budgeted GPU min, audit FB2) | yes | q_vision_models.md; run 2026-12-09 with the frozen protocol: no candidate passed (vision_compare_results.md) |
 
 ## C. Open problems (no fix designed yet, or known limits)

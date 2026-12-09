@@ -76,4 +76,6 @@ two placements differ in position (s 560 vs 760), lateral offset and radar onset
   (`logs/b11_pixels.log`, `logs/b11_cands.log`, 42 `wrote` lines). `pixels.json` is byte-identical to the hand-started
   copy that was scored (b11_t5a 9d5674a5aad567c21080f40fe74c3da49ec080abf32a24ffb57811055e1789e3, b11_t5b
   dc87c4c18cae0fb7dabbcae6c2d5ecb1f7ed6053155025a129d39eece1d95ea1), and all 42 `cands` files are byte-identical (sha256 of
-  the sorted hash list 15a134e59bac19717b2f9c31cc72a5a60202e100ceeb0b65d1594e758d06ff4a). The test 5 verdict is final.
+  the sorted hash list 15a134e59bac19717b2f9c31cc72a5a60202e100ceeb0b65d1594e758d06ff4a; the 42-line list is committed as
+  `b11_cands.sha256` and the value is `sha256sum *.json | sort -k2 | sha256sum` in the server's `runs/tests/b11/cands`, i.e.
+  `sha256sum < b11_cands.sha256`; on Windows `sha256sum` prints `*` before each name, which changes the hash). The test 5 verdict is final.

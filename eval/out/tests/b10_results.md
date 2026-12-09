@@ -20,9 +20,11 @@ and segmentation folders in `b10_input_folders.txt`.
 | G5 false alarms (<= 1.0 value + 2 s; wrong person rows <= 2 x) | 7 of 8 scene x opacity | **FAIL** (scenG at 0.8) |
 | G6 restatement trigger (mean first-"person" range of A/F/G < 0.75 x the 1.0 mean) | 1.0: 170.1 m; 0.8: 192.4 m; **0.6: 0.0 m** | **triggered** |
 
-**Restatement trigger fired:** at opacity 0.6, no person of scenes A, F and G is ever labelled a person, so by the
-pre-registered rule the report's held-out synthetic table should be restated (or qualified) as depending on fully opaque
-pastes. This batch does not edit `REPORT.md`; that is for the owner.
+**Restatement trigger fired:** at opacity 0.6, no person of scenes A, F and G is ever labelled a person. The frozen rule
+(`b10_prereg.md`, G6) says the report's held-out synthetic table "should be restated". This batch did not edit
+`REPORT.md`. What was done (2026-12-09, by the owner on PR #141, branch `docs/public-repo-fixes`): REPORT.md's held-out
+synthetic table was qualified as depending on fully opaque pastes, in commits f86b639 and c507eae. That is a
+qualification, not a restatement of the numbers.
 
 ## Per person (first alarm / alarm coverage 0-400 m / first "person" label)
 
@@ -44,17 +46,21 @@ False alarms (seconds at >= 0.3 / person rows not on a person): A 41.6 / 99 -> 1
 
 Reading: at 0.8 most persons alarm much later (P1 308 -> 38 m, P3 199 -> 76 m); at 0.6 seven of ten never alarm and none
 is labelled a person. The two G2 failures are gains at 0.8 (scenA P2 and scenF R1), so the response to opacity is not
-monotone. Fainter pastes also cut the false alarms of scenes A and B, consistent with decision 53 (the edited images cause
-those false alarms).
+monotone. Fainter pastes cut the false alarms of scenes A and B, consistent with decision 53 (the edited images cause
+those false alarms), but not of scene G: at 0.8 it gains 8.6 s under false alarm and 43 wrong person rows (from 0 and 0;
+the G5 failure), so the trend is not one-way.
 
 ## G0 detail (scenB)
 
-The opacity-1.0 re-render of scenB differs from the existing frames in 384 of 450 frames, at most 16 grey levels, only in
-a patch of about 40-60 pixels at columns 664-671, rows 360-375 of the first frames: the hue-shifted cut-out of P3 (the only
-hue-shifted paste in these scenes). The existing scenB package was made on 2026-12-07; the difference is most likely the
+The opacity-1.0 re-render of scenB differs from the existing frames in 384 of 450 frames, at most 16 grey levels, only
+inside the hue-shifted cut-out of P3 (the only hue-shifted paste in these scenes): about 40-60 pixels at columns 664-671,
+rows 360-375 in the first frames, growing with the paste to 11,830 pixels near the end. Source: `b10_g0_scenB_diff.txt`
+(per-frame maximum difference, pixel count and bounding box; the diff was re-run on the server at 18:40Z with the command
+in its header; sha256 in the commit). The existing scenB package was made on 2026-12-07; the difference is most likely the
 colour conversion in another OpenCV build, which was not checked. Consequence: scenB's 0.8 / 0.6 packages differ from its
 1.0 baseline slightly more than by opacity alone. scenA, F and G are byte-identical, and the four baseline runs reproduce
-the existing CSVs exactly.
+the existing CSVs exactly. The verdicts do not depend on scenB: without it G2 is 14 of 16, G3 4 of 7, G4 3 of 8 and G5 5
+of 6, all still FAIL.
 
 ## Limits
 
