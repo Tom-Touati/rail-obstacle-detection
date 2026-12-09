@@ -119,7 +119,7 @@ is scored against the baseline on its own truncated subset (P1 base 0.67, so mar
 ## 5. What this means for the open issues
 
 - **A11 (#88, second vision model in parallel).** None of the tested detectors, OneFormer or depth fits next to
-  Mask2Former within the 200 ms frame period on a T4, and every one that has a threshold adds false detections on
+  Mask2Former within the frozen 220 ms pair mark (P4; frames arrive every 200 ms) on a T4, and every one that has a threshold adds false detections on
   clear track at 0-100 m.
   - The OR-ensemble of the current model (Mask2Former) with RT-DETR-R50 at high resolution finds more small people:
     0.85 vs 0.66 at 14-30 px (diff CI +0.11..+0.32). RT-DETR-R50 hi alone gets 0.80 (`score.md`:48). It fails on

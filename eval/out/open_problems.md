@@ -17,8 +17,8 @@ GPU = needs the GPU server (off). Rows are not in priority order; the builder's 
 | A8 (#82) | Scenery memory: blobs seen far off-band before a radar track exists get a low prior of confirming it (OSM signals could help) | Masts and sign boards confirm phantoms | no | q_camera.md §4 |
 | A9 (#84) | `RANGE_REF_OFFSET_M` (default 0), set only from the vehicle drawing or an orthophoto survey of the turnouts | Antenna-radar offset is the largest known range bias (likely 1-4 m, assumption) | no | q_sync_geometry.md §3 |
 | A10 (#86) | Arc-length object position on a track map | Range + odometer breaks on curves (~5 m at 500 m on a 1000 m radius) | no | q_sync_geometry.md §2 |
-| A11 (#88) | Second vision model in parallel: RT-DETR on a corridor crop + depth-plane anomaly; fitted jointly with the current cues | Unknown objects labelled "Rail Track"; small far people | yes | q_vision_models.md |
-| A12 (#90) | Vision-language model as an asynchronous yes/no verifier on candidates | Open-world recognition (car, animal, debris, tripod) | yes | q_vision_models.md addendum; CPU pilot running (q_vision_pilot.md) |
+| A11 (#88) | Second vision model in parallel: RT-DETR on a corridor crop + depth-plane anomaly; fitted jointly with the current cues | Unknown objects labelled "Rail Track"; small far people | yes | q_vision_models.md; run 2026-12-09 with the frozen protocol: no candidate passed (vision_compare_results.md) |
+| A12 (#90) | Vision-language model as an asynchronous yes/no verifier on candidates | Open-world recognition (car, animal, debris, tripod) | yes | q_vision_models.md addendum; CPU pilot finished (q_vision_pilot.md); GPU comparison run 2026-12-09: no VLM passed (vision_compare_results.md) |
 | A13 (#92) | Small sync tweaks: least-squares radar offset online; exposure time from the frame grid | Gains < 0.1-0.3 m; not needed for the submission | no | q_sync_geometry.md §1 |
 | A14 (#94) | Justify or replace the 49 flagged constants (12 tuned on the ride), first: alarm 0.3 vs radar cap 0.27; κ 0.15 vs data 0.013; cue-table recalibration on the two people; map gate and penalty | Numbers without evidence outside the ride | partly | magic_numbers.md |
 
@@ -38,7 +38,7 @@ GPU = needs the GPU server (off). Rows are not in priority order; the builder's 
 | B10 (#115) | Pastes at opacity 1.0 / 0.8 / 0.6 × 3 render modes (36 packages), plus 0.4 in one mode (4) and 3 fit-set packages: 43 packages, ~2 GPU h | yes | q_eval_honesty.md §3 |
 | B11 (#117) | Car / van / truck and tree / beam scenes (pre-registered earlier, never run) | yes | q_objects.md, PRODUCTION_CONDITIONS test 4 |
 | B12 (#119) | Camera-visible obstacle at a mapped bridge | yes | map_penalty_side_effect.md |
-| B13 (#121) | Full vision-model and VLM comparison on held-out OSDaR23 / RailGoerl24 (~3.5-4.5 GPU h: 2.5 h plan + 1-2 h VLM) | yes | q_vision_models.md |
+| B13 (#121) | Full vision-model and VLM comparison on held-out OSDaR23 / RailGoerl24 (~3.5-4.5 GPU h: 2.5 h plan + 1-2 h VLM) | yes | q_vision_models.md; run 2026-12-09 with the frozen protocol: no candidate passed (vision_compare_results.md) |
 
 ## C. Open problems (no fix designed yet, or known limits)
 
