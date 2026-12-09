@@ -74,7 +74,6 @@ PERCEPTION_DEV=1 PERCEPTION_SEG=cache:tools/rails/seg_m2f python inject.py --sol
 Outputs go to `eval/out/`. Exploration tools: `tools/` (each folder has its own README or header; `CLAUDE.md` is local only).
 
 Offline candidates not submitted: `solution_v14/` (probabilistic data association, a trade-off; `DECISIONS.md` #34);
-Robustness findings: `eval/ROBUSTNESS.md`.
 `solution_v17d/` (v16 + real-time changes, #42): live median 200.7 ms per frame on a T4 with the same results within
 noise (`runs/results_v17d_live.csv`); benchmarks in `tools/rails/bench_seg.py`, `bench_crop2.py`.
 
@@ -91,3 +90,5 @@ download them in a browser):
 - RailGoerl24: `python eval/external/railgoerl_eval.py prep <extracted root> eval/external/railgoerl24 2`, segment
   `frames` -> `seg`, then `railgoerl_eval.py eval eval/external/railgoerl24` (person recall),
   `railgoerl_e2e.py eval/external/railgoerl24` (the solution's camera stage), `railgoerl_sheet.py` (contact sheets).
+
+Robustness findings: `eval/ROBUSTNESS.md`.
