@@ -4,3 +4,4 @@ eval/out/vision_compare_prereg.md -text
 runs/** -text
 eval/out/vision_compare_deviations.md -text
 reviews/eval_audit.md text eol=crlf
+eval/out/tests/** -text
