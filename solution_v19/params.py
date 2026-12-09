@@ -72,20 +72,24 @@ DRIFT_BUSY_M = (20.0, 170.0)                    # skip frames with a radar objec
 # 1. Radar clock offset fitted causally online (A13, #92). Linearised model: a still object's s computed with offset 0
 #    is s_obj - v*d, so over the still tracks d = -sum (s0 - s0_mean_track)(v - v_mean_track) / sum (v - v_mean_track)^2.
 #    It is only observable once the speed has varied (ride total 1088 m^2/s^2, eval/out/q_sync_geometry.md section 1).
-RADAR_OFFSET_ONLINE = True
+RADAR_OFFSET_ONLINE = False                     # off by default: failed M3 (eval/out/v19_static_fixes.md)
 RADAR_OFFSET_MIN_SXX = 200.0                    # m^2/s^2 of within-track speed variance before the fit is used
 RADAR_OFFSET_MAX_MS = 200.0                     # clamp: the offline window was -170 ... -10 ms
 RADAR_OFFSET_GATE_M = 2.0                       # measurements this far from their track's median are left out
 # 2. Exposure time from the 200 ms frame grid (A13, #92): t_exp = t0 + 200 k - latency, t0 = running minimum of
 #    time_ms - 200 k. Removes receive jitter (sd 1.5 ms, worst 36 ms); affects only z_cam and the INS pitch lookup.
-FRAME_GRID = True
+FRAME_GRID = False                              # off by default: failed M2/M5 (INS-sampling aliasing)
 FRAME_PERIOD_MS = 200.0
 FRAME_GRID_MAX_LAG_MS = 100.0                   # a frame later than this behind the grid uses its own time_ms
 # 3. Lost (stale) still object, C2 (#125): a confirmed still object is no longer forgotten after STALE_DROP_S; it is
 #    kept (at the 0.16 floor at least) until the train has passed it, or until the camera has saturated its
 #    clear-track evidence at that range (camera log-odds <= STALE_CLEAR_CAM_LO). Unconfirmed tracks keep the time limit.
-STALE_KEEP_UNTIL_PASSED = True
-STALE_CAMERA_CLEAR = True
+STALE_KEEP_UNTIL_PASSED = True                  # harmless on this data, untested where it acts (#125 outage test not built)
+STALE_STOP_DROP_S = 60.0                        # bound for 3a: a stopped train never passes the object, so an object held
+                                                # only by 3a is dropped once the train has stood still this long (value
+                                                # = the old STALE_DROP_S, set before any test of the bound)
+STOP_SPEED_MPS = 0.1                            # INS speed below this counts as stopped
+STALE_CAMERA_CLEAR = False                      # off by default: dropped a pasted person's rows in scenario A
 STALE_CLEAR_CAM_LO = -3.9                       # just above CAM_LOGODDS_MIN = -4: clear track seen over many frames
 # 4. Odometer drift check (#92 item 4): log the gap between the INS odometer and the GNSS path length (GNSS path
 #    sampled every ODO_CHECK_STEP_M of odometer). Log only; on this ride 0.03 m over 1129 m.

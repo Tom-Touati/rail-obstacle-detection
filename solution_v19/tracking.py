@@ -30,9 +30,12 @@ class Ego:
         self.odo_gap_m = 0.0                 # odometer - GNSS path length (m), latest check point
         self._warned = False
         self._ll0 = None
+        self.last_moving_ms = None           # v19 3a bound: last INS time with speed >= STOP_SPEED_MPS
 
     def add(self, s):
         t, v, a, pt = int(s['time_ms']), float(s['speed_mps']), float(s['alt_m']), float(s['pitch_deg'])
+        if v >= P.STOP_SPEED_MPS or self.last_moving_ms is None:
+            self.last_moving_ms = t
         self.lat, self.lon = float(s['lat_deg']), float(s['lon_deg'])
         if self.t and t == self.t[-1]:           # duplicate time stamp: average with the previous sample
             self._dup += 1
@@ -211,6 +214,9 @@ class RadarTracks:
                 continue
             # v19 C2 (#125): a confirmed still object is kept until passed, not forgotten after STALE_DROP_S
             if since > P.STALE_DROP_S and not (P.STALE_KEEP_UNTIL_PASSED and confirmed):
+                continue
+            # bound: a stopped train never passes the object; held only by 3a, it goes after STALE_STOP_DROP_S stopped
+            if since > P.STALE_DROP_S and (now_ms - self.ego.last_moving_ms) / 1000.0 > P.STALE_STOP_DROP_S:
                 continue
             if tr.released_at is not None and tr.released_at == tr.last_meas_ms():
                 continue                         # v19 C2: the camera saw clear track there; a new measurement revives it

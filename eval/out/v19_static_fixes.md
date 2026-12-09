@@ -158,3 +158,26 @@ are left as pre-registered so that the numbers above match the code.
 
 In-sample: the ride is what everything was tuned on, and scenarios A/B are built from it. `evaluate.py` was not read
 or run.
+
+## 5. Follow-up after the review of PR 167 (2026-12-09)
+
+### 5.1 Defaults changed (review finding 1)
+
+`solution_v19/params.py` now defaults to the recommended setup: `STALE_KEEP_UNTIL_PASSED` (3a) and `ODO_GNSS_CHECK`
+(4) on; `RADAR_OFFSET_ONLINE` (1), `FRAME_GRID` (2) and `STALE_CAMERA_CLEAR` (3b) off. **The marks in sections 3-4 were
+measured with all switches on**; that run (`runs/v19/ride.csv`) stays the recorded evidence for the marks.
+
+### 5.2 Bound on item 3a, written before any test of it (review finding 3)
+
+Item 3a has **no supporting evidence beyond being harmless here**: it changed no byte on the ride or in scenarios A/B,
+because nothing there leaves a confirmed object stale for 60 s before it is passed. Where it acts it is untested (the
+#125 outage test is not built). As first built, a stopped train never passes the object, so 3a would keep a confirmed
+stale object (a phantom included) **forever**, at the 0.16 floor.
+
+Bound added before testing: `STALE_STOP_DROP_S = 60 s`, `STOP_SPEED_MPS = 0.1 m/s`. An object that is stale for more
+than `STALE_DROP_S` (i.e. held only by 3a) is dropped once the train has had INS speed below 0.1 m/s for more than 60 s.
+60 s is the old `STALE_DROP_S`, so while stopped the behaviour returns to v18's. Planned check (CPU, tracking module
+only, synthetic messages): a still radar object measured for 10 s, then lost, with (a) the train moving slowly
+(1 m/s, 300 m short of it) for 200 s: kept the whole time; (b) the train stopped after the loss: kept for at least 60 s
+of stop and gone after 60 s of stop + 1 INS step. And: the full ride with the new defaults byte-identical to v18.
+Remaining limit: a reversing train is not handled (the odometer integrates |speed|).
