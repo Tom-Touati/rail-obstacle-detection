@@ -52,3 +52,16 @@ ee677eb1317bef455b836fa83b4560264a2f85a8f1aa7f7706ceefc6eddf98da *v19_clean.csv
 26cbe90e4703d98445e8d509f4eb5bbd3421c2e67ee983c5e021273a4e03cd6d *v19_split.csv
 28171bf76f22cf04cb70d3e4a284f333a2c4ec8d6a9dea1df3036d0326be30ac *c29_numbers.json
 ```
+
+## own_eval summaries scored (sha256, added 2026-12-09 for consistency with audit pass 104 PA4)
+
+```
+42f04147c8b08179f1708a08a23aac4ef492d35a1f29edf663b7ce0144d3b768 *own_v16_clean/summary.json
+d6371fcc2b8d1d822b0d47edda2de333898f323156e7bacdf4db2aa1a4bade13 *own_v16_newid/summary.json
+ede49824fe7beab053f1afe02e66f9149e3c6cb8333ef41fcdc1aa542dd45e6f *own_v16_reuse/summary.json
+34746298247b35c37e9a272c6698d2e0ecfd0f0e709cc2220ffe25f30c3fbc49 *own_v16_split/summary.json
+7e6d45d3bec14b251865205e79adb724472f5b15d3ee85372ed7d84faea4b0e3 *own_v19_clean/summary.json
+ef132c6b3a21991887f9c74a55e8b10d8f52a181475e43a51e3bc48ecfcc3666 *own_v19_newid/summary.json
+6583bf08ec5a157ae075c07e96f93c9a49ce2b52bf0c68e627cd2ddc1ef3535f *own_v19_reuse/summary.json
+cde4e1e1dcaedd4da333ceda2509561847e3491fa41f976621f535ee56e5e588 *own_v19_split/summary.json
+```
