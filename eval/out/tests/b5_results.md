@@ -48,6 +48,6 @@ obstacle stands 5-15 m nearer on the same track), but the class and the confiden
 ## Deviations (dated)
 
 * 2026-12-09: the scorer's `hidden.json` lookup for the radar-variant packages was fixed after the outputs were copied and
-  before any mark was computed (amendment 3). the full B5 score (all 18 runs, with the fixed scorer) already existed at 16:29Z, before this amendment was committed at 16:30:34Z; the later check after the commit reused all 18 own_eval outputs (inputs identical) and recomputed only the marks, so no number changed. Verdict
+  before any mark was computed (amendment 3). The full B5 score (all 18 runs, with the fixed scorer) already existed at 16:29Z, before this amendment was committed at 16:30:34Z; the later check after the commit reused all 18 own_eval outputs (inputs identical) and recomputed only the marks, so no number changed. Verdict
   unchanged.
 * 2026-12-09T15:57Z: an aborted first start generated nothing (amendment 1, `gpu_log.md`).
