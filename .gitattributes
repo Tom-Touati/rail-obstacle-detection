@@ -15,3 +15,4 @@ eval/inject_synth.py -text
 eval/inject_synth2.py -text
 eval/synth_objects.py -text
 eval/label_crops.py -text
+eval/gpu_batch_solcheck.sh -text

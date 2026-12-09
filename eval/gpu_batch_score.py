@@ -274,6 +274,24 @@ def b12(root):
 if __name__ == '__main__':
     key, root = sys.argv[1], os.path.abspath(sys.argv[2])
     NL = '\n'
+    # audit NA4: refuse to score (and report the gap) when a run failed, a CSV is missing, or a CSV does not match the
+    # server's outputs.sha256; never skip silently
+    log = os.path.join(root, 'server', f'{key}.run.log')
+    lines = open(log, encoding='utf-8').read().splitlines() if os.path.exists(log) else []
+    ok = {tuple(l.split()[1:3]) for l in lines if l.startswith('run ') and l.endswith(' ok')}
+    bad = [l for l in lines if not (l.startswith('run ') or l.startswith('done '))]
+    hs = {}
+    if os.path.exists(os.path.join(root, 'server', 'outputs.sha256')):
+        for l in open(os.path.join(root, 'server', 'outputs.sha256'), encoding='utf-8'):
+            h, p = l.split(maxsplit=1); hs[p.strip().lstrip('*')] = h
+    have = {os.path.basename(p) for p in glob.glob(os.path.join(root, 'csv', '*.csv'))}
+    want = {f'{s}__{p}.csv' for s, p in ok}
+    gaps = (['no run log'] if not lines else []) + (['run log has no done line'] if not any(l.startswith('done ') for l in lines) else []) \
+        + [f'run log: {l}' for l in bad] + [f'missing CSV {c}' for c in sorted(want - have)] \
+        + [f'CSV not in the run log {c}' for c in sorted(have - want)] \
+        + [f'hash mismatch {c}' for c in sorted(have & want) if hs.get(c) != sha(os.path.join(root, 'csv', c))]
+    if gaps:
+        raise SystemExit('REFUSED to score ' + key + ':' + NL + NL.join(gaps))
     open(os.path.join(root, 'reuse_log.txt'), 'a', encoding='utf-8').write(f'--- scoring {key}' + NL)
     with open(os.path.join(root, 'scored_inputs.sha256'), 'w', encoding='utf-8', newline=NL) as f:   # audit MA3
         for p in sorted(glob.glob(os.path.join(root, 'csv', '*.csv')) + glob.glob(os.path.join(root, 'pkgs', '*', '*'))
