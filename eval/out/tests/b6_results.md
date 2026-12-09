@@ -25,7 +25,11 @@ Runs: 12 (v16, v18, v19 x 4 packages), all `ok`. Hashes: `b6_outputs.sha256`, `b
 | b6_b | person_a, s 760 | 150 m | -2.0 -> -0.3 m | **83.3 m** | **no** | 6.0 s | 83.3 m |
 
 In every case the first row is already an alarm and is already labelled a person (first row = first row >= 0.16 = first
-alarm = first "person" label), so the camera's person path decides when the system reacts. The person appearing 150 m
+alarm = first "person" label). Traced from the `object_id` and `sources` of the first alarm row in each v16 CSV: in the
+three passing T4 cases it is a camera-only object (`c0` / `c2`, sources `camera`, confidence 0.60), before any radar
+report; in the failing case it is the radar track (`r70`, sources `radar+camera`, 0.974), and the camera-only path never
+reported that person earlier. In the T2 variant every first alarm is the radar track (`radar+camera`). The debug output
+(why the camera-only path did not fire in the failing case) was not examined. The person appearing 150 m
 ahead on the left, at s = 760, is alarmed only at 83 m, about 8 s after it appeared, inside the 100 m braking distance;
 the same scene on the right at s = 520 is alarmed at 124 m. The radar pattern (T4 or T2) changes the first alarm by at
 most 13 m and does not rescue the failing case.

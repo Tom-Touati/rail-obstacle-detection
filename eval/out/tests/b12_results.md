@@ -9,11 +9,11 @@ segmentation folders in `b12_input_folders.txt`.
 
 ## Verdict
 
-| version | M1 first alarm at the structure >= clear track (12 cases) | M2 rows >= 0.9 x clear track (12) | M3 first alarm >= 100 m (12) | B12 |
+| version | M1 first alarm at the structure >= clear track (8 cases) | M2 rows >= 0.9 x clear track (8) | M3 first alarm >= 100 m (8) | B12 |
 |---|---|---|---|---|
-| v16 (submitted) | 0 / 12 | **0 / 12** | 8 / 12 | **FAIL** |
-| v18 (A1 fix) | 0 / 12 | 12 / 12 | 8 / 12 | **FAIL** |
-| v19 defaults | 0 / 12 | 12 / 12 | 8 / 12 | **FAIL** (identical to v18) |
+| v16 (submitted) | 0 / 8 | **0 / 8** | 6 / 8 | **FAIL** |
+| v18 (A1 fix) | 0 / 8 | 8 / 8 | 6 / 8 | **FAIL** |
+| v19 defaults | 0 / 8 | 8 / 8 | 6 / 8 | **FAIL** (identical to v18) |
 
 ## Detail (radar variants T2 / T0 gave the same alarm ranges and row counts; condition = fakemap for 600 / 800 m, shipped map for the real bridge)
 
@@ -29,11 +29,22 @@ Reading:
 * **M2 (the whole report is not lost):** v16 drops most rows of a visible object at a mapped structure: the block at the
   real bridge keeps 6 of 459 rows, the person 136 of 459. v18 (keep the 0.16 floor at mapped structures) and v19 keep
   every row. This is the A1 fix doing what it is meant to do.
-* **M1 (alarm no later than on clear track):** fails for every version. The 1.0 log-odds penalty delays the first alarm by
-  3-12 m at the fictitious bridges and by 62 m for the person at the real bridge; the real-bridge block never alarms.
-* **M3 (alarm by 100 m):** the block at the real bridge never alarms in any version (4 failing cases per version); all
-  other cases alarm by 308 m or earlier.
+* **M1 (alarm no later than on clear track):** fails for every version. With the structure in the map the first alarm
+  comes 3-12 m later at the fictitious bridges and 62 m later for the person at the real bridge; the real-bridge block
+  never alarms. Condition and control differ only in `osm_infra.json`, so the map entry causes the delay; that it acts
+  through the 1.0 log-odds penalty (`INFRA_LLR`) is a hypothesis, not traced in the debug output.
+* **M3 (alarm by 100 m):** the block at the real bridge never alarms in any version (2 failing cases per version: radar
+  T2 and T0); the other 6 cases alarm by 308 m or earlier.
 * The shipped map changes nothing at 600 / 800 m (`map` = `nomap` there), as expected.
+
+## Scene H / I numbers (promised in the pre-registration)
+
+From `eval/out/prod_table.md` (commit 7c25972, v16, clear track, no map structure near): first alarm H_pole 50 m,
+I_child 96 m; H_beam, H_branch, I_box, I_rock never alarmed. These are other objects (pole, beam, branch, box, 0.3 m rock,
+child) with other radar patterns, so they are not a like-for-like baseline for the person and 0.6 m block used here; the
+pass mark M1 therefore uses the pre-registered within-test control (same frames, radar and version, map emptied). Every
+condition result above alarms earlier than the H / I objects, except the real-bridge block, which, like four of them,
+never alarms.
 
 ## Limits
 
