@@ -9,3 +9,4 @@ eval/out/cue_refit_prereg.FROZEN.txt -text
 eval/out/cue_refit_amendments.md -text
 eval/out/blob_study_prereg.md -text
 eval/out/blob_study_amendments.md -text
+eval/out/*.FROZEN.txt -text
