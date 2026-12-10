@@ -67,3 +67,16 @@ No on-track place of the ride is free of them, so replacing like for like is imp
 reach the track end. Those places hold ballast, the next track, vegetation and masts: harder negatives than the track itself, and the pasted persons stand beside the track. Video windows are unchanged and are now also reported apart (real persons only, real clear places only).
 Rerun: a, b, c:klt:5, c:klt:9, c:v24:5, d:klt:5, e:3, e:5, e:9, f:5, f:10. Not rerun: median, d:9, c:3 (never ahead) and g (it was ahead of f:10 by 2 points, inside the 3-point tie, and costs 100 ms CPU more; 7 GPU minutes saved). Same selection rule; if the winner changes the new one is used.
 Iteration 1 (colour cue) is rejected: f:10 + colour = f:10 on DEV (90) and CHECK (94); colour alone 62 / 83. It is not rerun.
+
+## A6 2026-12-11, after the third FAR table, before any run of `solution_v25` with the switches on
+
+1. **Winner by the frozen rule changes from f:10 to e:3** (mean of the aligned probability maps of the last 3 crops). DEV beyond 250 m: e:5 92, e:3 and e:9 90, f:5 / f:10 / b 88, c:5 and d:5 85. Within 3 points of the best: e:3, e:5, e:9, same cost per frame, e:3 keeps the least history. CHECK: e:3 81, b 79 (not below).
+   The lead over one crop is 1 of 48 persons in each half: on the clean set **no multi-frame method is measurably better than one x4 crop**. The candidate is still run as the protocol says.
+2. The exclusive assignment of the pre-registration stays in force with the A1 weight, made precise here: each track's crop evidence has a place in the image (the box of its maximum). Places of two tracks that overlap (columns closer than 0.35 hp, more than half of the smaller box height shared) are one person: the track with
+   the smaller foot-row misfit / `row_tol` keeps it, the others get no term. A place that overlaps a whole-frame person blob assigned to ANOTHER track gets no term either.
+3. The per-window threshold (5 % on DEV clear windows) lies at a very low probability (see far25.json), because clear places score almost 0. On the ride the term is drawn anew every frame, so a steady weak response counts in full. This risk is stated before the run; nothing is changed for it.
+
+## A7 2026-12-11, before FINAL: code check on the ride, nothing changed after it
+
+`eval/v25_online_check.py` compared the online crop score with the offline one at the report-only windows of the ride's two persons (correlation 0.991, median difference 0.006). Its output also showed the terms per track: between 400 and 700 m the gates of the two persons, the tripod and turnout 2 cover the same image
+place, and the term often goes to turnout 2. I expect false alarms from this. The method is NOT changed, because that would be tuning on the ride; FINAL is run as frozen.

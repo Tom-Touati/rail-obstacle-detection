@@ -121,7 +121,7 @@ class Perception:
                 if c['k'] not in taken and assigned[tid]:
                     taken.add(c['k']); assigned[tid].append(c)
 
-        far = self.far(frame['image'], view, objs, odo_exp, t_exp) if (self.far is not None and view is not None) else {}
+        far = self.far(frame['image'], view, objs, odo_exp, t_exp, {k: [c for c in v if c['person_frac'] >= 0.5] for k, v in assigned.items()}) if (self.far is not None and view is not None) else {}
         for ob in objs:
             b = self.beliefs.get(ob['tid'])
             if b is None:

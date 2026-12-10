@@ -5,3 +5,5 @@
 # A3 2026-12-10T21:27Z (after the first, void FAR table; before the second; file with A1-A3): 58574994cfe981d8f5928c0834403858d192d6199a843d7fba8d6c2f3f22a86e *eval/out/v25_amendments.md
 # A4 2026-12-10T21:50Z (after the valid FAR table, before the colour iteration and the smearing doses; file with A1-A4): fb891547a14301659c0b035c497d806836f5d805e7f21f9035a5c0f0333cc332 *eval/out/v25_amendments.md
 # A5 2026-12-10T21:55Z (before the third FAR table; file with A1-A5): 33ffbb36b313517499142ad70339ec588325fbce93952c2eacf62f0050a30af2 *eval/out/v25_amendments.md
+# A6 2026-12-10T22:08Z (before any run of solution_v25 with the switches on; file with A1-A6): 8e7c3c84b2ac5e5f2ae1a852a858117e7e7fce23985704dff5fb3f31d7b2a6c4 *eval/out/v25_amendments.md
+# A7 2026-12-10T22:10Z (before FINAL; file with A1-A7): dbc4c8a345f352ab2a01600632b4559bbe7b19c23aa88b4dd1cb955ea65a05c8 *eval/out/v25_amendments.md

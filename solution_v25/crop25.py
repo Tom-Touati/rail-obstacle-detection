@@ -70,7 +70,7 @@ class FarCrop:
     def heading(self, t):
         return float(np.interp(t, [a for a, _ in self.head], [b for _, b in self.head])) if self.head else 0.0
 
-    def __call__(self, image, view, objs, odo, t_exp):
+    def __call__(self, image, view, objs, odo, t_exp, persons):
         """-> {track id: dict(score, term, n)} for confirmed tracks 200-700 m from the camera. term = log-odds to add (0 if below the threshold)."""
         import time
         t0 = time.perf_counter(); near = sorted((o for o in objs if o['confirmed'] and Z_MIN <= o['z_cam'] <= Z_MAX), key=lambda o: o['z_cam'])[:MAX_TRACKS]; out = {}; self.stats['frames'] += 1
@@ -94,7 +94,7 @@ class FarCrop:
         for o in near:
             out[o['tid']] = self.evidence(o['tid'], o['z_cam'], view)
         self.stats['crops'] += len(near); self.stats['gpu'] += t2 - t1; self.stats['cpu'] += time.perf_counter() - t0 - (t2 - t1)
-        return out
+        return self.exclusive(out, persons)
 
     def evidence(self, tid, Z, view):
         T = self.T['stack' if STACK else 'single']; hp = HK / Z; g = gate(Z, view.row_tol); cur = self.past[-1]; f0 = cur['maps'][tid][0]; chain = np.zeros(3); total, n = 0, 0
@@ -108,6 +108,25 @@ class FarCrop:
             if a:
                 K = H3(A25.plane_matrix(chain, (Z + cur['odo'] - r['odo']) / Z, A25.foe(cur['yaw'] - r['yaw']))); R = shift(FX - f0[0], FY - f0[1]) @ K @ shift(f[0] - FX, f[1] - FY)
                 m = cv2.warpAffine(m, R[:2], (N, N), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            b = boxmean(m, hp)[g]; total = total + (np.array(T['llr'])[np.searchsorted(T['edges'], b)] if STACK else b); n += 1
-        s = float(np.max(total)); k = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1)
-        return dict(score=s, n=n, term=T['term'][k] if s > T['threshold'] else 0.0)
+            b = boxmean(m, hp)[g]; total = total + b; n += 1
+        total = total / n; s = float(np.max(total)); y, x = np.unravel_index(int(np.argmax(total)), total.shape); dv, du = y + g[0].start - FY, x + g[1].start - FX
+        k = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1)
+        return dict(score=s, n=n, term=T['term'][k] if s > T['threshold'] else 0.0, u=float(f0[0] + du), v=float(f0[1] + dv), hp=hp, misfit=abs(dv) / view.row_tol(Z))
+
+    @staticmethod
+    def same_place(a, b):
+        """two person boxes (foot u, v, height hp) that are one person in the image"""
+        lo, hi = min(a['hp'], b['hp']), max(a['hp'], b['hp'])
+        return abs(a['u'] - b['u']) < 0.35 * hi and min(a['v'], b['v']) - max(a['v'] - a['hp'], b['v'] - b['hp']) > 0.5 * lo
+
+    def exclusive(self, out, persons):
+        """One person counts for one track (amendment A6). persons: {track id: whole-frame person blobs assigned to it}."""
+        kept = []
+        for tid, e in sorted(out.items(), key=lambda kv: kv[1]['misfit']):
+            if e['term'] <= 0:
+                continue
+            if any(self.same_place(e, k) for k in kept) or any(self.same_place(e, dict(u=b['u'], v=b['v'], hp=b['h'])) for t, bs in persons.items() if t != tid for b in bs):
+                e['term'] = 0.0
+            else:
+                kept.append(e)
+        return out
