@@ -11,3 +11,9 @@ frames plus their tiles; 6 per frame would leave about 600 OSDaR23 samples, too 
 itself (the OSDaR23 sequences for H0, the RailGoerl24 person pairs for H1), not over the table-fit samples, so that a
 domain offset between the pooled fit data and one data set does not add tier structure to the correlation.
 (c) The fit code imports the v16 solution files from `solution_v16/` (identical to `solution/`).
+
+**A2, 2026-12-10, after the table was fitted and before κ or any ride / suite result was computed.**
+Three of the 11 prepared OSDaR23 sequences (1_calibration_1.1, 7_approach_underground_station_7.1,
+15_construction_vehicle_15.1) were prepared before `ins_speed` was added to their `truth.json`, so fixed earth places
+cannot be followed in them. ρ_H0 uses the other 8 sequences; the three still give H0 samples for the table.
+(The first fit run stopped with a KeyError at this step; the table part is deterministic and is recomputed unchanged.)
