@@ -177,3 +177,18 @@ headline numbers.
 Runners-up: STALE_DROP_S 60 s (#13, L), the row tolerance that borrows the scorer's 5 m / 3 % gate (#57), the fixed
 0.6 camera-only confidence (#81), the never-measured occlusion geometry (#59), and CONFIRM_N with a mismatched
 citation (#10).
+
+## 6. v22 candidate constants (blob study, `solution_v22/`; not adopted, pre-registration `eval/out/blob_study_prereg.md`)
+
+None of these is in the submission. All were set a priori and not tuned on any run; the rows say what each rests on.
+
+| # | name (file) | value | what it does | set | evidence today | outside the ride? | flag | evidence that would justify it |
+|---|---|---|---|---|---|---|---|---|
+| 89 | N_POS, HP_LO, HP_HI (railprofile.py) | 24 positions, 8-160 px, log-spaced | fixed-length rail profile; pixel size, not range, so cameras compare | H | a spacing of 0.13 in ln hp (13 % of range) so that the windows of neighbours overlap | none | **FLAG-H** (low) | the gate decision at 12 and 48 positions on the same data |
+| 90 | J_NEAR, J_FAR, J_MIN (railprofile.py) | neighbours 5 <= \|j - k\| <= 12, at least 4 | clutter of the neighbourhood, own object excluded | H | the foot-row window spans up to +-40 % of range at far ranges = +-3-4 positions (derived from `row_tol`) | physics of the window | **FLAG-H** (mid) | the same, plus a simulated object placed in neighbouring windows |
+| 91 | PSEUDO (railprofile.py) | 4 pseudo-positions toward the external clear-track rate | shrinks the clutter rate of a frame | H | – | external prior | **FLAG-H** (low) | sensitivity of T1-T3 |
+| 92 | TAU_S (railprofile.py) | 3 s | time constant of the moving mean and variance of the noise level | H | 15 ride frames, ~50 m of travel; weight 1 - exp(-dt / tau), so frame-rate independent | none | **FLAG-H** (mid) | the noise level's autocorrelation time on OSDaR23 / RailSem19 sequences |
+| 93 | L_MIN (railprofile.py) | 1.0 nat | a blob is called when ln(p1 / pi^) >= 1 | H | the cue table gives +2 to +3 for a blob; +1 is where one frame cannot decide | none | **FLAG-H** (mid) | post-hoc ride runs: 0.5 gives 0 false-alarm frames (AUC 0.894), 1.5 gives 42 frames (AUC 0.65): the value 1.0 sits near an edge; the suite was not run for them |
+| 94 | blob_gate.json p1 and pi0 per tier (made by eval/make_blob_gate.py) | p1_thing 0.01 / 0.02 / 0.05 / 0.11 / 0.33 / 0.35 / 0.51 / 0.88; pi0_thing 0.2-2 % | share of external persons / clear queries with a blob | X | 6,029 RailGoerl24 persons, 81,098 clear queries (cue_refit_samples_v21b), no ride data | external | ok (the person side transfers, #71) | RailSem19 / more OSDaR23 clear track for pi0 |
+| 95 | FAIL_ROWS, FILL_MAX_FRAMES (railprofile.py) | 40 valid band rows; reuse of the last good band for 10 frames (2 s) | a mask exists for every frame; filled frames give no camera evidence | H | ride: 0 failed frames (fewest valid rows 139); unit test with 10 % of segmentations dropped | none | **FLAG-H** (low) | stress packages with real segmentation failures |
+| 96 | gate for case 4 (confidence.py, `GATE_MODE`) | neutral: no blob evidence at all when the local noise is too high | pre-registered v22 behaviour | H | **contradicted on the ride**: turnout 1 reaches 0.30 for 4 frames (R1 FAIL) because the "no blob" evidence (-2.05 at tier 7) is dropped; keeping it (`keepnone`) reproduces v16 on the ride | – | **FLAG-H** (high) | a Bayesian version, ln((1 - p1) / (1 - pi^)) for "none" |

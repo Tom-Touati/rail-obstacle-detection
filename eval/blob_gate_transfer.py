@@ -18,6 +18,8 @@ from camera import FrameView  # noqa: E402
 import params as P  # noqa: E402
 FX = B.FX
 OUT = B.OUT
+TAU = float(os.environ.get('BLOB_TAU', '0'))     # 0 = single-frame gate (T1-T3); 3 = the run-time moving statistic (diagnostic)
+SUF = '' if TAU <= 0 else f'_ema{TAU:g}'
 
 
 def gated_queries(ds, key, view, others, skip, prof):
@@ -52,6 +54,7 @@ def collect(ds):
         haz = [o['s_label_m'] for o in objs if o['hazard']]; allo = [o['s_label_m'] for o in objs]
         persons = [o for o in objs if o['class'] == 'person']
         h1 = []
+        prof_ride = RP.RailProfile(tau_s=TAU)
         for r in csv.DictReader(open(os.path.join(B.PKG, 'frames.csv'))):
             i, t = int(r['index']), int(r['time_ms'])
             stem = os.path.splitext(os.path.basename(r['file']))[0]
@@ -60,7 +63,7 @@ def collect(ds):
             t_exp = t - P.FRAME_LATENCY_MS
             odo = ego.odo_at(t_exp); pitch = ego.pitch_at(t_exp)
             view = FrameView(lab, rail, P.V_H + P.PITCH_ROW_A + P.PITCH_ROW_B * pitch if pitch is not None else P.V_H)
-            prof = RP.RailProfile(tau_s=0); prof.update(view, t)
+            prof = prof_ride; prof.update(view, t)
             res[i] = gated_queries('ride', i, view, [s - odo for s in allo], lambda Z: any(abs(Z + odo - s) < 30 for s in haz), prof)
             for o in persons:
                 Z = o['s_label_m'] - odo
@@ -70,7 +73,7 @@ def collect(ds):
                         g = prof.flags(c['hp'])
                         h1.append([i, o['name'], round(c['hp'], 1), B.tier_of_hp(c['hp']), int(c['thing'] > 0), int(c['thing'] > 0 and ((c['person'] > 0 and g[1]) or g[0])),
                                    int(c['person'] > 0), int(c['person'] > 0 and g[1])])
-        json.dump(dict(h0=res, h1=h1), gzip.open(os.path.join(OUT, 'gate_ride.json.gz'), 'wt', encoding='utf-8'))
+        json.dump(dict(h0=res, h1=h1), gzip.open(os.path.join(OUT, f'gate_ride{SUF}.json.gz'), 'wt', encoding='utf-8'))
     elif ds == 'rg':
         geo = json.load(open(os.path.join(B.PKG, 'eval', 'out', 'cue_refit_geometry.json'), encoding='utf-8'))
         sc = {s: g for s, g in geo['scenarios'].items() if g['clean']}
@@ -108,17 +111,18 @@ def collect(ds):
                 continue
             truth = json.load(open(os.path.join(d, 'truth.json'), encoding='utf-8'))
             FX.osdar_setup(truth)
+            prof = RP.RailProfile(tau_s=TAU)
             for n, fr in enumerate(truth['frames']):
                 lab, rail = FX.read_seg(os.path.join(d, 'seg'), fr['frame'][:-4])
                 if lab is None:
                     continue
                 view = FrameView(lab, rail)
-                prof = RP.RailProfile(tau_s=0); prof.update(view, 0)
+                prof.update(view, 100 * n)
                 haz = FX.osdar_haz(fr)
                 res[f'{seq}:{n}'] = gated_queries('os', f'{seq}:{n}', view, [o['X'] - 0.07 for o in haz],
                                                   lambda Z: any(abs(math.log(max(o['X'] - 0.07, 1.0) / Z)) < 0.25 for o in haz), prof)
         FX.set_geom()
-        json.dump(dict(h0=res, h1=[]), gzip.open(os.path.join(OUT, 'gate_osdar.json.gz'), 'wt', encoding='utf-8'))
+        json.dump(dict(h0=res, h1=[]), gzip.open(os.path.join(OUT, f'gate_osdar{SUF}.json.gz'), 'wt', encoding='utf-8'))
     print(ds, 'done')
 
 
@@ -131,7 +135,7 @@ def table():
     stats = {}
     keymap = {'ride': lambda r: r['i'], 'rg': lambda r: r['i'], 'osdar': lambda r: None}
     for ds in ('ride', 'rg', 'osdar'):
-        p = os.path.join(OUT, f'gate_{ds}.json.gz')
+        p = os.path.join(OUT, f'gate_{ds}{SUF}.json.gz')
         if not os.path.exists(p):
             continue
         G = json.load(gzip.open(p, 'rt', encoding='utf-8'))
@@ -194,7 +198,23 @@ def table():
     if sel:
         kr, kc = sum(x[4] for x in sel), sum(x[5] for x in sel)
         L.append(f'**T2** (called / raw >= 0.8 at judged tiers pooled): {kc / kr:.2f} ({"pass" if kc / kr >= 0.8 else "FAIL"}; {kc} of {kr} blobs kept)')
-    open(os.path.join(os.path.dirname(OUT), 'blob_study_transfer.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    js = {}
+    r3 = {ds: res[(ds, 'all', '3-7')] for ds in stats if (ds, 'all', '3-7') in res}
+    rate = lambda x: x[2] / x[0]
+    js['T1'] = dict(text='gated call rate on all clear-track queries <= 3 % (ride / RailGoerl24 / OSDaR23)', value=' / '.join(f'{100 * rate(r3[d]):.2f} %' for d in r3),
+                    **{'pass': all(rate(r3[d]) <= 0.03 for d in r3)})
+    t3 = []
+    for ds in ('rg', 'osdar'):
+        if ds in r3 and 'ride' in r3:
+            a_, b_ = r3['ride'], r3[ds]
+            t3.append(abs(100 * (rate(a_) - rate(b_))) <= 2 or not (a_[4] < b_[3] or b_[4] < a_[3]))
+    js['T3'] = dict(text='ride vs external called rate: <= 2 pp or overlapping intervals', value=f'{sum(t3)} of {len(t3)}', **{'pass': all(t3)})
+    sel = [x for x in h1 if x[3] >= 3]
+    kr, kc = sum(x[4] for x in sel), sum(x[5] for x in sel)
+    if kr:
+        js['T2'] = dict(text='RailGoerl24 persons: called / raw blob >= 0.8', value=f'{kc / kr:.2f}', **{'pass': kc / kr >= 0.8})
+    json.dump(js, open(os.path.join(os.path.dirname(OUT), f'blob_study_transfer{SUF}.json'), 'w', encoding='utf-8'), indent=1)
+    open(os.path.join(os.path.dirname(OUT), f'blob_study_transfer{SUF}.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L))
 
 

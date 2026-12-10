@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TIERS = [0.0, 10.0, 13.0, 16.0, 20.0, 25.0, 30.0, 45.0]
 ZERO_TABLE = {'tiers': TIERS, 'kappa': 0.5, 'joint': {}, 'width': {}}
 LLR_FRAME_CAP = 2.0
+GATE_MODE = os.environ.get('PERCEPTION_GATE_MODE', 'neutral')   # 'neutral' = the pre-registered v22; 'keepnone' / 'asnone' = post-hoc variants (reported, not judged)
 
 
 def _load_table():
@@ -72,8 +73,10 @@ def frame_llr(cues):
             pass
         elif blob in ('person', 'thing') and pass_t:
             blob = 'thing'                  # a person blob that is not above the person noise is looked up as a thing
-        elif blob == 'none' and pass_t:
+        elif blob == 'none' and (pass_t or GATE_MODE in ('keepnone', 'asnone')):
             pass
+        elif blob != 'none' and GATE_MODE == 'asnone':
+            blob = 'none'                   # post-hoc variant: a blob that is not above the noise counts as no blob
         else:
             joint_on = False                # the segmentation cannot tell an object from the local clutter here
     parts = {'joint': TABLE['joint'].get(t, {}).get(f'{blob}|{gap}', 0.0) if joint_on else 0.0,
