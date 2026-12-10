@@ -65,6 +65,8 @@ def superres(patches, Ts, w, iters=8, psf=0.5, lam=1.0):
 
 def merged(w, meth, k):
     kind, geo, n = meth.split(':'); n = int(n); M = w['M'][geo]; c = np.linalg.inv(M[k]) @ [48, 70, 1]; O = shift(48 - c[0], 70 - c[1]) @ np.linalg.inv(M[k])
+    if kind.startswith('inj'):                                     # smearing dose: extra shift per past frame, sd in source px
+        r = np.random.RandomState(len(w['name']) * 1000 + int(10 * w['Z'])); sd = float(kind[3:]); M = [m if j == k else shift(*r.normal(0, sd, 2)) @ m for j, m in enumerate(M)]
     js = range(k, k + n); P_ = [w['frames'][j].astype(np.float32) for j in js]; T = [O @ M[j] for j in js]; U = [up(p, t) for p, t in zip(P_, T)]
     if kind == 'med':
         x = np.median(np.stack(U), 0)

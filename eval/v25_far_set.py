@@ -88,8 +88,9 @@ class Ride:
     def foot(self, i, Z):
         v = self.view[i].row_of(Z); return np.array([self.view[i].centre_at(v)[0], v])
 
-    def window(self, i, Z, cut=None, h_m=1.7, rng=None, settings=None, chk=None):
-        S = self.st; p0 = self.foot(i, Z); place = np.zeros(2); chain = np.zeros(3); w = dict(frames=[], M={'klt': [], 'v24': []})
+    def window(self, i, Z, cut=None, h_m=1.7, rng=None, settings=None, chk=None, off=0.0):
+        """off: sideways shift of the tested place (px at the decision frame; A5)"""
+        S = self.st; p0 = self.foot(i, Z) + [off, 0]; place = np.zeros(2); chain = np.zeros(3); w = dict(frames=[], M={'klt': [], 'v24': []})
         if cut is not None:
             place = np.array([rng.normal(0, PLACE_SD[0]), rng.normal(0, PLACE_SD[1])]); gi = cv2.cvtColor(self.img(i), cv2.COLOR_BGR2GRAY); pB = A25.detect(gi); pB = pB[~halfA(pB)]
         w['true'] = FOOT + place; true = p0 + place; T0 = shift(*(FOOT - p0))
@@ -99,7 +100,7 @@ class Ride:
                 if self.rot[j + 1] is None:
                     return None
                 chain = A25.compose(chain, self.rot[j + 1]) if age > 1 else self.rot[j + 1]
-            K = H3(A25.plane_matrix(chain, s, e)); f_ins = self.foot(j, Z + d) if age else p0; V = shift(*p0) @ np.diag([s, s, 1]) @ shift(*(-f_ins)); img = self.img(j)
+            K = H3(A25.plane_matrix(chain, s, e)); f_ins = self.foot(j, Z + d) + [off / s, 0] if age else p0; V = shift(*p0) @ np.diag([s, s, 1]) @ shift(*(-f_ins)); img = self.img(j)
             if cut is not None:
                 q = true
                 if age:
@@ -209,7 +210,7 @@ def main():
             i = rng.randint(NF - 1, len(R.st)); Z = math.exp(rng.uniform(math.log(lo), math.log(hi))); o = R.st[i]['odo']
             if o > min(haz) - 800 or (o < half) != (split == 'dev') or R.st[i]['v'] < 1:         # A3: every hazard >= 800 m ahead
                 continue
-            return i, Z
+            return i, Z, (1 if rng.randint(2) else -1) * (45 + 1.14 * HK / Z)
     for split, par, pos, neg in (('dev', 0, DEV_POS, DEV_NEG), ('check', 1, CHECK_POS, CHECK_NEG)):
         cuts = cuts_rg(a.rg, par, rng); pc = []; nc = []
         for s in pos:
@@ -239,11 +240,11 @@ def main():
                         continue
                     w = seqs[s].window(9, foot, h, hp, rng, err); add(w, kind=kind, src='osdar', name=f'{s}/{name}', Z=Z); done += 1
             for k in range(NPOS['paste']):
-                i, Z = ride_place(split, lo, hi); sc, cut = cuts[(bi * NPOS['paste'] + k) % len(cuts)]; add(R.window(i, Z, cut, 1.7, nrng, settings, chk), kind='person', src='paste', name=f'{sc}/{(bi * 7 + k) % len(cuts)}@{i}', Z=Z)
+                i, Z, off = ride_place(split, lo, hi); sc, cut = cuts[(bi * NPOS['paste'] + k) % len(cuts)]; add(R.window(i, Z, cut, 1.7, nrng, settings, chk, off), kind='person', src='paste', name=f'{sc}/{(bi * 7 + k) % len(cuts)}@{i}', Z=Z)
             for k in range(NPOS['obj']):
-                i, Z = ride_place(split, lo, hi); nm, cut, hm = OBJ[par][k % 2]; add(R.window(i, Z, cut, hm, nrng, settings, chk), kind='object', src='paste', name=f'{nm}@{i}', Z=Z)
+                i, Z, off = ride_place(split, lo, hi); nm, cut, hm = OBJ[par][k % 2]; add(R.window(i, Z, cut, hm, nrng, settings, chk, off), kind='object', src='paste', name=f'{nm}@{i}', Z=Z)
             for k in range(NCLR['ride']):
-                i, Z = ride_place(split, lo, hi); add(R.window(i, Z), kind='clear', src='ride', name=f'ride@{i}', Z=Z)
+                i, Z, off = ride_place(split, lo, hi); add(R.window(i, Z, off=off), kind='clear', src='ride', name=f'ride@{i}', Z=Z)
     for nm in ('person_near', 'person_far', 'tripod', 'turnout_2'):            # report-only, one window per bin
         for bi, (lo, hi) in enumerate(BINS):
             c = [i for i in range(NF - 1, len(R.st)) if lo <= labs[nm]['s_label_m'] - R.st[i]['odo'] < hi and R.st[i]['v'] >= 1]

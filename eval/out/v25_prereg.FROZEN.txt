@@ -4,3 +4,4 @@
 # A2 2026-12-10T21:01Z (before any v25 detection score; file with A1+A2): f253b8a8360ec1d28e08a3f5aaa82cf5942eb03a463870d6fa8978af5e57cdb4 *eval/out/v25_amendments.md
 # A3 2026-12-10T21:27Z (after the first, void FAR table; before the second; file with A1-A3): 58574994cfe981d8f5928c0834403858d192d6199a843d7fba8d6c2f3f22a86e *eval/out/v25_amendments.md
 # A4 2026-12-10T21:50Z (after the valid FAR table, before the colour iteration and the smearing doses; file with A1-A4): fb891547a14301659c0b035c497d806836f5d805e7f21f9035a5c0f0333cc332 *eval/out/v25_amendments.md
+# A5 2026-12-10T21:55Z (before the third FAR table; file with A1-A5): 33ffbb36b313517499142ad70339ec588325fbce93952c2eacf62f0050a30af2 *eval/out/v25_amendments.md

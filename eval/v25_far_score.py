@@ -36,8 +36,8 @@ def aligned(w, maps, ch, K):
 
 class LLR:
     """monotone ln f1/f0 of the box mean, 8 fixed bins; fitted at the object's best place (objects) and at random gate places (clear windows)"""
-    def fit(self, pos, neg):
-        self.e = np.array([.003, .01, .03, .1, .2, .35, .5]); h = lambda v: np.bincount(np.searchsorted(self.e, v), minlength=len(self.e) + 1) + 0.5
+    def fit(self, pos, neg, e=(.003, .01, .03, .1, .2, .35, .5)):
+        self.e = np.array(e); h = lambda v: np.bincount(np.searchsorted(self.e, v), minlength=len(self.e) + 1) + 0.5
         a, b = h(pos), h(neg); v = list(np.log(a / a.sum()) - np.log(b / b.sum())); wt = list((a + b).astype(float)); grp = [[x, y, 1] for x, y in zip(v, wt)]; i = 0
         while i < len(grp) - 1:                                       # pool adjacent violators
             if grp[i][0] > grp[i + 1][0]:
@@ -66,9 +66,25 @@ def r50(Z, y, q):
     return float(400 * math.exp((math.log(q / (1 - q)) - a) / b))
 
 
+def colour(w):
+    """Mahalanobis distance (square root) of the person box's mean Lab colour from the ring around it, per foot pixel, on the aligned mean of 5 (A4)"""
+    import v25_far_gpu as GP
+    im = cv2.resize(np.clip(GP.merged(w, 'c:klt:5', 0), 0, 255).astype(np.float32) / 255, (96, 96), interpolation=cv2.INTER_AREA); L = cv2.cvtColor(im, cv2.COLOR_BGR2Lab); hp = HK / w['Z']
+    bw, bh = max(1, int(round(.35 * hp)) | 1), max(2, int(round(.9 * hp))); ow, oh = int(round(2.5 * bw)) | 1, int(round(1.3 * bh)); up = oh - (oh - bh) // 2 - 1
+    f = lambda x, a, b, y: cv2.boxFilter(x, cv2.CV_64F, (a, b), anchor=(a // 2, y), normalize=False, borderType=cv2.BORDER_REPLICATE)
+    Q = np.stack([L[..., i] * L[..., j] for i in range(3) for j in range(3)], -1).astype(np.float64); ch = lambda X, *a: np.stack([f(X[..., i].astype(np.float64), *a) for i in range(X.shape[-1])], -1)
+    ib, ob = (bw, bh, bh - 1), (ow, oh, up); mi = ch(L, *ib) / (bw * bh); n = ow * oh - bw * bh; mo = (ch(L, *ob) - ch(L, *ib)) / n; co = ((ch(Q, *ob) - ch(Q, *ib)) / n).reshape(96, 96, 3, 3) - mo[..., :, None] * mo[..., None, :] + np.eye(3)
+    d = mi - mo; return np.sqrt(np.maximum(0, np.einsum('...i,...ij,...j', d, np.linalg.inv(co), d)))
+
+
 def build(W, D, meth, ch):
     """score per window; f and g fit their LLR on DEV only. Returns (scores, per-frame discount or None)"""
     k, *arg = meth.split(':'); load = lambda n: np.load(os.path.join(D, n.replace(':', '_') + '.npy'), mmap_mode='r'); G = [gate(w['Z']) for w in W]
+    if k == 'colour':
+        return np.array([colour(w)[g].max() for w, g in zip(W, G)]), None
+    if k == 'fcol':                                                  # f plus the colour LLR, once
+        a, i1 = build(W, D, 'f:10', ch); c = np.array([colour(w)[g].max() for w, g in zip(W, G)]); dev = np.array([w['split'] == 'dev' for w in W]); kd = np.array([w['kind'] for w in W]); L = LLR().fit(c[dev & (kd == ('person', 'object')[ch])], c[dev & (kd == 'clear')], [2, 3, 4, 6, 8, 12])
+        return a / i1['kappa'] + L(c), dict(kappa=i1['kappa'], llr=L.v.round(3).tolist())
     if k in ('f', 'g'):
         src = 'crop' if k == 'f' else ':'.join(arg[:3]); X = load(src); K = int(arg[0]) if k == 'f' else X.shape[1]; B = [aligned(w, X[i], ch, K) for i, w in enumerate(W)]; pos, neg, lag = [], [], []; rng = np.random.RandomState(1)
         want = ('person',) if ch == 0 else ('object',)
@@ -101,6 +117,13 @@ def main():
                     q = ps & (bn == b); k, n = int(hit[q].sum()), int(q.sum()); lo, hi = wilson(k, n); rt.append(k / max(n, 1)); cells.append(f'{100 * k / max(n, 1):.0f} [{100 * lo:.0f}-{100 * hi:.0f}]')
                 ix = np.where(ps)[0]; q5 = [r50(Z[j], hit[j], .5) for j in (rng.choice(ix, len(ix)) for _ in range(200))]; q5 = np.array([x if x else np.nan for x in q5]); ci = np.nanpercentile(q5, [2.5, 97.5]) if np.isfinite(q5).any() else (np.nan, np.nan); f = lambda v: '-' if v is None else '<100' if v < 100 else '>1200' if v > 1200 else f'{v:.0f}'
                 L.append(f'| {m} | ' + ' | '.join(cells) + f' | **{100 * np.mean(rt[1:]):.0f}** | {f(r50(Z[ix], hit[ix], .5))} [{f(ci[0])}-{f(ci[1])}] | {f(r50(Z[ix], hit[ix], .9))} | {100 * (s[ps] > td).mean():.0f} ({100 * (s[cl] > td).mean():.1f}) |')
+    src = np.array([w['src'] for w in W])
+    for nm, pk, ck in (('real persons in video only (OSDaR23), threshold on the video clear windows', 'osdar', ('osdar',)), ('pasted persons only, threshold on all clear windows', 'paste', ('osdar', 'ride'))):
+        for split in ('dev', 'check'):
+            L += ['', f'### {split.upper()}, {nm}', '', '| method | ' + ' | '.join(BINS) + ' | all beyond 250 m |', '|' + '---|' * 7]
+            for m in a.methods:
+                s = J[(m, 0)][0]; t = np.quantile(s[(sp == split) & (kd == 'clear') & np.isin(src, ck)], 1 - FPR, method='higher'); q = (sp == split) & (kd == 'person') & (src == pk); c = [(int((s[q & (bn == b)] > t).sum()), int((q & (bn == b)).sum())) for b in range(5)]
+                L.append(f'| {m} | ' + ' | '.join(f'{x}/{y}' for x, y in c) + f' | {sum(x for x, _ in c[1:])}/{sum(y for _, y in c[1:])} |')
     L += ['', '### Report only (never used to choose): the ride\'s own objects, hits / windows at the DEV threshold', '', '| method | ' + ' | '.join(f'{n} {b}' for n in ('near', 'far') for b in BINS) + ' |', '|' + '---|' * 11]
     for m in a.methods:
         s, _ = J[(m, 0)]; td = np.quantile(s[(sp == 'dev') & (kd == 'clear')], 1 - FPR, method='higher'); L.append(f'| {m} | ' + ' | '.join(f"{int((s[(kd == n) & (bn == b)] > td).sum())}/{int(((kd == n) & (bn == b)).sum())}" for n in ('person_near', 'person_far') for b in range(5)) + ' |')
