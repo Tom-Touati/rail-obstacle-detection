@@ -114,6 +114,11 @@ def _score_one(item):
     return auc, n
 
 
+def auc_grouped_cv_wrap(Xr, Xp, Pr, Pp, G, kind):
+    X = np.vstack([Xr, Xp]) if kind == 'gb' else np.vstack([Pr, Pp])
+    return M.auc_grouped_cv(X, np.r_[np.ones(len(Xr)), np.zeros(len(Xp))], np.r_[G, G], kind)
+
+
 GROUPS = {'tiers 0-2': (0, 1, 2), 'tiers 3-4': (3, 4), 'tiers 5-7': (5, 6, 7)}
 
 
@@ -201,6 +206,29 @@ def main():
             out['rows'].append(dict(id=ins['id'], tier=ins['tier'], real=[r1, r2], paste=[p1, p2]))
         json.dump(out, open(os.path.join(a.work, f'func_{tag}_{split}.json'), 'w'), indent=0)
         print(func_table(out))
+    elif a.cmd == 'holdauc':                       # S1: train on FIT (real vs paste), AUC on HOLD; per tier group on HOLD
+        tag = a.args[0]
+        dF, dH = (os.path.join(a.work, 'render', tag, sp) for sp in ('FIT', 'HOLD'))
+        res = {}
+        for kind in ('gb', 'lr'):
+            XpF, XrF, PpF, PrF, GF, TF, _ = feats_for(ctx, 'FIT', dF)
+            XpH, XrH, PpH, PrH, GH, TH, _ = feats_for(ctx, 'HOLD', dH)
+            Xtr = np.vstack([XrF, XpF]) if kind == 'gb' else np.vstack([PrF, PpF])
+            Xte = np.vstack([XrH, XpH]) if kind == 'gb' else np.vstack([PrH, PpH])
+            ytr = np.r_[np.ones(len(XrF)), np.zeros(len(XpF))]; yte = np.r_[np.ones(len(XrH)), np.zeros(len(XpH))]
+            auc = M.auc_train_test(Xtr, ytr, Xte, yte, kind)
+            rng = np.random.default_rng(0); n = len(yte); boots = []
+            idx_r, idx_p = np.arange(len(XrH)), np.arange(len(XpH))
+            for _ in range(300):                                 # paired bootstrap over instances
+                b = rng.integers(0, len(XrH), len(XrH))
+                yy = np.r_[np.ones(len(b)), np.zeros(len(b))]
+                XX = np.vstack([Xte[:len(XrH)][b], Xte[len(XrH):][b]])
+                m = M._fit_gb() if kind == 'gb' else M._fit_lr()
+                m.fit(Xtr, ytr); boots.append(M.roc_auc_score(yy, m.predict_proba(XX)[:, 1]))
+            res[kind] = dict(auc_hold=round(auc, 3), ci95=[round(float(np.percentile(boots, 2.5)), 3), round(float(np.percentile(boots, 97.5)), 3)],
+                             auc_fit_cv=round(auc_grouped_cv_wrap(XrF, XpF, PrF, PpF, GF, kind), 3), n_hold=int(len(XrH)))
+        json.dump(res, open(os.path.join(a.work, f'holdauc_{tag}.json'), 'w'))
+        print(tag, json.dumps(res))
     elif a.cmd == 'score':
         tag, split = a.args
         d = os.path.join(a.work, 'render', tag, split)
