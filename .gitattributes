@@ -6,3 +6,4 @@ eval/out/vision_compare_deviations.md -text
 reviews/eval_audit.md text eol=crlf
 eval/out/cue_refit_prereg.md -text
 eval/out/cue_refit_prereg.FROZEN.txt -text
+eval/out/cue_refit_amendments.md -text
