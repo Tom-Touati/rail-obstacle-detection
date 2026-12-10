@@ -211,7 +211,8 @@ class Perception:
             b.last_cls = cls
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,
-                                       person_lo=b.person_lo, parts=b.last_parts, far=fc, terms=dict(radar=b.radar_lo, blob=b.cam_lo, identity=b.person_lo, **terms),
+                                       person_lo=b.person_lo, parts=b.last_parts, far=fc,
+                                       terms=dict(start=P.PRIOR_LOGODDS, radar=b.radar_lo, camera=b.cam_lo, map=-P.INFRA_LLR if ob['known_infra'] else 0.0, **terms),
                                        cues={k: v for k, v in cues.items()} if cues else None))
             if ob['confirmed'] and p >= P.REPORT_MIN_P and ob['range'] > 0:
                 row = {'object_id': b.oid, 'class': cls, 'range_m': round(ob['range'], 2),
