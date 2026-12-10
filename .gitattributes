@@ -10,3 +10,5 @@ eval/out/cue_refit_amendments.md -text
 eval/out/blob_study_prereg.md -text
 eval/out/blob_study_amendments.md -text
 eval/out/*.FROZEN.txt -text
+eval/out/v24_prereg.md -text
+eval/out/v24_amendments.md -text
