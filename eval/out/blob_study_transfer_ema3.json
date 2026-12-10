@@ -1,0 +1,12 @@
+{
+ "T1": {
+  "text": "gated call rate on all clear-track queries <= 3 % (ride / RailGoerl24 / OSDaR23)",
+  "value": "0.20 % / 0.56 %",
+  "pass": true
+ },
+ "T3": {
+  "text": "ride vs external called rate: <= 2 pp or overlapping intervals",
+  "value": "1 of 1",
+  "pass": true
+ }
+}
