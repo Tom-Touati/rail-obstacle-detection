@@ -82,12 +82,14 @@ def main():
     J = {} if mode == 'dev6' else json.load(open(fp)); print(f'### N6 {split.upper()} ({var})')
     for m in ms:
         n = int(m.partition(':')[2] or 1); s = {k: sc(m, ix) for k, ix in (('P', Pd), ('D', Dk), ('C', C), ('R', R))}; zs = {'P': f['Z'][Pd], 'D': f['Z'][Dk], 'C': f['Z'][C], 'R': f['Z'][R]}; ok = {k: ~np.isnan(v) for k, v in s.items()}; s = {k: v[ok[k]] for k, v in s.items()}; zs = {k: v[ok[k]] for k, v in zs.items()}; src = f['src'][C][ok['C']]
+        if not len(s['P']):
+            continue                                                   # the three-crop stack was only run for x4
         if mode == 'dev6':
             pos, zp = np.concatenate([s['P'], s['D']]), np.concatenate([zs['P'], zs['D']]); J[m] = dict(threshold=next(t for t in GRID if (s['C'] > t).sum() * 1000 <= len(s['C']) * 1 or t == GRID[-1]), near=Curve.fit(pos[zp < NEAR], s['C']), far=Curve.fit(pos[zp >= NEAR], s['C'])); print(m, json.dumps(J[m]))
         t = J[m]['threshold']; L = lambda v, z: np.where(z < NEAR, Curve(J[m]['near'])(v), Curve(J[m]['far'])(v)); old = lambda v, z: np.where(v > V25[n], np.select([z < 450, z < 600], [2.0, 1.936], 1.232 if n == 1 else 1.433), 0.0)
         print(f'\n**{m}**, {len(s["C"])} fresh clear places\n\n| rule | clear places firing | ride / OSDaR23 / RailGoerl24 | persons beyond 250 m | real video persons (far set) | dark background | every real person |\n' + '|---' * 7 + '|')
         os_ = f['src'][Pd][ok['P']] == 'osdar'
-        for nm, q in ((f'v25 step, {V25[n]:.4f}', V25[n]), ('0.02', .02), (f'N6 strong, {t}', t), ('0.1', .1), ('0.2', .2)):
+        for nm, q in ((f'v25 step, {V25[n]:.4f}', V25[n]), ('0.02', .02), ('0.05', .05), (f'N6 strong, {t}', t), ('0.1', .1), ('0.2', .2)):
             print(f"| {nm} | {int((s['C'] > q).sum())} | " + ' / '.join(str(int((s['C'][src == a] > q).sum())) for a in ('ride', 'osdar', 'rg')) + f" | {hit(s['P'], q)} | {hit(s['P'][os_], q)} | {hit(s['D'], q)} | {hit(s['R'], q)} |")
         print('\npersons > threshold per range (250-350, 350-450, 450-600, 600-800): ' + ', '.join(hit(s['P'][(zs['P'] >= a) & (zs['P'] < b)], t) for a, b in ((250, 350), (350, 450), (450, 600), (600, 801))))
         for nm, pk in (('far-set persons', ['P']), ('with dark background', ['P', 'D'])):

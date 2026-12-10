@@ -28,15 +28,24 @@ for z in (300, 450, 600, 750):
     row(f'Person about {z} m', [i for i in pe(z) if z != 450 or S[i]['Z'] >= 450], 0)
 row('Clear place', [i for i, s in enumerate(S) if s['split'] == 'check' and s['group'] == 'far' and s['kind'] == 'clear' and s['Z'] >= 450], -1)
 row('Pole (drawn, 2 m)', [i for i, s in enumerate(S) if s['kind'] == 'object' and s['place'] == 'pole' and s['Z'] >= 450], -1)
-W = rows[0].shape[1]; hd = np.full((66, W, 3), 255, np.uint8); cv2.putText(hd, 'N6 + N7: one far crop per place. Score above 0.05 = found. All pictures show the same 48 px field.', (4, 24), F, .68, (0, 0, 0), 2, cv2.LINE_AA)
+W = rows[0].shape[1]; hd = np.full((66, W, 3), 255, np.uint8); cv2.putText(hd, 'N6 + N7: one far crop per place. Score above 0.05 = found. Same 48 px field shown everywhere; at 300 m the x8 columns are scored with x4.', (4, 24), F, .6, (0, 0, 0), 2, cv2.LINE_AA)
 for j, v in enumerate(cols * 2):
     cv2.putText(hd, NM[v], (8 + j * TW + (14 if j > 2 else 0), 56), F, .62, (120, 60, 0), 2, cv2.LINE_AA)
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-fig, ax = plt.subplots(1, 2, figsize=(W / 100, 4.2), dpi=100, sharey=True)
-for a, nm, t in zip(ax, ('person_near', 'person_far'), ('Ride person 1', 'Ride person 2')):
-    ix = [i for i, s in enumerate(S) if s['group'] == 'ride' and s['place'] == nm]; z = [S[i]['Z'] for i in ix]
-    for v, c in dict.fromkeys([('x4', '#2a78d6'), (win, '#d1495b')] if win != 'x4' else [('x4', '#2a78d6')]):
-        a.plot(z, [max(1e-5, score(S, maps, v, i)) for i in ix], 'o-', ms=4, lw=1.3, color=c, label=NM[v])
-    a.axhline(.05, color='#555', lw=1, ls='--'); a.set_yscale('log'); a.set_ylim(8e-6, 1.2); a.set_xlim(910, 290); a.set_title(t + ' (a look, not a test; chose nothing)', fontsize=13); a.set_xlabel('distance (m)', fontsize=12); a.grid(alpha=.25); a.tick_params(labelsize=11); a.spines[['top', 'right']].set_visible(False)
-ax[0].set_ylabel('person score', fontsize=12); ax[0].legend(fontsize=12, frameon=False, loc='lower right'); ax[0].text(900, .062, 'found above 0.05', fontsize=10); fig.tight_layout(); fig.canvas.draw(); pl = cv2.cvtColor(np.asarray(fig.canvas.buffer_rgba())[..., :3], cv2.COLOR_RGB2BGR); pl = cv2.resize(pl, (W, int(pl.shape[0] * W / pl.shape[1])), interpolation=cv2.INTER_AREA)
-im = np.vstack([hd] + rows + [pl]); cv2.imwrite(sys.argv[3], cv2.resize(im, (1600, int(im.shape[0] * 1600 / W)), interpolation=cv2.INTER_AREA)); print(im.shape)
+PH = 470; pl = np.full((PH, W, 3), 255, np.uint8); C = {'x4': (214, 120, 42), win: (40, 60, 200)} if win != 'x4' else {'x4': (214, 120, 42)}
+for k, (nm, t) in enumerate((('person_near', 'Ride person 1'), ('person_far', 'Ride person 2'))):                   # score (log axis) against distance, 900 to 300 m
+    w2 = W // 2; L, R_, T_, B = k * w2 + 74, (k + 1) * w2 - 20, 70, PH - 62; X = lambda z: int(L + (900 - z) / 600 * (R_ - L)); Y = lambda v: int(B - (np.log10(np.clip(v, 1e-4, 1)) + 4) / 4 * (B - T_))
+    cv2.putText(pl, t + ': person score by distance (a look, not a test)', (L, 30), F, .6, (0, 0, 0), 1, cv2.LINE_AA)
+    for v in (1, .1, .01, .001, .0001):
+        cv2.line(pl, (L, Y(v)), (R_, Y(v)), (225, 225, 225), 1); cv2.putText(pl, f'{v:g}', (L - 68, Y(v) + 5), F, .48, (60, 60, 60), 1, cv2.LINE_AA)
+    for z in range(300, 901, 100):
+        cv2.putText(pl, f'{z} m', (X(z) - 20, B + 24), F, .5, (60, 60, 60), 1, cv2.LINE_AA)
+    for x in range(L, R_, 14):
+        cv2.line(pl, (x, Y(.05)), (x + 7, Y(.05)), (90, 90, 90), 1)
+    cv2.putText(pl, 'found above 0.05', (L + 6, Y(.05) - 6), F, .48, (90, 90, 90), 1, cv2.LINE_AA); ix = sorted((i for i, s in enumerate(S) if s['group'] == 'ride' and s['place'] == nm), key=lambda i: -S[i]['Z'])
+    for n, (v, c) in enumerate(C.items()):
+        q = [(X(S[i]['Z']), Y(score(S, maps, v, i))) for i in ix]; cv2.polylines(pl, [np.array(q)], False, c, 2, cv2.LINE_AA); [cv2.circle(pl, p, 4, c, -1, cv2.LINE_AA) for p in q]
+        cv2.circle(pl, (L + 10 + 260 * n, B + 46), 6, c, -1, cv2.LINE_AA); cv2.putText(pl, NM[v], (L + 24 + 260 * n, B + 52), F, .55, (0, 0, 0), 1, cv2.LINE_AA)
+    for v in C:
+        a = [(S[i]['Z'], score(S, maps, v, i)) for i in ix]; print(nm, v, 'share above 0.05 per 100 m:', ' '.join(f'{lo}-{lo + 100}: {sum(b > .05 for z, b in a if lo <= z < lo + 100)}/{sum(lo <= z < lo + 100 for z, _ in a)}' for lo in range(800, 200, -100)))
+im = np.vstack([hd] + rows + [pl]); im = cv2.resize(im, (1600, int(im.shape[0] * 1600 / W)), interpolation=cv2.INTER_AREA)
+from PIL import Image; Image.fromarray(im[:, :, ::-1]).quantize(128, dither=Image.Dither.NONE).save(sys.argv[3], optimize=True); print(im.shape, os.path.getsize(sys.argv[3]))
