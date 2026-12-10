@@ -39,9 +39,10 @@ class AxisState:
     def __init__(self):
         self.theta = None
         self.odo = None
+        self.k0 = None
 
     def copy(self):
-        c = AxisState(); c.theta = None if self.theta is None else self.theta.copy(); c.odo = self.odo
+        c = AxisState(); c.theta = None if self.theta is None else self.theta.copy(); c.odo = self.odo; c.k0 = self.k0
         return c
 
 
@@ -207,3 +208,145 @@ def missing_blobs(rail, ax):
         out.append(dict(r0=int(a), r1=int(b), z_foot=float(z_foot), z_end=float(z_end), lat0=float(np.percentile(lat, 2)), lat1=float(np.percentile(lat, 98)),
                         kind=kind, foot_cut=bool(cut), h_est=h_est, hidden_share=float(len(rr) / max(1, band[a:b + 1].sum()))))
     return out, reach
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# Model A1 (amendment 2): the track is anchored under the train. Lateral offset x0 and heading theta are installation constants,
+# the centre is x(Z) = x0 + theta Z + k0 Z^2 / 2 for Z < Z_BREAK, then continues with curvature k1. Only k0 and k1 are free per frame.
+W_EDGE, W_COV = 1.0, 1.0
+W_DK = 30.0              # penalty of 1/500 m^-1 of curvature change = W_DK score points (score = 100 x mean rows)
+W_DK1 = 30.0             # penalty weight of |k1 - k0| (the far segment may bend; post-hoc split from W_DK, amendment 2d)
+W_INS_FRAC = 0.5         # INS curvature prior weight relative to W_DK
+MAX_DK = 1.0 / 60000.0   # carried k0 may change by this much per frame
+Z_BREAK = 60.0
+K_MAX = 1.0 / 200.0
+N_K = 161
+Z_FAR = 200.0
+Z_JUDGE = 110.0          # blobs are judged out to this range only (the coordinator's prototype: first 110 m)
+SUPPORT_WIN = 15
+SUPPORT_MIN = 0.5
+
+
+def anchor_x(Z, x0, th, k0, k1):
+    Zb = Z_BREAK
+    near = x0 + th * Z + k0 * Z ** 2 / 2.0
+    xb, tb = x0 + th * Zb + k0 * Zb ** 2 / 2.0, th + k0 * Zb
+    far = xb + tb * (Z - Zb) + k1 * (Z - Zb) ** 2 / 2.0
+    return np.where(Z <= Zb, near, far)
+
+
+def _score_rows(m, cs, ys, Z, x0, th, k0, k1):
+    """k0, k1 arrays (nk,); returns edge score (nk, n) in {0, 1, 2} per row and coverage (nk, n)."""
+    W = m.shape[1]
+    x = anchor_x(Z[None, :], x0, th, k0[:, None], k1[:, None])
+    pxm = P.F_PX / Z[None, :]
+    u = P.U_VP + x * pxm
+    h = 0.5 * P.RAIL_BAND_W * pxm
+    sc = 0.0
+    for s in (-1, 1):
+        e = u + s * h
+        i = np.clip(np.round(e - s * 0.12 * pxm).astype(int), 0, W - 1)
+        o = np.clip(np.round(e + s * 0.18 * pxm).astype(int), 0, W - 1)
+        sc = sc + (m[ys[None, :], i] & ~m[ys[None, :], o])
+    a = np.clip(np.round(u - h).astype(int), 0, W)
+    b = np.clip(np.round(u + h).astype(int), 0, W)
+    cov = (cs[ys[None, :], b] - cs[ys[None, :], a]) / np.maximum(b - a, 1)
+    return sc.astype(float), cov
+
+
+def fit_anchor(rail, state, anchor, v_h=None, odo=None, k_ins=None):
+    """anchor = (x0, theta). state carries k0 (AxisState.k0)."""
+    H, W = rail.shape
+    v_h = P.V_H if v_h is None else v_h
+    x0, th = anchor
+    m = rail.astype(bool)
+    cs = np.pad(np.cumsum(m, 1), ((0, 0), (1, 0)))
+    ys = np.arange(int(v_h) + 12, H, 2)
+    Z = P.F_TIMES_H / (ys - v_h)
+    sel = Z < Z_FAR
+    ys, Z = ys[sel], Z[sel]
+    ks = np.linspace(-K_MAX, K_MAX, N_K)
+    have = state is not None and getattr(state, 'k0', None) is not None
+    kp = state.k0 if have else None
+    near = Z < Z_BREAK
+    # k0 on the near rows (the far part does not matter for it: k1 = k0 is used there)
+    sc, cov = _score_rows(m, cs, ys[near], Z[near], x0, th, ks, ks)
+    S = 100.0 * (W_EDGE * sc.mean(1) / 2.0 + W_COV * cov.mean(1))
+    pen = np.zeros_like(ks)
+    ref = kp if have else (k_ins if k_ins is not None else 0.0)
+    if ref is not None:
+        pen += W_DK * np.abs(ks - ref) * 500.0
+    if k_ins is not None and have:
+        pen += W_INS_FRAC * W_DK * np.abs(ks - k_ins) * 500.0
+    k0 = float(ks[int(np.argmax(S - pen))])
+    if have:
+        k0 = kp + float(np.clip(k0 - kp, -MAX_DK, MAX_DK))
+    far = ~near
+    k1 = k0
+    if far.sum() > 10:
+        sc2, cov2 = _score_rows(m, cs, ys[far], Z[far], x0, th, np.full(N_K, k0), ks)
+        S2 = 100.0 * (W_EDGE * sc2.mean(1) / 2.0 + W_COV * cov2.mean(1)) - W_DK1 * np.abs(ks - k0) * 500.0
+        k1 = float(ks[int(np.argmax(S2))])
+    # support: running edge match along the track from the train outwards
+    sc3, cov3 = _score_rows(m, cs, ys, Z, x0, th, np.array([k0]), np.array([k1]))
+    em = ((sc3[0] >= 1) | (cov3[0] > 0.8)).astype(float)       # a row is supported if an expected edge sits on a mask border or the band is seen
+    valid = cov3[0] > 0.2                       # rows with nothing seen at all are an object or a gap, not a failure of the fit
+    idx = np.nonzero(valid)[0][::-1]            # from the train outwards (rows are stored far to near)
+    z_sup = float(Z[-1]) if False else float(Z.max())
+    if len(idx) > SUPPORT_WIN:
+        run = np.convolve(em[idx], np.ones(SUPPORT_WIN) / SUPPORT_WIN, mode='same')
+        bad = np.nonzero(run < SUPPORT_MIN)[0]
+        bad = bad[bad > SUPPORT_WIN]
+        if len(bad):
+            z_sup = float(Z[idx[bad[0]]])
+    if state is not None:
+        state.k0 = k0
+    ax = Axis()
+    ax.ok = True; ax.n_used = int(len(ys)); ax.theta = (k0, k1); ax.v_h = v_h; ax.H, ax.W = H, W
+    d = np.arange(H, dtype=float) - v_h
+    d2 = np.maximum(d, 2.0)
+    Zr = P.F_TIMES_H / d2
+    ax.d, ax.wexp = d, P.RAIL_BAND_W * np.maximum(d, 0.0) / P.CAM_H
+    ax.uhat = P.U_VP + anchor_x(Zr, x0, th, k0, k1) * P.F_PX / Zr
+    ax.z_support = z_sup                       # reported: how far the edge match holds (flaky near objects, not used to judge)
+    ax.z_sup = Z_JUDGE
+    ax.last_good = int(v_h + P.F_TIMES_H / Z_JUDGE)     # rows beyond Z_JUDGE are not judged (position uncertainty grows with range)
+    ax.model = 'anchor'
+    return ax
+
+
+def lat_of(ax, z):
+    """lateral position (m, + right) of the fitted centre at range z."""
+    v = int(round(ax.v_h + P.F_TIMES_H / z))
+    return (ax.uhat[min(max(v, 0), ax.H - 1)] - P.U_VP) * z / P.F_PX
+
+
+def calibrate_anchor(rails, v_h=None, zmax=120.0):
+    """x0, theta from clear frames (list of boolean masks): lateral centre of single-track rows, free curvature per frame."""
+    v_h = P.V_H if v_h is None else v_h
+    rows = []
+    for n, rail in enumerate(rails):
+        H, W = rail.shape
+        for y in range(int(v_h) + 20, H, 4):
+            Z = P.F_TIMES_H / (y - v_h)
+            if Z > zmax:
+                continue
+            s, e = _runs_row(rail[y])
+            if len(s) == 0:
+                continue
+            w = P.RAIL_BAND_W * (y - v_h) / P.CAM_H
+            c = 0.5 * (s + e)
+            k = int(np.argmin(np.abs(c - P.U_VP)))
+            if not (0.8 * w <= e[k] - s[k] <= 1.2 * w):
+                continue
+            rows.append((n, Z, (c[k] - P.U_VP) * Z / P.F_PX))
+    rows = np.array(rows)
+    nf = len(rails)
+    M = np.zeros((len(rows), 2 + nf)); M[:, 0] = 1; M[:, 1] = rows[:, 1]
+    M[np.arange(len(rows)), 2 + rows[:, 0].astype(int)] = rows[:, 1] ** 2 / 2
+    w = np.ones(len(rows))
+    for _ in range(10):
+        s_ = np.linalg.lstsq(M * w[:, None], rows[:, 2] * w, rcond=None)[0]
+        r = rows[:, 2] - M @ s_
+        w = 1.0 / np.sqrt(1.0 + (r / 0.08) ** 2)
+    return float(s_[0]), float(s_[1]), float(np.median(np.abs(r))), len(rows)

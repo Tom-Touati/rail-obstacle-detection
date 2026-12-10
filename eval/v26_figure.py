@@ -13,12 +13,15 @@ import params as P
 import camera as C
 from tracking import Ego
 import railaxis as R
-R.CFG['prior_shift'] = True      # F1 accepted in part A
+R.CFG['prior_shift'] = True      # F1 accepted in part A (not used by the anchored model)
+ANCH = json.load(open(os.path.join(PKG, 'solution_v26/anchor.json')))
+ANCHOR = (ANCH['x0_m'], ANCH['theta_rad'])
 for _k in os.environ.get('V26_CFG', '').split(','):
     if _k:
         R.CFG[_k] = True               # post-hoc looks only
 
 V = os.path.expanduser('~/v23/pk')
+GEO0 = (P.F_PX, P.F_TIMES_H, P.F_FOOT, P.CAM_H, P.V_H, P.U_VP)
 MAIN = os.path.expanduser('~/v23/main')
 CROP = (300, 720, 340, 1000)       # rows, cols of the ride crop
 
@@ -34,7 +37,22 @@ def load_ego(pkg):
     return e
 
 
+def load_ins_rows(pkg):
+    return [(int(r['time_ms']), float(r['heading_deg']), float(r['speed_mps'])) for r in csv.DictReader(open(os.path.join(pkg, 'ins.csv')))]
+
+
+def k_ins(rows, t, win=2000):
+    """curvature (1/m, + = to the right) at the train from the INS heading change over the last 2 s."""
+    sel = [r for r in rows if t - win <= r[0] <= t]
+    if len(sel) < 5 or (sel[-1][0] - sel[0][0]) < 1000:
+        return None
+    h = np.unwrap(np.radians([r[1] for r in sel])); ts = np.array([r[0] for r in sel]) / 1000.0; sp = np.array([r[2] for r in sel])
+    ds = float(np.sum(0.5 * (sp[1:] + sp[:-1]) * np.diff(ts)))
+    return float((h[-1] - h[0]) / ds) if ds > 3.0 else None
+
+
 def run_seq(pkg, i_end, warm=100, hist=8):
+    ins_rows = load_ins_rows(pkg)
     fr = list(csv.DictReader(open(os.path.join(pkg, 'frames.csv'))))
     ego = load_ego(pkg)
     st = R.AxisState()
@@ -43,7 +61,7 @@ def run_seq(pkg, i_end, warm=100, hist=8):
         stem = f"{int(fr[i]['index']):04d}_{fr[i]['time_ms']}"
         rail = read(f'{pkg}/seg/rail/{stem}.png', cv2.IMREAD_GRAYSCALE) >= 128
         odo = ego.odo_at(int(fr[i]['time_ms']) - P.FRAME_LATENCY_MS)
-        ax = R.fit_axis(rail, st, odo=odo)
+        ax = R.fit_anchor(rail, st, ANCHOR, odo=odo, k_ins=k_ins(ins_rows, int(fr[i]['time_ms']) - P.FRAME_LATENCY_MS))
         bl, reach = R.missing_blobs(rail, ax)
         odo = ego.odo_at(int(fr[i]['time_ms']) - P.FRAME_LATENCY_MS)
         res.append(dict(i=i, stem=stem, rail=rail, ax=ax, blobs=bl, reach=reach, odo=odo))
@@ -138,7 +156,7 @@ def row_for(title, img_full, res, k, crop, hist=True):
     if not hist:
         cv2.putText(be, 'single image: no history', (60, H_t // 2), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (80, 80, 80), 1)
     n_used = r['ax'].n_used
-    caps = [caption([title, f"frame {r['stem'][:4]}  edge votes {n_used}"], 330, (0, 255, 255)),
+    caps = [caption([title, f"{r['stem'][:12]}  judged to {getattr(r['ax'], 'z_sup', 0):.0f} m"], 330, (0, 255, 255)),
             caption(['v16: mask red, centre cyan,', 'expected edges yellow'], 330),
             caption(['expected rail: blue = missing,', 'green = seen inside it'], 330),
             caption(blob_text(r['blobs'], r['reach'])[:2] + ([] if len(r['blobs']) < 3 else ['...']) if r['blobs'] else ['no missing rail', ''], 330, (255, 0, 255)),
@@ -172,12 +190,19 @@ def main():
     stem = '54_00000690'
     rail = read(f'{MAIN}/eval/external/railgoerl24/seg/rail/{stem}.png', cv2.IMREAD_GRAYSCALE) >= 128
     img = cv2.resize(read(os.path.expanduser('~/v23/rgraw/') + stem + '.jpg'), (1280, 720))
-    st = R.AxisState(); ax = R.fit_axis(rail, st); bl, reach = R.missing_blobs(rail, ax)
+    lab_hr = json.load(open(os.path.join(PKG, 'eval/labels/turnout_HR.json')))['labels']
+    cal = [read(f"{MAIN}/eval/external/railgoerl24/seg/rail/{e['stem']}.png", cv2.IMREAD_GRAYSCALE) >= 128 for e in lab_hr if e['scenario'] == 'Random_Fahrt mit Zug_Umpositionierung']
+    anc_rg = R.calibrate_anchor(cal)[:2]
+    st = R.AxisState(); ax = R.fit_anchor(rail, st, anc_rg); bl, reach = R.missing_blobs(rail, ax)
     res = [dict(i=0, stem='RG ' + stem, rail=rail, ax=ax, blobs=bl, reach=reach, odo=0.0)]
     u = int(g['u_vp']); rows.append(row_for('Clear switch (RailGoerl24, by-eye T)', img, res, 0, (300, 720, u - 330, u + 330), hist=False))
+    P.F_PX, P.F_TIMES_H, P.F_FOOT, P.CAM_H, P.V_H, P.U_VP = GEO0
+    fr, res = run_seq(pkg, 775)
+    img = read(f"{pkg}/frames/{res[-1]['stem']}.jpg")
+    rows.append(row_for('Ride frame 775: curve to the right (INS prior)', img, res, len(res) - 1, CROP))
     grid = np.vstack(rows)
     head = np.full((30, grid.shape[1], 3), 20, np.uint8)
-    cv2.putText(head, 'v26 second look (F1: model carried forward by odometer, 100-frame warm-up): expected rail from both edges, missing rail as blob in metres. No turnout logic.', (6, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+    cv2.putText(head, 'v26 third look: expected rail anchored under the train (A1: constants x0, heading; free curvature near and far; INS prior), missing rail as blob. No turnout logic.', (6, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
     grid = np.vstack([head, grid])
     from PIL import Image
     Image.fromarray(cv2.cvtColor(grid, cv2.COLOR_BGR2RGB)).quantize(colors=160, method=Image.Quantize.MEDIANCUT).save(a.out, optimize=True)

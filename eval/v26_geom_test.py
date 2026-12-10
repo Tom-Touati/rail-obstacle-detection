@@ -74,6 +74,17 @@ def damage(kind, rail, theta, rng):
     return out
 
 
+def damage_anchor(kind, rail, ax, rng):
+    class _T:                      # adapter: damage() wants a theta for R.u_of; give it the anchored centre via a monkeypatch
+        pass
+    saved = R.u_of
+    R.u_of = lambda theta, d: ax.uhat[np.clip(np.round(d + P.V_H).astype(int), 0, ax.H - 1)] if np.ndim(d) else ax.uhat[int(round(d + P.V_H))]
+    try:
+        return damage(kind, rail, None, rng)
+    finally:
+        R.u_of = saved
+
+
 def frames(group):
     """list of dicts: kind 'ride' (index, package) or 'rg' (scenario, stem)."""
     items = []
