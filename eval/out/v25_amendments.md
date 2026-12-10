@@ -80,3 +80,11 @@ Iteration 1 (colour cue) is rejected: f:10 + colour = f:10 on DEV (90) and CHECK
 
 `eval/v25_online_check.py` compared the online crop score with the offline one at the report-only windows of the ride's two persons (correlation 0.991, median difference 0.006). Its output also showed the terms per track: between 400 and 700 m the gates of the two persons, the tripod and turnout 2 cover the same image
 place, and the term often goes to turnout 2. I expect false alarms from this. The method is NOT changed, because that would be tuning on the ride; FINAL is run as frozen.
+
+## A8 2026-12-11, while FINAL is running, before any FINAL output was read: independent review
+
+Review by a separate agent (code and protocol only). Nothing in the candidate, the thresholds or the criteria is changed. Recorded as known limits: (1) the 5 % threshold does not transfer: e:3 fires on 23 of 150 CHECK clear windows (15 %, 10-22 %), above the 9.3 % bound in the evidence weight; (2) the person step has no forgetting beyond
+565 m, where v16 never updates it, so a person label can stick there; (3) the FAR placement error is smaller than the real one in the column (6-9 % of old-geometry pairs fall outside the gate); (4) windows are strongly dependent (5 different real people in CHECK, about 20 s of ride per split), so all intervals are too narrow;
+(5) the whole-frame method is handicapped in the video windows by the mosaic; (6) a free whole-frame person blob does not block the crop term (A6 wording, narrower than the pre-registration); (7) the 3-crop threshold is also used with 1-2 crops.
+The final scorer was committed before any FINAL output was read; it now shows that the crop pass ran. "Person coverage at 400-700 m" = rows of any class at confidence >= 0.3 on the person, as in every earlier candidate. The smearing doses of A4 were run on the second set only and are reported with that caveat.
+To stay within the GPU cap, FINAL was stopped after 14 minutes and continued with the missing packages only, v25 first and v16 (no GPU) after it. No package is run twice; no result had been looked at.
