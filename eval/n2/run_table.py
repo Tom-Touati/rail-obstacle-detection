@@ -27,7 +27,11 @@ def lr(X, name, cost):
 v, th = S.v25_scores(D)
 def rule(t1, t2):
     q = np.full((len(v), 5), 1e-3); per = v > t1; t = ~per & (th > t2); q[per, 0] = 1; q[t, 1] = q[t, 2] = .5; q[~per & ~t, 4] = 1; return q
-a = (dv | (tr & D.now)) & small; w = D.weights(a); gr = np.exp(np.linspace(np.log(1e-4), np.log(.9), 40)); best = max(((S.bacc3(rule(x, y)[a], D.y[a], w[a]), x, y) for x in gr for y in gr)); p = rule(best[1], best[2])
+a = (dv | (tr & D.now)) & small; w = D.weights(a); gr = np.exp(np.linspace(np.log(1e-4), np.log(.9), 40)); v0, th0 = v, th; M = D.load('m2f')[:, 1:66]
+for nm, ids in (('0b person classes, at the place', S.PERSONS), ('0c + animal, rider, bicycle', S.PERSONS + [0, 1, 52, 57]), ('0d + animal, rider, bicycle, sign', S.PERSONS + [0, 1, 52, 57, 46, 49, 50])):      # amendment A1
+    v = M[:, ids].sum(1); th = M[:, [i for i in S.THING if i not in ids]].sum(1); best = max(((S.bacc3(rule(x, y)[a], D.y[a], w[a]), x, y) for x in gr for y in gr)); p = rule(best[1], best[2])
+    opt[nm] = dict(p=p, z=np.log(p), T=1, cost='m2f', note=f'person > {best[1]:.4f}, thing > {best[2]:.4f}', dev=S.bacc3(p[dv & small], D.y[dv & small], wd[dv & small]), s=v)
+v, th = v0, th0; best = max(((S.bacc3(rule(x, y)[a], D.y[a], w[a]), x, y) for x in gr for y in gr)); p = rule(best[1], best[2])
 opt['0 v25 scores, two thresholds'] = dict(p=p, z=np.log(p), T=1, cost='m2f', note=f'person > {best[1]:.4f}, thing > {best[2]:.4f} (set on TRAIN + DEV)', dev=S.bacc3(p[dv & small], D.y[dv & small], wd[dv & small]), s=v)
 Xs = np.c_[S.seg_feats(D), sz]; lr(Xs, '1 segmenter classes + LR', 'm2f')
 for m in ('clip', 'siglip'):
@@ -56,7 +60,7 @@ la = ((tr & D.now) | dv) & small; wl = D.weights(la); L += ['', '| leave one pla
 for k, o in opt.items():
     if k[0] != '0' and k not in lopo:
         continue
-    p = S.softmax(lopo[k]) if k in lopo else o['p']; s = np.log(p[:, 0] + 1e-12) if k in lopo else v
+    p = S.softmax(lopo[k]) if k in lopo else o['p']; s = np.log(p[:, 0] + 1e-12) if k in lopo else o['s']
     fn = lambda K, w: (S.bacc3(p[K], D.y[K], w), S.bacc3(base['p'][K], D.y[K], w), S.found_at(s[K], D.y[K], w)[0], S.found_at(v[K], D.y[K], w)[0]); B = S.boot(D, la, fn); c = fn(np.where(la)[0], wl[la]); lo_, hi_ = S.ci(B); d1, d2 = S.ci(B[:, 0] - B[:, 1]), S.ci(B[:, 2] - B[:, 3]); out[k].update(lopo=c[0], lopo_found=c[2])
     L.append(f'| {k} | **{S.pc(c[0])}** [{S.pc(lo_[0])}-{S.pc(hi_[0])}] | {S.pc(c[0] - c[1])} [{S.pc(d1[0])}, {S.pc(d1[1])}] | **{S.pc(c[2])}** [{S.pc(lo_[2])}-{S.pc(hi_[2])}] | {S.pc(c[2] - c[3])} [{S.pc(d2[0])}, {S.pc(d2[1])}] |')
 open(sys.argv[4], 'w', encoding='utf-8').write('\n'.join(L) + '\n'); json.dump(dict(options=out, picks=pick), open(sys.argv[3], 'w'), indent=1); print('\n'.join(L))
