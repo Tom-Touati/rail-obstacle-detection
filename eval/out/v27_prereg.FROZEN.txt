@@ -1,0 +1,1 @@
+7efd5d82d7f28212f217bfd5b82a0b9b8dc424af45ec238ace6ba0d2d106c99c  eval/out/v27_prereg.md (frozen 2026-12-11, before any v27 scoring and before reading v25 final numbers)
