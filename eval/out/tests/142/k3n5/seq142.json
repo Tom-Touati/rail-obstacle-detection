@@ -1,0 +1,311 @@
+{
+ "k": 3,
+ "n": 5,
+ "include_prev": false,
+ "exclude_pilot_scenes": false,
+ "excluded_test_frames": 279,
+ "window_complete": {
+  "rtdetr": "2285/2285",
+  "rtdetr18": "2285/2285",
+  "owlv2": "2285/2285",
+  "gdino": "2285/2285",
+  "oneformer": "2285/2285",
+  "depth": "2285/2285"
+ },
+ "frame": {
+  "rtdetr:dets": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": false,
+    "detail": "0.71 vs 0.56, diff CI +0.08..+0.25, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.70 vs 0.68, diff CI +0.00..+0.06, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 12.24/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 37.88/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  "rtdetr:dets_hi": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": true,
+    "detail": "0.75 vs 0.56, diff CI +0.11..+0.31, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.74 vs 0.68, diff CI +0.00..+0.13, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 10.84/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 48.48/34.50; a100-200: 0.12/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P2",
+    "P3"
+   ]
+  },
+  "rtdetr18:dets": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": false,
+    "detail": "0.63 vs 0.56, diff CI +0.02..+0.16, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.70 vs 0.68, diff CI +0.00..+0.06, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 10.02/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 37.65/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  "rtdetr18:dets_hi": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": false,
+    "detail": "0.70 vs 0.56, diff CI +0.08..+0.22, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.68 vs 0.68, diff CI +0.00..+0.00, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 10.02/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 41.96/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  "owlv2:dets": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": true,
+    "detail": "0.75 vs 0.56, diff CI +0.10..+0.31, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.77 vs 0.68, diff CI +0.02..+0.19, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 15.03/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 45.45/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P2",
+    "P3"
+   ]
+  },
+  "gdino:dets": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": false,
+    "detail": "0.58 vs 0.56, diff CI +0.00..+0.04, n=408"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "0.77 vs 0.68, diff CI +0.02..+0.18, n=53"
+   },
+   "P3": {
+    "ok": false,
+    "detail": "p0-100: 6.64/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 47.20/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P1",
+    "P2",
+    "P3"
+   ]
+  },
+  "oneformer": {
+   "verdict": "PROVISIONAL (P2 only)",
+   "P1": {
+    "ok": false,
+    "detail": "0.65 vs 0.56, diff CI +0.04..+0.17, n=408"
+   },
+   "P2": {
+    "ok": true,
+    "detail": "0.85 vs 0.68, diff CI +0.06..+0.30, n=53"
+   },
+   "P3": {
+    "ok": true,
+    "detail": "p0-100: 6.88/6.64; p100-200: 0.00/0.00; p200-400: 0.00/0.00; a0-100: 34.62/34.50; a100-200: 0.00/0.00; a200-400: 0.00/0.00"
+   },
+   "not_met": [
+    "P1"
+   ]
+  },
+  "depth": {
+   "verdict": "FAIL",
+   "P1": {
+    "ok": false,
+    "detail": "n/a"
+   },
+   "P2": {
+    "ok": false,
+    "detail": "n/a"
+   },
+   "P3": {
+    "ok": true,
+    "detail": "clear-probe false rate 0.00 (0.00-0.05, n=72) (upper CI <= 0.10)"
+   },
+   "not_met": [
+    "P1",
+    "P2"
+   ]
+  }
+ },
+ "vlm": {
+  "vlm_smol|q1": {
+   "thr": 0.61,
+   "V1": false,
+   "V2": null,
+   "V2_all": true,
+   "V3": false,
+   "verdict": "FAIL",
+   "V1_detail": "0.06 (0.02-0.13, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.25 (0.18-0.32, n=138)"
+  },
+  "vlm_smol|q2": {
+   "thr": 0.47,
+   "V1": false,
+   "V2": null,
+   "V2_all": true,
+   "V3": false,
+   "verdict": "FAIL",
+   "V1_detail": "0.04 (0.01-0.12, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.31 (0.24-0.39, n=138)"
+  },
+  "vlm_qwen25|q1": {
+   "thr": 0.69,
+   "V1": true,
+   "V2": null,
+   "V2_all": true,
+   "V3": false,
+   "verdict": "FAIL",
+   "V1_detail": "0.00 (0.00-0.05, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.30 (0.23-0.38, n=138)"
+  },
+  "vlm_qwen25|q2": {
+   "thr": 0.61,
+   "V1": true,
+   "V2": null,
+   "V2_all": true,
+   "V3": false,
+   "verdict": "FAIL",
+   "V1_detail": "0.01 (0.00-0.07, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.57 (0.49-0.65, n=138)"
+  },
+  "vlm_qwen2|q1": {
+   "thr": 0.6,
+   "V1": true,
+   "V2": null,
+   "V2_all": true,
+   "V3": false,
+   "verdict": "FAIL",
+   "V1_detail": "0.01 (0.00-0.07, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.35 (0.27-0.43, n=138)"
+  },
+  "vlm_qwen2|q2": {
+   "thr": 0.42,
+   "V1": false,
+   "V2": null,
+   "V2_all": true,
+   "V3": true,
+   "verdict": "FAIL",
+   "V1_detail": "0.06 (0.02-0.13, n=72)",
+   "V2_detail": "n/a (n=0)",
+   "V2_all_detail": "1.00 (0.86-1.00, n=23) [small n]",
+   "V3_detail": "0.71 (0.63-0.78, n=138)"
+  }
+ },
+ "latency": {
+  "rtdetr": {
+   "alone_med": 122.54920800114633,
+   "alone_p95": 124.30555129903951,
+   "pair_p95": 259.0734513003554,
+   "m2f_crop_p95": 144.68098830111558,
+   "mode": "every frame",
+   "k": 1
+  },
+  "rtdetr18": {
+   "alone_med": 90.02362699902733,
+   "alone_p95": 92.04373700013092,
+   "pair_p95": 228.64034999984142,
+   "m2f_crop_p95": 145.2677790006419,
+   "mode": "every frame",
+   "k": 1
+  },
+  "owlv2": {
+   "alone_med": 489.7858200019982,
+   "alone_p95": 494.6017308971932,
+   "pair_p95": 634.8458549018687,
+   "m2f_crop_p95": 143.40851490087516,
+   "mode": "every k-th frame, k = 3 (ceil(p95 / 200 ms))",
+   "k": 3
+  },
+  "gdino": {
+   "alone_med": 527.6547129979008,
+   "alone_p95": 533.5807849987759,
+   "pair_p95": 680.7625819004897,
+   "m2f_crop_p95": 140.97509049752261,
+   "mode": "every k-th frame, k = 3 (ceil(p95 / 200 ms))",
+   "k": 3
+  },
+  "oneformer": {
+   "alone_med": 395.25794200017117,
+   "alone_p95": 398.73130699488684,
+   "pair_p95": 547.9646448984568,
+   "m2f_crop_p95": 140.954562103434,
+   "mode": "every k-th frame, k = 2 (ceil(p95 / 200 ms))",
+   "k": 2
+  },
+  "depth": {
+   "alone_med": 159.10464999979013,
+   "alone_p95": 186.41416239879618,
+   "pair_p95": 324.38635370090196,
+   "m2f_crop_p95": 145.15531589968305,
+   "mode": "every frame",
+   "k": 1
+  },
+  "vlm_smol": {
+   "q1_med": 888.5,
+   "q1_p95": 907.6999999999999,
+   "mode": "asynchronous verifier, delay = median per probe and question"
+  },
+  "vlm_qwen25": {
+   "q1_med": 252.6,
+   "q1_p95": 258.1,
+   "mode": "asynchronous verifier, delay = median per probe and question"
+  },
+  "vlm_qwen2": {
+   "q1_med": 176.4,
+   "q1_p95": 180.14,
+   "mode": "asynchronous verifier, delay = median per probe and question"
+  }
+ }
+}

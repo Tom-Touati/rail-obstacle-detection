@@ -1,0 +1,10 @@
+# installed after torch==2.6.0 / torchvision==0.21.0 from https://download.pytorch.org/whl/cu124
+transformers==4.57.6
+tokenizers==0.22.1
+huggingface-hub==0.35.3
+safetensors==0.6.2
+accelerate==1.10.1
+pillow==11.3.0
+numpy==2.2.6
+scipy==1.15.3
+num2words==0.5.14

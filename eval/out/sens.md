@@ -1,6 +1,6 @@
 # Sensitivity of own metrics (in-sample: same ride; a robustness check, not validation)
 
-Frozen solution snapshot hash 104617708b31e21d (C:\Users\tomto\workspaces\home_assignment_25x1\runs\sens_snapshot). Metrics at conf >= 0 unless noted; FA frames = frames with a row on a non-hazard or on nothing.
+Frozen solution snapshot hash 104617708b31e21d (runs/sens_snapshot). Metrics at conf >= 0 unless noted; FA frames = frames with a row on a non-hazard or on nothing.
 
 | variant | near first m | far first m | near first as person m | far first as person m | near cov 400-700 | far cov 400-700 | far continuity | FA frames | FA frames conf>=0.3 | person rows not on person (>=0.5) | conf AUC |
 |---|---|---|---|---|---|---|---|---|---|---|---|
