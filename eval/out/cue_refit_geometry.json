@@ -1,0 +1,426 @@
+{
+ "source": "eval/external/railgoerl_e2e.py output e2e.json (DECISIONS #45): per-scenario horizon v_h, camera height h (from the band width, RAIL_BAND_W 1.70 m), vanishing column u_vp at 1280x720; f calibrated on NSZ10_* only. Clean = height within 0.3 m of the median.",
+ "f_px": 912.8723695925013,
+ "scenarios": {
+  "Crossing_10m": {
+   "prefix": "00",
+   "clean": true,
+   "v_h": 110.325,
+   "h": 2.7119,
+   "u_vp": 641.936
+  },
+  "Crossing_40m": {
+   "prefix": "01",
+   "clean": true,
+   "v_h": 116.519,
+   "h": 2.6117,
+   "u_vp": 640.381
+  },
+  "Crossing_80_Front_Teil1": {
+   "prefix": "02",
+   "clean": true,
+   "v_h": 112.067,
+   "h": 2.6797,
+   "u_vp": 642.517
+  },
+  "Crossing_80_Front_Teil2_Balancieren": {
+   "prefix": "03",
+   "clean": true,
+   "v_h": 111.56,
+   "h": 2.6837,
+   "u_vp": 642.289
+  },
+  "Crossing_80_Front_Teil3_Rentner": {
+   "prefix": "04",
+   "clean": true,
+   "v_h": 113.322,
+   "h": 2.6677,
+   "u_vp": 643.085
+  },
+  "Crossing_80_Front_Teil4": {
+   "prefix": "05",
+   "clean": true,
+   "v_h": 116.637,
+   "h": 2.6397,
+   "u_vp": 643.949
+  },
+  "Fuzzy-Betrunkene": {
+   "prefix": "06",
+   "clean": false,
+   "v_h": 67.094,
+   "h": 1.4188,
+   "u_vp": 603.368
+  },
+  "Fuzzy-KinderMenschengruppe1": {
+   "prefix": "07",
+   "clean": false,
+   "v_h": 72.313,
+   "h": 1.3848,
+   "u_vp": 591.411
+  },
+  "Fuzzy-KinderMenschengruppe2": {
+   "prefix": "08",
+   "clean": false,
+   "v_h": 57.598,
+   "h": 1.4891,
+   "u_vp": 603.818
+  },
+  "Fuzzy-KinderMenschengruppeBallspielen": {
+   "prefix": "09",
+   "clean": false,
+   "v_h": 77.607,
+   "h": 1.3684,
+   "u_vp": 593.647
+  },
+  "Gegenlicht-Gruppe_1": {
+   "prefix": "10",
+   "clean": true,
+   "v_h": 184.326,
+   "h": 2.3578,
+   "u_vp": 646.739
+  },
+  "Gegenstaende auf Gleis": {
+   "prefix": "11",
+   "clean": false,
+   "v_h": 193.357,
+   "h": 2.0105,
+   "u_vp": 633.857
+  },
+  "Gegenstaende auf Gleis2": {
+   "prefix": "12",
+   "clean": false,
+   "v_h": 187.971,
+   "h": 2.1572,
+   "u_vp": 634.697
+  },
+  "Gegenstaende auf Gleis3": {
+   "prefix": "13",
+   "clean": false,
+   "v_h": 193.335,
+   "h": 2.1012,
+   "u_vp": 631.701
+  },
+  "Gegenstaende auf Gleis4": {
+   "prefix": "14",
+   "clean": false,
+   "v_h": 216.602,
+   "h": 1.328,
+   "u_vp": 628.672
+  },
+  "Karnevalkostuem": {
+   "prefix": "16",
+   "clean": true,
+   "v_h": 184.622,
+   "h": 2.346,
+   "u_vp": 648.21
+  },
+  "Karnevalkostuem-Scholz": {
+   "prefix": "15",
+   "clean": true,
+   "v_h": 182.629,
+   "h": 2.3643,
+   "u_vp": 648.184
+  },
+  "NSZ10_1": {
+   "prefix": "17",
+   "clean": true,
+   "v_h": 110.149,
+   "h": 2.7074,
+   "u_vp": 641.592
+  },
+  "NSZ10_2": {
+   "prefix": "18",
+   "clean": true,
+   "v_h": 110.667,
+   "h": 2.688,
+   "u_vp": 641.589
+  },
+  "NSZ10_3": {
+   "prefix": "19",
+   "clean": true,
+   "v_h": 111.74,
+   "h": 2.6734,
+   "u_vp": 641.978
+  },
+  "NSZ10_4": {
+   "prefix": "20",
+   "clean": true,
+   "v_h": 111.372,
+   "h": 2.69,
+   "u_vp": 642.657
+  },
+  "NSZ2_10_1_RentnerMitKrueke": {
+   "prefix": "21",
+   "clean": true,
+   "v_h": 98.544,
+   "h": 2.7642,
+   "u_vp": 642.779
+  },
+  "NSZ2_10_2": {
+   "prefix": "22",
+   "clean": true,
+   "v_h": 102.711,
+   "h": 2.6909,
+   "u_vp": 641.993
+  },
+  "NSZ2_10_3": {
+   "prefix": "23",
+   "clean": true,
+   "v_h": 103.068,
+   "h": 2.5916,
+   "u_vp": 642.745
+  },
+  "NSZ2_10_4": {
+   "prefix": "24",
+   "clean": true,
+   "v_h": 100.155,
+   "h": 2.7103,
+   "u_vp": 643.244
+  },
+  "NSZ2_40_1": {
+   "prefix": "25",
+   "clean": true,
+   "v_h": 105.864,
+   "h": 2.7158,
+   "u_vp": 641.324
+  },
+  "NSZ2_40_2": {
+   "prefix": "26",
+   "clean": true,
+   "v_h": 103.117,
+   "h": 2.7567,
+   "u_vp": 642.592
+  },
+  "NSZ2_40_3": {
+   "prefix": "27",
+   "clean": true,
+   "v_h": 103.109,
+   "h": 2.7602,
+   "u_vp": 642.392
+  },
+  "NSZ2_40_4": {
+   "prefix": "28",
+   "clean": true,
+   "v_h": 101.808,
+   "h": 2.7633,
+   "u_vp": 642.388
+  },
+  "NSZ2_80_1": {
+   "prefix": "29",
+   "clean": true,
+   "v_h": 102.527,
+   "h": 2.7658,
+   "u_vp": 642.68
+  },
+  "NSZ2_80_2": {
+   "prefix": "30",
+   "clean": true,
+   "v_h": 103.737,
+   "h": 2.7638,
+   "u_vp": 641.992
+  },
+  "NSZ40_1": {
+   "prefix": "31",
+   "clean": true,
+   "v_h": 114.997,
+   "h": 2.6128,
+   "u_vp": 641.386
+  },
+  "NSZ40_2": {
+   "prefix": "32",
+   "clean": true,
+   "v_h": 116.685,
+   "h": 2.5875,
+   "u_vp": 640.882
+  },
+  "NSZ40_3": {
+   "prefix": "33",
+   "clean": true,
+   "v_h": 115.225,
+   "h": 2.6035,
+   "u_vp": 641.064
+  },
+  "NSZ80_1": {
+   "prefix": "34",
+   "clean": true,
+   "v_h": 112.617,
+   "h": 2.6472,
+   "u_vp": 641.952
+  },
+  "NSZ80_2": {
+   "prefix": "35",
+   "clean": true,
+   "v_h": 111.77,
+   "h": 2.6622,
+   "u_vp": 642.382
+  },
+  "NSZ80_3": {
+   "prefix": "36",
+   "clean": true,
+   "v_h": 112.335,
+   "h": 2.652,
+   "u_vp": 642.997
+  },
+  "NSZ80_4": {
+   "prefix": "37",
+   "clean": true,
+   "v_h": 114.153,
+   "h": 2.6523,
+   "u_vp": 642.696
+  },
+  "NSZ_10und40-Kinder": {
+   "prefix": "38",
+   "clean": false,
+   "v_h": 75.436,
+   "h": 1.3899,
+   "u_vp": 603.657
+  },
+  "NSZ_10und40und80-Kinder": {
+   "prefix": "39",
+   "clean": false,
+   "v_h": 68.74,
+   "h": 1.4961,
+   "u_vp": 615.781
+  },
+  "NSZ_10und40und80-Kleinkind": {
+   "prefix": "40",
+   "clean": false,
+   "v_h": 81.273,
+   "h": 1.3824,
+   "u_vp": 604.213
+  },
+  "NSZ_80-Kinder": {
+   "prefix": "41",
+   "clean": false,
+   "v_h": 84.951,
+   "h": 1.36,
+   "u_vp": 613.382
+  },
+  "NSZ_Romy_liegend_statisch": {
+   "prefix": "42",
+   "clean": false,
+   "v_h": 110.346,
+   "h": 1.2717,
+   "u_vp": 603.913
+  },
+  "Person-Liegend2_laengs": {
+   "prefix": "43",
+   "clean": false,
+   "v_h": 84.66,
+   "h": 2.1123,
+   "u_vp": 714.924
+  },
+  "Person-Liegend_gestuerzt": {
+   "prefix": "44",
+   "clean": false,
+   "v_h": 119.974,
+   "h": 1.9804,
+   "u_vp": 762.029
+  },
+  "Person-Liegend_laengs": {
+   "prefix": "46",
+   "clean": false,
+   "v_h": 82.605,
+   "h": 2.2413,
+   "u_vp": 657.508
+  },
+  "Person-Liegend_nebenGleis": {
+   "prefix": "47",
+   "clean": false,
+   "v_h": 100.706,
+   "h": 2.0317,
+   "u_vp": 720.039
+  },
+  "Person-Liegend_quer": {
+   "prefix": "48",
+   "clean": false,
+   "v_h": 99.714,
+   "h": 2.0426,
+   "u_vp": 716.286
+  },
+  "Person-hockend_10": {
+   "prefix": "49",
+   "clean": true,
+   "v_h": 183.055,
+   "h": 2.3545,
+   "u_vp": 647.993
+  },
+  "Person-hockend_40": {
+   "prefix": "50",
+   "clean": true,
+   "v_h": 183.477,
+   "h": 2.3512,
+   "u_vp": 647.479
+  },
+  "Person-hockend_80": {
+   "prefix": "51",
+   "clean": true,
+   "v_h": 178.792,
+   "h": 2.4057,
+   "u_vp": 647.482
+  },
+  "Random Gegenlicht": {
+   "prefix": "52",
+   "clean": false,
+   "v_h": 224.828,
+   "h": 1.4427,
+   "u_vp": 627.493
+  },
+  "Random1": {
+   "prefix": "53",
+   "clean": true,
+   "v_h": 116.276,
+   "h": 2.6414,
+   "u_vp": 641.114
+  },
+  "Random_Fahrt": {
+   "prefix": "55",
+   "clean": true,
+   "v_h": 107.763,
+   "h": 2.7168,
+   "u_vp": 642.294
+  },
+  "Random_Fahrt mit Zug_Umpositionierung": {
+   "prefix": "54",
+   "clean": true,
+   "v_h": 97.702,
+   "h": 2.788,
+   "u_vp": 669.672
+  },
+  "Schwanger-plus-Umhang": {
+   "prefix": "56",
+   "clean": true,
+   "v_h": 184.033,
+   "h": 2.3517,
+   "u_vp": 647.964
+  },
+  "Vorbeifahren-bei-Gruppen": {
+   "prefix": "57",
+   "clean": false,
+   "v_h": 100.005,
+   "h": 2.1749,
+   "u_vp": 648.95
+  },
+  "Warnwesten-in-der-Gruppe": {
+   "prefix": "58",
+   "clean": true,
+   "v_h": 185.048,
+   "h": 2.3493,
+   "u_vp": 648.431
+  },
+  "Weichenstellung": {
+   "prefix": "59",
+   "clean": false,
+   "v_h": 60.019,
+   "h": 2.0425,
+   "u_vp": 596.725
+  },
+  "ZurueckgehendePersonen": {
+   "prefix": "60",
+   "clean": true,
+   "v_h": 105.552,
+   "h": 2.7488,
+   "u_vp": 642.565
+  }
+ }
+}
