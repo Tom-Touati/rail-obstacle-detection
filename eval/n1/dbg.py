@@ -22,6 +22,27 @@ def run(sol, pkg, seg=None):
     import inject
     from perception import Perception
     import camera
+    cache = os.environ.get('N1_CROPS')        # far crop maps computed on the CPU and kept on disk (key = crop pixels)
+    if cache:
+        import hashlib, cv2, crop25
+        net0 = crop25.CropNet; camera.MODEL = os.environ['N1_MODEL']
+
+        class Net:
+            def __init__(self, seg): self.seg, self.net = seg, None
+
+            def __call__(self, crops):
+                res = [None] * len(crops); miss = []
+                for j, c in enumerate(crops):
+                    k = os.path.join(cache, hashlib.sha1(c.tobytes()).hexdigest() + '.npy')
+                    if os.path.exists(k): res[j] = np.load(k).astype(np.float32)
+                    else: miss.append((j, k))
+                if miss:
+                    if self.net is None:
+                        import torch; torch.set_num_threads(int(os.environ.get('N1_THREADS', '1'))); self.net = net0(self.seg)
+                    for (j, k), m in zip(miss, self.net([crops[j] for j, _ in miss])):
+                        res[j] = m; np.save(k + '.%d.tmp.npy' % os.getpid(), m.astype(np.float16)); os.replace(k + '.%d.tmp.npy' % os.getpid(), k)
+                return res
+        crop25.CropNet = Net
     p = Perception(); rec = []; now = []
     orig_c, orig_f = camera.FrameView.cues, camera.FrameView.__init__
 
@@ -44,27 +65,6 @@ def run(sol, pkg, seg=None):
                 if w is None or w['Z'] >= Z - max(5, .03 * Z): out.append(c)
             return out
         camera.FrameView.candidates = cand
-    cache = os.environ.get('N1_CROPS')        # far crop maps computed on the CPU and kept on disk (key = crop pixels)
-    if cache:
-        import hashlib, cv2, crop25
-        net0 = crop25.CropNet
-
-        class Net:
-            def __init__(self, seg): self.seg, self.net = seg, None
-
-            def __call__(self, crops):
-                res = [None] * len(crops); miss = []
-                for j, c in enumerate(crops):
-                    k = os.path.join(cache, hashlib.sha1(c.tobytes()).hexdigest() + '.npy')
-                    if os.path.exists(k): res[j] = np.load(k).astype(np.float32)
-                    else: miss.append((j, k))
-                if miss:
-                    if self.net is None:
-                        import torch; torch.set_num_threads(int(os.environ.get('N1_THREADS', '1'))); self.net = net0(self.seg)
-                    for (j, k), m in zip(miss, self.net([crops[j] for j, _ in miss])):
-                        res[j] = m; np.save(k + '.%d.tmp.npy' % os.getpid(), m.astype(np.float16)); os.replace(k + '.%d.tmp.npy' % os.getpid(), k)
-                return res
-        crop25.CropNet = Net
     cur = [0]
     for t, _, _, kind, msg in inject.load_events(pkg):
         if kind == 'ins': p.on_ins(msg)

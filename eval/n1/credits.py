@@ -14,6 +14,25 @@ def owner(b, boxes):
     return None
 
 
+def crop_table(run, truth, verbose=False):
+    """the same for the far crop pass: the person place that gave an object its extra log-odds"""
+    PK = json.load(open(os.path.join(run, 'packages.json'))); tot = {}
+    for name, (pk, half) in PK.items():
+        f = os.path.join(run, name + '.json')
+        if not os.path.exists(f): continue
+        T = truth[SC.get(name, name)]; per = {}
+        for r in json.load(open(f)):
+            for o in r['objects']:
+                e = o.get('far')
+                if not e or e['term'] <= 0: continue
+                w = owner(dict(u=e['u'], w=.35 * e['hp'], top=e['v'] - e['hp'], v=e['v']), T[r['index']])
+                k = 'background' if w is None else 'right' if abs(w['s'] - o['s_obj']) <= max(5, .03 * o['range']) else 'nearer body' if w['s'] < o['s_obj'] else 'farther body'
+                per.setdefault(o['id'], collections.Counter())[k + ('' if k in ('right', 'background') else ' (%s)' % w['name'])] += 1; tot.setdefault(half, collections.Counter())[k] += 1
+        if verbose:
+            for i, c in per.items(): print('crop', name, i, dict(c))
+    return tot
+
+
 def table(run, truth, verbose=False):
     PK = json.load(open(os.path.join(run, 'packages.json'))); tot = {}
     for name, (pk, half) in PK.items():
@@ -35,5 +54,7 @@ def table(run, truth, verbose=False):
 
 
 if __name__ == '__main__':
-    for h, c in table(sys.argv[1], json.load(open(sys.argv[2])), '-v' in sys.argv).items():
-        n = sum(c.values()); bad = c['nearer body'] + c['farther body']; print(h, dict(c), 'wrong credits %d of %d = %.0f %%' % (bad, n, 100 * bad / max(n, 1)))
+    tr = json.load(open(sys.argv[2]))
+    for what, t in (('whole frame', table), ('far crop', crop_table)):
+        for h, c in t(sys.argv[1], tr, '-v' in sys.argv).items():
+            n = sum(c.values()); bad = c['nearer body'] + c['farther body']; print(h, what, dict(c), 'wrong credits %d of %d = %.0f %%' % (bad, n, 100 * bad / max(n, 1)))
