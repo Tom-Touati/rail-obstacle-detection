@@ -66,7 +66,7 @@ horizon jitter 3.7 px sd) smears it; (2) running the segmenter on the x4 upsampl
 33 m / 45 m earlier (first range 438 / 475 vs 405 / 430 m) and at 200-400 m 93 % vs 62 %, with a higher false person rate
 (9 % vs 5 %); this is a candidate for a follow-up (a second pass on radar-cued far windows, 4 ms of GPU per crop), NOT adopted and
 not scored on the suite.
-REFINE_PLACEHOLDER
+(3) Post-hoc image-registration refinement (A2, phase correlation per past crop): small gain (N=5 at 200-400 m 34 % -> 35 %, 400-700 m 4 % -> 6 %; N=3 44 % -> 49 %), still far below the unstacked x4 crop. Stacking therefore does not extend the person range here; the only far-range gain found is the single-frame x4 crop. Caveat: positives exist for every frame at the truth range, whether or not a radar track would exist (radar needs 3 reports), so far-band rates overstate a radar-cued run; the 0-100 m band is truncated by the 96 px crop.
 
 ## Domain alignment of the external frames (eval/out/v24_align_eval.md, A1.1)
 
@@ -83,10 +83,10 @@ scene-content gap (poles, bridges, workers on the ride: blob study PR #187 Part 
 
 stability 23.5, stacking 1.6, appearance 0.04, good segment + profile 26.8; total of the full variant about 52 ms. Pre-registered
 limit M1 for the full variant: 8 ms: **fail** (stability and good segment). End-to-end on the T4 (M2) was not measured
-(no live-segmenter run of v24; v20 remains the 204 ms reference). GPU use: about 1.6 GPU hours (far-stack study 40 min, refinement
-re-runs 2 x 15 min, re-segmentation of 3,614 aligned frames 50 min, all partly concurrent with another agent's jobs), of the 4 h cap.
+(no live-segmenter run of v24; v20 remains the 204 ms reference). GPU use: about 2 GPU hours wall (far-stack study 40 min, refinement
+runs 2 x 15-20 min, re-segmentation of 3,614 aligned frames 50 min, partly concurrent with each other and with another agent's jobs), of the 4 h cap.
 
-## Deviations (all disclosed)
+## Deviations (all disclosed; items 7-12 from the independent code review)
 
 * S1 was not applied to the camera-only person candidates (only to radar-cued objects).
 * Suite scored for the full variant only; the single-idea suite runs were stopped (shared CPU).
@@ -94,3 +94,10 @@ re-runs 2 x 15 min, re-segmentation of 3,614 aligned frames 50 min, all partly c
 * Registration refinement for the crop stack (A2) is post-hoc; its first run had a bug (the reference crop was set after the past
   frames were processed, so no frame was refined; results identical to the unrefined run), fixed and rerun.
 * The M2 live end-to-end timing run was not done.
+* S3 uses 3 silhouette features (ln w/h, fill, ln height); the pre-registered top/bottom-third width ratio is missing; the non-person class is "any corridor blob with person_frac < 0.5" (n = 40), not the pole / vehicle class pairs.
+* S2 acts only when hp < 60 px and needs >= 3 available frames within 1.5 s (not in the prereg); theta was set on hp < 16 px only, so there is no false-blob control at 16-60 px. The box is 1.15 hp high (-1.1 hp to +0.05 hp), not 1.1.
+* S1 predicts the past foot row from the radar range, not from the blob's own row (biases A upward for far blobs); only the nearest-row candidate is tried.
+* S4 judges the raw mask width against the expected width without the constant mask-edge offset (band_width.json), which is probably why the good reach collapses to 182 m; the S4 failure should be read with that (a width-tolerance remedy is post-hoc and untested). The EMA noise weight uses an upper bound, so it shrinks evidence a little even on clean frames.
+* Alignment measurement asymmetry: external clear-track queries skip +-25 % of range around every annotated box, the ride probe skips +-30 m of the three hazards only (external side cleaner). Resampling by the focal ratio was not applied (per-pixel-size comparison needs none), noise was not added (external is the noisier), JPEG not recompressed.
+* All V24_* switches default to 0: a run without them is v16 exactly (checked byte-identical); any v24 run must set them.
+* A disk-full condition on the local C: drive (not caused by this work alone) occurred while finishing; the aligned segmentation copy was deleted after scoring (re-creatable from the server, ~/v24/rg_aligned_seg).
