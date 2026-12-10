@@ -35,32 +35,36 @@ def fa(d):
 
 mean = lambda xs: sum(xs) / len(xs) if xs else float('nan')
 scenes = sorted({p[:5] for p in S if p.startswith('scen') and '__' not in p})
-print('| scene | sol | paste | persons | person-label m (mean, misses) | alarm m (mean, misses) | cov 0-100 | 100-200 | 200-400 | FA s |')
+print('| scene | sol | paste | persons | person-label m (mean with misses as 0 / mean of detected, misses) | alarm m (mean with misses as 0 / of detected, misses) | cov 0-100 | 100-200 | 200-400 | FA s |')
 print('|---|---|---|---|---|---|---|---|---|---|')
 tot = defaultdict(lambda: defaultdict(list))
 for sc in scenes:
     for sol in ('v16', 'v20'):
-        for kind, pkg in (('old', sc), ('realistic', sc + '_real'), ('ride-neutral', sc + '_neutral')):
+        for kind, pkg in (('old', sc), ('realistic', sc + '_real'), ('ride-neutral', sc + '_neutral'), ('old-same-encoder', sc + '_oldenc')):
             d = S.get(pkg, {}).get(sol)
             if not d:
                 continue
             P = persons(d)
             if not P:
                 continue
+            pd = [v['person'] for v in P.values() if v['person'] is not None]; ad = [v['alarm'] for v in P.values() if v['alarm'] is not None]
             pm = [v['person'] or 0 for v in P.values()]; am = [v['alarm'] or 0 for v in P.values()]
             cv = []
             for b in BANDS:
                 m = sum(v['cov'][b][0] for v in P.values()); n = sum(v['cov'][b][1] for v in P.values())
                 cv.append(m / n if n else float('nan'))
-            print(f"| {sc[4]} | {sol} | {kind} | {len(P)} | {mean(pm):.0f} ({sum(v['person'] is None for v in P.values())}) | {mean(am):.0f} ({sum(v['alarm'] is None for v in P.values())}) | "
+            print(f"| {sc[4]} | {sol} | {kind} | {len(P)} | {mean(pm):.0f} / {mean(pd):.0f} ({sum(v['person'] is None for v in P.values())}) | {mean(am):.0f} / {mean(ad):.0f} ({sum(v['alarm'] is None for v in P.values())}) | "
                   f"{cv[0]:.2f} | {cv[1]:.2f} | {cv[2]:.2f} | {fa(d):.1f} |")
-            if sc[4] in 'AFG' or kind != 'ride-neutral':
-                t = tot[(sol, kind)]
-                t['pm'] += pm; t['am'] += am; t['fa'].append(fa(d)); t['n'].append(len(P))
+            for grp in (['AFG'] if sc[4] in 'AFG' else []) + (['ALL'] if kind in ('old', 'realistic') else []):
+                t = tot[(sol, kind, grp)]
+                t['pm'] += pm; t['am'] += am; t['pd'] += pd; t['ad'] += ad; t['fa'].append(fa(d)); t['n'].append(len(P))
                 for b in BANDS:
                     t['m' + b].append(sum(v['cov'][b][0] for v in P.values())); t['n' + b].append(sum(v['cov'][b][1] for v in P.values()))
-print('\nAll person objects of scenes A, B, D, E, F, G, I, J (ride-neutral: A, F, G only; compare with the old / realistic rows of A, F, G below)\n')
-print('| sol | paste | person objects | person-label m (mean) | alarm m (mean) | cov 0-100 | 100-200 | 200-400 | FA s (sum) |\n|---|---|---|---|---|---|---|---|---|')
-for (sol, kind), t in sorted(tot.items()):
+print()
+print('Totals over person objects. AFG = scenes A, F, G (all pastes comparable); ALL = scenes A, B, D, E, F, G, I, J (old vs realistic only). Means: misses as 0 m / detected only.')
+print()
+print('| scenes | sol | paste | person objects | person-label m | alarm m | cov 0-100 | 100-200 | 200-400 | FA s (sum) |')
+print('|---|---|---|---|---|---|---|---|---|---|')
+for (sol, kind, grp), t in sorted(tot.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1])):
     cv = [sum(t['m' + b]) / max(1, sum(t['n' + b])) for b in BANDS]
-    print(f"| {sol} | {kind} | {sum(t['n'])} | {mean(t['pm']):.0f} | {mean(t['am']):.0f} | {cv[0]:.2f} | {cv[1]:.2f} | {cv[2]:.2f} | {sum(t['fa']):.1f} |")
+    print(f"| {grp} | {sol} | {kind} | {sum(t['n'])} | {mean(t['pm']):.0f} / {mean(t['pd']):.0f} | {mean(t['am']):.0f} / {mean(t['ad']):.0f} | {cv[0]:.2f} | {cv[1]:.2f} | {cv[2]:.2f} | {sum(t['fa']):.1f} |")

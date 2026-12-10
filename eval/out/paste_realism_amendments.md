@@ -36,3 +36,24 @@ persons: 1.00 overall (0.96 for 35-60 px, 1.03 for 60-100 px), inside the 0.8-1.
 ring gradient ratio is NOT covered by that rule and differs (ride real 0.42, paste 0.74: the contrast gain and sharpening that RailGoerl24
 needed make the pastes busier than the ride's own persons). Added to section 7 as a sensitivity variant, reported next to the main
 result and not used to choose anything: `ride-neutral` = the chosen settings with `contrast` = 1.0 and `sharpen` = 0, scenes A, F, G only.
+
+**A5, 2026-12-10 (written after the independent review of the code and before the stress results were read; it records deviations the
+review found, none changes a number already computed except where stated).**
+Deviations from the frozen text, now recorded: (a) `features()` uses a crop enlarged by 40 % (ring 40 %), not 25 %; the pixel
+classifier (b) uses 25 %. (b) The cut-out pool of A3 is isolated with the 10 % / 4 px rule, not 30 % / 8 px. (c) The top-3 step of
+section 5 was run on FIT as three renders (the best three by FIT AUC, nearly identical neighbours of one setting); the chosen one is
+the lowest-AUC setting with pooled F1 and F2 differences <= 0.05 on FIT (`coord3_noise_+`: 0.04 and 0.04); the other two had a pooled
+F1 difference of 0.06. (d) The "merge groups under 15 instances" rule was not needed (smallest HOLD group 30). (e) The colour match
+works per channel, not on luminance only. (f) The camera-transfer check used ride frames 640-776 and every person-label blob of 20-100
+px (not only the labelled tracks), hosts = frame i mod 450 at the blob's image position; its inside/ring gradient ratio is therefore
+only indicative, which is why `ride-neutral` stays a sensitivity variant. (g) Study renders: the OLD method was written with cv2 at q90
+(as `inject_synth.write_jpg`), the new one with the host's quantisation tables. (h) Stress frames: the new packages use the host's
+tables for the whole frame (non-person objects too), the existing old packages were written with q90. To remove this confound a third
+package set, `scen{A,F,G}_oldenc` (old paste for persons, same new encoder, same everything else), was added and is reported next to
+both; it is the like-for-like old reference. (i) Stress cut-outs are the raw person blob (no 3x3 opening) and near persons (below
+about 100 m) are upscaled with a cubic filter, outside the downscale-only regime in which the settings were fitted.
+Known defects, not fixed (documented limits): the motion-blur parameter rounds to a 1-px kernel for every value below 1.5 (a no-op;
+the search spent a dimension on it); the shadow is clipped by the 6 px canvas padding for persons taller than about 130 px; pastes are
+truncated, not rounded, to uint8 (as the old paste); the noise estimate is inflated by host texture; the hold-AUC confidence interval
+resamples instances independently (too narrow: scenarios and cut-outs are clusters). F1/F2 of pastes are optimistic by construction
+(the cut-out is a same-scenario person segmented by the model that then scores it).

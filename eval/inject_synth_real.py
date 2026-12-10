@@ -25,7 +25,7 @@ AB_HUE = {'P3': 90}
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--main', required=True); ap.add_argument('--packages', default=None, help='folder with scen<X>/ (default <main>/eval/synth)'); ap.add_argument('--settings', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--method', default='new', choices=['new', 'old'], help="'old' = inject_synth.paste for persons too (same JPEG encoder as 'new'; fairness control)"); ap.add_argument('--main', required=True); ap.add_argument('--packages', default=None, help='folder with scen<X>/ (default <main>/eval/synth)'); ap.add_argument('--settings', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('scenes', nargs='+')
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(a.main, 'eval'))
@@ -54,7 +54,7 @@ def main():
     for sc in a.scenes:
         src = os.path.join(a.packages or os.path.join(a.main, 'eval', 'synth'), f'scen{sc}')
         truth = json.load(open(os.path.join(src, 'truth.json'), encoding='utf-8'))
-        base = os.path.join(a.out, f'scen{sc}_real'); fd = os.path.join(base, 'frames')
+        base = os.path.join(a.out, f'scen{sc}_' + ('real' if a.method == 'new' else 'oldenc')); fd = os.path.join(base, 'frames')
         shutil.rmtree(base, ignore_errors=True); os.makedirs(fd)
         objs = []
         for o in truth['objects']:
@@ -90,7 +90,10 @@ def main():
                             hh = max(1, int(round(m.shape[0] * keep)))
                             col, m = col[:hh], m[:hh]
                             v = v - hp * (1 - keep); hp = hp * keep; s['shadow'] = 0.0
-                        PR.paste_real(img, (col, m), u, v, hp, s, rng)
+                        if a.method == 'old':
+                            PR.paste_old(img, PR.to_bgra_old((col, m)), u, v, hp)
+                        else:
+                            PR.paste_real(img, (col, m), u, v, hp, s, rng)
                     else:
                         o = lib[ob['kind']]
                         IS.paste(img, o['img'], p['u'], p['v'], IS.F * o['height_m'] * ob['scale'] / p['Z'])
