@@ -1,0 +1,2 @@
+# SHA-256, frozen 2026-12-11 before any anchored-model number.
+65638eebe497b4c23265afefc323efbcfe9d4d2c8bf2f81c41c8aba47f10e101 *eval/out/v26_prereg_amendment2.md
