@@ -101,11 +101,11 @@ def rg_geom(g, f, sx=1.0, sy=1.0):
                 V_H=g['v_h'] * sy, U_VP=g['u_vp'] * sx)
 
 
-def rg_objects(view, boxes, sx, sy):
+def rg_objects(view, boxes, sx, sy, pad=0):
     """Annotated boxes in tile coordinates with foot-row range and lateral offset from the band FrameView follows."""
     out = []
     for x in boxes:
-        x0, y0, x1, y1 = x['box'][0] * sx, x['box'][1] * sy, x['box'][2] * sx, x['box'][3] * sy
+        x0, y0, x1, y1 = x['box'][0] * sx, x['box'][1] * sy + pad, x['box'][2] * sx, x['box'][3] * sy + pad
         vf = min(view.H - 1, y1)
         dv = vf - view.v_h
         if dv < 2:
@@ -119,15 +119,33 @@ def rg_objects(view, boxes, sx, sy):
     return out
 
 
-def rg_frame(lab, rail, boxes, g, f, sx, sy, scen, scale, out):
-    set_geom(**rg_geom(g, f, sx, sy))
+SKY = 27          # Mapillary Vistas 'Sky' (a BACKGROUND class of camera.py)
+PAD = 48          # amendment A3: rows of sky added above a mosaic tile
+
+
+def pad_tile(lab, rail, pad):
+    """Amendment A3: camera.py blanks rows above int(V_H) - 40 (a fixed pixel count). In a 1/3 or 1/4 tile V_H is
+    small, the index goes negative and wraps, blanking almost the whole tile. Sky rows on top shift the image without
+    changing its geometry (V_H and the boxes move down by the same pad)."""
+    lab = np.vstack([np.full((pad, lab.shape[1]), SKY, lab.dtype), lab])
+    rail = np.vstack([np.zeros((pad, rail.shape[1]), rail.dtype), rail])
+    return np.ascontiguousarray(lab), np.ascontiguousarray(rail)
+
+
+def rg_frame(lab, rail, boxes, g, f, sx, sy, scen, scale, out, pad=0):
+    geom = rg_geom(g, f, sx, sy)
+    if pad:
+        lab, rail = pad_tile(lab, rail, pad)
+        geom['V_H'] += pad
+    set_geom(**geom)
     view = FrameView(lab, rail, v_h=P.V_H)
-    objs = rg_objects(view, boxes, sx, sy)
+    objs = rg_objects(view, boxes, sx, sy, pad)
     near = [o for o in objs if o['lat'] is None or abs(o['lat']) <= 2.5]
     for o in objs:                                          # H1: annotated persons on the band
         if o['cls'] != 'person' or o['trunc'] or o['lat'] is None or abs(o['lat']) > 1.0:
             continue
-        c = cues_as_runtime(view, o['Z'], [q['Z'] for q in near if q is not o and q['lat'] is not None])
+        c = cues_as_runtime(view, o['Z'], [q['Z'] for q in near if q is not o and q['lat'] is not None
+                                           and q['cls'] == 'person'])   # A3: other persons (prereg section 3)
         if c is not None:
             out.append(sample(c, 1, 'rg:' + scen, 'rg', scale))
     for _ in range(Q_PER):                                  # H0: clear ranges
@@ -154,7 +172,7 @@ def load_rg(rg_dir, extra, geo):
         for st, x0, y0, w, h in m['tiles']:
             lab, rail = read_seg(os.path.join(extra, 'mosaic', 'seg'), m['name'], (x0, y0, w, h))
             if lab is not None:
-                rg_frame(lab, rail, truth[st]['boxes'], sc[m['scenario']], f, w / 1280, h / 720, m['scenario'], m['n'], out)
+                rg_frame(lab, rail, truth[st]['boxes'], sc[m['scenario']], f, w / 1280, h / 720, m['scenario'], m['n'], out, PAD)
     return out
 
 
@@ -220,7 +238,7 @@ def table_from(n, kc, kw, a, c, m):
         for j in range(len(CELLS)):
             k0, k1 = kc[t, 0, j], kc[t, 1, j]
             q = (k0 + k1 + 0.5) / (n0 + n1 + 0.5 * len(CELLS))
-            joint[t, j] = llr(k0, k1, n0, n1, q) if (k0 + k1) >= max(m, 1) else 0.0
+            joint[t, j] = llr(k0, k1, n0, n1, q) if (k0 + k1) >= max(m, 1) else 0.0   # empty cell: 0 (A3 note: m = 0 acts as 1)
         for j, w in enumerate(WIDTHS):
             k0, k1 = kw[t, 0, j], kw[t, 1, j]
             q = (k0 + k1 + 0.5) / (n0 + n1 + 0.5 * len(WIDTHS))
@@ -412,6 +430,8 @@ def main():
     r1_02 = math.copysign(abs(r1) ** (5 / 15), r1) if not math.isnan(r1) else float('nan')
     r1_02_30 = math.copysign(abs(r1) ** (6 / 15), r1) if not math.isnan(r1) else float('nan')
     use = [r for r, k in ((r0, n0p), (r1_02, n1p)) if k >= 30 and not math.isnan(r)]
+    if not use:
+        raise SystemExit('kappa: neither hypothesis has 30 pairs')
     rho = max(use)
     kappa = (1 - rho) / (1 + rho)
 
@@ -432,7 +452,7 @@ def main():
                            f'frames rho {r1:.3f} (n {n1p}) -> 200 ms at 25 fps {r1_02:.3f}')
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     json.dump(table, open(a.out, 'w', encoding='utf-8'), indent=1)
-    with gzip.open(os.path.join(PKG, 'eval', 'out', 'cue_refit_samples.json.gz'), 'wt', encoding='utf-8') as fh:
+    with gzip.open(a.md.replace('cue_refit_fit', 'cue_refit_samples')[:-3] + '.json.gz', 'wt', encoding='utf-8') as fh:
         json.dump(S, fh)
 
     # report
