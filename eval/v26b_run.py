@@ -36,6 +36,15 @@ def one(rail, lab, ax, bl, info, v_h, **kw):
     return dict(v_h=v_h, blobs=bb, v25=v25_blobs(lab, rail, v_h), z_judge=ax.z_judge, reach=info['reach'], hole=kw.pop('hole', None), **kw)
 
 
+LINES = (.01, .02, .03, .05, .07, .1, .15, .2, .3, .5)
+
+
+def strip_det(dm, rail, ax, odo=None):
+    """strip detections for every line of the grid: {line: [(distance, row)]}"""
+    z, d = dm.update(rail, ax, odo)
+    return {str(l): [(round(x, 1), int(round(ax.v_h + P.F_FOOT / x))) for x in dm.edges(z, d, l)] for l in LINES}
+
+
 def single(rail, lab, anchor, k):
     tm = B.TrackMap(anchor, k); ax = B.fit(rail >= 128, tm, 0.0)
     bl, info = B.missing_blobs(rail, ax, None, lab, THING); return ax, bl, info
@@ -54,15 +63,15 @@ def do_scene(a):
     sc, flags = a
     setflags(flags); pk = Package(f'{PK}/synth/{sc}'); obs = json.load(open(pk.path + '/truth.json'))['objects']; out = []
     odo = [pk.odo(i) for i in range(len(pk.fr))]
-    for r in pk.run(60, len(pk.fr) - 1, warm=40):
+    for r in pk.run(60, len(pk.fr) - 1, warm=40, strip=strip_det):
         o_ = []
         for o in obs:
             z = o['s'] - r['odo']
-            if 10 < z < 260:
+            if 10 < z < 400:
                 kind = o.get('kind', 'person'); h = KIND_H.get(kind, 1.75) * o.get('scale', 1.0); w = {'beam': 3.0, 'branch': 2.5, 'block': .96, 'barrier': 1.3, 'drum': .6, 'box': .6, 'pole': .08, 'tripod': 1.0}.get(kind, .5) * o.get('scale', 1.0)
                 v = r['v_h'] + P.F_FOOT / z
                 o_.append(dict(name=o['name'], kind=kind, z=round(z, 1), v=round(v, 1), lat=o['lat'], w=w, hole=hole_stats(r['rail'], r['ax'], v, h, o['lat'] - w / 2, o['lat'] + w / 2) if z < 200 else None))
-        out.append(one(r['rail'], r['labels'], r['ax'], r['blobs'], r['info'], r['v_h'], src=sc, i=r['i'], odo=r['odo'], objs=o_, tracks=r['tracks']))
+        out.append(one(r['rail'], r['labels'], r['ax'], r['blobs'], r['info'], r['v_h'], src=sc, i=r['i'], odo=r['odo'], objs=o_, tracks=r['tracks'], strip=r['strip']))
     return out
 
 
@@ -73,13 +82,13 @@ def do_ride(a):
     for k in range(20):
         i = base + 12 * k; z3, side = float(rng.uniform(20, 100)), int(rng.choice([-1, 1]))
         for blade in (False, True):
-            tm = B.TrackMap(ANCHOR)
+            tm = B.TrackMap(ANCHOR); dm = B.DoubtMap()
             for j in range(i - 34, i + 1):
                 rail, lab, vh, o = pk.rail(j), pk.labels(j), pk.v_h(j), pk.odo(j)
                 if blade:
                     m = G3.damage_at('P3', dict(z3=z3, side=side), rail >= 128, pk.odo(i) - o); lab = np.where(m & (rail < 128), 12, lab).astype(np.uint8); rail = np.where(m & (rail < 128), 255, rail).astype(np.uint8)
-                ax = B.fit(rail >= 128, tm, o, v_h=vh, k_ins=pk.k_ins(j)); bl, info = B.missing_blobs(rail, ax, tm, lab, THING)
-            out.append(one(rail, lab, ax, bl, info, vh, src='ride_blade' if blade else 'ride_clear', i=i, objs=[], label='T' if blade else 'S'))
+                ax = B.fit(rail >= 128, tm, o, v_h=vh, k_ins=pk.k_ins(j)); bl, info = B.missing_blobs(rail, ax, tm, lab, THING); sd = strip_det(dm, rail, ax, o)
+            out.append(one(rail, lab, ax, bl, info, vh, src='ride_blade' if blade else 'ride_clear', i=i, objs=[], label='T' if blade else 'S', strip=sd))
     return out
 
 
@@ -87,7 +96,7 @@ def do_stretch(a):
     """clear ride 60-340, every frame, for steady false blobs"""
     _, flags = a
     setflags(flags); pk = Package(PK + '/ride')
-    return [dict(one(r['rail'], r['labels'], r['ax'], r['blobs'], r['info'], r['v_h'], src='ride_stretch', i=r['i'], odo=r['odo'], objs=[]), tracks=r['tracks']) for r in pk.run(60, 340, warm=30)]
+    return [dict(one(r['rail'], r['labels'], r['ax'], r['blobs'], r['info'], r['v_h'], src='ride_stretch', i=r['i'], odo=r['odo'], objs=[], strip=r['strip']), tracks=r['tracks']) for r in pk.run(60, 340, warm=30, strip=strip_det)]
 
 
 def do_rg(a):
@@ -108,7 +117,7 @@ def do_rg(a):
         for b in boxes:
             z = P.F_FOOT / max(1.0, b[3] - P.V_H); u = np.interp(z, B._zg, ax.path); lat = [(x - P.U_VP) * z / P.F_PX - u for x in (b[0], b[2])]
             objs.append(dict(name=f'{src}:{kind}', kind=kind, z=round(z, 1), z_eq=round(z * GEO0['F_PX'] / P.F_PX, 1), v=b[3], box=b, lat=round(float(np.mean(lat)), 2), w=round(float(lat[1] - lat[0]), 2), hole=hole_stats(rail, ax, b[3], (b[3] - b[1]) * z / P.F_PX, *lat)))
-        out.append(one(rail, lab, ax, bl, info, float(P.V_H), src=src, stem=st, objs=objs, other=other, y_min=y_min, label=label))
+        out.append(one(rail, lab, ax, bl, info, float(P.V_H), src=src, stem=st, objs=objs, other=other, y_min=y_min, label=label, strip=strip_det(B.DoubtMap(), rail, ax)))
 
     for e in ob['objects']:
         if e['set'] != group:
@@ -145,7 +154,7 @@ def do_rg(a):
             an = G3.A.calibrate_anchor([r >= 128 for r in rails.values()], v_h=P.V_H)[:2]
             for e in es:
                 rail, lab = rails[e['stem']], gray(f"{dd}/labels/{e['stem']}.png"); ax, bl, info = single(rail, lab, an, 0.0)
-                out.append(one(rail, lab, ax, bl, info, float(P.V_H), src='osdar', stem=s[:2] + '_' + e['stem'], objs=[], other=[], y_min=0, label=e['label']))
+                out.append(one(rail, lab, ax, bl, info, float(P.V_H), src='osdar', stem=s[:2] + '_' + e['stem'], objs=[], other=[], y_min=0, label=e['label'], strip=strip_det(B.DoubtMap(), rail, ax)))
     set_geom()
     return out
 

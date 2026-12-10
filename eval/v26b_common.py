@@ -50,16 +50,19 @@ class Package:
         p = self.ego.pitch_at(self.t_exp(i))
         return P.V_H + P.PITCH_ROW_A + P.PITCH_ROW_B * p if (p is not None and P.USE_PITCH_ROW) else P.V_H
 
-    def run(self, i0, i1, warm=40):
+    def run(self, i0, i1, warm=40, strip=None):
         """frames i0..i1 after a warm-up; yields dicts with everything the figures and the scores need"""
         tm, tr = B.TrackMap(ANCHOR), (B.BlobTracks() if hasattr(B, 'BlobTracks') else None)
+        dm, st = (B.DoubtMap() if strip else None), None
         for i in range(max(0, i0 - warm), i1 + 1):
             rail, lab, vh, odo = self.rail(i), self.labels(i), self.v_h(i), self.odo(i)
             ax = B.fit(rail >= 128, tm, odo, v_h=vh, k_ins=self.k_ins(i))
             bl, info = B.missing_blobs(rail, ax, tm, lab, THING)
             trs = tr.update(bl, odo) if tr is not None else []
+            if strip is not None:
+                st = strip(dm, rail, ax, odo)
             if i >= i0:
-                yield dict(i=i, rail=rail, labels=lab, v_h=vh, odo=odo, ax=ax, blobs=bl, info=info, tracks=trs)
+                yield dict(i=i, rail=rail, labels=lab, v_h=vh, odo=odo, ax=ax, blobs=bl, info=info, tracks=trs, strip=st)
 
 
 def rg_geom(scn, geo=json.load(open(os.path.join(PKG, 'eval/out/cue_refit_geometry.json')))):

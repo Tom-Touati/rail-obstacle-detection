@@ -1,0 +1,7 @@
+# state after the last DEV iteration, hashed before CHECK is run (2026-12-11)
+68629533be93a3b6ffbfae3f2f3d27d2a8365630ca50f349d7e9c72967c8100b  solution_v26/railblob.py
+8f4c4541b536e7d5790b42b39b61db0c5dca1c9cbfa92b82c553a56b3b97de2c  solution_v26/perception.py
+216be340c9026fcd13a0630d7ff7c4bf0292597c362358aee4b6a952d88b47ff  solution_v26/blob_llr.json
+54e9cb3b3e72f1e5c5c61adfc7327c904b94c08388ed6a27c4bf1bcdaa270638  eval/v26b_run.py
+5cefbddeab22060586f75d240ec3fc9c6640baf868052e2cdba2d49e3f7a1c6f  eval/v26b_score.py
+6a2300019fe70eb80a319d49070f4516830b67f550fc7d5d7be9b28ef3c3fdc0  eval/v26b_system.py

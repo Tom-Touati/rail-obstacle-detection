@@ -27,12 +27,13 @@ Z_NEAR = 60.0            # rows nearer than this fit the near curvature
 BREAKS = (40.0, 70.0, 100.0)
 FAR_GAIN = 0.3           # share of an accepted far curvature that enters the map per frame
 Z_CAP = 200.0            # nothing is judged beyond this
+Z_FIT = 200.0            # rows out to here take part in the fit
 CELL = 5.0               # m, cell of the curvature map
 PLAUS = 3.0              # curvatures within this many points of the chosen one are still plausible
 CAP_NEW, CAP_SEEN = 1.0 / 500.0, 1.0 / 40000.0    # largest plausible curvature error where the track was never / already seen
 DZ = 2.5
 F_REF = P.F_PX            # lens of our camera
-_zg = np.arange(0.0, Z_CAP + 60.0, DZ)
+_zg = np.arange(0.0, 420.0, DZ)
 _g = np.sinh(np.linspace(-1, 1, 201) * 6.0) / math.sinh(6.0)
 GRID = _g / 80.0         # curvature changes, fine near 0, up to 1/80
 pen = lambda dk: np.minimum(W_DK * np.abs(dk) * 500.0, PEN_CAP)
@@ -122,7 +123,7 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
     cs = np.pad(np.cumsum(m, 1, dtype=np.int32), ((0, 0), (1, 0)))
     ys = np.arange(int(v_h) + 12, H, 2)
     Z = P.F_TIMES_H / (ys - v_h)
-    sel = Z < Z_CAP
+    sel = Z < Z_FIT
     ys, Z = ys[sel], Z[sel]
     first = tm.odo is None
     ds = 0.0 if first else max(0.0, odo - tm.odo)
@@ -174,7 +175,7 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
     _, cov = _score(m, cs, ys, Z, xb[None, :])
     cov = cov[0]
     seen_to = float(Z[cov > 0.5].max()) if (cov > 0.5).any() else 0.0
-    z0 = max([seen_to] + [c * CELL + CELL - odo for c, n in tm.n.items() if n >= 3 and 0 < c * CELL - odo < Z_CAP]) if seen_to else 0.0
+    z0 = max([seen_to] + [c * CELL + CELL - odo for c, n in tm.n.items() if n >= 3 and 0 < c * CELL - odo < Z_FIT]) if seen_to else 0.0
     if z0 > 10.0:                              # beyond the last rail ever seen: position there + its slope + the fastest transition
         s0_ = float(np.interp(z0, _zg, sig)); d_ = np.maximum(0.0, _zg - z0)
         sig = np.minimum(sig, np.where(_zg > z0, s0_ * (1 + 2 * d_ / z0) + DK_DS * d_ ** 3 / 6, 1e9))
@@ -194,7 +195,7 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
     path = tm.x0 + tm.th * _zg + double_integral(k_new)
     ax.x = np.interp(ax.Z, _zg, path)
     ax.u = P.U_VP + ax.x * P.F_PX / ax.Z
-    ax.sig = np.interp(ax.Z, _zg, sig)
+    ax.sig, ax.sig_z = np.interp(ax.Z, _zg, sig), sig
     ax.half = 0.5 * P.RAIL_BAND_W - EDGE_M - ax.sig
     ax.judged = (ax.Z <= Z_CAP) & (np.arange(H) > v_h + 10) & (ax.half >= 0.25 * P.RAIL_BAND_W) & (P.RAIL_BAND_W * P.F_PX / ax.Z >= MIN_BAND_PX)
     top = np.nonzero(ax.judged)[0]
@@ -213,6 +214,7 @@ EDGE_M = 0.10            # the outer 10 cm of the band are not judged (edge of t
 
 
 # ---- blobs (part B) ----
+SCORE_MIN = 0.024                        # B6: at most 1 false blob per 100 clear DEV frames
 LAT = np.arange(-0.85, 0.8501, 0.05)     # m across the track
 MIN_W_M, MIN_ROWS = 0.10, 3              # a missing piece is at least this wide (m across) and this many image rows high
 LEG_GAP_M = 1.0                          # two feet at the same distance that together are narrower than this are one object
@@ -413,7 +415,7 @@ def _body(c, ax, labels, lut, rr, x0, x1):
 
 class BlobTracks:
     """Blobs of the last frames at a fixed place on the ground: same odometer position (within the row uncertainty) and same place across the track."""
-    ROW_TOL, WIN, NEED = 9.0, 10, 8
+    ROW_TOL, WIN, NEED, POS = 9.0, 10, 8, 20       # POS: the place is the median of the last 20 sightings (the horizon shakes by a few rows)
 
     def __init__(self):
         self.tr, self.nid, self.frame = [], 0, 0
@@ -437,13 +439,143 @@ class BlobTracks:
                     continue
                 b['kind'] = 'blob'
             if best is None:
-                t = dict(id=self.nid, h=[]); self.nid += 1; self.tr.append(t)
+                t = dict(id=self.nid, h=[], p=[]); self.nid += 1; self.tr.append(t)
             else:
                 t = best[1]
             used.add(t['id'])
             t['h'].append((self.frame, s, b['lat'], b['w_m'], b.get('score', 0.0))); t['h'] = [h for h in t['h'] if h[0] > self.frame - self.WIN]
-            h = t['h']
-            b.update(tid=t['id'], hits=len(h), steady=len(h) >= self.NEED, sd_m=float(np.std([x[1] for x in h])), w_sd=float(np.std([x[3] for x in h])), s=float(np.median([x[1] for x in h])))
+            h = t['h']; t['p'] = (t['p'] + [s])[-self.POS:]
+            b.update(tid=t['id'], hits=len(h), steady=len(h) >= self.NEED, sd_m=float(np.std([x[1] for x in h])), w_sd=float(np.std([x[3] for x in h])), s=float(np.median(t['p'])))
         self.tr = [t for t in self.tr if t['h'] and t['h'][-1][0] > self.frame - 5]
         return [dict(id=t['id'], s=float(np.median([x[1] for x in t['h']])), lat=float(np.median([x[2] for x in t['h']])), w=float(np.median([x[3] for x in t['h']])),
                      hits=sum(x[0] > self.frame - self.WIN for x in t['h']), score=float(np.mean([x[4] for x in t['h']]))) for t in self.tr]
+
+
+class DoubtMap:
+    """N13 strip: how unsure the network is that the ground is rail, averaged at a fixed place on the line. Detection = near edge of a doubtful stretch."""
+    STRIP_M, LAT_M, SIG_MAX, WIN, MIN_N, Z_MAX, MIN_PX = 0.12, 0.5, 0.6, 10, 5, 350.0, 20.0
+
+    def __init__(self):
+        self.h, self.frame = {}, 0                   # place on the line (m) -> [(frame, doubt)]
+
+    def profile(self, rail_prob, ax):
+        """doubt at every metre ahead (nan = not judged)"""
+        z = np.arange(5.0, self.Z_MAX, 1.0); out = np.full(len(z), np.nan)
+        d = P.F_TIMES_H / z; v1 = np.round(ax.v_h + d).astype(int); v0 = np.round(ax.v_h + d - self.STRIP_M * P.F_PX / z).astype(int) + 1
+        rows = np.arange(max(0, int(ax.v_h) + 5), ax.H); k = P.F_PX / ax.Z[rows]
+        la = np.arange(-self.LAT_M, self.LAT_M + 0.01, 0.05); ui = np.round(ax.u[rows, None] + la[None, :] * k[:, None]).astype(int)
+        q = 1.0 - np.where((ui >= 0) & (ui < ax.W), rail_prob[rows[:, None], np.clip(ui, 0, ax.W - 1)], np.nan) / 255.0
+        m = np.concatenate([[0.0], np.cumsum(np.nan_to_num(np.nanmean(q, 1)))]); off = rows[0]
+        sig = np.interp(z, _zg, ax.sig_z)
+        ok = (v1 < ax.H) & (sig < self.SIG_MAX) & (P.RAIL_BAND_W * P.F_PX / z >= self.MIN_PX)
+        a, b = np.minimum(v0, v1)[ok] - off, v1[ok] - off + 1
+        out[ok] = (m[b] - m[a]) / (b - a)
+        return z, out
+
+    def update(self, rail_prob, ax, odo=None):
+        self.frame += 1
+        z, d = self.profile(rail_prob, ax)
+        if odo is None:
+            return z, d                               # single picture
+        mean = np.full(len(z), np.nan); s = np.round(odo + z).astype(int)
+        for i in np.nonzero(np.isfinite(d))[0]:
+            h = self.h.setdefault(int(s[i]), []); h.append((self.frame, float(d[i])))
+            while h[0][0] <= self.frame - self.WIN:
+                h.pop(0)
+            if len(h) >= self.MIN_N:
+                mean[i] = sum(x for _, x in h) / len(h)
+        return z, mean
+
+    @staticmethod
+    def edges(z, d, line, gap=3):
+        """near ends of the stretches with doubt above the line"""
+        on = np.nan_to_num(d) >= line; out, last = [], -99
+        for i in np.nonzero(on)[0]:
+            if i - last > gap:
+                out.append(float(z[i]))
+            last = i
+        return out
+
+
+class BlobLayer:
+    """What perception.py uses: blobs of the frame, their tracks, their evidence (blob_llr.json, fitted on DEV only), and objects no radar track explains.
+    Evidence of one frame = log-likelihood ratio of the score step (+ the steadiness step), times the same 0.15 as the v25 cue table, capped like its cells."""
+    KAPPA, CELL_CAP = 0.15, 3.0
+    P_CAP = 0.6                                       # a camera-only object never gets more than this (as v25's camera-only person)
+    KEEP_HITS, COAST_M = 4, 32.0
+
+    def __init__(self, thing_lut, person_lut):
+        a = json.load(open(os.path.join(HERE, 'anchor.json'), encoding='utf-8')); self.T = json.load(open(os.path.join(HERE, 'blob_llr.json'), encoding='utf-8'))
+        self.tm, self.bt = TrackMap((a['x0_m'], a['theta_rad'])), BlobTracks()
+        self.lut, self.plut, self.ins, self.blobs = thing_lut, person_lut, [], []
+        self.obj, self.jit, self.prev_vh = {}, 0.0, None
+
+    def on_ins(self, s):
+        h = math.radians(float(s['heading_deg']))
+        if self.ins:
+            h = self.ins[-1][1] + (h - self.ins[-1][1] + math.pi) % (2 * math.pi) - math.pi
+        self.ins.append((int(s['time_ms']), h, float(s['speed_mps']))); del self.ins[:-400]
+
+    def frame(self, labels, rail, v_h, odo, t_exp, rot=None):
+        """rot = v25's image alignment (dx, dy, roll) previous frame -> this one, when its far crop ran; steadies the foot distance"""
+        self.jit = 0.9 * (self.jit + rot[1] - (v_h - self.prev_vh)) if (rot is not None and self.prev_vh is not None) else 0.0
+        self.prev_vh = v_h
+        self.ax = fit(rail >= 128, self.tm, odo, v_h=v_h, k_ins=_ins_curvature(self.ins, t_exp))
+        bl, self.info = missing_blobs(rail, self.ax, self.tm, labels, self.lut)
+        for b in bl:
+            if self.jit and not b['foot_cut']:
+                b['z_foot'] = float(P.F_FOOT / max(5.0, b['r1'] + 0.5 - v_h - self.jit))
+        self.bt.update(bl, odo)
+        self.blobs = [b for b in bl if b['kind'] == 'blob' and b['score'] >= SCORE_MIN]
+        for b in self.blobs:
+            r = sorted(b['reg'])[::max(1, len(b['reg']) // 10)]
+            u = [int(np.clip(self.ax.u[q] + 0.5 * (LAT[b['reg'][q][0]] + LAT[b['reg'][q][1]]) * P.F_PX / self.ax.Z[q], 0, self.ax.W - 1)) for q in r]
+            b['person'] = float(np.mean(self.plut[labels[r, u]]))
+        return self.blobs
+
+    def evidence(self, b):
+        step = int(np.searchsorted(self.T['edges'], b['score'], 'right'))
+        return self.KAPPA * min(self.CELL_CAP, max(0.0, self.T['llr'][step]) + (max(0.0, self.T['steady_llr']) if b.get('steady') else 0.0))
+
+    def match(self, objs, view):
+        """each blob to at most one radar object: the one whose foot row fits best"""
+        c = []
+        for ob in objs:
+            z = ob['z_cam']
+            if not 5 < z <= Z_CAP + 20:
+                continue
+            v0, tol = view.row_of(z), view.row_tol(z)
+            for k, b in enumerate(self.blobs):
+                if b['foot_cut'] and v0 >= view.H - 2:
+                    c.append((0.0, ob['tid'], k))
+                elif not b['foot_cut'] and abs(b['r1'] - v0) <= tol:
+                    c.append((abs(b['r1'] - v0) / tol, ob['tid'], k))
+        out, used = {}, set()
+        for _, tid, k in sorted(c):
+            if tid not in out and k not in used:
+                out[tid] = self.blobs[k]; used.add(k)
+        return out
+
+    def alone(self, odo_exp, odo_now, explained_s, infra_s, prior, gate):
+        """objects seen only as a steady blob (8 of the last 10 frames at one place); explained_s = places of radar objects and of v25's camera-only persons"""
+        seen = {b['tid']: b for b in self.blobs if 'tid' in b}
+        for tid, b in seen.items():
+            o = self.obj.setdefault(tid, dict(lo=0.0, on=False, hits=[], person=0.0))
+            o.update(s=b['s'], lat=b['lat'], z=b['z_foot'], w=b['w_m'], steady=b['steady'])
+            o['person'] = 0.9 * o['person'] + 0.1 * b['person']
+        rows = []
+        for tid in list(self.obj):
+            o = self.obj[tid]; b = seen.get(tid)
+            o['lo'] = min(P.CAM_LOGODDS_MAX, P.CAM_FORGET * o['lo'] + (self.evidence(b) if b else 0.0)); o['hits'] = (o['hits'] + [b is not None])[-10:]
+            rng, near = o['s'] - odo_now, o['s'] - odo_exp < self.COAST_M
+            if rng < -P.DROP_BEHIND_M or (b is None and sum(o['hits']) < self.KEEP_HITS and not (o['on'] and near)):
+                del self.obj[tid]; continue
+            o['on'] = o['on'] or (b is not None and b['steady'])
+            if not o['on'] or rng <= 0 or any(abs(o['s'] - s) < max(gate(rng), 0.0) for s in explained_s):
+                continue
+            lo = prior + o['lo'] - (P.INFRA_LLR if any(abs(o['s'] - s) <= max(P.INFRA_GATE_M, 0.03 * rng) for s in infra_s) else 0.0)
+            p = min(self.P_CAP, 1.0 / (1.0 + math.exp(-lo)))
+            o['p'] = p
+            if p >= P.REPORT_MIN_P:
+                rows.append({'object_id': f'b{tid}', 'class': 'person' if (o['person'] > 0.5 and p >= P.PERSON_MIN_P) else 'obstacle', 'range_m': round(rng, 2), 'confidence': round(p, 3), 'sources': 'camera', 'lateral_m': round(o['lat'], 2)})
+        return rows

@@ -12,6 +12,7 @@ Pipeline per frame (details and reasons in STRATEGY.md and DECISIONS.md):
   4. Camera-only objects (no radar track) need a long, consistent run of person detections on the track.
 """
 import math
+import os
 
 import numpy as np
 import sys
@@ -22,6 +23,13 @@ from confidence import ObjectBelief, CameraOnly
 from tracking import Ego, RadarTracks
 from osm_map import InfraMap
 import crop25
+
+BLOB = os.environ.get('V26_BLOB', '0') == '1'            # v26: missing rail as evidence for a radar object
+BLOB_ALONE = BLOB and os.environ.get('V26_ALONE', '1') == '1'      # v26: a steady blob without radar is an object of its own
+if BLOB:
+    import railblob
+    from camera import _bg_lut, _person_lut
+    from confidence import frame_llr
 
 
 def optimal_assignment(tids, cands, unmatched_cost):
@@ -56,6 +64,7 @@ class Perception:
         self.beliefs = {}                      # track id -> ObjectBelief
         self.cam_only = CameraOnly()
         self.far = crop25.FarCrop(self.seg) if crop25.CROP and self.seg is not None else None   # v25 far crop pass
+        self.blob = railblob.BlobLayer(~_bg_lut, _person_lut) if BLOB else None
         self.infra = InfraMap()                # v15: mapped structures on the track (OpenStreetMap)
         self.debug = []                        # per-frame diagnostics (read by eval scripts, not by inject.py)
         self.drift_hist, self.drift_px = [], 0.0  # v16 camera-mount drift tracker
@@ -64,6 +73,8 @@ class Perception:
         self.ego.add(sample)
         if self.far is not None:
             self.far.on_ins(sample)
+        if self.blob is not None:
+            self.blob.on_ins(sample)
 
     def on_radar(self, report):
         self.radar.update(report)
@@ -122,6 +133,11 @@ class Perception:
                     taken.add(c['k']); assigned[tid].append(c)
 
         far = self.far(frame['image'], view, objs, odo_exp, t_exp, {k: [c for c in v if c['person_frac'] >= 0.5] for k, v in assigned.items()}) if (self.far is not None and view is not None) else {}
+        hole = {}
+        if self.blob is not None and view is not None:          # v26: where our own rail should be seen and is not
+            rot = self.far.past[-1]['rot'] if (self.far is not None and len(self.far.past) > 1) else None
+            self.blob.frame(labels, rail, view.v_h, odo_exp, t_exp, rot)
+            hole = self.blob.match([ob for ob in objs if ob['confirmed']], view)
         for ob in objs:
             b = self.beliefs.get(ob['tid'])
             if b is None:
@@ -130,6 +146,8 @@ class Perception:
             cues = view.cues(z_cam, assigned[ob['tid']]) if (view is not None and z_cam > 5) else None
             b.update_radar(ob)
             b.update_camera(cues, z_cam)
+            if self.blob is not None:
+                self.add_blob(b, cues, hole.get(ob['tid']))
             p, cls = b.probability(), b.cls()
             fc = far.get(ob['tid'])                      # v25: extra log-odds, recomputed every frame, only if the whole frame shows no person here
             if fc is not None and fc['term'] > 0 and not (cues is not None and cues['person'] > 0):
@@ -155,6 +173,7 @@ class Perception:
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,
                                        person_lo=b.person_lo, parts=b.last_parts, far=fc,
+                                       **(dict(terms=dict(radar=b.radar_lo, blob=b.blob_lo, identity=b.id_lo + (fc['term'] if fc else 0.0)), blob=self.blob_dbg(hole.get(ob['tid']))) if self.blob is not None else {}),
                                        cues={k: v for k, v in cues.items()} if cues else None))
             if ob['confirmed'] and p >= P.REPORT_MIN_P and ob['range'] > 0:
                 row = {'object_id': b.oid, 'class': cls, 'range_m': round(ob['range'], 2),
@@ -172,7 +191,30 @@ class Perception:
             for row in self.cam_only.update(free, odo_exp, odo_now, radar_s):
                 rows.append(row)
             dbg['cam_only'] = self.cam_only.debug()
+            if self.blob is not None:
+                dbg['blobs'] = [self.blob_dbg(x) for x in self.blob.blobs]
+            if BLOB_ALONE:
+                g = lambda z: max(10.0, 0.05 * z, 2 * P.HORIZON_SD_PX * z * z / P.F_TIMES_H)
+                alone = self.blob.alone(odo_exp, odo_now, radar_s + [r['range_m'] + odo_now for r in rows if r['sources'] == 'camera'], [k['s'] for k in known], P.PRIOR_LOGODDS, g)
+                dbg['alone'] = [dict(r, terms=dict(radar=0.0, blob=self.blob.obj[int(r['object_id'][1:])]['lo'], identity=0.0)) for r in alone]
+                rows += alone
 
         rows.sort(key=lambda r: -r['confidence'])
         self.debug.append(dbg)
         return rows[:10]
+
+    def add_blob(self, b, cues, x):
+        """v26: the body (identity, v25's cue table) and the hole under it are one piece of evidence: the frame counts the larger of the two.
+        A blob only ever adds; without one the camera evidence is v25's. Kept apart for the debug output: cam_lo = blob_lo + id_lo."""
+        j = frame_llr(cues)[0]; e = 0.0 if x is None else self.blob.evidence(x)
+        blob = e - max(j, 0.0) if e > max(j, 0.0) else 0.0
+        ident = max(j, 0.0) if e > 0.0 else j
+        b.blob_lo, b.id_lo = P.CAM_FORGET * getattr(b, 'blob_lo', 0.0) + blob, P.CAM_FORGET * getattr(b, 'id_lo', 0.0) + ident
+        b.cam_lo = max(P.CAM_LOGODDS_MIN, min(P.CAM_LOGODDS_MAX, b.blob_lo + b.id_lo))
+        if b.cam_lo != b.blob_lo + b.id_lo:
+            b.id_lo = b.cam_lo - b.blob_lo if b.id_lo < 0 or b.blob_lo <= b.cam_lo else 0.0
+            b.blob_lo = b.cam_lo - b.id_lo
+
+    @staticmethod
+    def blob_dbg(x):
+        return None if x is None else {k: x.get(k) for k in ('z_foot', 'z_end', 'lat', 'w_m', 'h_m', 'score', 'depth', 'share', 'hits', 'steady', 'tid', 'body', 'person', 'r0', 'r1')}
