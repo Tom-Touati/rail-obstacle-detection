@@ -88,3 +88,8 @@ Review by a separate agent (code and protocol only). Nothing in the candidate, t
 (5) the whole-frame method is handicapped in the video windows by the mosaic; (6) a free whole-frame person blob does not block the crop term (A6 wording, narrower than the pre-registration); (7) the 3-crop threshold is also used with 1-2 crops.
 The final scorer was committed before any FINAL output was read; it now shows that the crop pass ran. "Person coverage at 400-700 m" = rows of any class at confidence >= 0.3 on the person, as in every earlier candidate. The smearing doses of A4 were run on the second set only and are reported with that caveat.
 To stay within the GPU cap, FINAL was stopped after 14 minutes and continued with the missing packages only, v25 first and v16 (no GPU) after it. No package is run twice; no result had been looked at.
+
+## A9 2026-12-11, during FINAL, before any FINAL output was read: resource cap and crop cache
+
+The GPU cap is raised from 2 to 3 hours of wall time (coordinator; the 2 hours were its own limit). Criteria unchanged. The remaining packages run through a logging wrapper (`eval/v25_logged_perception.py`) that calls the unchanged `solution_v25` code and stores every crop's person map, place and score for reuse by later candidates.
+Packages that finished before this are run a second time only to fill that cache; their first result counts, and the two result files are compared byte for byte.
