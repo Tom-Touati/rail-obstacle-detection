@@ -59,6 +59,8 @@ def main():
             x, y = r16[k]['cov'][b], r21[k]['cov'][b]
             if x is None:
                 continue
+            if y is None:
+                crit.append(('R4', f'{k} coverage {b} m', round(x, 3), 'no frames', False)); continue
             crit.append(('R4', f'{k} coverage {b} m', round(x, 3), round(y, 3), y >= x - 0.05))
     crit.append(('R5', 'wrong person rows (ride)', r16['wrong_person'], r21['wrong_person'], r21['wrong_person'] <= r16['wrong_person']))
 
@@ -88,7 +90,7 @@ def main():
     if a.transfer:
         tr = json.load(open(a.transfer, encoding='utf-8'))
         for k in ('T1', 'T2', 'T3'):
-            crit.insert(0, (k, tr[k]['text'], '-', tr[k]['value'], tr[k]['pass']))
+            crit.insert(0, (k, tr[k]['text'], '-', tr[k]['value'], tr[k]['pass']) if k in tr else (k, 'no data', '-', '-', False))
     if a.run_json:
         m16, mc = [json.load(open(p, encoding='utf-8'))['on_frame_ms']['median'] for p in a.run_json]
         crit.append(('M1', 'median on_frame ms (cand - v16 <= 5)', m16, mc, mc - m16 <= 5.0))

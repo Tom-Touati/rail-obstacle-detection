@@ -145,7 +145,7 @@ def table():
             keys = list(G['h0'].keys())
         rows = []
         for idx, r in enumerate(recs):
-            k = str(r['i']) if ds != 'osdar' else keys[idx]
+            k = str(r['i']) if ds != 'osdar' else f"{r['grp']}:{r['i']}"
             q = G['h0'].get(k)
             if q is None:
                 continue
