@@ -1,0 +1,31 @@
+{
+ "source": "RailGoerl24 clean scenarios, native stride-30 frames, Mask2Former Mapillary segmentation; external only",
+ "features": [
+  "ln(w/h)",
+  "fill area/(w h)",
+  "ln(height m)"
+ ],
+ "n_person": 2937,
+ "n_other": 40,
+ "min_hp": 24,
+ "mu_person": [
+  -0.8877614261901139,
+  0.6449177093004337,
+  0.4496222099713378
+ ],
+ "sd_person": [
+  0.2818601132318784,
+  0.08781673956448577,
+  0.1572730404467052
+ ],
+ "mu_other": [
+  -0.37168524581062784,
+  0.8078641920263975,
+  0.2906513437561471
+ ],
+ "sd_other": [
+  0.3579701373012029,
+  0.07332086486840042,
+  0.6772170784084465
+ ]
+}
