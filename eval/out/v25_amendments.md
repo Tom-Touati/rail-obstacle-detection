@@ -47,3 +47,14 @@ The first table is void; two defects of my set and scorer, none of them a method
 2. **f could not work:** quantile bins put every edge below p = 0.001 (nearly all box means are about 0), so the sum saturated and all windows tied. Bins are now fixed at p = 0.003, 0.01, 0.03, 0.1, 0.2, 0.35, 0.5 (a priori), still fitted on DEV.
 Non-local means is dropped (286 ms CPU, no gain over the plain mean in DEV). g uses d with N = 5 (best merge in the first DEV table), rolled over 6 frames (10 frames of history in total). Added output: share of non-person objects scored as person.
 Everything else (score, operating point, selection rule) is unchanged.
+
+## A4 2026-12-10, after the second (valid) FAR table, before the runs below
+
+1. **Reporting only (user request):** "share of available distance used" = range of the first steady alarm (4 of 5 frames, confidence >= 0.3) / a reference range, next to the absolute range and as seconds late. References on the ride: first radar echo (815 m near, 960 m far) and the eye in a
+   zoomed crop (about 800 m for both; one reader, hindsight). FAR windows: pixel height is the common axis. No criterion or rule changes.
+2. **Selected method by the rule of A1: f:10** (x4 crop per frame, evidence of 10 aligned frames added). DEV mean beyond 250 m: g 92, then f:10, e:3, e:5, e:9, d:5 90 (ties within 3 points: cheaper wins; g and d need about 100 ms CPU more per crop), b 88.
+   CHECK: f:10 94 against b 83 (not below). Among the equal-cost e and f the choice is f because its sum is the form the solution needs; on these data e:9 is as good.
+3. **Smearing diagnosis:** the aligned mean of 5 (perfect geometry = the measured aligner) with extra per-frame shifts of sd 1, 2, 3.7 px on the FAR set persons (methods `inj1:klt:5`, `inj2:...`, `inj3.7:...`), report only. The pre-registered wording (15-point rule) is kept.
+4. **Iteration 1 (one change): colour cue.** On the aligned mean of 5 frames (source px, Lab colour): Mahalanobis distance of the mean colour of the person box from the local background ring (box 2.5 x as wide and 1.3 x as high around it, the box itself left out), square root, maximum over the same gate. LLR bins at 2, 3, 4, 6, 8,
+   12 fitted on DEV; added to the sum of f:10 with its own LLR once (it is one measurement, not ten). Adopted only by the A1 rule (DEV gain >= 3 points beyond 250 m, CHECK not more than 5 below). Reported apart for cut-outs with and without high-visibility or saturated clothing (median saturation of the cut-out above / below 90 of 255).
+   The idea came from the ride's two persons (yellow vests), so a ride gain from it would not be a held-out result.
