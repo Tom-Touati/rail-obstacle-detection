@@ -200,8 +200,10 @@ def missing_blobs(rail, ax):
         lat = (cc - ax.uhat[v]) * P.CAM_H / ax.d[v]
         z_foot = P.F_TIMES_H / (b - ax.v_h) if b < H - 2 else 0.0
         z_end = P.F_TIMES_H / (a - ax.v_h)
-        kind = 'hidden by something nearer' if b >= H - 2 else ('mask ends (reach limit)' if a <= reach + 2 else 'blob')
+        cut = b >= H - 2                                   # the foot is below the image bottom: the stretch is cut, still a blob of a known cause
+        full = float((miss.sum(1) / np.maximum(1.0, band[a:b + 1].sum(1))).mean())
+        kind = 'mask ends (reach limit)' if (a <= reach + 2 and full > 0.9) else 'blob'
         h_est = float(P.CAM_H * (1.0 - z_foot / z_end)) if (z_foot > 0 and z_end > z_foot) else None
         out.append(dict(r0=int(a), r1=int(b), z_foot=float(z_foot), z_end=float(z_end), lat0=float(np.percentile(lat, 2)), lat1=float(np.percentile(lat, 98)),
-                        kind=kind, h_est=h_est, hidden_share=float(len(rr) / max(1, band[a:b + 1].sum()))))
+                        kind=kind, foot_cut=bool(cut), h_est=h_est, hidden_share=float(len(rr) / max(1, band[a:b + 1].sum()))))
     return out, reach

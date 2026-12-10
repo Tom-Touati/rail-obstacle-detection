@@ -13,6 +13,10 @@ import params as P
 import camera as C
 from tracking import Ego
 import railaxis as R
+R.CFG['prior_shift'] = True      # F1 accepted in part A
+for _k in os.environ.get('V26_CFG', '').split(','):
+    if _k:
+        R.CFG[_k] = True               # post-hoc looks only
 
 V = os.path.expanduser('~/v23/pk')
 MAIN = os.path.expanduser('~/v23/main')
@@ -30,7 +34,7 @@ def load_ego(pkg):
     return e
 
 
-def run_seq(pkg, i_end, warm=14, hist=8):
+def run_seq(pkg, i_end, warm=100, hist=8):
     fr = list(csv.DictReader(open(os.path.join(pkg, 'frames.csv'))))
     ego = load_ego(pkg)
     st = R.AxisState()
@@ -38,7 +42,8 @@ def run_seq(pkg, i_end, warm=14, hist=8):
     for i in range(max(0, i_end - warm), i_end + 1):
         stem = f"{int(fr[i]['index']):04d}_{fr[i]['time_ms']}"
         rail = read(f'{pkg}/seg/rail/{stem}.png', cv2.IMREAD_GRAYSCALE) >= 128
-        ax = R.fit_axis(rail, st)
+        odo = ego.odo_at(int(fr[i]['time_ms']) - P.FRAME_LATENCY_MS)
+        ax = R.fit_axis(rail, st, odo=odo)
         bl, reach = R.missing_blobs(rail, ax)
         odo = ego.odo_at(int(fr[i]['time_ms']) - P.FRAME_LATENCY_MS)
         res.append(dict(i=i, stem=stem, rail=rail, ax=ax, blobs=bl, reach=reach, odo=odo))
@@ -114,6 +119,7 @@ def blob_text(blobs, reach):
     for b in blobs:
         if b['kind'] == 'blob':
             hh = f", height ~{b['h_est']:.1f} m" if b['h_est'] else ''
+            hh += ' (foot cut)' if b.get('foot_cut') else ''
             out.append(f"blob foot {b['z_foot']:.0f} m, hides to {b['z_end']:.0f} m{hh}, across {b['lat0']:.1f}..{b['lat1']:.1f} m")
         else:
             out.append(f"{b['kind']}: {b['z_foot']:.0f}-{b['z_end']:.0f} m")
@@ -171,7 +177,7 @@ def main():
     u = int(g['u_vp']); rows.append(row_for('Clear switch (RailGoerl24, by-eye T)', img, res, 0, (300, 720, u - 330, u + 330), hist=False))
     grid = np.vstack(rows)
     head = np.full((30, grid.shape[1], 3), 20, np.uint8)
-    cv2.putText(head, 'v26 first look (no tuning): expected rail from both edges, missing rail as blob in metres. Turnout logic is not used.', (6, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+    cv2.putText(head, 'v26 second look (F1: model carried forward by odometer, 100-frame warm-up): expected rail from both edges, missing rail as blob in metres. No turnout logic.', (6, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
     grid = np.vstack([head, grid])
     from PIL import Image
     Image.fromarray(cv2.cvtColor(grid, cv2.COLOR_BGR2RGB)).quantize(colors=160, method=Image.Quantize.MEDIANCUT).save(a.out, optimize=True)
