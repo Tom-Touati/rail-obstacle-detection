@@ -1,0 +1,69 @@
+"""n10: far-crop evidence that is carried over time (v25 recomputed it in every frame, so the alarm came and went).
+Switches (environment, 0 / 1, default 0 = v25 exactly): N10_CARRY (running average of the crop evidence per object), N10_OWNER (when two echoes claim one body: foot row and
+size averaged over time decide, not the foot row of this frame), N10_EYE (the better of the two camera
+views counts, and a whole frame that cannot see a person of this size gives no "nothing there" evidence). Both need V25_CROP=1.
+Numbers: far10.json (eval/n10/make_table.py; score steps and detection rates from the DEV half of v25's FAR windows). Protocol: eval/out/n10_plan.md."""
+import json
+import math
+import os
+
+import params as P
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CARRY, EYE, OWNER = (os.environ.get(k, '0') == '1' for k in ('N10_CARRY', 'N10_EYE', 'N10_OWNER'))
+T = json.load(open(os.path.join(HERE, 'far10.json'), encoding='utf-8'))
+T.update(json.loads(os.environ.get('N10_OVERRIDE', '{}')))            # evaluation only
+
+
+def tier(hp):
+    return sum(hp >= e for e in T['hp_edges'])
+
+
+def llr(fc, z):
+    """Evidence of one look for "an object stands here". Input curve T['curve']: 'steps' = own score steps per pixel height (DEV far windows);
+    'n6' / 'n6m3' = the graded curve of experiment N6 (1000 new clear places) on the newest crop / on the mean of 3; 'v25' = v25's yes / no step."""
+    c, hp = T['curve'], fc['hp']
+    if c == 'steps':
+        return T['llr'][tier(hp)][sum(fc['one'] > e for e in T['score_edges'])]
+    if c == 'v25':
+        return T['v25_yes'] if fc['score'] > T['v25_threshold'] else T['v25_no']
+    q = T['n6']['3' if c == 'n6m3' else '1']['near' if z < 450 else 'far']; x = math.log(max(fc['score'] if c == 'n6m3' else fc['one'], 1e-9)); X, Y = q['ln_score'], q['llr']
+    i = next((i for i, e in enumerate(X) if x < e), len(X)); v = Y[0] if i == 0 else Y[-1] if i == len(X) else Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1])
+    return min(T['cap'], math.log(0.5 * math.exp(v) + 0.5))            # object = half person, half a thing that the crop scores like a clear place
+
+
+class Fit:
+    """How well the body seen at each echo fits that echo (foot row, height), averaged over the frames in which the crop saw one."""
+    def __init__(self):
+        self.s = {}
+
+    def rank(self, tid, score, geo, hp, tol):
+        """smaller = fits better. T['owner']: 'fit' = averaged foot row + size, 'size' = averaged size only, 'near' = the nearest echo (largest expected person)"""
+        n, v, h = self.s.get(tid, (0.0, 0.0, 0.0))
+        if score > T['fit_score']:
+            g = 1.0 - 1.0 / T['fit_memory']; n, v, h = g * n + 1, g * v + geo[0], g * h + math.log(geo[2] / hp) - T['size_bias']; self.s[tid] = (n, v, h)
+        if T['owner'] == 'near':
+            return -hp
+        return (abs(v / n) / tol if T['owner'] == 'fit' else 0.0) + T['size_weight'] * abs(h / n) if n else 9.0
+
+
+def update(b, fc, cues, z):
+    """One frame for one object, after the radar and whole-frame updates; returns the probability (before floor and map rules)."""
+    g = 1.0 - 1.0 / T['memory']; a = getattr(b, 'crop_avg', 0.0)
+    if fc is None:                                         # not looked at (nearer than 200 m, too many objects): fades to "unknown"
+        a *= 1.0 - 1.0 / T['idle_memory']
+    elif fc['denied']:                                     # a person is there, but the place belongs to another echo
+        a = {'hold': a, 'fade': g * a, 'low': g * a + (1 - g) * llr(dict(fc, one=0.0, score=0.0), z)}[T['denied']]
+    else:
+        a = g * a + (1 - g) * llr(fc, z)
+    b.crop_avg = a; crop = T['gain'] * a
+    if EYE:
+        hp = P.F_PX * P.PERSON_H_M / max(z, 1.0)
+        if hp <= T['blind_max_hp']:                        # sizes at which the detection rate of the whole frame was measured
+            b.cam_lo = max(b.cam_lo, T['blind_floor'][tier(hp)])
+        cam = max(b.cam_lo, crop) if max(b.cam_lo, crop) > 0 else b.cam_lo + min(0.0, crop)
+    else:
+        cam = b.cam_lo + crop
+    if fc is not None and fc['term'] > 0 and not (cues is not None and cues['person'] > 0):
+        b.person_lo = min(6.0, b.person_lo + fc['term'] / 3.0)       # class evidence, unchanged from v25
+    return 1.0 / (1.0 + math.exp(-(P.PRIOR_LOGODDS + b.radar_lo + cam)))
