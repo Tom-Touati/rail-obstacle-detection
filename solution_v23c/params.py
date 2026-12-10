@@ -85,7 +85,7 @@ TURNOUT_EXPLAIN = True                          # a radar object inside a turnou
 MAP_PENALTY = True                              # the OpenStreetMap structure penalty of v15 (False only for the v23m variant)
 # --- v23c iterations (eval/out/turnout_iter_amendment.md section 1); defaults = v23 behaviour ---
 ZONE_SIDE_FRAC = 0.0                            # I1: a zone needs >= this share of its turnout rows with the excess on the same side (0 = off; 0.8 = on)
-NARROW_KEEP = False                             # I2: rows whose v16 run is narrower than OT_W_MIN_RATIO x w and inside the own band keep v16's run
+NARROW_KEEP = True                              # I2: rows whose v16 run is narrower than OT_W_MIN_RATIO x w and inside the own band keep v16's run
 WEDGE_SLOPE_MIN = -1e9                          # I3: a zone needs a least-squares slope of excess / w on range >= this (per m; off = -1e9; on = 0.03)
 ZONE_MIN_M = 0.0                                # I4: a zone needs Z_far - Z_near >= this many metres (off = 0; on = 6.0)
 EMIT_TURNOUT_ROWS = False                       # v23r variant: report turnout zones as class 'turnout' rows

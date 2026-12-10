@@ -3,11 +3,11 @@
 150 constructions, ride frames 60-340, branch 1:9, seed 23.
 
 * SY1 branch pixels outside the own overlap: mean 0.946, share of constructions >= 0.9: 0.99 (n 150); own band retained: mean 0.992, share >= 0.9: 0.98
-* SY4 zone recall, switch point 60-100 m: 0.82 (n 40)
+* SY4 zone recall, switch point 60-100 m: 0.68 (n 40)
 * SY4 zone recall, switch point 100-150 m: 0.00 (n 36)
 * SY4 zone recall, switch point 150-250 m: 0.00 (n 36)
 * SY4 zone recall, switch point 250-400 m: 0.00 (n 38)
-* SY4 zone recall overall: 0.22 (n 150); false zones on the unmodified frames: 0.013 per frame
+* SY4 zone recall overall: 0.18 (n 150); false zones on the unmodified frames: 0.013 per frame
 * SY2 person on own track inside the zone found (person cue > 0, |lat| <= 1.6 m): v16 1.000 (n 150)
 * SY2 person on own track inside the zone found (person cue > 0, |lat| <= 1.6 m): v23 1.000 (n 150)
 * SY3 person on the branch counted as on-track (false): v16 0.033 (n 150)
