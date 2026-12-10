@@ -1,0 +1,1375 @@
+{
+"anchor": {
+"Crossing_10m": {
+"x0": 0.06280221504127745,
+"th": 0.00025101894355268194,
+"mad": 0.004705785747363033,
+"rows": 1142
+},
+"Crossing_80_Front_Teil2_Balancieren": {
+"x0": 0.05022465186691406,
+"th": 0.0009038938076484265,
+"mad": 0.005763261053647717,
+"rows": 1109
+},
+"Gegenlicht-Gruppe_1": {
+"x0": 0.014473290514281178,
+"th": -0.004034836453760013,
+"mad": 0.003499192985923903,
+"rows": 950
+},
+"NSZ10_1": {
+"x0": 0.06013916327431488,
+"th": 0.0006670626267051504,
+"mad": 0.006019189808503911,
+"rows": 1055
+},
+"NSZ10_4": {
+"x0": 0.04563554607712569,
+"th": 0.0009159530469691956,
+"mad": 0.005712693036803856,
+"rows": 1053
+},
+"NSZ2_10_3": {
+"x0": 0.10351270564360189,
+"th": 0.0018767862370658846,
+"mad": 0.025589892884599855,
+"rows": 1011
+},
+"NSZ2_40_2": {
+"x0": 0.08158307669044608,
+"th": 0.001948432206164655,
+"mad": 0.0058005699681950434,
+"rows": 1100
+},
+"NSZ2_80_1": {
+"x0": 0.07822656997843201,
+"th": 0.0022942365754576974,
+"mad": 0.0048710525975808605,
+"rows": 1101
+},
+"NSZ40_2": {
+"x0": 0.06302723562747221,
+"th": 0.0009203520773286626,
+"mad": 0.008184670941914093,
+"rows": 1103
+},
+"NSZ80_2": {
+"x0": 0.05098158482041088,
+"th": 0.00026390620980903685,
+"mad": 0.006915500884565988,
+"rows": 1127
+},
+"Person-hockend_10": {
+"x0": 0.008367711891601631,
+"th": -0.004603508550306145,
+"mad": 0.003033183356252597,
+"rows": 915
+},
+"Random1": {
+"x0": 0.06904345213230424,
+"th": 0.00033545418762134305,
+"mad": 0.007055840238624447,
+"rows": 1037
+},
+"ZurueckgehendePersonen": {
+"x0": 0.0844646744138207,
+"th": 0.0009965472535118872,
+"mad": 0.00503544287938415,
+"rows": 1015
+},
+"Random_Fahrt": {
+"x0": 0.07835409980380464,
+"th": -0.0003006705076526139,
+"mad": 0.016529295939455756,
+"rows": 1099
+},
+"Random_Fahrt mit Zug_Umpositionierung": {
+"x0": 0.09326871160010189,
+"th": -0.039373591198115725,
+"mad": 0.022678985662549972,
+"rows": 279
+},
+"Crossing_40m": {
+"x0": 0.0704556520732705,
+"th": 0.0008395297526857298,
+"mad": 0.008496537774519773,
+"rows": 1132
+},
+"Crossing_80_Front_Teil3_Rentner": {
+"x0": 0.04348491617988773,
+"th": 0.00028084800972953656,
+"mad": 0.006613823779821691,
+"rows": 1087
+},
+"Karnevalkostuem": {
+"x0": 0.010279188404181084,
+"th": -0.004826968142492139,
+"mad": 0.003144313297958395,
+"rows": 891
+},
+"NSZ10_2": {
+"x0": 0.05398723596496198,
+"th": 0.0011795159079441245,
+"mad": 0.007515254965724201,
+"rows": 1073
+},
+"NSZ2_10_1_RentnerMitKrueke": {
+"x0": 0.09106326626692778,
+"th": 0.000489190739586194,
+"mad": 0.008870561018417392,
+"rows": 1048
+},
+"NSZ2_10_4": {
+"x0": 0.0867913832153763,
+"th": 0.003845150540087185,
+"mad": 0.019732302312668995,
+"rows": 953
+},
+"NSZ2_40_3": {
+"x0": 0.0813493440717703,
+"th": 0.0020183758469684786,
+"mad": 0.0056403640479892395,
+"rows": 1102
+},
+"NSZ2_80_2": {
+"x0": 0.07528889842671067,
+"th": 0.0030296024922121063,
+"mad": 0.0054553282758832145,
+"rows": 1105
+},
+"NSZ40_3": {
+"x0": 0.06449374168815826,
+"th": 0.0006348418513777228,
+"mad": 0.007384348405093527,
+"rows": 1123
+},
+"NSZ80_3": {
+"x0": 0.04720014724437266,
+"th": -8.557694689571702e-05,
+"mad": 0.007462062631645686,
+"rows": 1129
+},
+"Person-hockend_40": {
+"x0": 0.007985054589332474,
+"th": -0.004149076773638704,
+"mad": 0.003118799896602263,
+"rows": 959
+},
+"Schwanger-plus-Umhang": {
+"x0": 0.007512792733855431,
+"th": -0.0042954807759141836,
+"mad": 0.002740585300699006,
+"rows": 878
+}
+},
+"persons": [
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00000300"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00001200"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00002010"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00002760"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00000810"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00001320"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00001860"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00002790"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00001020"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00001320"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00001950"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00002250"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000570"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000660"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000780"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000870"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000510"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000630"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000720"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000840"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000210"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000300"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000420"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000510"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000600"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000720"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000840"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000960"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000390"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000570"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000750"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000930"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00001080"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00001410"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00001740"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00002070"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000300"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000390"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000510"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000660"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00000240"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00000660"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00003240"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00003990"
+},
+{
+"set": "DEV",
+"scenario": "Random1",
+"stem": "53_00000330"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00000060"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00000630"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00001170"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00001740"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00000450"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00001650"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00002880"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00004650"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00000570"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00001350"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00002520"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00003300"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00000000"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00000420"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00000840"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00001680"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000360"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000450"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000540"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000630"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00000870"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00000900"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000270"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000360"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000450"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000540"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00000570"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00000750"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00000960"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00001140"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00000720"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00001590"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00002970"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00005160"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00001200"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00001470"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00003270"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00003540"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00000390"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00000750"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00003210"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00004110"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00000000"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00001170"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00002460"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00003090"
+}
+],
+"clear": [
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00000630",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00001410",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00002190",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_10m",
+"stem": "00_00002970",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00000540",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00001170",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00001800",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Crossing_80_Front_Teil2_Balancieren",
+"stem": "03_00002430",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00000570",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00001230",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00001920",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Gegenlicht-Gruppe_1",
+"stem": "10_00002580",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000240",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000540",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00000870",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_1",
+"stem": "17_00001170",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000240",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000540",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00000870",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ10_4",
+"stem": "20_00001170",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000180",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000390",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000570",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_10_3",
+"stem": "23_00000780",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000330",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00000720",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00001110",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_40_2",
+"stem": "26_00001500",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000180",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000420",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000660",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ2_80_1",
+"stem": "29_00000900",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00000720",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00001560",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00002430",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ40_2",
+"stem": "32_00003270",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000180",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000420",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000660",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "NSZ80_2",
+"stem": "35_00000900",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00000750",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00001650",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00002550",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Person-hockend_10",
+"stem": "49_00003450",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random1",
+"stem": "53_00000120",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Random1",
+"stem": "53_00000540",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00000360",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00000780",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00001200",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "ZurueckgehendePersonen",
+"stem": "60_00001620",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00000870",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00001920",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00003000",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_40m",
+"stem": "01_00004050",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00000630",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00001410",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00002160",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Crossing_80_Front_Teil3_Rentner",
+"stem": "04_00002940",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00000390",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00000870",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00001320",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Karnevalkostuem",
+"stem": "16_00001800",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000210",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000450",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000720",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ10_2",
+"stem": "18_00000960",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00000240",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00000540",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00000810",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"stem": "21_00001110",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000180",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000390",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000630",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_10_4",
+"stem": "24_00000840",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00000390",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00000840",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00001290",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_40_3",
+"stem": "27_00001740",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00000960",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00002100",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00003240",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ2_80_2",
+"stem": "30_00004380",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00000720",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00001590",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00002460",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ40_3",
+"stem": "33_00003330",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ80_3",
+"stem": "36_00000330",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ80_3",
+"stem": "36_00000750",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ80_3",
+"stem": "36_00001170",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "NSZ80_3",
+"stem": "36_00001590",
+"label": "S"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00000750",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00001680",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00002580",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Person-hockend_40",
+"stem": "50_00003510",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00000600",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00001290",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00002010",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Schwanger-plus-Umhang",
+"stem": "56_00002700",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000090",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000270",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000450",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000630",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000810",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00000990",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt",
+"stem": "55_00001170",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00001320",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00001500",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00001680",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00001860",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00002040",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00002220",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt",
+"stem": "55_00002400",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00000180",
+"label": "P"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00000870",
+"label": "T"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00001200",
+"label": "T"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00001560",
+"label": "T"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00001920",
+"label": "S"
+},
+{
+"set": "DEV",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00002250",
+"label": "P"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00002610",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00002940",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00003300",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00003660",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00003990",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00004350",
+"label": "T"
+},
+{
+"set": "CHECK",
+"scenario": "Random_Fahrt mit Zug_Umpositionierung",
+"stem": "54_00004680",
+"label": "T"
+}
+]
+}

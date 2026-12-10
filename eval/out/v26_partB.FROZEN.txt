@@ -1,0 +1,4 @@
+# frozen 2026-12-11 before any blob-stage number
+da24dadc0922ba7f7330f178d837603a17a62d01368f7351a930b53dea45ad33  eval/out/v26_partB.md
+10b6ed8f1275740b4a316e92e03a8521154b5e81166cb15b8e3c249bf8aa9024  eval/labels/v26_rg_objects.json
+f355c984d2a630d62a707888b2efe8949c7f5d301b936492e5045a2b3fe95033  eval/labels/v26_partB_sets.json
