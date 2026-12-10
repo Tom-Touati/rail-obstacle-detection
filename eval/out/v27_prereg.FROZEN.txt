@@ -1,1 +1,2 @@
 7efd5d82d7f28212f217bfd5b82a0b9b8dc424af45ec238ace6ba0d2d106c99c  eval/out/v27_prereg.md (frozen 2026-12-11, before any v27 scoring and before reading v25 final numbers)
+9ab363a03dc7ce794d554f6f8c5ab69f62eba6d7d626a7fb3b991696c4426d80  eval/out/v27_amendments.md, A1 (2026-12-11 01:50 JST)

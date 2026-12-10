@@ -10,9 +10,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 #   v19  0.16 floor kept at mapped structures (v18) + stale still object kept until passed + odometer check (log only)
 #   v20  real-time segmentation (cropped rows, fp16 post-processing) + explaining away person blobs by nearer persons
 #        (its halves alone: v20seg, v20rule)
+#   n6   graded far-crop evidence (far_evidence.py, far_llr.json) instead of v25's yes/no step. N6 failed its own pass rule: a test, off by default
 #   v26  rail-axis blob: slot only (perception.py, self.rail_blob); not available yet
 PARTS = tuple(x for x in os.environ.get('V27_PARTS', 'v19,v20').split(',') if x)
-if set(PARTS) - {'v19', 'v20', 'v20seg', 'v20rule'}:
+if set(PARTS) - {'v19', 'v20', 'v20seg', 'v20rule', 'n6'}:
     raise KeyError(f'V27_PARTS: unknown or unavailable part in {PARTS}')
 _CAL = json.load(open(os.path.join(HERE, 'calibration.json')))
 
@@ -117,6 +118,7 @@ EXPLAIN_AWAY = 'v20' in PARTS or 'v20rule' in PARTS  # person blobs that nearer 
 # --- v25: radar-cued far crop (constants and evidence table: crop25.py, far25.json; eval/out/v25_prereg.md) ---
 FAR_CROP = True                                 # False together with V27_PARTS='' gives v16 exactly
 FAR_STACK = True                                # False: the newest crop only
+FAR_GRADED = 'n6' in PARTS                      # log-odds from the crop score by a fitted curve instead of v25's yes/no step
 
 # --- evaluation hook: PERCEPTION_OVERRIDE='{"STALE_DROP_S": 10}' replaces values (sensitivity runs only) ---
 if os.environ.get('PERCEPTION_OVERRIDE'):

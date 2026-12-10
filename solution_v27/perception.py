@@ -53,6 +53,7 @@ def optimal_assignment(tids, cands, unmatched_cost):
 
 class Perception:
     def __init__(self):
+        print(f"[perception] v27 parts on top of v25: {','.join(P.PARTS) or 'none'}; far crop {'on' if P.FAR_CROP else 'OFF'}", file=sys.stderr)
         self.ego = Ego()
         self.radar = RadarTracks(self.ego)
         self.seg = make_segmenter()
@@ -165,7 +166,7 @@ class Perception:
                 nearer = [n for n in objs if n['z_cam'] < z_cam and n['confirmed'] and prev_cls.get(n['tid']) == 'person'
                           and pb & {c['k'] for c in cands[n['tid']]}]
                 if len(pb) <= len(nearer):
-                    cues = dict(cues, person_explained=True)
+                    cues = dict(cues, person_explained=True, explained_by=[f"r{n['tid']}" for n in nearer])
             b.update_radar(ob)
             b.update_camera(cues, z_cam)
             # v19 C2 (#125): a stale object (radar lost it) is released once the camera has seen clear track at its

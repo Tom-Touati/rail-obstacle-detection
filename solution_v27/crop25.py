@@ -58,6 +58,10 @@ class CropNet:
 
 class FarCrop:
     def __init__(self, seg):
+        self.graded = None
+        if P.FAR_GRADED:                          # part n6: f(score, Z, frames) -> log-odds
+            from far_evidence import FarEvidence
+            self.graded = FarEvidence()
         self.T = json.load(open(os.path.join(HERE, 'far25.json'), encoding='utf-8')); self.net = CropNet(seg); self.head = deque(maxlen=400); self.past = deque(maxlen=self.T['frames']); self.stats = dict(frames=0, crops=0, cpu=0.0, gpu=0.0)
         if os.environ.get('V25_COST_FILE'):
             import atexit
@@ -111,7 +115,8 @@ class FarCrop:
             b = boxmean(m, hp)[g]; total = total + b; n += 1
         total = total / n; s = float(np.max(total)); y, x = np.unravel_index(int(np.argmax(total)), total.shape); dv, du = y + g[0].start - FY, x + g[1].start - FX
         k = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1)
-        return dict(score=s, n=n, term=T['term'][k] if s > T['threshold'] else 0.0, u=float(f0[0] + du), v=float(f0[1] + dv), hp=hp, misfit=abs(dv) / view.row_tol(Z))
+        term = self.graded(s, Z, frames=3) if self.graded else (T['term'][k] if s > T['threshold'] else 0.0)
+        return dict(score=s, n=n, term=term, u=float(f0[0] + du), v=float(f0[1] + dv), hp=hp, misfit=abs(dv) / view.row_tol(Z))
 
     @staticmethod
     def same_place(a, b):

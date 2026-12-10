@@ -10,11 +10,17 @@ from blob_study_score import ride_metrics, suite_metrics  # noqa: E402
 import own_eval as OE                                     # noqa: E402
 
 STEP1 = ['scenA', 'scenC', 'scenE', 'scenG', 'scenA__rain', 'scenF__fog', 'scenG__night', 'scenI__motion']
-OBJ = ('person_near', 'person_far', 'tripod'); ALL = OE.BAND_NAMES
+OBJ = ('person_near', 'person_far', 'tripod'); ALL = OE.BAND_NAMES; EPS = 1e-9
+PARTS = dict(v25v19='v19', v25v20='v20', v25v19v20='v19,v20', v25v20seg='v20seg', v25v20rule='v20rule', v25n6='n6')
 
 
 def load(d, sol, pkg):
     f = os.path.join(d, f'{sol}__{pkg}', 'summary.json')
+    return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
+
+
+def meta(d, sol, pkg):
+    f = os.path.join(d, f'{sol}__{pkg}.meta.json')
     return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else None
 
 
@@ -69,21 +75,21 @@ def judge(A, B, xa, xb, sa, sb):
     C = []; add = lambda i, t, a, b, ok: C.append((i, t, a, b, bool(ok)))
     add('P1', 'ride false-alarm frames', A['fa_frames'], B['fa_frames'], B['fa_frames'] <= A['fa_frames']); add('P2', 'ride wrong person rows', A['wrong_person'], B['wrong_person'], B['wrong_person'] <= A['wrong_person'])
     for k in OBJ:
-        add('P3', f'{k} first steady alarm m', A[k]['alarm'], B[k]['alarm'], B[k]['alarm'] >= A[k]['alarm'] - 5)
+        add('P3', f'{k} first steady alarm m', A[k]['alarm'], B[k]['alarm'], B[k]['alarm'] >= A[k]['alarm'] - 5 - EPS)
     for k in OBJ[:2]:
-        add('P4', f"{k} first steady 'person' m", A[k]['label'], B[k]['label'], B[k]['label'] >= A[k]['label'] - 5)
+        add('P4', f"{k} first steady 'person' m", A[k]['label'], B[k]['label'], B[k]['label'] >= A[k]['label'] - 5 - EPS)
     for k in OBJ:
         for b in ALL[:4]:
             a, c = A[k]['cov'][b], B[k]['cov'][b]
             if a is not None:
-                add('P5', f'{k} alarmed share {b} m', a, c, c is not None and c >= a - (.05 if b == '400-700' else .02))
+                add('P5', f'{k} alarmed share {b} m', a, c, c is not None and c >= a - (.05 if b == '400-700' else .02) - EPS)
         for b in ALL:
             a, c = xa['obj'][k]['err'][b], xb['obj'][k]['err'][b]
             if a and c:
-                add('P6', f'{k} |range error| {b} m', round(a[0], 2), round(c[0], 2), c[0] <= a[0] + .1)
-    add('P7', f"hazards alarmed of {sa['haz']} ({sb['n']} packages)", sa['alarmed'], sb['alarmed'], sb['alarmed'] >= sa['alarmed'] and not sb['miss'] and not sa['miss']); add('P7', 'false-alarm time s', round(sa['fa'], 1), round(sb['fa'], 1), sb['fa'] <= sa['fa'] + 1)
-    add('P7', 'wrong person rows', sa['wrong'], sb['wrong'], sb['wrong'] <= sa['wrong']); add('P7', 'mean first person m', round(sa['person'], 1), round(sb['person'], 1), sb['person'] >= sa['person'] - 5)
-    add('P7', 'mean alarmed share 0-400 m', round(sa['cov'], 3), round(sb['cov'], 3), sb['cov'] >= sa['cov'] - .02)
+                add('P6', f'{k} |range error| {b} m', round(a[0], 2), round(c[0], 2), c[0] <= a[0] + .1 + EPS)
+    add('P7', f"hazards alarmed of {sa['haz']} ({sb['n']} packages)", sa['alarmed'], sb['alarmed'], sb['alarmed'] >= sa['alarmed'] and not sb['miss'] and not sa['miss']); add('P7', 'false-alarm time s', round(sa['fa'], 1), round(sb['fa'], 1), sb['fa'] <= sa['fa'] + 1 + EPS)
+    add('P7', 'wrong person rows', sa['wrong'], sb['wrong'], sb['wrong'] <= sa['wrong']); add('P7', 'mean first person m', round(sa['person'], 1), round(sb['person'], 1), sb['person'] >= sa['person'] - 5 - EPS)
+    add('P7', 'mean alarmed share 0-400 m', round(sa['cov'], 3), round(sb['cov'], 3), sb['cov'] >= sa['cov'] - .02 - EPS)
     return C
 
 
@@ -109,7 +115,8 @@ def table(cols, R, X, S):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('mode', choices=['step1', 'final']); ap.add_argument('--dir', required=True); ap.add_argument('--csv', required=True); ap.add_argument('--ref16'); ap.add_argument('--csv16')
-    ap.add_argument('--cand', nargs='+', default=['v25v19', 'v25v20', 'v25v19v20']); ap.add_argument('--pk', help='file with package paths (final)'); ap.add_argument('--own', help='file: names of packages run on own masks'); ap.add_argument('--out'); a = ap.parse_args()
+    ap.add_argument('--cand', nargs='+', default=['v25v19', 'v25v20', 'v25v19v20']); ap.add_argument('--pk', help='file with package paths (final)'); ap.add_argument('--own', help='file: names of packages run on own masks'); ap.add_argument('--out'); ap.add_argument('--causality', nargs='*', default=[], help='outputs of eval/v27_causality.py'); ap.add_argument('--parts', help='parts of --cand (final)'); a = ap.parse_args()
+    cau = ''.join(open(f, encoding='utf-8').read() for f in a.causality)
     pk = STEP1 if a.mode == 'step1' else [os.path.basename(p) for p in open(a.pk).read().split() if os.path.basename(p) != 'ride']
     D = {c: a.dir for c in ['v25'] + a.cand}; V = {c: a.csv for c in D}
     if a.ref16:
@@ -118,11 +125,15 @@ def main():
     S = {c: suite(D[c], c, pk) for c in cols}; L = table(cols, R, X, S)
     for c in a.cand:
         if c in cols:
-            C = judge(R['v25'], R[c], X['v25'], X[c], S['v25'], S[c]); bad = [x for x in C if not x[4]]
+            C = judge(R['v25'], R[c], X['v25'], X[c], S['v25'], S[c]); own = [p for p in open(a.own).read().split() if p in pk] if a.own else None; parts = a.parts or PARTS.get(c, '?')
+            M = {p: meta(V[c], c, p) for p in ['ride'] + pk}; want = {'own'} if ('v20' in parts.split(',') or 'v20seg' in parts.split(',')) else {'v16'}
+            wrong = [p for p, m in M.items() if m is None or m['parts'] != parts or (m['masks'] not in want and not (own is not None and p not in own))]; codes = {m['code'] for m in M.values() if m}
+            C.append(('S0', f'packages with the right parts, masks and one code version (of {len(M)})', len(M), len(M) - len(wrong), not wrong and len(codes) == 1 and len(pk) == (8 if a.mode == 'step1' else 82)))
+            ok8 = f"parts {parts}: CAUSALITY CHECK PASSED" in cau; C.append(('P8', 'causality check', 'PASSED', 'PASSED' if ok8 else 'not shown', ok8))
+            if own is not None:
+                C += [('P7 own masks only', f'{t} ({len(own)} packages)', x, y, k) for i, t, x, y, k in judge(R['v25'], R[c], X['v25'], X[c], suite(D['v25'], 'v25', own), suite(D[c], c, own)) if i == 'P7']
+            bad = [x for x in C if not x[4]]
             L += ['', f"**{c} against v25: {'PASS' if not bad else 'FAIL ' + ', '.join(sorted({x[0] for x in bad}))}**" + (f" (missing packages: {S[c]['miss']})" if S[c]['miss'] else '')] + [f'- {i} {t}: {x} -> {y}' for i, t, x, y, _ in bad]
-            if a.own:
-                o = [p for p in open(a.own).read().split() if p in pk]; sa, sb = suite(D['v25'], 'v25', o), suite(D[c], c, o); C2 = [x for x in judge(R['v25'], R[c], X['v25'], X[c], sa, sb) if x[0] == 'P7']
-                L += [f"- own masks only, {len(o)} packages: " + '; '.join(f"{t} {x} -> {y} {'ok' if k else 'FAIL'}" for _, t, x, y, k in C2)]
             L += ['', '| package | alarmed | false-alarm s | mean person m | wrong person rows |', '|---|---|---|---|---|']
             for p in pk:
                 x, y = S['v25']['per'].get(p), S[c]['per'].get(p)
