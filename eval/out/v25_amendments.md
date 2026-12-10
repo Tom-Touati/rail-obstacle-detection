@@ -31,3 +31,19 @@ after two without a gain of 3 points; logged.
 **Evidence weight in the solution (replaces the p1 / p0 rule):** the crop evidence is one extra term in the log-odds of a radar object, recomputed each frame (not summed in `cam_lo`, because the method already accumulates): 0 below the DEV 5 % threshold; above it
 ln(TPR_low / FPR_up) at that threshold, TPR_low = Wilson lower bound of the DEV person detection in the object's bin, FPR_up = Wilson upper bound of the pooled DEV clear rate, limited to [0, 2]. The whole-frame evidence is unchanged.
 Frames with an existing whole-frame person blob for that object get no extra term.
+
+## A2 2026-12-10 (before any v25 detection score): DEV non-person object
+
+The drawn set's barrier is a cut-out of a ride frame, so DEV uses the drawn pole (2.0 m) and drum (0.9 m) instead of barrier and drum.
+
+## A3 2026-12-10, AFTER the first FAR table (`eval/out/v25_far_table_first_invalid.md`), before the second
+
+The first table is void; two defects of my set and scorer, none of them a method choice:
+1. **"Clear" windows contained the ride's real persons.** CHECK clear windows came from the second half of the ride. The exclusion rule (30 m of range, foot row) misses that a person 200-400 m ahead stands IN FRONT of a
+   farther clear place and fills its image box. 35 of 150 CHECK clear windows scored on those persons, so the CHECK threshold was set by real people (clear rate 29-43 % at the DEV threshold, 0 of 150 in DEV). New rule: ride windows (clear and paste
+   hosts) only where the nearest hazard is >= 800 m ahead (odometer < 342 m); DEV = first half of that stretch (0-171 m), CHECK = second half. The two halves see some of the same distant scenery, so the ride part of CHECK is only
+   weakly independent; the cut-outs, objects and video sequences stay disjoint.
+   The same mistake is in v24's far study: its "clear-track false person rate" at 200-700 m (9 % / 7 %) splits into 0 of 409 really clear places and 72 of 488 places with a ride person in the box.
+2. **f could not work:** quantile bins put every edge below p = 0.001 (nearly all box means are about 0), so the sum saturated and all windows tied. Bins are now fixed at p = 0.003, 0.01, 0.03, 0.1, 0.2, 0.35, 0.5 (a priori), still fitted on DEV.
+Non-local means is dropped (286 ms CPU, no gain over the plain mean in DEV). g uses d with N = 5 (best merge in the first DEV table), rolled over 6 frames (10 frames of history in total). Added output: share of non-person objects scored as person.
+Everything else (score, operating point, selection rule) is unchanged.
