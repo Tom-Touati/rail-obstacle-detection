@@ -3,7 +3,7 @@ import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 H = os.path.expanduser('~'); ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_variants import V
-S = dict(VAR={v[0]: (f'{H}/n1/pk/{v[0]}', v[6]) for v in V}, AJ={s: (f'{H}/v23/pk/synth/scen{s}', 'A-J') for s in 'ABCDEFGHIJ'}, RIDE={'ride': (f'{H}/v23/pk/ride', 'ride')})
+S = dict(VAR={v[0]: (f'{H}/n1/pk/{v[0]}', v[6]) for v in V if v[4] > 0}, VAR9={v[0]: (f'{H}/n1/pk/{v[0]}', v[6]) for v in V if v[4] < 0}, AJ={s: (f'{H}/v23/pk/synth/scen{s}', 'A-J') for s in 'ABCDEFGHIJ'}, RIDE={'ride': (f'{H}/v23/pk/ride', 'ride')})
 sol, out = sys.argv[1:3]; PK = {k: v for s in sys.argv[3:] for k, v in S[s].items()}; os.makedirs(out, exist_ok=True)
 old = json.load(open(out + '/packages.json')) if os.path.exists(out + '/packages.json') else {}; json.dump({**old, **PK}, open(out + '/packages.json', 'w'))
 

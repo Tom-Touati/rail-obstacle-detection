@@ -15,3 +15,7 @@ credit that belongs to another body. An alarm that the perfect check loses too i
 **Pass N9.** Wrong credits to the echo in front of the body at least halved, no loss (scene I's child included).
 **Iterations.** At most 6, chosen on DEV only. CHECK is read once per iteration for the log but never chooses. One wider check on scenes A-J at the end.
 `evaluate.py` is not read or run.
+
+## Amendment 1 (after N1 iteration 1 on DEV, before any run on the new variants)
+N9 needs cases with the false echo in FRONT of the body. Six variants: DEV9: A -60 m, E -50 m, G -30 m; CHECK9: F -50 m, B -40 m, I -50 m (the child). Same echo copy, same
+no-loss rule (the person's own alarm must stay), plus the share of credits that go to a wrong object (truth = paste position). N1 and N9 are separate switches.

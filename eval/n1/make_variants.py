@@ -10,6 +10,9 @@ V = [('A20', 'scenA', 'P1', 600.0, 20, 3, 'DEV', (13,)), ('A60', 'scenA', 'P1', 
      ('G80', 'scenG', 'G3_front', 820.0, 80, 2, 'DEV', ()), ('E120', 'scenE', 'E_person', 640.0, 120, 3, 'DEV', ()),
      ('F40', 'scenF', 'R2_person_a', 593.5, 40, 2, 'CHECK', ()), ('F100', 'scenF', 'R1_person_a', 766.9, 100, 3, 'CHECK', ()), ('B80', 'scenB', 'P3 (no radar)', 650.0, 80, 2, 'CHECK', ()),
      ('B30', 'scenB', 'P4', 780.0, 30, 3, 'CHECK', ()), ('I60', 'scenI', 'I_child', 800.0, 60, 2, 'CHECK', ())]
+# N9 (plan amendment 1): the echo stands in FRONT of the person
+V += [('Af60', 'scenA', 'P1', 600.0, -60, 2, 'DEV9', (13,)), ('Ef50', 'scenE', 'E_person', 640.0, -50, 3, 'DEV9', ()), ('Gf30', 'scenG', 'G3_front', 820.0, -30, 2, 'DEV9', ()),
+      ('Ff50', 'scenF', 'R1_person_a', 766.9, -50, 3, 'CHECK9', ()), ('Bf40', 'scenB', 'P4', 780.0, -40, 2, 'CHECK9', ()), ('If50', 'scenI', 'I_child', 800.0, -50, 3, 'CHECK9', ())]
 TID = 70
 if __name__ == '__main__':
     syn, ride, out = sys.argv[1:4]

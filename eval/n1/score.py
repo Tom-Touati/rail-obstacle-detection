@@ -36,6 +36,8 @@ if __name__ == '__main__':
             l = a[i]['label']; g = 'front'
             if not l['hazard']: g = 'FALSE behind' if behind(l, L) else 'false'
             elif behind(l, L): g = 'true behind'
+            if l['class'] == 'phantom' and half.endswith('9'): g = 'FALSE front'
+            if half.startswith(('DEV', 'CHECK')) and l['class'] != 'phantom' and not l['hazard']: g = 'other false'
             if half in ('DEV', 'CHECK') and l['class'] != 'phantom' and not l['hazard']: g = 'other false'
             x, y = a[i], b.get(i, dict(sec=0, steady=None, sec_close=0)); t = tot.setdefault((half, g), [0, 0]); t[0] += x['sec']; t[1] += y['sec']
             if x['sec'] or y['sec'] or '-v' in sys.argv: print(f"{half:6}{name:6}{i:4}{l['name'][:18]:19}{g:13} alarm s {x['sec']:5} -> {y['sec']:5}   steady from {x['steady']} -> {y['steady']} m   within 200 m {x['sec_close']} -> {y['sec_close']} s")

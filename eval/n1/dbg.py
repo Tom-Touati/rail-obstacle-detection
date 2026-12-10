@@ -18,6 +18,7 @@ def run(sol, pkg, seg=None):
     os.environ.update(PERCEPTION_DEV='1', PERCEPTION_SEG='cache:' + (seg or os.path.join(pkg, 'seg')))
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     sys.path.insert(0, root); sys.path.insert(0, sol)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import inject
     from perception import Perception
     import camera
@@ -33,12 +34,44 @@ def run(sol, pkg, seg=None):
         orig_f(self, *a, **k); views[:] = [self]
     views = []
     camera.FrameView.cues, camera.FrameView.__init__ = cues, init
+    if os.environ.get('N1_ORACLE'):           # reference: the perfect shadow check (true paste positions), evaluation only
+        from credits import owner, SC
+        n = os.environ['N1_PKG']; truth = json.load(open(os.environ['N1_ORACLE']))[SC.get(n, n)]; oc = camera.FrameView.candidates
+        def cand(self, Z):
+            out = []
+            for c in oc(self, Z):
+                w = owner(c, truth[cur[0]])
+                if w is None or w['Z'] >= Z - max(5, .03 * Z): out.append(c)
+            return out
+        camera.FrameView.candidates = cand
+    cache = os.environ.get('N1_CROPS')        # far crop maps computed on the CPU and kept on disk (key = crop pixels)
+    if cache:
+        import hashlib, cv2, crop25
+        net0 = crop25.CropNet
+
+        class Net:
+            def __init__(self, seg): self.seg, self.net = seg, None
+
+            def __call__(self, crops):
+                res = [None] * len(crops); miss = []
+                for j, c in enumerate(crops):
+                    k = os.path.join(cache, hashlib.sha1(c.tobytes()).hexdigest() + '.npy')
+                    if os.path.exists(k): res[j] = np.load(k).astype(np.float32)
+                    else: miss.append((j, k))
+                if miss:
+                    if self.net is None:
+                        import torch; torch.set_num_threads(int(os.environ.get('N1_THREADS', '1'))); self.net = net0(self.seg)
+                    for (j, k), m in zip(miss, self.net([crops[j] for j, _ in miss])):
+                        res[j] = m; np.save(k + '.%d.tmp.npy' % os.getpid(), m.astype(np.float16)); os.replace(k + '.%d.tmp.npy' % os.getpid(), k)
+                return res
+        crop25.CropNet = Net
+    cur = [0]
     for t, _, _, kind, msg in inject.load_events(pkg):
         if kind == 'ins': p.on_ins(msg)
         elif kind == 'radar': p.on_radar(msg)
         else:
-            now.clear()
-            rows = p.on_frame(dict(index=msg['index'], time_ms=msg['time_ms'], image=None))
+            now.clear(); cur[0] = msg['index']
+            rows = p.on_frame(dict(index=msg['index'], time_ms=msg['time_ms'], image=cv2.imread(os.path.join(pkg, msg['file'])) if cache else None))
             d = p.debug[-1] if p.debug else {}
             rec.append(dict(index=msg['index'], time_ms=msg['time_ms'], odo=d.get('odo'), v_h=d.get('v_h'), rows=rows, objects=d.get('objects', []),
                             cue_calls=list(now), comps=[dict(c) for c in views[0]._components()] if views else []))
