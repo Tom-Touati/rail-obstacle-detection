@@ -54,14 +54,18 @@ def paste(lab, rail, P, v16, Zp, u):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--sol', default='solution_v23'); ap.add_argument('--out', default=os.path.join(T.PKG, 'eval', 'out', 'turnout_synth.json'))
+    ap.add_argument("--seed", type=int, default=SEED); ap.add_argument("--n", type=int, default=N); ap.add_argument("--flags", default="{}")
     a = ap.parse_args()
     T.setup(a.sol); P, C = T.P, T.C
+    for k_, v_ in json.loads(a.flags).items():
+        assert hasattr(P, k_), k_
+        setattr(P, k_, v_)
     T.set_geom()
     fr = list(csv.DictReader(open(os.path.join(T.MAIN, 'frames.csv'))))
     pool = list(range(60, 341, 7))
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(a.seed)
     rows = []
-    for k in range(N):
+    for k in range(a.n):
         i = int(rng.choice(pool)); Z0 = float(math.exp(rng.uniform(math.log(60), math.log(400)))); side = int(rng.choice([-1, 1]))
         stem = f"{int(fr[i]['index']):04d}_{fr[i]['time_ms']}"
         lab = T.read_png(T.MAIN + '/tools/rails/seg_m2f/labels/' + stem + '.png'); rail = T.read_png(T.MAIN + '/tools/rails/seg_m2f/rail/' + stem + '.png')

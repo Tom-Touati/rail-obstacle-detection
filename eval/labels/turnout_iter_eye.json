@@ -1,0 +1,229 @@
+{
+ "note": "By-eye labels of the 28 mixed-scenario DEV/CHECK frames (eval/out/turnout_iter_amendment.md section 2), made from contact sheets 2026-12-10 before any detector output on them. Random_Fahrt: all P (parallel track visible, nothing merges). Random_Fahrt mit Zug_Umpositionierung: k=3 U (left track may merge at the bottom), k=11 S, k=13 P, others T (a branch visibly splits from / merges into the own track).",
+ "labels": [
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000090",
+   "k": 1,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000270",
+   "k": 3,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000450",
+   "k": 5,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000630",
+   "k": 7,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000810",
+   "k": 9,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00000990",
+   "k": 11,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00001170",
+   "k": 13,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00001320",
+   "k": 15,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00001500",
+   "k": 17,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00001680",
+   "k": 19,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00001860",
+   "k": 21,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00002040",
+   "k": 23,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00002220",
+   "k": 25,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt",
+   "stem": "55_00002400",
+   "k": 27,
+   "set": "CHECK",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00000180",
+   "k": 1,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00000510",
+   "k": 3,
+   "set": "DEV",
+   "label": "U",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00000870",
+   "k": 5,
+   "set": "DEV",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00001200",
+   "k": 7,
+   "set": "DEV",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00001560",
+   "k": 9,
+   "set": "DEV",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00001920",
+   "k": 11,
+   "set": "DEV",
+   "label": "S",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00002250",
+   "k": 13,
+   "set": "DEV",
+   "label": "P",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00002610",
+   "k": 15,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00002940",
+   "k": 17,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00003300",
+   "k": 19,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00003660",
+   "k": 21,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00003990",
+   "k": 23,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00004350",
+   "k": 25,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  },
+  {
+   "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+   "stem": "54_00004680",
+   "k": 27,
+   "set": "CHECK",
+   "label": "T",
+   "src": "by eye"
+  }
+ ]
+}
