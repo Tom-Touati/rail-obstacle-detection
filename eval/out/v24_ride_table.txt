@@ -1,0 +1,11 @@
+tag | R1 FA frames | wrong person | far alarm | near alarm | far label | near label | cov(near/far/tripod 0-100,100-200,200-400) min diff | verdict
+v16     | 0 (s 0.0) | 0 | 428.3 | 445.4 | 428.3 | 438.7 | +0.000 | PASS | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.095
+stab    | 0 (s 0.0) | 0 | 423.3 | 437.0 | 423.3 | 437.0 | -0.176 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.123 far 0.067
+stack   | 181 (s 36.2) | 117 | 438.4 | 445.4 | 428.3 | 438.7 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.128
+good    | 0 (s 0.0) | 0 | 423.3 | 438.7 | 423.3 | 438.7 | -0.400 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.128 far 0.084
+app     | 0 (s 0.0) | 0 | 428.3 | 445.4 | 428.3 | 438.7 | +0.000 | PASS | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.095
+full    | 185 (s 37.0) | 122 | 428.3 | 437.0 | 428.3 | 437.0 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.123 far 0.095
+stackN3 | 184 (s 36.8) | 120 | 443.4 | 445.4 | 428.3 | 438.7 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.145
+stackN9 | 177 (s 35.4) | 113 | 428.3 | 445.4 | 428.3 | 438.7 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.095
+stackEMA| 182 (s 36.4) | 118 | 428.3 | 445.4 | 428.3 | 438.7 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.095
+stackT1 | 24 (s 4.8) | 16 | 428.3 | 445.4 | 428.3 | 438.7 | +0.000 | FAIL | first det any-conf far/near 946.3/802.0 cov400-700 near 0.151 far 0.095

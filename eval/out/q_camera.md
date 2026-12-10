@@ -107,7 +107,7 @@ Turnout_2's 16 blobs are the persons' blobs (`person_frac` median 0.93), the cas
 | same | sd ln h | 0.74 |
 | same | sd ln w | 0.69 |
 | same | equal-weight combination | 0.77 (0-150 m **0.44**, 150-300 m 0.72, > 300 m 0.76) |
-| real vs turnout | sd dv | 0.40 (turnout blobs are *more* stable; n = 13 windows) |
+| real vs 'turnout' | sd dv | 0.40 (n = 13 windows; these are the persons' blobs assigned to turnout_2, so this does not test turnouts, audit ZA1) |
 
 **The catch is per object, at 200-400 m:**
 
@@ -123,7 +123,8 @@ Turnout_2's 16 blobs are the persons' blobs (`person_frac` median 0.93), the cas
   blobs at 150-400 m, with AUC about 0.75-0.8 in-sample.
 - **No for thin real objects.** The tripod is as sparse and as unstable as the phantoms, so this cue would demote the
   tripod as much as the phantoms.
-- **No against turnouts.** Their blobs are stable.
+- **Turnouts were not tested.** The 13 'turnout' windows are the persons' blobs assigned to turnout_2 (§1 table,
+  audits YA2, ZA1), so neither the 0.40 nor the 0.79-0.81 says anything about turnouts.
 - **It adds nothing under 150 m** (AUC 0.44).
 - **Selection bias:** the assignment already picks blobs whose row and size fit, so the "real" windows are partly
   stable by construction.
@@ -185,7 +186,7 @@ Turnout_2's 16 blobs are the persons' blobs (`person_frac` median 0.93), the cas
 What it would change:
 1. Possibly earlier person labels and fewer missed far frames.
 2. **More risk of confirming phantoms.** A pointed pass looks only where the radar says something is, and every extra
-   blob there is credited. The H0 match rate is already 10-26 % per query at 200-600 m in the busy part of the ride (§4).
+   blob there is credited. The H0 match rate is already 14-26 % per query at 200-600 m in the busy part of the ride (§4).
 3. Cost: one extra forward pass per object in camera range. Full pass is 231 ms on the T4. A 384² region is perhaps
    50-60 ms (estimate, not measured), so 2-3 objects would exceed the 200 ms budget without TensorRT or batching.
 

@@ -1,0 +1,8 @@
+{
+ "a_px": -33.599,
+ "b_px_per_deg": 59.81,
+ "corr": 0.692,
+ "n": 832,
+ "pitch_mean_deg": 0.5857,
+ "method": "dv = row offset of the ground ahead vs the flat model, from the hindsight INS path (+5.5 px pitch fix, DECISIONS #12) plus the body pitch seen by the camera (81.2 px/deg, tools/calib), at 150/250/350 m, every 2nd frame; least squares on INS pitch at exposure. No labels. Validated on the labelled persons afterwards."
+}
