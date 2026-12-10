@@ -1,0 +1,221 @@
+{
+ "tiers": [
+  0.0,
+  10.0,
+  13.0,
+  16.0,
+  20.0,
+  25.0,
+  30.0,
+  45.0
+ ],
+ "joint": {
+  "0": {
+   "none|na": 0.015,
+   "none|lo": 0.164,
+   "none|mid": -2.147,
+   "none|hi": -2.169,
+   "thing|na": -0.039,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": -0.008,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "1": {
+   "none|na": -0.039,
+   "none|lo": 0.628,
+   "none|mid": -2.154,
+   "none|hi": -2.167,
+   "thing|na": -0.17,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 0.421,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "2": {
+   "none|na": -0.131,
+   "none|lo": 0.36,
+   "none|mid": -2.144,
+   "none|hi": -0.5,
+   "thing|na": -0.69,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 1.449,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "3": {
+   "none|na": 0.032,
+   "none|lo": -0.483,
+   "none|mid": 0.453,
+   "none|hi": 1.462,
+   "thing|na": 0.179,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 2.162,
+   "person|lo": 1.482,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "4": {
+   "none|na": -0.327,
+   "none|lo": -0.346,
+   "none|mid": 0.012,
+   "none|hi": 2.124,
+   "thing|na": 1.073,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 3.766,
+   "person|lo": 3.121,
+   "person|mid": 3.989,
+   "person|hi": 0.0
+  },
+  "5": {
+   "none|na": 0.248,
+   "none|lo": -1.006,
+   "none|mid": -0.143,
+   "none|hi": 0.0,
+   "thing|na": 2.086,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 3.822,
+   "person|lo": 3.041,
+   "person|mid": 3.396,
+   "person|hi": 0.0
+  },
+  "6": {
+   "none|na": 0.208,
+   "none|lo": -1.217,
+   "none|mid": 0.197,
+   "none|hi": 1.77,
+   "thing|na": 1.488,
+   "thing|lo": 4.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 4.0,
+   "person|lo": 4.0,
+   "person|mid": 4.0,
+   "person|hi": 0.0
+  },
+  "7": {
+   "none|na": -0.295,
+   "none|lo": -2.028,
+   "none|mid": -1.201,
+   "none|hi": -2.822,
+   "thing|na": 2.713,
+   "thing|lo": 4.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 4.0,
+   "person|lo": 4.0,
+   "person|mid": 4.0,
+   "person|hi": -2.778
+  }
+ },
+ "width": {
+  "0": {
+   "na": 0.0,
+   "normal": -0.136,
+   "wide": 1.124,
+   "very_wide": 0.437
+  },
+  "1": {
+   "na": 0.0,
+   "normal": 0.44,
+   "wide": 0.699,
+   "very_wide": 0.438
+  },
+  "2": {
+   "na": 0.0,
+   "normal": -0.066,
+   "wide": 0.501,
+   "very_wide": 0.54
+  },
+  "3": {
+   "na": 0.0,
+   "normal": -0.409,
+   "wide": 0.421,
+   "very_wide": 0.434
+  },
+  "4": {
+   "na": 0.0,
+   "normal": 0.055,
+   "wide": 0.288,
+   "very_wide": -0.003
+  },
+  "5": {
+   "na": 0.0,
+   "normal": -0.221,
+   "wide": 0.505,
+   "very_wide": -0.334
+  },
+  "6": {
+   "na": 0.0,
+   "normal": -0.05,
+   "wide": 0.287,
+   "very_wide": 0.124
+  },
+  "7": {
+   "na": 0.0,
+   "normal": 0.089,
+   "wide": 0.853,
+   "very_wide": 0.103
+  }
+ },
+ "counts": {
+  "0": {
+   "h0": 6157,
+   "h1": 691
+  },
+  "1": {
+   "h0": 6876,
+   "h1": 697
+  },
+  "2": {
+   "h0": 5346,
+   "h1": 666
+  },
+  "3": {
+   "h0": 6004,
+   "h1": 524
+  },
+  "4": {
+   "h0": 6167,
+   "h1": 441
+  },
+  "5": {
+   "h0": 4889,
+   "h1": 562
+  },
+  "6": {
+   "h0": 10742,
+   "h1": 937
+  },
+  "7": {
+   "h0": 34917,
+   "h1": 1511
+  }
+ },
+ "source": "eval/fit_cue_llr_external.py (pre-registered in eval/out/cue_refit_prereg.md): external data only. H1 RailGoerl24 on-band persons (39 clean scenarios, native + 2x2/3x3/4x4 scale mosaics); H0 random clear ranges in the same frames/tiles and in 11 OSDaR23 sequences. Shrinkage 100 pseudo-counts, clip +-4, min count 10 chosen by grouped 5-fold CV balanced log-loss (0.5561).",
+ "cv_choice": {
+  "a": 100,
+  "c": 4,
+  "m": 10,
+  "loss": 0.5560935189962144,
+  "sd": 0.020756375209180736,
+  "folds": 5
+ },
+ "kappa": 0.0884,
+ "kappa_note": "(1-rho)/(1+rho), rho = max(rho_H0, rho_H1) at 200 ms of the residual per-frame llr: H0 OSDaR23 fixed places lag 0.2 s rho 0.622 (n 2158); H1 RailGoerl24 persons lag 15 frames rho 0.588 (n 2911) -> 200 ms at 25 fps 0.838"
+}
