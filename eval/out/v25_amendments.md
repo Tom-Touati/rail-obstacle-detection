@@ -1,0 +1,33 @@
+# v25 amendments (dated, each before the scoring it affects)
+
+## A1 2026-12-10: refocus on FAR objects (user request, through the coordinator). Written before any v25 detection score; no v25 crop segmented yet
+
+Alignment (step 1) and the candidate / final-test sections of the pre-registration stay. The sets, measure, iterations and selection rule are REPLACED by this:
+
+**FAR set** (`eval/v25_far_set.py`, seed 25). A window = 10 consecutive frames ending at the decision frame, one object or one clear place, at range Z
+at the last frame. Bins 150-250, 250-350, 350-450, 450-600, 600-800 m (a 1.7 m person: 53-32, 32-23, 23-18, 18-13, 13-10 px). Per bin and
+split: 15 object windows + 30 clear windows (more clear windows than asked, because a false-alarm rate cannot be fixed on 15).
+* 5 of 15: real persons of OSDaR23 (DEV sequence 14; CHECK 13, 1, 15), shrunk to the pixel height, with the per-frame shift, blur, noise and JPEG
+  as in the pre-registration. These have 10 Hz frames (1 s), the ride windows 5 Hz (2 s).
+* 7 of 15: persons pasted on ride background with `paste_real` of PR #190 and its chosen settings. Cut-outs: RailGoerl24 persons (even scenarios DEV, odd
+  CHECK), never the ride's persons. 3 of 15: a non-person object (drawn barrier 1.0 m / drum 0.9 m in DEV, tripod 1.6 m / block 0.6 m in CHECK), same renderer. DEV = first half of the odometer, CHECK = second.
+* **Paste anchoring.** The foot point in each past frame comes from direct frame-to-frame registration on HALF B of the corners (40 px checkerboard); the aligner
+  under test may only use HALF A, chained. Check reported with the table: offset between paste and aligner (should equal the measured 0.1-0.3 px)
+  and between paste and the INS geometry (should show the px-level jitter).
+* Clear windows: ride background (20 of 30) and OSDaR23 ego track (10 of 30). Excluded: ranges within 30 m of a hazard of the ride, and places where the image of a hazard
+  nearer than 800 m falls in the test window (hazards beyond 800 m are 10 px or less and are ignored).
+* Report-only: the ride's two persons, tripod and turnout 2, one window per bin each where they exist.
+
+**Score.** For each crop the normalised person probability per source pixel. Score of a place = the mean over a person-shaped box (0.35 hp x 0.9 hp above the foot), maximum over foot offsets within the
+solution's own gate (row `row_tol(Z)`, lateral 1.6 m). Same box and gate for all methods. Non-person objects use 1 - background probability, with their own threshold.
+**Methods:** a whole frame, last frame; b x4 crop, last frame; c aligned mean, N = 3, 5, 9, robust weights; c' aligned median of 5 and non-local means of the mean (N = 5); d multi-frame super-resolution (iterative
+back-projection on the x4 grid), N = 5, 9; e mean of aligned probability maps, N = 3, 5, 9; f track-before-detect: per-frame log-likelihood ratio map (ln f1/f0 of the box mean, 8 quantile bins, monotone, fitted on
+DEV windows only), summed over the 10 aligned frames, then the maximum over offsets; correlation discount from the lag correlation on DEV clear windows (a constant factor, so it does not change the ranking; it matters in the solution); g the best of c/d
+(by DEV) per frame, then f. Controls: c with the v24 geometry.
+**Operating point:** threshold per method = 5 % of the clear windows, pooled over bins. DEV: own threshold. CHECK: (i) at its own 5 % (headline, equal false alarms) and (ii) with the DEV threshold (transfer). Detection per bin with
+Wilson 95 % intervals; range of 50 % and 90 % detection from a logistic fit on ln Z with a bootstrap over windows.
+**Selection:** best mean detection rate over the bins beyond 250 m on DEV (persons), provided that on CHECK it is not more than 5 points below method b; ties within 3 points go to the cheaper method. Iterations: at most 8 changes after the first table, stop
+after two without a gain of 3 points; logged.
+**Evidence weight in the solution (replaces the p1 / p0 rule):** the crop evidence is one extra term in the log-odds of a radar object, recomputed each frame (not summed in `cam_lo`, because the method already accumulates): 0 below the DEV 5 % threshold; above it
+ln(TPR_low / FPR_up) at that threshold, TPR_low = Wilson lower bound of the DEV person detection in the object's bin, FPR_up = Wilson upper bound of the pooled DEV clear rate, limited to [0, 2]. The whole-frame evidence is unchanged.
+Frames with an existing whole-frame person blob for that object get no extra term.
