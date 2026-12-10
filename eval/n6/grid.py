@@ -48,4 +48,4 @@ for k, (nm, t) in enumerate((('person_near', 'Ride person 1'), ('person_far', 'R
     for v in C:
         a = [(S[i]['Z'], score(S, maps, v, i)) for i in ix]; print(nm, v, 'share above 0.05 per 100 m:', ' '.join(f'{lo}-{lo + 100}: {sum(b > .05 for z, b in a if lo <= z < lo + 100)}/{sum(lo <= z < lo + 100 for z, _ in a)}' for lo in range(800, 200, -100)))
 im = np.vstack([hd] + rows + [pl]); im = cv2.resize(im, (1600, int(im.shape[0] * 1600 / W)), interpolation=cv2.INTER_AREA)
-from PIL import Image; Image.fromarray(im[:, :, ::-1]).quantize(128, dither=Image.Dither.NONE).save(sys.argv[3], optimize=True); print(im.shape, os.path.getsize(sys.argv[3]))
+from PIL import Image; Image.fromarray(im[:, :, ::-1]).quantize(256, method=Image.Quantize.FASTOCTREE, kmeans=3, dither=Image.Dither.FLOYDSTEINBERG).save(sys.argv[3], optimize=True); print(im.shape, os.path.getsize(sys.argv[3]))
