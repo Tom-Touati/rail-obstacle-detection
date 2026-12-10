@@ -1,0 +1,2 @@
+{"thing": 0.4, "person": 0.2,
+ "source": "eval/v24_theta_probe.py on the ride dev cache, label-free random clear-track queries (seed 24, 40/frame, hazards +-30 m skipped), N=5: smallest grid value (0.2,0.3,0.4,0.5) whose stacked false-blob rate at hp<16 px is <= the single-frame rate (thing 0.050, person 0.027). Stacked rates: thing 0.132/0.0545/0.0206/0.0071, person 0.0012/0/0/0. Variants: N=3 -> thing 0.4, person 0.2; N=9 -> thing 0.3, person 0.2."}
