@@ -32,3 +32,12 @@ component is reported. Causality: only past frames are stacked.
 
 **A1.3 Data safety.** No links into the main folder; reads of the main data folders are copies or absolute read-only paths; no
 deletes under eval/external, eval/synth, tools/rails, frames.
+
+## A2 2026-12-10 (after the first far-stack table, before the refinement run): image-registration refinement of the crop stack
+
+The first far-stack table (eval/out/v24_far_stack.md) showed that stacking by ground-plane geometry alone LOWERS the far person
+rate (a person is 5-10 px tall at 400-700 m, the INS-pitch horizon jitter is 3.7 px sd, so the aligned frames are smeared).
+Post-hoc, and labelled as such, a translation refinement is added: each past warped crop is shifted by the phase correlation
+(OpenCV, Hanning window) against the current frame's crop when |shift| <= 2 source px and the correlation response > 0.05, then
+averaged. Same queries, same N in {3, 5, 9}, scale 4. The pre-registered S2 of the scored candidate (label-mask stacking) is not
+changed.

@@ -48,10 +48,11 @@ def warp(img, s, foot_src, scale):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ride', default=os.path.expanduser('~/suite')); ap.add_argument('--out', default='far_stack.json')
-    ap.add_argument('--n', type=int, nargs='*', default=[1, 3, 5, 9]); ap.add_argument('--scale', type=int, default=4)
+    ap.add_argument('--seg', default=None); ap.add_argument('--refine-only', action='store_true'); ap.add_argument('--n', type=int, nargs='*', default=[1, 3, 5, 9]); ap.add_argument('--scale', type=int, default=4)
     ap.add_argument('--neg', type=int, default=3); ap.add_argument('--zmax', type=float, default=950.0); ap.add_argument('--seed', type=int, default=24)
     a = ap.parse_args()
     rng = np.random.RandomState(a.seed)
+    segdir = a.seg or os.path.join(a.ride, 'tools', 'rails', 'seg_m2f')
     labels = json.load(open(os.path.join(a.ride, 'eval', 'labels', 'objects.json'), encoding='utf-8'))['objects']
     haz = [(o['name'], o['s_label_m']) for o in labels if o.get('hazard')]
     ins = list(csv.DictReader(open(os.path.join(a.ride, 'ins.csv'))))
@@ -71,8 +72,8 @@ def main():
         img = cv2.imread(os.path.join(a.ride, 'frames', stem + '.jpg'))
         if img is None:
             continue
-        lab = np.array(Image.open(os.path.join(a.ride, 'tools', 'rails', 'seg_m2f', 'labels', stem + '.png')))
-        rail = np.array(Image.open(os.path.join(a.ride, 'tools', 'rails', 'seg_m2f', 'rail', stem + '.png')))
+        lab = np.array(Image.open(os.path.join(segdir, 'labels', stem + '.png')))
+        rail = np.array(Image.open(os.path.join(segdir, 'rail', stem + '.png')))
         te = t - P.FRAME_LATENCY_MS
         pitch = ego.pitch_at(te)
         v_h = P.V_H + P.PITCH_ROW_A + P.PITCH_ROW_B * pitch if pitch is not None else P.V_H
@@ -96,10 +97,13 @@ def main():
             u0 = view.centre_at(v0)[0]
             hp = P.F_PX * P.PERSON_H_M / Z
             for N in a.n:
-                for scale in ([1, a.scale] if N == 1 else [a.scale]):
-                    if len(imgs) < N:
+                for scale, refine in ([(1, 0), (a.scale, 0)] if N == 1 else [(a.scale, 1)]) if a.refine_only else ([(1, 0), (a.scale, 0)] if N == 1 else [(a.scale, 0)]):
+                    if len(imgs) < N or (a.refine_only and N == 1):
                         continue
                     acc, n_ok = None, 0
+                    ref_gray = None
+                    if refine:
+                        ref_gray = cv2.cvtColor(warp(imgs[-1], 1.0, (u0, v0), scale), cv2.COLOR_BGR2GRAY).astype(np.float32)
                     for j in range(len(imgs) - N, len(imgs)):
                         Zj = Z + (odo - odos[j])
                         if Zj < 8:
@@ -107,6 +111,13 @@ def main():
                         vj = views[j].v_h + P.F_FOOT / Zj
                         uj = views[j].centre_at(vj)[0] if j != len(imgs) - 1 else u0
                         w = warp(imgs[j], Zj / Z, (uj, vj), scale).astype(np.float32)
+                        if refine:
+                            # post-hoc extension (amendment A2): image-based translation refinement against the current frame's crop
+                            g = cv2.cvtColor(w.astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+                            if j != len(imgs) - 1:
+                                (dx, dy), resp = cv2.phaseCorrelate(ref_gray, g, cv2.createHanningWindow(g.shape[::-1], cv2.CV_32F))
+                                if abs(dx) <= 2 * scale and abs(dy) <= 2 * scale and resp > 0.05:
+                                    w = cv2.warpAffine(w, np.float32([[1, 0, -dx], [0, 1, -dy]]), (w.shape[1], w.shape[0]), borderMode=cv2.BORDER_REPLICATE)
                         acc = w if acc is None else acc + w; n_ok += 1
                     if acc is None:
                         continue
@@ -117,8 +128,10 @@ def main():
                     y0, y1 = int(round(fy - 1.1 * hp * scale)), int(round(fy + 0.05 * hp * scale))
                     x1, y1 = max(x1, x0 + 2), max(y1, y0 + 2)
                     box = lab_c[max(0, y0):y1, max(0, x0):x1]
-                    rows.append(dict(frame=fi, kind=kind, name=name, Z=round(Z, 1), hp=round(hp, 2), N=N, scale=scale, n_ok=n_ok,
+                    rows.append(dict(frame=fi, kind=kind, name=name, Z=round(Z, 1), hp=round(hp, 2), N=N, scale=scale, ref=refine, n_ok=n_ok,
                                      person=round(float(_person_lut[box].mean()), 3), thing=round(float((~_bg_lut[box]).mean()), 3)))
+            if a.refine_only:
+                continue
             # reference: the cached whole-frame segmentation (what the solution sees), same box
             x0, x1 = int(round(u0 - 0.4 * hp)), int(round(u0 + 0.4 * hp)); y0, y1 = int(round(v0 - 1.1 * hp)), int(round(v0 + 0.05 * hp))
             x1, y1 = max(x1, x0 + 2), max(y1, y0 + 2)
