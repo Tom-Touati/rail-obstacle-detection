@@ -12,6 +12,7 @@
 !/results.csv.run.json
 !/solution/
 !/solution_v*/
+!/solution_n*/
 !/eval/
 !/tools/
 !/research/
