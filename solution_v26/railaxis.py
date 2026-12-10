@@ -22,9 +22,27 @@ MIN_BAND_PX = 6.0        # rows whose expected band is narrower are not judged
 REACH_FRAC = 0.5         # reach limit: the top-most row where this share of the band is seen
 
 
+# switches of the geometry iterations (eval/out/v26_prereg.md part A); all False = the first prototype (I0)
+CFG = dict(prior_shift=False,     # F1: carry the previous model forward by the odometer and let a frame move it only by MAX_STEP_M
+           gauge_pairs=False,     # F2: rows whose run width is not one gauge band only vote weakly and only if close to the carried line
+           curv_limit=False,      # F3: curvature bounded; rows above the last well-seen row are not used (no curved extrapolation)
+           )
+MAX_STEP_M = 0.10        # F1: largest lateral move of the model per frame at 20 / 50 / 100 m
+PAIR_OK = (0.85, 1.15)   # F2: run width / expected width of a trusted pair
+PAIR_W_BAD = 0.2         # F2: weight of the edges of a row that is not a trusted pair
+EDGE_GATE = 0.35         # F2: such an edge only votes if within this many widths of the carried line
+KAPPA_MAX = 1.0 / 300.0  # F3: m^-1
+REF_Z = (20.0, 50.0, 100.0)
+
+
 class AxisState:
     def __init__(self):
         self.theta = None
+        self.odo = None
+
+    def copy(self):
+        c = AxisState(); c.theta = None if self.theta is None else self.theta.copy(); c.odo = self.odo
+        return c
 
 
 class Axis:
@@ -41,7 +59,20 @@ def u_of(theta, d):
     return P.U_VP + theta[0] * d2 / 300.0 + theta[1] + theta[2] * 30.0 / d2
 
 
-def fit_axis(rail, state, v_h=None):
+def _shift(theta, delta):
+    """Move the line (A, B, C) forward by delta metres: y0' = y0 + th delta + kappa delta^2 / 2, th' = th + kappa delta."""
+    f, F = P.F_PX, P.F_TIMES_H
+    y0, th, ka = theta[0] * F / (300.0 * f), theta[1] / f, 60.0 * theta[2] / (f * F)
+    y0, th = y0 + th * delta + 0.5 * ka * delta ** 2, th + ka * delta
+    return np.array([y0 * 300.0 * f / F, th * f, ka * f * F / 60.0])
+
+
+def lat_at(theta, z):
+    d = P.F_TIMES_H / z
+    return (u_of(theta, np.array([d]))[0] - P.U_VP - 0.0) * z / P.F_PX
+
+
+def fit_axis(rail, state, v_h=None, odo=None):
     """Fit the centre line from the left and the right mask edge of the run nearest to the model, each edge a separate robust observation
     (the known width ties them): a row where one edge is hidden or pulled out keeps the other edge's vote."""
     H, W = rail.shape
@@ -50,14 +81,18 @@ def fit_axis(rail, state, v_h=None):
     wexp = P.RAIL_BAND_W * np.maximum(d, 0.0) / P.CAM_H
     have = state is not None and state.theta is not None
     prior = state.theta if have else np.zeros(3)
+    if have and CFG['prior_shift'] and odo is not None and state.odo is not None:
+        prior = _shift(prior, max(0.0, odo - state.odo))
+    prior0 = prior.copy()
     npw = N_PRIOR if have else N_PRIOR_FIRST
     th = prior.copy()
+    good_rows = np.array([0])
     rows = np.arange(int(v_h) + D_MIN, H)
     runs = {v: _runs_row(rail[v]) for v in rows}
     n_used = 0
     for it in range(6):
         u0 = u_of(th, d)
-        X, y = [], []
+        X, y, rw, rowv = [], [], [], []
         for v in rows:
             s, e = runs[v]
             if len(s) == 0 or wexp[v] < 3:
@@ -69,24 +104,43 @@ def fit_axis(rail, state, v_h=None):
                 continue
             dd = d[v]
             f = np.array([dd / 300.0, 1.0, 30.0 / dd])
-            X.append(f); y.append(s[k] + 0.5 * wexp[v] - P.U_VP)       # left edge votes for the centre
-            X.append(f); y.append(e[k] - 0.5 * wexp[v] - P.U_VP)       # right edge votes for the centre
+            yl, yr = s[k] + 0.5 * wexp[v] - P.U_VP, e[k] - 0.5 * wexp[v] - P.U_VP
+            wl = wr = 1.0
+            if CFG['gauge_pairs'] and have:
+                q = (e[k] - s[k]) / wexp[v]
+                if not (PAIR_OK[0] <= q <= PAIR_OK[1]):
+                    ref = u_of(prior0, np.array([dd]))[0] - P.U_VP
+                    wl = PAIR_W_BAD if abs(yl - ref) <= EDGE_GATE * wexp[v] else 0.0
+                    wr = PAIR_W_BAD if abs(yr - ref) <= EDGE_GATE * wexp[v] else 0.0
+            X.append(f); y.append(yl); rw.append(wl)       # left edge votes for the centre
+            X.append(f); y.append(yr); rw.append(wr)       # right edge votes for the centre
+            rowv.append(v); rowv.append(v)
         if len(y) < MIN_OBS:
             break
-        X, y = np.array(X), np.array(y)
+        X, y, rw, rowv = np.array(X), np.array(y), np.array(rw), np.array(rowv)
         r = y - X @ th
         scale = max(SCALE_MIN_PX, 1.4826 * np.median(np.abs(r - np.median(r))))
         w = np.minimum(1.0, K_HUBER * scale / np.maximum(np.abs(r), 1e-9))
         w[np.abs(r) > 4.0 * scale] = 0.0
+        w = w * rw
         A = (X * w[:, None]).T @ X + npw * np.eye(3)
         b = (X * w[:, None]).T @ y + npw * prior
         th = np.linalg.solve(A, b)
         n_used = int((w > 0.5).sum())
+        good_rows = rowv[w > 0.3 * (rw.max() if rw.max() > 0 else 1.0)]
+        if CFG['curv_limit']:
+            cmax = P.F_PX * P.F_TIMES_H / 60.0 * KAPPA_MAX
+            th[2] = float(np.clip(th[2], -cmax, cmax))
+    if have and CFG['prior_shift']:
+        dev = max(abs(lat_at(th, z) - lat_at(prior0, z)) for z in REF_Z)
+        if dev > MAX_STEP_M:
+            th = prior0 + (th - prior0) * (MAX_STEP_M / dev)
     ax = Axis()
     ax.ok = n_used >= MIN_OBS
+    ax.last_good = int(good_rows.min()) if (CFG['curv_limit'] and n_used >= MIN_OBS and len(good_rows)) else 0
     ax.n_used = n_used
     if ax.ok and state is not None:
-        state.theta = th
+        state.theta = th; state.odo = odo
     ax.theta = th
     ax.v_h = v_h
     ax.d, ax.wexp, ax.uhat = d, wexp, u_of(th, d)
@@ -110,6 +164,8 @@ def missing_blobs(rail, ax):
     bw = band.sum(1).astype(float)
     sw = seen.sum(1).astype(float)
     judged = bw >= MIN_BAND_PX
+    if getattr(ax, 'last_good', 0):
+        judged[:ax.last_good] = False
     frac_seen = np.where(judged, sw / np.maximum(bw, 1.0), 0.0)
     top = np.nonzero(frac_seen >= REACH_FRAC)[0]
     reach = int(top.min()) if len(top) else H

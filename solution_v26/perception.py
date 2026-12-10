@@ -21,6 +21,7 @@ from camera import FrameView, make_segmenter
 from confidence import ObjectBelief, CameraOnly
 from tracking import Ego, RadarTracks
 from osm_map import InfraMap
+import crop25
 
 
 def optimal_assignment(tids, cands, unmatched_cost):
@@ -54,12 +55,15 @@ class Perception:
         self.seg = make_segmenter()
         self.beliefs = {}                      # track id -> ObjectBelief
         self.cam_only = CameraOnly()
+        self.far = crop25.FarCrop(self.seg) if crop25.CROP and self.seg is not None else None   # v25 far crop pass
         self.infra = InfraMap()                # v15: mapped structures on the track (OpenStreetMap)
         self.debug = []                        # per-frame diagnostics (read by eval scripts, not by inject.py)
         self.drift_hist, self.drift_px = [], 0.0  # v16 camera-mount drift tracker
 
     def on_ins(self, sample):
         self.ego.add(sample)
+        if self.far is not None:
+            self.far.on_ins(sample)
 
     def on_radar(self, report):
         self.radar.update(report)
@@ -117,6 +121,7 @@ class Perception:
                 if c['k'] not in taken and assigned[tid]:
                     taken.add(c['k']); assigned[tid].append(c)
 
+        far = self.far(frame['image'], view, objs, odo_exp, t_exp, {k: [c for c in v if c['person_frac'] >= 0.5] for k, v in assigned.items()}) if (self.far is not None and view is not None) else {}
         for ob in objs:
             b = self.beliefs.get(ob['tid'])
             if b is None:
@@ -126,6 +131,10 @@ class Perception:
             b.update_radar(ob)
             b.update_camera(cues, z_cam)
             p, cls = b.probability(), b.cls()
+            fc = far.get(ob['tid'])                      # v25: extra log-odds, recomputed every frame, only if the whole frame shows no person here
+            if fc is not None and fc['term'] > 0 and not (cues is not None and cues['person'] > 0):
+                p = 1.0 / (1.0 + math.exp(-(math.log(p / (1 - p)) + fc['term'])))
+                b.person_lo = min(6.0, b.person_lo + fc['term'] / 3.0)          # class evidence of a crop person, scaled (prereg)
             # v13: the floor also holds while the radar no longer measures the object (stale, up to STALE_DROP_S):
             # a still object does not disappear because the radar lost it (scenario P2; DECISIONS #32)
             # v16: a still object that radar and camera together confirmed (p >= LATCH_P) does not disappear: while
@@ -145,7 +154,7 @@ class Perception:
             cls = b.cls(p)
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,
-                                       person_lo=b.person_lo, parts=b.last_parts,
+                                       person_lo=b.person_lo, parts=b.last_parts, far=fc,
                                        cues={k: v for k, v in cues.items()} if cues else None))
             if ob['confirmed'] and p >= P.REPORT_MIN_P and ob['range'] > 0:
                 row = {'object_id': b.oid, 'class': cls, 'range_m': round(ob['range'], 2),
