@@ -57,10 +57,9 @@ class Package:
             rail, lab, vh, odo = self.rail(i), self.labels(i), self.v_h(i), self.odo(i)
             ax = B.fit(rail >= 128, tm, odo, v_h=vh, k_ins=self.k_ins(i))
             bl, info = B.missing_blobs(rail, ax, tm, lab, THING)
-            if tr is not None:
-                tr.update(bl, odo)
+            trs = tr.update(bl, odo) if tr is not None else []
             if i >= i0:
-                yield dict(i=i, rail=rail, labels=lab, v_h=vh, odo=odo, ax=ax, blobs=bl, info=info)
+                yield dict(i=i, rail=rail, labels=lab, v_h=vh, odo=odo, ax=ax, blobs=bl, info=info, tracks=trs)
 
 
 def rg_geom(scn, geo=json.load(open(os.path.join(PKG, 'eval/out/cue_refit_geometry.json')))):

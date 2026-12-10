@@ -1,0 +1,2 @@
+# frozen 2026-12-11 before any strip score
+9ee6237b0f473a88f98912a59f7971b0db45c90cdf65b695e47761a59dd1f386  eval/out/v26_partB_amendment1.md
