@@ -1,0 +1,325 @@
+{
+ "note": "By-eye labels (ride, in-sample set) from contact sheets, before any detector output on these frames.",
+ "labels": [
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0000_1791375164981",
+   "index": 0,
+   "label": "T",
+   "idx": 0
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0020_1791375168986",
+   "index": 20,
+   "label": "T",
+   "idx": 1
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0040_1791375172986",
+   "index": 40,
+   "label": "P",
+   "idx": 2
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0060_1791375176988",
+   "index": 60,
+   "label": "P",
+   "idx": 3
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0080_1791375180986",
+   "index": 80,
+   "label": "P",
+   "idx": 4
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0100_1791375184983",
+   "index": 100,
+   "label": "P",
+   "idx": 5
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0120_1791375188982",
+   "index": 120,
+   "label": "P",
+   "idx": 6
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0139_1791375192806",
+   "index": 139,
+   "label": "P",
+   "idx": 7
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0159_1791375196782",
+   "index": 159,
+   "label": "P",
+   "idx": 8
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0179_1791375200783",
+   "index": 179,
+   "label": "P",
+   "idx": 9
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0199_1791375204782",
+   "index": 199,
+   "label": "P",
+   "idx": 10
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0219_1791375208782",
+   "index": 219,
+   "label": "P",
+   "idx": 11
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0239_1791375212783",
+   "index": 239,
+   "label": "P",
+   "idx": 12
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0259_1791375216784",
+   "index": 259,
+   "label": "P",
+   "idx": 13
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0279_1791375220782",
+   "index": 279,
+   "label": "P",
+   "idx": 14
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0299_1791375224782",
+   "index": 299,
+   "label": "P",
+   "idx": 15
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0319_1791375228783",
+   "index": 319,
+   "label": "P",
+   "idx": 16
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0339_1791375232783",
+   "index": 339,
+   "label": "P",
+   "idx": 17
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0359_1791375236782",
+   "index": 359,
+   "label": "U",
+   "idx": 18
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0379_1791375240785",
+   "index": 379,
+   "label": "P",
+   "idx": 19
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0398_1791375244586",
+   "index": 398,
+   "label": "P",
+   "idx": 20
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0418_1791375248582",
+   "index": 418,
+   "label": "T",
+   "idx": 21
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0438_1791375252583",
+   "index": 438,
+   "label": "T",
+   "idx": 22
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0458_1791375256582",
+   "index": 458,
+   "label": "T",
+   "idx": 23
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0478_1791375260583",
+   "index": 478,
+   "label": "T",
+   "idx": 24
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0498_1791375264583",
+   "index": 498,
+   "label": "U",
+   "idx": 25
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0518_1791375268582",
+   "index": 518,
+   "label": "T",
+   "idx": 26
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0538_1791375272583",
+   "index": 538,
+   "label": "T",
+   "idx": 27
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0558_1791375276583",
+   "index": 558,
+   "label": "T",
+   "idx": 28
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0578_1791375280583",
+   "index": 578,
+   "label": "T",
+   "idx": 29
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0598_1791375284584",
+   "index": 598,
+   "label": "T",
+   "idx": 30
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0618_1791375288583",
+   "index": 618,
+   "label": "T",
+   "idx": 31
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0638_1791375292583",
+   "index": 638,
+   "label": "T",
+   "idx": 32
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0657_1791375296384",
+   "index": 657,
+   "label": "T",
+   "idx": 33
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0677_1791375300390",
+   "index": 677,
+   "label": "T",
+   "idx": 34
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0697_1791375304385",
+   "index": 697,
+   "label": "T",
+   "idx": 35
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0717_1791375308384",
+   "index": 717,
+   "label": "T",
+   "idx": 36
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0737_1791375312384",
+   "index": 737,
+   "label": "T",
+   "idx": 37
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0757_1791375316384",
+   "index": 757,
+   "label": "U",
+   "idx": 38
+  },
+  {
+   "set": "HV",
+   "scenario": "ride",
+   "stem": "0777_1791375320385",
+   "index": 777,
+   "label": "U",
+   "idx": 39
+  }
+ ]
+}

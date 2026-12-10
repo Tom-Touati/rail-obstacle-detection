@@ -1,0 +1,2154 @@
+[
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00000000",
+  "path": "eval/external/railgoerl24/frames/00_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00000510",
+  "path": "eval/external/railgoerl24/frames/00_00000510.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00001020",
+  "path": "eval/external/railgoerl24/frames/00_00001020.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00001530",
+  "path": "eval/external/railgoerl24/frames/00_00001530.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00002070",
+  "path": "eval/external/railgoerl24/frames/00_00002070.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00002580",
+  "path": "eval/external/railgoerl24/frames/00_00002580.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00003090",
+  "path": "eval/external/railgoerl24/frames/00_00003090.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_10m",
+  "stem": "00_00003600",
+  "path": "eval/external/railgoerl24/frames/00_00003600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00000000",
+  "path": "eval/external/railgoerl24/frames/01_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00000690",
+  "path": "eval/external/railgoerl24/frames/01_00000690.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00001410",
+  "path": "eval/external/railgoerl24/frames/01_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00002100",
+  "path": "eval/external/railgoerl24/frames/01_00002100.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00002820",
+  "path": "eval/external/railgoerl24/frames/01_00002820.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00003510",
+  "path": "eval/external/railgoerl24/frames/01_00003510.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00004230",
+  "path": "eval/external/railgoerl24/frames/01_00004230.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_40m",
+  "stem": "01_00004920",
+  "path": "eval/external/railgoerl24/frames/01_00004920.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00000000",
+  "path": "eval/external/railgoerl24/frames/02_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00000660",
+  "path": "eval/external/railgoerl24/frames/02_00000660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00001350",
+  "path": "eval/external/railgoerl24/frames/02_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00002010",
+  "path": "eval/external/railgoerl24/frames/02_00002010.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00002700",
+  "path": "eval/external/railgoerl24/frames/02_00002700.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00003360",
+  "path": "eval/external/railgoerl24/frames/02_00003360.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00004050",
+  "path": "eval/external/railgoerl24/frames/02_00004050.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil1",
+  "stem": "02_00004710",
+  "path": "eval/external/railgoerl24/frames/02_00004710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00000000",
+  "path": "eval/external/railgoerl24/frames/03_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00000420",
+  "path": "eval/external/railgoerl24/frames/03_00000420.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00000840",
+  "path": "eval/external/railgoerl24/frames/03_00000840.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00001260",
+  "path": "eval/external/railgoerl24/frames/03_00001260.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00001710",
+  "path": "eval/external/railgoerl24/frames/03_00001710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00002130",
+  "path": "eval/external/railgoerl24/frames/03_00002130.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00002550",
+  "path": "eval/external/railgoerl24/frames/03_00002550.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil2_Balancieren",
+  "stem": "03_00002970",
+  "path": "eval/external/railgoerl24/frames/03_00002970.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00000000",
+  "path": "eval/external/railgoerl24/frames/04_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00000510",
+  "path": "eval/external/railgoerl24/frames/04_00000510.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00001020",
+  "path": "eval/external/railgoerl24/frames/04_00001020.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00001530",
+  "path": "eval/external/railgoerl24/frames/04_00001530.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00002040",
+  "path": "eval/external/railgoerl24/frames/04_00002040.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00002550",
+  "path": "eval/external/railgoerl24/frames/04_00002550.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00003060",
+  "path": "eval/external/railgoerl24/frames/04_00003060.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil3_Rentner",
+  "stem": "04_00003570",
+  "path": "eval/external/railgoerl24/frames/04_00003570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00000000",
+  "path": "eval/external/railgoerl24/frames/05_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00000930",
+  "path": "eval/external/railgoerl24/frames/05_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00001860",
+  "path": "eval/external/railgoerl24/frames/05_00001860.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00002790",
+  "path": "eval/external/railgoerl24/frames/05_00002790.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00003690",
+  "path": "eval/external/railgoerl24/frames/05_00003690.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00004620",
+  "path": "eval/external/railgoerl24/frames/05_00004620.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00005550",
+  "path": "eval/external/railgoerl24/frames/05_00005550.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Crossing_80_Front_Teil4",
+  "stem": "05_00006480",
+  "path": "eval/external/railgoerl24/frames/05_00006480.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00000000",
+  "path": "eval/external/railgoerl24/frames/10_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00000450",
+  "path": "eval/external/railgoerl24/frames/10_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00000900",
+  "path": "eval/external/railgoerl24/frames/10_00000900.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00001350",
+  "path": "eval/external/railgoerl24/frames/10_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00001800",
+  "path": "eval/external/railgoerl24/frames/10_00001800.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00002250",
+  "path": "eval/external/railgoerl24/frames/10_00002250.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00002700",
+  "path": "eval/external/railgoerl24/frames/10_00002700.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Gegenlicht-Gruppe_1",
+  "stem": "10_00003150",
+  "path": "eval/external/railgoerl24/frames/10_00003150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00000000",
+  "path": "eval/external/railgoerl24/frames/16_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00000300",
+  "path": "eval/external/railgoerl24/frames/16_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00000630",
+  "path": "eval/external/railgoerl24/frames/16_00000630.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00000930",
+  "path": "eval/external/railgoerl24/frames/16_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00001260",
+  "path": "eval/external/railgoerl24/frames/16_00001260.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00001560",
+  "path": "eval/external/railgoerl24/frames/16_00001560.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00001890",
+  "path": "eval/external/railgoerl24/frames/16_00001890.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem",
+  "stem": "16_00002190",
+  "path": "eval/external/railgoerl24/frames/16_00002190.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00000000",
+  "path": "eval/external/railgoerl24/frames/15_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00000300",
+  "path": "eval/external/railgoerl24/frames/15_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00000570",
+  "path": "eval/external/railgoerl24/frames/15_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00000870",
+  "path": "eval/external/railgoerl24/frames/15_00000870.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00001140",
+  "path": "eval/external/railgoerl24/frames/15_00001140.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00001440",
+  "path": "eval/external/railgoerl24/frames/15_00001440.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00001710",
+  "path": "eval/external/railgoerl24/frames/15_00001710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Karnevalkostuem-Scholz",
+  "stem": "15_00002010",
+  "path": "eval/external/railgoerl24/frames/15_00002010.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00000000",
+  "path": "eval/external/railgoerl24/frames/17_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00000210",
+  "path": "eval/external/railgoerl24/frames/17_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00000390",
+  "path": "eval/external/railgoerl24/frames/17_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00000600",
+  "path": "eval/external/railgoerl24/frames/17_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00000810",
+  "path": "eval/external/railgoerl24/frames/17_00000810.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00001020",
+  "path": "eval/external/railgoerl24/frames/17_00001020.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00001200",
+  "path": "eval/external/railgoerl24/frames/17_00001200.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_1",
+  "stem": "17_00001410",
+  "path": "eval/external/railgoerl24/frames/17_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000000",
+  "path": "eval/external/railgoerl24/frames/18_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000180",
+  "path": "eval/external/railgoerl24/frames/18_00000180.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000330",
+  "path": "eval/external/railgoerl24/frames/18_00000330.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000510",
+  "path": "eval/external/railgoerl24/frames/18_00000510.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000660",
+  "path": "eval/external/railgoerl24/frames/18_00000660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000840",
+  "path": "eval/external/railgoerl24/frames/18_00000840.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00000990",
+  "path": "eval/external/railgoerl24/frames/18_00000990.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_2",
+  "stem": "18_00001170",
+  "path": "eval/external/railgoerl24/frames/18_00001170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00000000",
+  "path": "eval/external/railgoerl24/frames/19_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00000210",
+  "path": "eval/external/railgoerl24/frames/19_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00000450",
+  "path": "eval/external/railgoerl24/frames/19_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00000660",
+  "path": "eval/external/railgoerl24/frames/19_00000660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00000900",
+  "path": "eval/external/railgoerl24/frames/19_00000900.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00001110",
+  "path": "eval/external/railgoerl24/frames/19_00001110.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00001350",
+  "path": "eval/external/railgoerl24/frames/19_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_3",
+  "stem": "19_00001560",
+  "path": "eval/external/railgoerl24/frames/19_00001560.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00000000",
+  "path": "eval/external/railgoerl24/frames/20_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00000210",
+  "path": "eval/external/railgoerl24/frames/20_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00000390",
+  "path": "eval/external/railgoerl24/frames/20_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00000600",
+  "path": "eval/external/railgoerl24/frames/20_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00000810",
+  "path": "eval/external/railgoerl24/frames/20_00000810.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00001020",
+  "path": "eval/external/railgoerl24/frames/20_00001020.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00001200",
+  "path": "eval/external/railgoerl24/frames/20_00001200.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ10_4",
+  "stem": "20_00001410",
+  "path": "eval/external/railgoerl24/frames/20_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000000",
+  "path": "eval/external/railgoerl24/frames/21_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000180",
+  "path": "eval/external/railgoerl24/frames/21_00000180.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000390",
+  "path": "eval/external/railgoerl24/frames/21_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000570",
+  "path": "eval/external/railgoerl24/frames/21_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000780",
+  "path": "eval/external/railgoerl24/frames/21_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00000960",
+  "path": "eval/external/railgoerl24/frames/21_00000960.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00001170",
+  "path": "eval/external/railgoerl24/frames/21_00001170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_1_RentnerMitKrueke",
+  "stem": "21_00001350",
+  "path": "eval/external/railgoerl24/frames/21_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000000",
+  "path": "eval/external/railgoerl24/frames/22_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000150",
+  "path": "eval/external/railgoerl24/frames/22_00000150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000300",
+  "path": "eval/external/railgoerl24/frames/22_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000450",
+  "path": "eval/external/railgoerl24/frames/22_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000630",
+  "path": "eval/external/railgoerl24/frames/22_00000630.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000780",
+  "path": "eval/external/railgoerl24/frames/22_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00000930",
+  "path": "eval/external/railgoerl24/frames/22_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_2",
+  "stem": "22_00001080",
+  "path": "eval/external/railgoerl24/frames/22_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000000",
+  "path": "eval/external/railgoerl24/frames/23_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000150",
+  "path": "eval/external/railgoerl24/frames/23_00000150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000270",
+  "path": "eval/external/railgoerl24/frames/23_00000270.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000420",
+  "path": "eval/external/railgoerl24/frames/23_00000420.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000540",
+  "path": "eval/external/railgoerl24/frames/23_00000540.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000690",
+  "path": "eval/external/railgoerl24/frames/23_00000690.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000810",
+  "path": "eval/external/railgoerl24/frames/23_00000810.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_3",
+  "stem": "23_00000960",
+  "path": "eval/external/railgoerl24/frames/23_00000960.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000000",
+  "path": "eval/external/railgoerl24/frames/24_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000150",
+  "path": "eval/external/railgoerl24/frames/24_00000150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000300",
+  "path": "eval/external/railgoerl24/frames/24_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000450",
+  "path": "eval/external/railgoerl24/frames/24_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000570",
+  "path": "eval/external/railgoerl24/frames/24_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000720",
+  "path": "eval/external/railgoerl24/frames/24_00000720.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00000870",
+  "path": "eval/external/railgoerl24/frames/24_00000870.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_10_4",
+  "stem": "24_00001020",
+  "path": "eval/external/railgoerl24/frames/24_00001020.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000000",
+  "path": "eval/external/railgoerl24/frames/25_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000210",
+  "path": "eval/external/railgoerl24/frames/25_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000390",
+  "path": "eval/external/railgoerl24/frames/25_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000600",
+  "path": "eval/external/railgoerl24/frames/25_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000780",
+  "path": "eval/external/railgoerl24/frames/25_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00000990",
+  "path": "eval/external/railgoerl24/frames/25_00000990.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00001170",
+  "path": "eval/external/railgoerl24/frames/25_00001170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_1",
+  "stem": "25_00001380",
+  "path": "eval/external/railgoerl24/frames/25_00001380.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00000000",
+  "path": "eval/external/railgoerl24/frames/26_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00000270",
+  "path": "eval/external/railgoerl24/frames/26_00000270.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00000510",
+  "path": "eval/external/railgoerl24/frames/26_00000510.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00000780",
+  "path": "eval/external/railgoerl24/frames/26_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00001050",
+  "path": "eval/external/railgoerl24/frames/26_00001050.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00001320",
+  "path": "eval/external/railgoerl24/frames/26_00001320.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00001560",
+  "path": "eval/external/railgoerl24/frames/26_00001560.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_2",
+  "stem": "26_00001830",
+  "path": "eval/external/railgoerl24/frames/26_00001830.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00000000",
+  "path": "eval/external/railgoerl24/frames/27_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00000300",
+  "path": "eval/external/railgoerl24/frames/27_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00000600",
+  "path": "eval/external/railgoerl24/frames/27_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00000900",
+  "path": "eval/external/railgoerl24/frames/27_00000900.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00001230",
+  "path": "eval/external/railgoerl24/frames/27_00001230.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00001530",
+  "path": "eval/external/railgoerl24/frames/27_00001530.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00001830",
+  "path": "eval/external/railgoerl24/frames/27_00001830.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_3",
+  "stem": "27_00002130",
+  "path": "eval/external/railgoerl24/frames/27_00002130.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00000000",
+  "path": "eval/external/railgoerl24/frames/28_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00000210",
+  "path": "eval/external/railgoerl24/frames/28_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00000450",
+  "path": "eval/external/railgoerl24/frames/28_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00000660",
+  "path": "eval/external/railgoerl24/frames/28_00000660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00000900",
+  "path": "eval/external/railgoerl24/frames/28_00000900.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00001110",
+  "path": "eval/external/railgoerl24/frames/28_00001110.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00001350",
+  "path": "eval/external/railgoerl24/frames/28_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_40_4",
+  "stem": "28_00001560",
+  "path": "eval/external/railgoerl24/frames/28_00001560.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000000",
+  "path": "eval/external/railgoerl24/frames/29_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000150",
+  "path": "eval/external/railgoerl24/frames/29_00000150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000300",
+  "path": "eval/external/railgoerl24/frames/29_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000450",
+  "path": "eval/external/railgoerl24/frames/29_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000630",
+  "path": "eval/external/railgoerl24/frames/29_00000630.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000780",
+  "path": "eval/external/railgoerl24/frames/29_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00000930",
+  "path": "eval/external/railgoerl24/frames/29_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_1",
+  "stem": "29_00001080",
+  "path": "eval/external/railgoerl24/frames/29_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00000000",
+  "path": "eval/external/railgoerl24/frames/30_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00000750",
+  "path": "eval/external/railgoerl24/frames/30_00000750.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00001530",
+  "path": "eval/external/railgoerl24/frames/30_00001530.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00002280",
+  "path": "eval/external/railgoerl24/frames/30_00002280.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00003060",
+  "path": "eval/external/railgoerl24/frames/30_00003060.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00003810",
+  "path": "eval/external/railgoerl24/frames/30_00003810.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00004590",
+  "path": "eval/external/railgoerl24/frames/30_00004590.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ2_80_2",
+  "stem": "30_00005340",
+  "path": "eval/external/railgoerl24/frames/30_00005340.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000000",
+  "path": "eval/external/railgoerl24/frames/31_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000180",
+  "path": "eval/external/railgoerl24/frames/31_00000180.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000390",
+  "path": "eval/external/railgoerl24/frames/31_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000570",
+  "path": "eval/external/railgoerl24/frames/31_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000780",
+  "path": "eval/external/railgoerl24/frames/31_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00000960",
+  "path": "eval/external/railgoerl24/frames/31_00000960.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00001170",
+  "path": "eval/external/railgoerl24/frames/31_00001170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_1",
+  "stem": "31_00001350",
+  "path": "eval/external/railgoerl24/frames/31_00001350.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00000000",
+  "path": "eval/external/railgoerl24/frames/32_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00000570",
+  "path": "eval/external/railgoerl24/frames/32_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00001140",
+  "path": "eval/external/railgoerl24/frames/32_00001140.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00001710",
+  "path": "eval/external/railgoerl24/frames/32_00001710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00002280",
+  "path": "eval/external/railgoerl24/frames/32_00002280.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00002850",
+  "path": "eval/external/railgoerl24/frames/32_00002850.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00003420",
+  "path": "eval/external/railgoerl24/frames/32_00003420.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_2",
+  "stem": "32_00003990",
+  "path": "eval/external/railgoerl24/frames/32_00003990.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00000000",
+  "path": "eval/external/railgoerl24/frames/33_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00000570",
+  "path": "eval/external/railgoerl24/frames/33_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00001170",
+  "path": "eval/external/railgoerl24/frames/33_00001170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00001740",
+  "path": "eval/external/railgoerl24/frames/33_00001740.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00002310",
+  "path": "eval/external/railgoerl24/frames/33_00002310.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00002880",
+  "path": "eval/external/railgoerl24/frames/33_00002880.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00003480",
+  "path": "eval/external/railgoerl24/frames/33_00003480.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ40_3",
+  "stem": "33_00004050",
+  "path": "eval/external/railgoerl24/frames/33_00004050.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000000",
+  "path": "eval/external/railgoerl24/frames/34_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000180",
+  "path": "eval/external/railgoerl24/frames/34_00000180.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000360",
+  "path": "eval/external/railgoerl24/frames/34_00000360.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000540",
+  "path": "eval/external/railgoerl24/frames/34_00000540.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000720",
+  "path": "eval/external/railgoerl24/frames/34_00000720.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00000900",
+  "path": "eval/external/railgoerl24/frames/34_00000900.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00001080",
+  "path": "eval/external/railgoerl24/frames/34_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_1",
+  "stem": "34_00001260",
+  "path": "eval/external/railgoerl24/frames/34_00001260.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000000",
+  "path": "eval/external/railgoerl24/frames/35_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000150",
+  "path": "eval/external/railgoerl24/frames/35_00000150.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000300",
+  "path": "eval/external/railgoerl24/frames/35_00000300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000450",
+  "path": "eval/external/railgoerl24/frames/35_00000450.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000630",
+  "path": "eval/external/railgoerl24/frames/35_00000630.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000780",
+  "path": "eval/external/railgoerl24/frames/35_00000780.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00000930",
+  "path": "eval/external/railgoerl24/frames/35_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_2",
+  "stem": "35_00001080",
+  "path": "eval/external/railgoerl24/frames/35_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00000000",
+  "path": "eval/external/railgoerl24/frames/36_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00000270",
+  "path": "eval/external/railgoerl24/frames/36_00000270.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00000540",
+  "path": "eval/external/railgoerl24/frames/36_00000540.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00000810",
+  "path": "eval/external/railgoerl24/frames/36_00000810.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00001110",
+  "path": "eval/external/railgoerl24/frames/36_00001110.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00001380",
+  "path": "eval/external/railgoerl24/frames/36_00001380.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00001650",
+  "path": "eval/external/railgoerl24/frames/36_00001650.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_3",
+  "stem": "36_00001920",
+  "path": "eval/external/railgoerl24/frames/36_00001920.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00000000",
+  "path": "eval/external/railgoerl24/frames/37_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00000210",
+  "path": "eval/external/railgoerl24/frames/37_00000210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00000420",
+  "path": "eval/external/railgoerl24/frames/37_00000420.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00000630",
+  "path": "eval/external/railgoerl24/frames/37_00000630.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00000870",
+  "path": "eval/external/railgoerl24/frames/37_00000870.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00001080",
+  "path": "eval/external/railgoerl24/frames/37_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00001290",
+  "path": "eval/external/railgoerl24/frames/37_00001290.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "NSZ80_4",
+  "stem": "37_00001500",
+  "path": "eval/external/railgoerl24/frames/37_00001500.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00000000",
+  "path": "eval/external/railgoerl24/frames/49_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00000600",
+  "path": "eval/external/railgoerl24/frames/49_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00001200",
+  "path": "eval/external/railgoerl24/frames/49_00001200.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00001800",
+  "path": "eval/external/railgoerl24/frames/49_00001800.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00002400",
+  "path": "eval/external/railgoerl24/frames/49_00002400.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00003000",
+  "path": "eval/external/railgoerl24/frames/49_00003000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00003600",
+  "path": "eval/external/railgoerl24/frames/49_00003600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_10",
+  "stem": "49_00004200",
+  "path": "eval/external/railgoerl24/frames/49_00004200.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00000000",
+  "path": "eval/external/railgoerl24/frames/50_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00000600",
+  "path": "eval/external/railgoerl24/frames/50_00000600.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00001230",
+  "path": "eval/external/railgoerl24/frames/50_00001230.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00001830",
+  "path": "eval/external/railgoerl24/frames/50_00001830.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00002430",
+  "path": "eval/external/railgoerl24/frames/50_00002430.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00003030",
+  "path": "eval/external/railgoerl24/frames/50_00003030.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00003660",
+  "path": "eval/external/railgoerl24/frames/50_00003660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_40",
+  "stem": "50_00004260",
+  "path": "eval/external/railgoerl24/frames/50_00004260.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00000000",
+  "path": "eval/external/railgoerl24/frames/51_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00001080",
+  "path": "eval/external/railgoerl24/frames/51_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00002130",
+  "path": "eval/external/railgoerl24/frames/51_00002130.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00003210",
+  "path": "eval/external/railgoerl24/frames/51_00003210.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00004260",
+  "path": "eval/external/railgoerl24/frames/51_00004260.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00005340",
+  "path": "eval/external/railgoerl24/frames/51_00005340.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00006390",
+  "path": "eval/external/railgoerl24/frames/51_00006390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Person-hockend_80",
+  "stem": "51_00007470",
+  "path": "eval/external/railgoerl24/frames/51_00007470.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000000",
+  "path": "eval/external/railgoerl24/frames/53_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000090",
+  "path": "eval/external/railgoerl24/frames/53_00000090.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000180",
+  "path": "eval/external/railgoerl24/frames/53_00000180.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000270",
+  "path": "eval/external/railgoerl24/frames/53_00000270.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000390",
+  "path": "eval/external/railgoerl24/frames/53_00000390.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000480",
+  "path": "eval/external/railgoerl24/frames/53_00000480.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000570",
+  "path": "eval/external/railgoerl24/frames/53_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random1",
+  "stem": "53_00000660",
+  "path": "eval/external/railgoerl24/frames/53_00000660.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00000000",
+  "path": "eval/external/railgoerl24/frames/55_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00000360",
+  "path": "eval/external/railgoerl24/frames/55_00000360.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00000720",
+  "path": "eval/external/railgoerl24/frames/55_00000720.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00001080",
+  "path": "eval/external/railgoerl24/frames/55_00001080.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00001410",
+  "path": "eval/external/railgoerl24/frames/55_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00001770",
+  "path": "eval/external/railgoerl24/frames/55_00001770.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00002130",
+  "path": "eval/external/railgoerl24/frames/55_00002130.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt",
+  "stem": "55_00002490",
+  "path": "eval/external/railgoerl24/frames/55_00002490.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00000000",
+  "path": "eval/external/railgoerl24/frames/54_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00000690",
+  "path": "eval/external/railgoerl24/frames/54_00000690.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00001380",
+  "path": "eval/external/railgoerl24/frames/54_00001380.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00002070",
+  "path": "eval/external/railgoerl24/frames/54_00002070.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00002790",
+  "path": "eval/external/railgoerl24/frames/54_00002790.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00003480",
+  "path": "eval/external/railgoerl24/frames/54_00003480.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00004170",
+  "path": "eval/external/railgoerl24/frames/54_00004170.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Random_Fahrt mit Zug_Umpositionierung",
+  "stem": "54_00004860",
+  "path": "eval/external/railgoerl24/frames/54_00004860.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00000000",
+  "path": "eval/external/railgoerl24/frames/56_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00000480",
+  "path": "eval/external/railgoerl24/frames/56_00000480.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00000930",
+  "path": "eval/external/railgoerl24/frames/56_00000930.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00001410",
+  "path": "eval/external/railgoerl24/frames/56_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00001890",
+  "path": "eval/external/railgoerl24/frames/56_00001890.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00002370",
+  "path": "eval/external/railgoerl24/frames/56_00002370.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00002820",
+  "path": "eval/external/railgoerl24/frames/56_00002820.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Schwanger-plus-Umhang",
+  "stem": "56_00003300",
+  "path": "eval/external/railgoerl24/frames/56_00003300.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00000000",
+  "path": "eval/external/railgoerl24/frames/58_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00000870",
+  "path": "eval/external/railgoerl24/frames/58_00000870.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00001710",
+  "path": "eval/external/railgoerl24/frames/58_00001710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00002580",
+  "path": "eval/external/railgoerl24/frames/58_00002580.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00003420",
+  "path": "eval/external/railgoerl24/frames/58_00003420.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00004290",
+  "path": "eval/external/railgoerl24/frames/58_00004290.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00005130",
+  "path": "eval/external/railgoerl24/frames/58_00005130.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "Warnwesten-in-der-Gruppe",
+  "stem": "58_00006000",
+  "path": "eval/external/railgoerl24/frames/58_00006000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00000000",
+  "path": "eval/external/railgoerl24/frames/60_00000000.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00000270",
+  "path": "eval/external/railgoerl24/frames/60_00000270.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00000570",
+  "path": "eval/external/railgoerl24/frames/60_00000570.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00000840",
+  "path": "eval/external/railgoerl24/frames/60_00000840.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00001140",
+  "path": "eval/external/railgoerl24/frames/60_00001140.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00001410",
+  "path": "eval/external/railgoerl24/frames/60_00001410.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00001710",
+  "path": "eval/external/railgoerl24/frames/60_00001710.jpg"
+ },
+ {
+  "set": "HR",
+  "scenario": "ZurueckgehendePersonen",
+  "stem": "60_00001980",
+  "path": "eval/external/railgoerl24/frames/60_00001980.jpg"
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0000_1791375164981",
+  "path": "frames/0000_1791375164981.jpg",
+  "index": 0
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0020_1791375168986",
+  "path": "frames/0020_1791375168986.jpg",
+  "index": 20
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0040_1791375172986",
+  "path": "frames/0040_1791375172986.jpg",
+  "index": 40
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0060_1791375176988",
+  "path": "frames/0060_1791375176988.jpg",
+  "index": 60
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0080_1791375180986",
+  "path": "frames/0080_1791375180986.jpg",
+  "index": 80
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0100_1791375184983",
+  "path": "frames/0100_1791375184983.jpg",
+  "index": 100
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0120_1791375188982",
+  "path": "frames/0120_1791375188982.jpg",
+  "index": 120
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0139_1791375192806",
+  "path": "frames/0139_1791375192806.jpg",
+  "index": 139
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0159_1791375196782",
+  "path": "frames/0159_1791375196782.jpg",
+  "index": 159
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0179_1791375200783",
+  "path": "frames/0179_1791375200783.jpg",
+  "index": 179
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0199_1791375204782",
+  "path": "frames/0199_1791375204782.jpg",
+  "index": 199
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0219_1791375208782",
+  "path": "frames/0219_1791375208782.jpg",
+  "index": 219
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0239_1791375212783",
+  "path": "frames/0239_1791375212783.jpg",
+  "index": 239
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0259_1791375216784",
+  "path": "frames/0259_1791375216784.jpg",
+  "index": 259
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0279_1791375220782",
+  "path": "frames/0279_1791375220782.jpg",
+  "index": 279
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0299_1791375224782",
+  "path": "frames/0299_1791375224782.jpg",
+  "index": 299
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0319_1791375228783",
+  "path": "frames/0319_1791375228783.jpg",
+  "index": 319
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0339_1791375232783",
+  "path": "frames/0339_1791375232783.jpg",
+  "index": 339
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0359_1791375236782",
+  "path": "frames/0359_1791375236782.jpg",
+  "index": 359
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0379_1791375240785",
+  "path": "frames/0379_1791375240785.jpg",
+  "index": 379
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0398_1791375244586",
+  "path": "frames/0398_1791375244586.jpg",
+  "index": 398
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0418_1791375248582",
+  "path": "frames/0418_1791375248582.jpg",
+  "index": 418
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0438_1791375252583",
+  "path": "frames/0438_1791375252583.jpg",
+  "index": 438
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0458_1791375256582",
+  "path": "frames/0458_1791375256582.jpg",
+  "index": 458
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0478_1791375260583",
+  "path": "frames/0478_1791375260583.jpg",
+  "index": 478
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0498_1791375264583",
+  "path": "frames/0498_1791375264583.jpg",
+  "index": 498
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0518_1791375268582",
+  "path": "frames/0518_1791375268582.jpg",
+  "index": 518
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0538_1791375272583",
+  "path": "frames/0538_1791375272583.jpg",
+  "index": 538
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0558_1791375276583",
+  "path": "frames/0558_1791375276583.jpg",
+  "index": 558
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0578_1791375280583",
+  "path": "frames/0578_1791375280583.jpg",
+  "index": 578
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0598_1791375284584",
+  "path": "frames/0598_1791375284584.jpg",
+  "index": 598
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0618_1791375288583",
+  "path": "frames/0618_1791375288583.jpg",
+  "index": 618
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0638_1791375292583",
+  "path": "frames/0638_1791375292583.jpg",
+  "index": 638
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0657_1791375296384",
+  "path": "frames/0657_1791375296384.jpg",
+  "index": 657
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0677_1791375300390",
+  "path": "frames/0677_1791375300390.jpg",
+  "index": 677
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0697_1791375304385",
+  "path": "frames/0697_1791375304385.jpg",
+  "index": 697
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0717_1791375308384",
+  "path": "frames/0717_1791375308384.jpg",
+  "index": 717
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0737_1791375312384",
+  "path": "frames/0737_1791375312384.jpg",
+  "index": 737
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0757_1791375316384",
+  "path": "frames/0757_1791375316384.jpg",
+  "index": 757
+ },
+ {
+  "set": "HV",
+  "scenario": "ride",
+  "stem": "0777_1791375320385",
+  "path": "frames/0777_1791375320385.jpg",
+  "index": 777
+ }
+]
