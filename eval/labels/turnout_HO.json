@@ -1,0 +1,285 @@
+{
+ "note": "By-eye labels (OSDaR23, 4 sequences on the server) before any detector output. 13_station and 14_signals are multi-track station throats with trains: U.",
+ "labels": [
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0065",
+   "label": "U",
+   "idx": 0
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0066",
+   "label": "U",
+   "idx": 1
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0067",
+   "label": "U",
+   "idx": 2
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0068",
+   "label": "U",
+   "idx": 3
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0069",
+   "label": "U",
+   "idx": 4
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0070",
+   "label": "U",
+   "idx": 5
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0071",
+   "label": "U",
+   "idx": 6
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0072",
+   "label": "U",
+   "idx": 7
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0073",
+   "label": "U",
+   "idx": 8
+  },
+  {
+   "set": "HO",
+   "scenario": "13_station_ohlsdorf_13.1",
+   "stem": "0074",
+   "label": "U",
+   "idx": 9
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0091",
+   "label": "U",
+   "idx": 10
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0092",
+   "label": "U",
+   "idx": 11
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0093",
+   "label": "U",
+   "idx": 12
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0094",
+   "label": "U",
+   "idx": 13
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0095",
+   "label": "U",
+   "idx": 14
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0096",
+   "label": "U",
+   "idx": 15
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0097",
+   "label": "U",
+   "idx": 16
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0098",
+   "label": "U",
+   "idx": 17
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0099",
+   "label": "U",
+   "idx": 18
+  },
+  {
+   "set": "HO",
+   "scenario": "14_signals_station_14.1",
+   "stem": "0100",
+   "label": "U",
+   "idx": 19
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0076",
+   "label": "T",
+   "idx": 20
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0077",
+   "label": "T",
+   "idx": 21
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0078",
+   "label": "T",
+   "idx": 22
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0079",
+   "label": "T",
+   "idx": 23
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0080",
+   "label": "T",
+   "idx": 24
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0081",
+   "label": "T",
+   "idx": 25
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0082",
+   "label": "T",
+   "idx": 26
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0083",
+   "label": "T",
+   "idx": 27
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0084",
+   "label": "T",
+   "idx": 28
+  },
+  {
+   "set": "HO",
+   "scenario": "18_vegetation_switch_18.1",
+   "stem": "0085",
+   "label": "T",
+   "idx": 29
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0212",
+   "label": "S",
+   "idx": 30
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0213",
+   "label": "S",
+   "idx": 31
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0214",
+   "label": "S",
+   "idx": 32
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0215",
+   "label": "S",
+   "idx": 33
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0216",
+   "label": "S",
+   "idx": 34
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0217",
+   "label": "S",
+   "idx": 35
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0218",
+   "label": "S",
+   "idx": 36
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0219",
+   "label": "S",
+   "idx": 37
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0220",
+   "label": "S",
+   "idx": 38
+  },
+  {
+   "set": "HO",
+   "scenario": "19_vegetation_curve_19.1",
+   "stem": "0221",
+   "label": "S",
+   "idx": 39
+  }
+ ]
+}

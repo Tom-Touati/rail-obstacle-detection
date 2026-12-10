@@ -1,0 +1,2 @@
+# SHA-256, frozen 2026-12-10 before any detector output on DEV / CHECK frames. Check from the repo root: grep -v "^#" eval/out/turnout_iter_amendment.FROZEN.txt | sha256sum -c
+8d5d89ecef6ba1563edbb2dcd784c17b78334fe42f07e8a866e0ad718b3c4183 *eval/out/turnout_iter_amendment.md

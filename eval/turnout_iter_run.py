@@ -1,0 +1,137 @@
+"""Orchestrator of the turnout iterations I1-I4 (eval/out/turnout_iter_amendment.md sections 1-3). Resumable: every measurement is cached in
+eval/out/turnout_iter/m_<state>_<group>.json. Writes eval/out/turnout_iterations.md and eval/out/turnout_iter/state.json.
+
+    RAIL_MAIN=~/v23/main OSDAR_DIR=~/v23/osdar nohup python eval/turnout_iter_run.py > eval/out/turnout_iter/run.log 2>&1 &
+Never reads evaluate.py."""
+import json, os, subprocess, sys, hashlib, datetime
+PKG = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, os.path.join(PKG, 'eval'))
+PY = sys.executable
+OUT = os.path.join(PKG, 'eval/out/turnout_iter'); os.makedirs(OUT, exist_ok=True)
+SYN = os.path.expanduser('~/v23/pk/synth'); 
+PK = {'DEV': ['scenD', 'scenF'], 'CHECK': ['scenC', 'scenE', 'scenG']}
+SEED = {'DEV': 101, 'CHECK': 202}
+ITER = [('I1', {'ZONE_SIDE_FRAC': 0.8}, 'flags'), ('I2', {'NARROW_KEEP': True}, 'cover'), ('I3', {'WEDGE_SLOPE_MIN': 0.03}, 'flags'), ('I4', {'ZONE_MIN_M': 6.0}, 'flags')]
+LOG = os.path.join(PKG, 'eval/out/turnout_iterations.md')
+
+
+def log(s):
+    print(s, flush=True)
+    open(LOG, 'a', encoding='utf-8').write(s + '\n')
+
+
+def sh(cmd, env=None):
+    e = dict(os.environ); e.update(env or {})
+    r = subprocess.run(cmd, capture_output=True, text=True, env=e, cwd=PKG)
+    if r.returncode:
+        raise RuntimeError(f'{cmd}\n{r.stdout[-800:]}\n{r.stderr[-1500:]}')
+    return r.stdout
+
+
+def suite_metrics(sol_name, sol_dir, flags, pkgs):
+    from blob_study_score import suite_metrics as sm
+    env = {'SUITE_SOLUTIONS': f'{sol_name}={sol_dir}'}
+    if flags:
+        env['PERCEPTION_OVERRIDE'] = json.dumps(flags)
+    res = {}
+    for p in pkgs:
+        sh([PY, 'eval/run_suite.py', 'eval', os.path.join(SYN, p)], env)
+        res[p] = sm(json.load(open(os.path.join(PKG, 'eval/out/suite', f'{sol_name}__{p}', 'summary.json'), encoding='utf-8')), p)
+    return dict(alarmed=sum(x['alarmed'] for x in res.values()), n=sum(x['n'] for x in res.values()), fa=round(sum(x['fa'] for x in res.values()), 1), per=res)
+
+
+def measure(state, sol, flags, group):
+    f = os.path.join(OUT, f'm_{state}_{group}.json')
+    if os.path.exists(f):
+        return json.load(open(f))
+    sd = os.path.join(PKG, sol)
+    fr = json.loads(sh([PY, 'eval/turnout_iter.py', 'frames', '--sol', sol, '--flags', json.dumps(flags), '--tag', f'{state}_{group}', '--only', group, '--json']))
+    sy = f'{OUT}/synth_{state}_{group}.json'
+    sh([PY, 'eval/turnout_synth.py', '--sol', sol, '--flags', json.dumps(flags), '--seed', str(SEED[group]), '--n', '150', '--out', sy])
+    rows = json.load(open(sy))
+    sh_ = lambda k: (sum(r[k] for r in rows if k in r) / max(1, sum(1 for r in rows if k in r)))
+    syn = dict(zone_recall=sh_('zone_hit'), false_zone=sum(r['false_zones_unmodified'] > 0 for r in rows) / len(rows),
+               a16=sh_('a_v16'), a23=sh_('a_v23'), b16=sh_('b_v16'), b23=sh_('b_v23'), c16=sh_('c_v16'), c23=sh_('c_v23'))
+    su = suite_metrics(f'it_{state}', sol, flags, PK[group])
+    m = dict(state=state, flags=flags, group=group, frames=fr, synth=syn, suite=su)
+    json.dump(m, open(f, 'w'), indent=1)
+    return m
+
+
+def fmt(x):
+    return '-' if x is None else f'{x:.2f}'
+
+
+def row(m):
+    p = m['frames']['pooled']; s = m['synth']; su = m['suite']
+    return (f"| {m['state']} | {m['group']} | {p['nT']} / {fmt(p['recall'])} | {p['nP']} / {fmt(p['fpP'])} | {p['nS']} / {fmt(p['fpS'])} | {fmt(p['fp'])} | "
+            f"{fmt(s['zone_recall'])} / {fmt(s['false_zone'])} | {fmt(s['a23'])} / {fmt(s['b23'])} / {fmt(s['c23'])} | {su['alarmed']} / {su['n']} | {su['fa']} |")
+
+
+HDR = ['| state | set | T n / recall | P n / flagged | S n / flagged | P+S flagged | synth zone recall / false zones | synth a / b / c (v23 state; v16 a 1.00 b ~0.03 c 0) | suite hazards alarmed | suite FA s |', '|---|---|---|---|---|---|---|---|---|---|']
+
+
+def checks(kind, k, p, grp, v16syn):
+    """DEV / CHECK tests of section 3. k = candidate measurement, p = previous accepted state's measurement (same group)."""
+    kp, pp = k['frames']['pooled'], p['frames']['pooled']
+    r = {}
+    r['a recall'] = (kp['recall'] or 0) >= (pp['recall'] or 0) - 0.10
+    if grp == 'DEV':
+        if kind == 'flags':
+            r['b FP'] = kp['fp'] <= 0.8 * pp['fp'] or kp['fp'] <= pp['fp'] - 0.05
+        else:
+            r['b FP'] = kp['fp'] <= pp['fp']
+    else:
+        r["b' FP"] = kp['fp'] <= pp['fp']
+    r['c hazards'] = k['suite']['alarmed'] >= p['suite']['alarmed']
+    r['d FA s'] = k['suite']['fa'] <= p['suite']['fa'] + 5
+    s = k['synth']
+    r['e SY2'] = s['a23'] >= 0.9 and s['a23'] >= s['a16']
+    r['e SY3'] = s['b23'] <= s['b16'] and s['c23'] <= s['c16']
+    return r
+
+
+def main():
+    sf = os.path.join(OUT, 'state.json')
+    st = json.load(open(sf)) if os.path.exists(sf) else dict(accepted=[], flags={}, done=[], history=[])
+    if not os.path.exists(LOG):
+        log('# Turnout iterations (generated by eval/turnout_iter_run.py; protocol eval/out/turnout_iter_amendment.md)\n')
+    # X_0 identity check: solution_v23c defaults == v23 (byte-identical ride CSV)
+    if 'identity' not in st:
+        h = {}
+        for name, sd in (('x0v23', 'solution_v23'), ('x0v23c', 'solution_v23c')):
+            sh([PY, 'eval/run_suite.py', 'eval', os.path.expanduser('~/v23/pk/ride')], {'SUITE_SOLUTIONS': f'{name}={sd}'})
+            h[name] = hashlib.sha256(open(os.path.join(PKG, f'runs/suite/{name}__ride.csv'), 'rb').read()).hexdigest()[:16]
+        st['identity'] = h; json.dump(st, open(sf, 'w'), indent=1)
+        log(f"Identity check (full ride, constants at default): v23 {h['x0v23']} vs v23c {h['x0v23c']} -> {'identical' if h['x0v23'] == h['x0v23c'] else 'DIFFERENT (stop)'}\n")
+        if h['x0v23'] != h['x0v23c']:
+            sys.exit(2)
+    prev_name, prev_sol, prev_flags = 'X0', 'solution_v23', {}
+    log('\n' + '\n'.join(HDR)) if not st['history'] else None
+    for it, flags, kind in ITER:
+        if it in st['done']:
+            if it in st['accepted']:
+                prev_flags = dict(st['flags']); prev_name, prev_sol = it, 'solution_v23c'
+            continue
+        cand = dict(prev_flags); cand.update(flags)
+        pd = measure(prev_name, prev_sol, prev_flags, 'DEV'); kd = measure(it, 'solution_v23c', cand, 'DEV')
+        log(row(pd)); log(row(kd))
+        cd = checks(kind, kd, pd, 'DEV', None)
+        verdict = [it, 'DEV', cd]
+        ok = all(cd.values())
+        if ok:
+            pc = measure(prev_name, prev_sol, prev_flags, 'CHECK'); kc = measure(it, 'solution_v23c', cand, 'CHECK')
+            log(row(pc)); log(row(kc))
+            cc = checks(kind, kc, pc, 'CHECK', None)
+            verdict.append(cc); ok = all(cc.values())
+        log(f"\n**{it} {'ACCEPTED' if ok else 'REJECTED'}** ({datetime.datetime.now():%Y-%m-%d %H:%M}) flags {flags}; tests {json.dumps(verdict[1:])}\n")
+        st['history'].append(verdict); st['done'].append(it)
+        if ok:
+            st['accepted'].append(it); st['flags'] = cand; prev_flags = cand; prev_name, prev_sol = it, 'solution_v23c'
+        json.dump(st, open(sf, 'w'), indent=1)
+    log(f"\nIterations finished. Accepted: {st['accepted']}; final flags {st['flags']}")
+    open(os.path.join(OUT, 'ITERATIONS_DONE'), 'w').write(json.dumps(st['flags']))
+
+
+if __name__ == '__main__':
+    main()

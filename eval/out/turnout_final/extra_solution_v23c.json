@@ -1,0 +1,52 @@
+[
+ {
+  "id": "TD1",
+  "text": "turnout recall on T frames (HR+HO, n=16) >= 0.5",
+  "value": "0.94",
+  "pass": true
+ },
+ {
+  "id": "TD2",
+  "text": "precision of flagged frames (HR+HO, 91 flagged) >= 0.8",
+  "value": "0.16",
+  "pass": false
+ },
+ {
+  "id": "TD3",
+  "text": "P / S frames flagged (HR+HO, n=158 / 158) both <= 0.05",
+  "value": "0.39 / 0.09",
+  "pass": false
+ },
+ {
+  "id": "SY1",
+  "text": "branch px outside the own overlap / own band retained (means) >= 0.9 both",
+  "value": "0.945 / 0.991",
+  "pass": true
+ },
+ {
+  "id": "SY2",
+  "text": "person on own track inside the zone found: v23 >= v16 and >= 0.9",
+  "ref": "1.000",
+  "value": "1.000",
+  "pass": true
+ },
+ {
+  "id": "SY3",
+  "text": "persons on the branch / beside counted as on-track (false): v23 <= v16",
+  "ref": "0.007 / 0.000",
+  "value": "0.000 / 0.000",
+  "pass": true
+ },
+ {
+  "id": "SY4",
+  "text": "zone recall on synthetic turnouts >= 0.8 and false zones on unmodified frames <= 0.05",
+  "value": "0.20 / 0.013",
+  "pass": false
+ },
+ {
+  "id": "F1",
+  "text": "fallback frames (no own-track model) <= 2 % (ride)",
+  "value": "0.0 %",
+  "pass": true
+ }
+]

@@ -1,0 +1,84 @@
+{
+ "accepted": [
+  "I2"
+ ],
+ "flags": {
+  "NARROW_KEEP": true
+ },
+ "done": [
+  "I1",
+  "I2",
+  "I3",
+  "I4"
+ ],
+ "history": [
+  [
+   "I1",
+   "DEV",
+   {
+    "a recall": true,
+    "b FP": false,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   }
+  ],
+  [
+   "I2",
+   "DEV",
+   {
+    "a recall": true,
+    "b FP": true,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   },
+   {
+    "a recall": true,
+    "b' FP": true,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   }
+  ],
+  [
+   "I3",
+   "DEV",
+   {
+    "a recall": true,
+    "b FP": true,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   },
+   {
+    "a recall": false,
+    "b' FP": true,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   }
+  ],
+  [
+   "I4",
+   "DEV",
+   {
+    "a recall": true,
+    "b FP": false,
+    "c hazards": true,
+    "d FA s": true,
+    "e SY2": true,
+    "e SY3": true
+   }
+  ]
+ ],
+ "identity": {
+  "x0v23": "8797b58db0c550bd",
+  "x0v23c": "8797b58db0c550bd"
+ }
+}
