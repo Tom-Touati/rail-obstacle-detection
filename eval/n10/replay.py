@@ -18,7 +18,7 @@ def replay(R, cfg):
     """[{tid: (p, class)}] per frame. cfg None = v25 as it ran"""
     if cfg is None:
         return [{int(o['id'][1:]): (o['p'] if o['confirmed'] else 0., o['cls']) for o in f['objects']} for f in R]
-    sw = cfg.get('switches', 'CARRY').split(','); confidence.WIDTH_OFF_PX = 20.0 if 'WIDTH' in sw else 0.0; carry10.CARRY, carry10.EYE, own = 'CARRY' in sw, 'EYE' in sw, 'OWNER' in sw; fit = carry10.Fit(); carry10.T.clear(); carry10.T.update(TABLE); carry10.T.update({k: v for k, v in cfg.items() if k != 'switches'}); B, out = {}, []
+    sw = cfg.get('switches', 'CARRY').split(','); confidence.WIDTH_OFF_PX = 20.0 if 'WIDTH' in sw else 0.0; carry10.CARRY, carry10.EYE, own = 'CARRY' in sw, 'EYE' in sw, 'OWNER' in sw; carry10.ALARM, carry10.MAP = 'ALARM' in sw, 'MAP' in sw; plain = 'PLAIN' in sw; mapped = cfg.get('mapped'); fit = carry10.Fit(); carry10.T.clear(); carry10.T.update(TABLE); carry10.T.update({k: v for k, v in cfg.items() if k not in ('switches', 'mapped')}); B, out = {}, []
     for f in R:
         row = {}; E = {t: dict(e, one=f['one'][t], denied=False, rank=e['misfit']) for t, e in f['raw'].items()}
         for t in sorted(E, key=lambda t: f['z'][t]) if own else []:
@@ -26,10 +26,14 @@ def replay(R, cfg):
         if E: crop25.FarCrop.exclusive(crop25.FarCrop, E, f['persons'])
         for o in f['objects']:
             t = int(o['id'][1:]); b = B.setdefault(t, ObjectBelief(o['id'])); fc = E.get(t)
-            b.update_radar(o); b.update_camera(o['cues'], f['z'].get(t, o['range'])); p = carry10.update(b, fc, o['cues'], f['z'].get(t, o['range']))
-            if o['known_infra']: p = 1 / (1 + np.exp(-(np.log(p / (1 - p)) - P.INFRA_LLR)))
+            b.update_radar(o); b.update_camera(o['cues'], f['z'].get(t, o['range'])); known = o['known_infra'] if mapped is None else any(abs(o['s_obj'] - m) <= max(P.INFRA_GATE_M, .03 * max(o['range'], 0.)) for m in mapped)
+            if plain:                                       # v25's own rule, so that a map can be invented for it too
+                p = b.probability()
+                if fc is not None and fc['term'] > 0 and not (o['cues'] is not None and o['cues']['person'] > 0): p = 1 / (1 + np.exp(-(np.log(p / (1 - p)) + fc['term']))); b.person_lo = min(6., b.person_lo + fc['term'] / 3)
+            else: p = carry10.update(b, fc, o['cues'], f['z'].get(t, o['range']))
+            if known and carry10.map_applies(b, o['cues'], fc): p = 1 / (1 + np.exp(-(np.log(p / (1 - p)) - P.INFRA_LLR)))
             elif o['confirmed']: p = max(p, P.RADAR_FLOOR_P)
-            p = carry10.hold(b, p)
+            p = carry10.hold(b, p); p = carry10.alarm(b, p)
             row[t] = (p if o['confirmed'] else 0., b.cls(p))
         out.append(row)
     return out

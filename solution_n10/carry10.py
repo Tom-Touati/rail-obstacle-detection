@@ -11,7 +11,7 @@ import os
 import params as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CARRY, EYE, OWNER = (os.environ.get(k, '0') == '1' for k in ('N10_CARRY', 'N10_EYE', 'N10_OWNER'))
+CARRY, EYE, OWNER, ALARM, MAP = (os.environ.get(k, '0') == '1' for k in ('N10_CARRY', 'N10_EYE', 'N10_OWNER', 'N10_ALARM', 'N10_MAP'))
 T = json.load(open(os.path.join(HERE, 'far10.json'), encoding='utf-8'))
 T.update(json.loads(os.environ.get('N10_OVERRIDE', '{}')))            # evaluation only
 
@@ -83,3 +83,20 @@ def hold(b, p):
     if p < T['hold_off']:
         b.held = False
     return max(p, 0.3) if getattr(b, 'held', False) else p
+
+
+def map_applies(b, cues, fc):
+    """Idea N18 (N10_MAP): the map's penalty (a bridge or switch is known here) ends for good once a camera body was credited to this echo in 3 of 5 frames."""
+    h = b.body_hist = (getattr(b, 'body_hist', []) + [(cues is not None and cues['n_blobs'] > 0) or (fc is not None and fc['term'] > 0)])[-5:]
+    b.body = getattr(b, 'body', False) or sum(h) >= 3
+    return not (MAP and b.body)
+
+
+def alarm(b, p):
+    """Idea N16 (N10_ALARM): the alarm starts when 3 of the last 5 frames are above 50 % and ends after 2 s below 20 %. Rows: alarm = confidence 0.5 or more,
+    caution = 0.3 to 0.49 (may flicker)."""
+    if not ALARM:
+        return p
+    h = b.p_hist = (getattr(b, 'p_hist', []) + [p])[-10:]; on = getattr(b, 'alarm', False)
+    b.alarm = not (len(h) == 10 and max(h) < 0.2) if on else sum(x > 0.5 for x in h[-5:]) >= 3
+    return max(p, 0.5) if b.alarm else min(p, 0.49)

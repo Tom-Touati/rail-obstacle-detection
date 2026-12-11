@@ -152,7 +152,7 @@ class Perception:
                     b.latched = True
                 if getattr(b, 'latched', False):
                     p = max(p, P.LATCH_HOLD_P)
-            if ob['known_infra']:
+            if ob['known_infra'] and carry10.map_applies(b, cues, fc):
                 p = 1.0 / (1.0 + math.exp(-(math.log(p / (1 - p)) - P.INFRA_LLR)))
             elif ob['confirmed']:
                 # the camera ranks a radar-confirmed, still-measured object down but never removes it: it may be thin,
@@ -160,6 +160,7 @@ class Perception:
                 p = max(p, P.RADAR_FLOOR_P)
             if carry10.CARRY:
                 p = carry10.hold(b, p)
+            p = carry10.alarm(b, p)                      # n10: strict start, easy hold (off = unchanged)
             cls = b.cls(p)
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,

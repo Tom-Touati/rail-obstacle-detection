@@ -15,6 +15,7 @@ RAD = json.load(open(pkg + '/radar.json'))
 if os.environ.get('N10_VIRTUAL'):                             # invented echoes: scene A's phantom track (no body there) moved to other places, ids 90+
     A = {r['time_ms']: [d for d in r['detections'] if d['track_id'] == 13] for r in json.load(open(os.environ['N10_PHANTOM']))}
     for r in RAD:
+        r['detections'] = [d for d in r['detections'] if str(d['track_id']) not in os.environ.get('N10_DROP', '').split(',')]
         for i, s in enumerate(map(float, os.environ['N10_VIRTUAL'].split(','))):
             r['detections'] += [dict(d, track_id=90 + i, range_m=round(d['range_m'] + s - 700, 2)) for d in A.get(r['time_ms'], []) if 0 < d['range_m'] + s - 700 < 790]
 ev = [(int(r['time_ms']), 0, r) for r in csv.DictReader(open(pkg + '/ins.csv'))] + [(int(r['time_ms']), 1, r) for r in RAD] + [(int(r['time_ms']), 2, r) for r in csv.DictReader(open(pkg + '/frames.csv'))]
