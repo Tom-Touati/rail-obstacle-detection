@@ -37,7 +37,7 @@ RailGoerl24 says little: most rows are persons of 30-60 px, whose feet the mask 
 ## Ride, all radar removed (report only, chose nothing; one approach, two persons; reference = their radar places)
 Outside: v25 66 %, 10th percentile 76 %, 25th percentile 74 %, N14 **84 %**. Typical error v25 -10 m, N14 -12 m: **too near**, not too far.
 In the pictures the mask reaches the shoes; the real ground in front of these persons does not lie where the horizon model expects it
-(feet 3-15 rows lower than predicted at 60-130 m). Leaning to the near side or remembering more views cannot repair that. With the radar on, the
+(near person: feet about 8-23 rows lower than predicted at 65-150 m). Leaning to the near side or remembering more views cannot repair that. With the radar on, the
 ride has no camera-only rows, so N14 changes nothing there.
 
 ## Other ways to read the distance (DEV, same frames, matched plane; typical = median absolute error)
