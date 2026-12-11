@@ -1,0 +1,25 @@
+{
+ "net": "r18",
+ "steps": 2071,
+ "minutes": 12.0,
+ "args": {
+  "data": [
+   "work1/coco.npz",
+   "rail1.npz",
+   "rail2.npz",
+   "rail3.npz"
+  ],
+  "net": "r18",
+  "out": "runs/i4_r18dist",
+  "minutes": 12.0,
+  "epochs": 8.0,
+  "bs": 160,
+  "lr": 0.0006,
+  "bb": 0.5,
+  "init": "runs/i2_r18",
+  "teacher": "runs/i3_dino4",
+  "weights": "{\"coco/none/1\":2,\"rg/none/1\":2,\"osdar/none/1\":2,\"ride/none/1\":2,\"rg/object/0\":1.5,\"rg/object/1\":1.5,\"osdar/object/0\":1.5,\"osdar/object/1\":1.5,\"ride/object/1\":1.5,\"coco/object/1\":1.5}"
+ },
+ "patches": 64349,
+ "parameters": 2852994
+}
