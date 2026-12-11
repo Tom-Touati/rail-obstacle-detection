@@ -68,8 +68,8 @@ def main():
                 ema[k].mul_(d).add_(v, alpha=1 - d) if v.dtype.is_floating_point else ema[k].copy_(v)
         if step % 300 == 0 or step == 20:
             net.eval()
-            with torch.no_grad():
-                dl = np.mean([float(loss(net(i_), t_, w_)) for i_, t_, w_ in (batch(X, HP, R, D[j:j + 256], False, g) for j in range(0, len(D), 256))])
+            with torch.no_grad(), torch.autocast('cuda', dtype=torch.float16):
+                dl = np.mean([float(loss(net(i_), t_, w_)) for i_, t_, w_ in (batch(X, HP, R, D[j:j + a.bs], False, g) for j in range(0, len(D), a.bs))])
             print(f'step {step}/{total} {100 * fr:.0f} % {time.time() - t0:.0f} s train {np.mean(run[-30:]):.3f} held-out COCO {dl:.3f} peak {torch.cuda.max_memory_allocated() / 2 ** 30:.1f} GB', flush=True)
     torch.save({k: v.half() if v.dtype == torch.float32 else v for k, v in ema.items()}, f'{a.out}/net.pt'); json.dump(dict(net=a.net, steps=step, minutes=round((time.time() - t0) / 60, 1), args=vars(a), patches=n, parameters=sum(p.numel() for p in net.parameters())), open(f'{a.out}/log.json', 'w'), indent=1); print('done', step, round(time.time() - t0), 's', flush=True)
 

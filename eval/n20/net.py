@@ -62,6 +62,9 @@ class Dino(nn.Module):
             for p in self.m.layernorm.parameters():
                 p.requires_grad = True
 
+    def train(self, mode=True):                                           # the body has no dropout; transformers asks the model hub on every change of mode
+        self.training = mode; self.h.train(mode); return self
+
     def forward(self, x):
         x = F.interpolate(x, size=(224, 224), mode='bicubic', align_corners=False); o = self.m(pixel_values=x, output_hidden_states=True); g = lambda t: t[:, 1:].transpose(1, 2).reshape(len(x), -1, 16, 16); return self.h([g(o.last_hidden_state), g(o.hidden_states[8])])
 
