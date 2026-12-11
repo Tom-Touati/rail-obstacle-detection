@@ -1,0 +1,40 @@
+CHECK: persons 450-800 m 184 (OSDaR23 40, RailGoerl24 144); clear places 2266 (RailGoerl24 833, OSDaR23 600, ride 833)
+
+| method | level | persons found at 1 in 1000 | OSDaR23 | RailGoerl24 | at 5 in 1000 | at 10 in 1000 | clear places firing: RailGoerl24 / OSDaR23 / ride | real objects | pasted objects on the track | empty pastes on the track | 250-450 m persons | clear |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v25 crop | 0.38 | **50 % (92/184)** | 38 % (15/40) | 53 % (77/144) | 69 % | 71 % | 0 / 2 / 0 | 3/45 | 1/100 | 4/100 | 64/79 | 0/457 |
+| n2 | 1.96 | **53 % (98/184)** | 55 % (22/40) | 53 % (76/144) | 65 % | 67 % | 0 / 1 / 1 | 0/45 | 5/100 | 8/100 | 59/79 | 0/457 |
+| n2 + v25 | 1.52 | **70 % (129/184)** | 72 % (29/40) | 69 % (100/144) | 79 % | 83 % | 0 / 2 / 0 | 2/45 | 5/100 | 11/100 | 69/79 | 0/457 |
+| i4_r18dist | -0.223 | **80 % (147/184)** | 65 % (26/40) | 84 % (121/144) | 90 % | 93 % | 0 / 1 / 1 | 2/45 | 0/100 | 14/100 | 69/79 | 1/457 |
+| i4_r18dist + v25 | 1.62 | **85 % (156/184)** | 82 % (33/40) | 85 % (123/144) | 89 % | 92 % | 0 / 2 / 0 | 3/45 | 0/100 | 9/100 | 71/79 | 0/457 |
+| i1_small | -0.00336 | **75 % (138/184)** | 60 % (24/40) | 79 % (114/144) | 83 % | 85 % | 1 / 1 / 0 | 2/45 | 0/100 | 6/100 | 67/79 | 0/457 |
+| i1_small + v25 | 1.75 | **78 % (144/184)** | 70 % (28/40) | 81 % (116/144) | 87 % | 89 % | 0 / 2 / 0 | 4/45 | 0/100 | 4/100 | 71/79 | 0/457 |
+| i2_r18 | 0.085 | **73 % (134/184)** | 55 % (22/40) | 78 % (112/144) | 82 % | 87 % | 0 / 2 / 0 | 2/45 | 1/100 | 16/100 | 66/79 | 1/457 |
+| i2_r18 + v25 | 1.55 | **82 % (151/184)** | 78 % (31/40) | 83 % (120/144) | 88 % | 89 % | 0 / 2 / 0 | 3/45 | 1/100 | 9/100 | 72/79 | 0/457 |
+| i3_dino4 | -0.145 | **87 % (160/184)** | 88 % (35/40) | 87 % (125/144) | 91 % | 94 % | 0 / 2 / 0 | 4/45 | 0/100 | 4/100 | 76/79 | 1/457 |
+| i3_dino4 + v25 | 1.93 | **80 % (147/184)** | 80 % (32/40) | 80 % (115/144) | 91 % | 93 % | 0 / 2 / 0 | 4/45 | 0/100 | 3/100 | 73/79 | 0/457 |
+
+False alarms on the ride background at the level that 1 in 100 RailGoerl24 + OSDaR23 places exceed, and persons found there: v25 crop 0.0 % of ride places, 70 % of persons; n2 3.8 % of ride places, 74 % of persons; n2 + v25 0.8 % of ride places, 83 % of persons; i4_r18dist 0.5 % of ride places, 92 % of persons; i4_r18dist + v25 0.1 % of ride places, 90 % of persons; i1_small 0.6 % of ride places, 85 % of persons; i1_small + v25 0.2 % of ride places, 89 % of persons; i2_r18 0.6 % of ride places, 86 % of persons; i2_r18 + v25 0.1 % of ride places, 89 % of persons; i3_dino4 0.5 % of ride places, 94 % of persons; i3_dino4 + v25 0.0 % of ride places, 91 % of persons
+
+Difference to v25 at 1 in 1000, 95 % interval (2000 draws over 20 persons / clips and 30 scenes):
+- n2: 1 in 1000: +3 points [-28, +22]; 10 in 1000: -4 points [-27, +9]
+- n2 + v25: 1 in 1000: +20 points [-4, +32]; 10 in 1000: +12 points [-6, +19]
+- i4_r18dist: 1 in 1000: +30 points [+0, +46]; 10 in 1000: +22 points [+3, +32]
+- i4_r18dist + v25: 1 in 1000: +35 points [+8, +47]; 10 in 1000: +21 points [+4, +29]
+- i1_small: 1 in 1000: +25 points [-5, +39]; 10 in 1000: +14 points [-6, +26]
+- i1_small + v25: 1 in 1000: +28 points [+3, +39]; 10 in 1000: +18 points [+1, +27]
+- i2_r18: 1 in 1000: +23 points [-17, +38]; 10 in 1000: +16 points [-5, +26]
+- i2_r18 + v25: 1 in 1000: +32 points [+6, +42]; 10 in 1000: +17 points [+0, +27]
+- i3_dino4: 1 in 1000: +37 points [-21, +50]; 10 in 1000: +23 points [+2, +34]
+- i3_dino4 + v25: 1 in 1000: +30 points [+7, +41]; 10 in 1000: +22 points [+5, +31]
+- highest clear places, v25 crop: 1219:15_construction_vehicle_15.1/3/X117Y-1 533 m 0.46; 1193:15_construction_vehicle_15.1/3/X169Y-5 513 m 0.44; 1223:15_construction_vehicle_15.1/9/X79Y-1 535 m 0.38; 1134:15_construction_vehicle_15.1/5/X111Y-0 563 m 0.32; 1168:15_construction_vehicle_15.1/8/X93Y-0 499 m 0.32; 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 0.24; 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 0.23; 1078:15_construction_vehicle_15.1/6/X122Y-0 714 m 0.14
+- highest clear places, n2: 971:ride@632-392 626 m 2.69; 1044:13_station_ohlsdorf_13.1/4/X61Y-1 477 m 2.05; 739:ride@651-172 565 m 1.96; 129:ride@565-380 785 m 1.67; 303:ride@592-158 653 m 1.49; 539:ride@641-392 608 m 1.38; 805:ride@647-166 625 m 1.35; 787:ride@649-386 681 m 1.25
+- highest clear places, n2 + v25: 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 2.38; 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 1.98; 491:ride@593-385 591 m 1.52; 1044:13_station_ohlsdorf_13.1/4/X61Y-1 477 m 1.45; 1193:15_construction_vehicle_15.1/3/X169Y-5 513 m 1.20; 971:ride@632-392 626 m 0.82; 1134:15_construction_vehicle_15.1/5/X111Y-0 563 m 0.82; 1223:15_construction_vehicle_15.1/9/X79Y-1 535 m 0.69
+- highest clear places, i4_r18dist: 1031:13_station_ohlsdorf_13.1/8/X56Y+3 541 m -0.15; 556:ride@614-157 725 m -0.19; 1034:13_station_ohlsdorf_13.1/7/X57Y+2 585 m -0.22; 1059:13_station_ohlsdorf_13.1/4/X64Y+1 604 m -0.25; 1049:13_station_ohlsdorf_13.1/3/X53Y+4 520 m -0.27; 3022:24_00000720/378,226 531 m -0.33; 1057:13_station_ohlsdorf_13.1/3/X48Y-0 556 m -0.44; 2606:30_00000000/1093,224 562 m -0.50
+- highest clear places, i4_r18dist + v25: 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 1.95; 1031:13_station_ohlsdorf_13.1/8/X56Y+3 541 m 1.63; 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 1.62; 1034:13_station_ohlsdorf_13.1/7/X57Y+2 585 m 1.46; 1075:15_construction_vehicle_15.1/9/X99Y-1 494 m 1.40; 1219:15_construction_vehicle_15.1/3/X117Y-1 533 m 1.27; 1223:15_construction_vehicle_15.1/9/X79Y-1 535 m 1.20; 1231:15_construction_vehicle_15.1/9/X144Y-3 571 m 1.01
+- highest clear places, i1_small: 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 0.15; 2878:24_00000000/1111,261 469 m 0.01; 2214:22_00000900/1096,222 715 m -0.00; 491:ride@593-385 591 m -0.08; 2078:21_00000780/299,217 715 m -0.12; 1057:13_station_ohlsdorf_13.1/3/X48Y-0 556 m -0.16; 1612:20_vegetation_squirrel_20.1/4/X137Y-17 488 m -0.21; 2692:45_00000000/108,237 585 m -0.22
+- highest clear places, i1_small + v25: 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 3.19; 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 1.98; 491:ride@593-385 591 m 1.75; 1168:15_construction_vehicle_15.1/8/X93Y-0 499 m 1.35; 2078:21_00000780/299,217 715 m 1.11; 1031:13_station_ohlsdorf_13.1/8/X56Y+3 541 m 0.82; 701:ride@492-363 505 m 0.76; 1223:15_construction_vehicle_15.1/9/X79Y-1 535 m 0.69
+- highest clear places, i2_r18: 1670:9_station_ruebenkamp_9.1/7/X57Y+8 462 m 0.43; 1034:13_station_ohlsdorf_13.1/7/X57Y+2 585 m 0.25; 1049:13_station_ohlsdorf_13.1/3/X53Y+4 520 m 0.08; 556:ride@614-157 725 m 0.06; 1031:13_station_ohlsdorf_13.1/8/X56Y+3 541 m 0.04; 3022:24_00000720/378,226 531 m -0.13; 2106:21_00000960/155,239 497 m -0.13; 19:ride@531-315 714 m -0.15
+- highest clear places, i2_r18 + v25: 1034:13_station_ohlsdorf_13.1/7/X57Y+2 585 m 1.98; 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 1.87; 1031:13_station_ohlsdorf_13.1/8/X56Y+3 541 m 1.55; 1231:15_construction_vehicle_15.1/9/X144Y-3 571 m 1.47; 1670:9_station_ruebenkamp_9.1/7/X57Y+8 462 m 1.42; 1110:15_construction_vehicle_15.1/5/X137Y-1 498 m 1.39; 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 1.20; 2078:21_00000780/299,217 715 m 1.03
+- highest clear places, i3_dino4: 1037:13_station_ohlsdorf_13.1/3/X96Y-3 609 m 0.76; 1043:13_station_ohlsdorf_13.1/7/X80Y-0 755 m 0.09; 1041:13_station_ohlsdorf_13.1/9/X47Y+0 508 m -0.15; 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m -0.17; 577:ride@652+360 519 m -0.21; 2214:22_00000900/1096,222 715 m -0.21; 56:ride@466-354 750 m -0.23; 1040:13_station_ohlsdorf_13.1/7/X77Y-2 586 m -0.24
+- highest clear places, i3_dino4 + v25: 1107:15_construction_vehicle_15.1/6/X165Y-3 508 m 2.53; 1052:13_station_ohlsdorf_13.1/7/X87Y-2 679 m 2.32; 1037:13_station_ohlsdorf_13.1/3/X96Y-3 609 m 1.93; 1223:15_construction_vehicle_15.1/9/X79Y-1 535 m 1.84; 1043:13_station_ohlsdorf_13.1/7/X80Y-0 755 m 1.53; 1134:15_construction_vehicle_15.1/5/X111Y-0 563 m 1.52; 1075:15_construction_vehicle_15.1/9/X99Y-1 494 m 1.32; 1219:15_construction_vehicle_15.1/3/X117Y-1 533 m 1.23

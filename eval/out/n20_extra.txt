@@ -1,0 +1,44 @@
+seed 0 10000 draws, difference to v25 in points, 2.5 / 97.5 %, share of draws at or below 0: {'n2': (-28.24, 20.7, 0.4582), 'new': (1.05, 46.1, 0.0202), 'avg_n2': (-3.95, 31.0, 0.1534), 'avg_new': (8.59, 47.2, 0.0003)}
+seed 1 10000 draws, difference to v25 in points, 2.5 / 97.5 %, share of draws at or below 0: {'n2': (-28.25, 20.9, 0.4541), 'new': (1.13, 46.5, 0.0188), 'avg_n2': (-3.8, 31.0, 0.1533), 'avg_new': (8.38, 47.6, 0.0)}
+clusters of persons {'13_station_ohlsdorf_13.1/person0001': 5, '13_station_ohlsdorf_13.1/person0002': 5, '13_station_ohlsdorf_13.1/person0003': 5, '13_station_ohlsdorf_13.1/person0004': 5, '13_station_ohlsdorf_13.1/person0005': 5, '1_calibration_1.1/person0001': 5, '1_calibration_1.1/person0002': 5, '9_station_ruebenkamp_9.1/person0002': 5, 'rg21': 12, 'rg22': 12, 'rg23': 12, 'rg24': 12, 'rg25': 12, 'rg26': 12, 'rg27': 12, 'rg28': 12, 'rg29': 12, 'rg30': 12, 'rg55': 12, 'rg60': 12}
+levels {'v25': 0.37985002994537354, 'n2': 1.9595787648938265, 'new': -0.2225341796875, 'avg_n2': 1.5231978551307623, 'avg_new': 1.6180026717275982}
+found per person / clip (v25, new, avg_new): {'13_station_ohlsdorf_13.1/person0001': ['5', '1', '5', 5], '13_station_ohlsdorf_13.1/person0002': ['2', '5', '5', 5], '13_station_ohlsdorf_13.1/person0003': ['2', '5', '5', 5], '13_station_ohlsdorf_13.1/person0004': ['4', '5', '5', 5], '13_station_ohlsdorf_13.1/person0005': ['2', '5', '5', 5], '1_calibration_1.1/person0001': ['0', '0', '3', 5], '1_calibration_1.1/person0002': ['0', '5', '5', 5], '9_station_ruebenkamp_9.1/person0002': ['0', '0', '0', 5], 'rg21': ['4', '10', '11', 12], 'rg22': ['1', '4', '3', 12], 'rg23': ['8', '10', '11', 12], 'rg24': ['2', '12', '12', 12], 'rg25': ['9', '11', '10', 12], 'rg26': ['4', '10', '10', 12], 'rg27': ['10', '12', '12', 12], 'rg28': ['7', '11', '11', 12], 'rg29': ['7', '9', '10', 12], 'rg30': ['7', '10', '10', 12], 'rg55': ['6', '10', '11', 12], 'rg60': ['12', '12', '12', 12]}
+450 550 63 {'v25': 59, 'n2': 60, 'new': 78, 'avg_n2': 81, 'avg_new': 84}
+550 650 54 {'v25': 59, 'n2': 61, 'new': 83, 'avg_n2': 74, 'avg_new': 85}
+650 800 67 {'v25': 34, 'n2': 40, 'new': 79, 'avg_n2': 57, 'avg_new': 85}
+clear ride places 833 firing at the common level {'v25': 0, 'n2': 1, 'new': 1, 'avg_n2': 0, 'avg_new': 0} at the level of 1 in 1000 of the other places {'v25': 0, 'n2': 9, 'new': 1, 'avg_n2': 0, 'avg_new': 0} at 1 in 100 of the other places {'v25': 0, 'n2': 32, 'new': 4, 'avg_n2': 7, 'avg_new': 1}
+calibration new Cllr 0.169 [(0.01, 0.02, 2141), (0.16, 0.47, 88), (0.53, 0.78, 45), (0.81, 0.97, 20), (0.99, 1.0, 156)]
+calibration avg_new Cllr 0.168 [(0.02, 0.01, 2033), (0.18, 0.39, 183), (0.49, 0.74, 63), (0.84, 0.96, 28), (0.98, 1.0, 143)]
+3 frames, OSDaR23 + ride only: {'1 frame': '26/40', '3 frames': '26/40', '1 frame 1 %': '35/40', '3 frames 1 %': '33/40'} clear 1433
+FAR persons 450-800 24 {'v25': 6, 'n2': 10, 'new': 9, 'avg_n2': 10, 'avg_new': 12}
+250-450 24 {'v25': 18, 'n2': 19, 'new': 23, 'avg_n2': 21, 'avg_new': 22}
+pasted 450-800 14 {'v25': 0, 'n2': 2, 'new': 3, 'avg_n2': 2, 'avg_new': 4}
+clear 120 {'v25': 0, 'n2': 0, 'new': 0, 'avg_n2': 0, 'avg_new': 0}
+drawn objects 12 {'v25': 0, 'n2': 0, 'new': 0, 'avg_n2': 0, 'avg_new': 0}
+person_near 300 400 12 {'v25': 11, 'n2': 6, 'new': 12, 'avg_n2': 12, 'avg_new': 12}
+person_near 400 500 11 {'v25': 1, 'n2': 3, 'new': 7, 'avg_n2': 3, 'avg_new': 6}
+person_near 500 600 12 {'v25': 0, 'n2': 0, 'new': 1, 'avg_n2': 1, 'avg_new': 1}
+person_near 600 700 12 {'v25': 0, 'n2': 0, 'new': 2, 'avg_n2': 0, 'avg_new': 0}
+person_near 700 800 12 {'v25': 0, 'n2': 1, 'new': 1, 'avg_n2': 0, 'avg_new': 0}
+person_near 800 910 13 {'v25': 0, 'n2': 0, 'new': 0, 'avg_n2': 0, 'avg_new': 1}
+person_near v25 steady from 408 first single 433
+person_near n2 steady from None first single 719
+person_near new steady from 450 first single 728
+person_near avg_n2 steady from 433 first single 509
+person_near avg_new steady from 442 first single 888
+person_far 300 400 12 {'v25': 12, 'n2': 7, 'new': 12, 'avg_n2': 12, 'avg_new': 12}
+person_far 400 500 11 {'v25': 3, 'n2': 5, 'new': 9, 'avg_n2': 7, 'avg_new': 9}
+person_far 500 600 12 {'v25': 0, 'n2': 2, 'new': 1, 'avg_n2': 2, 'avg_new': 2}
+person_far 600 700 12 {'v25': 0, 'n2': 2, 'new': 1, 'avg_n2': 2, 'avg_new': 0}
+person_far 700 800 12 {'v25': 0, 'n2': 1, 'new': 2, 'avg_n2': 1, 'avg_new': 1}
+person_far 800 910 13 {'v25': 0, 'n2': 0, 'new': 2, 'avg_n2': 0, 'avg_new': 0}
+person_far v25 steady from 433 first single 458
+person_far n2 steady from None first single 786
+person_far new steady from 500 first single 904
+person_far avg_n2 steady from 458 first single 786
+person_far avg_new steady from 500 first single 753
+ride own track, figures blanked 300 450 204 {'v25': 0, 'new': 0, 'avg_new': 0}
+ride own track, figures blanked 450 810 107 {'v25': 0, 'new': 0, 'avg_new': 0}
+GPU ms per call, batch 1 3.83
+GPU ms per call, batch 4 3.92
+CPU, one core, ms 34
