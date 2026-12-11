@@ -76,6 +76,8 @@ class Maker:
         F, T = w['frames'], mats(w); f0 = F[0].astype(np.float32)
         if m == 'one':
             x = V.up(f0, T[0])
+        elif m.startswith('old'):                                               # an older frame in the newest frame's geometry, for the mean of 3 maps on N6's set
+            x = V.up(F[int(m[3:])].astype(np.float32), T[int(m[3:])])
         elif m == 'onec':
             x = V.up(f0, T[0], cv2.INTER_CUBIC)
         elif m == 'wie1':
