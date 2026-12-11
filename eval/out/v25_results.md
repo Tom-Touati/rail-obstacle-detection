@@ -26,7 +26,8 @@ Not for adoption as it is. It is the reference for later candidates because of t
 | suite mean first person range / coverage 0-400 m | 219 m / 0.34 | 506 m / 0.37 | report only | |
 | causality check (4 cuts) | - | PASSED | C1 | pass |
 | switches off = v16 byte for byte | - | yes | B0 | pass |
-| added time per frame | - | about 32 ms GPU per crop (T4 alone), 1.7 crops per frame on the ride (max 4); CPU and total: timing run on an idle machine pending | report only | |
+| time per frame, live on the idle T4, median / p95 | 290 / 294 ms | 401 / 476 ms | report only | |
+| added by the crop pass, mean per frame (1.7 crops, at most 4) | - | 61 ms GPU + 23 ms CPU |  report only | |
 
 "Eye" = the range where one reader, who knew where to look, could see the persons in an enlarged crop: hindsight.
 
@@ -103,4 +104,4 @@ The verdict and the reference numbers are in section 0; every criterion and all 
 
 See A1-A8. The main ones: two FAR tables were void or superseded and their CHECK halves had been seen; after that g, median, 9-frame super-resolution and 3-frame mean were not rerun; the colour cue was tested on the superseded set only; robust weights were not compared with equal weights (c uses robust weights); intervals treat dependent windows as independent;
 the x4 crop idea came from the ride's two persons, so the ride is not a clean test of it; the evidence threshold does not transfer (15 % of CHECK clear windows instead of 5 %). From the independent review (A8): the person step has no forgetting beyond 565 m, so a person label can stick there; the far set has a smaller placement error than the ride; its halves hold only 15 and 5 different real people.
-The timing run on an idle machine is still to do (`~/v25/suite/time_alone.sh` on the GPU server).
+Timing: full ride, segmenter live, nothing else on the machine (`v25_timing.txt`). Both versions are slower than the 200 ms between frames. The live v25 rows equal the dev-cache rows byte for byte.
