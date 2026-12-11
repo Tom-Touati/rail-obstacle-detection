@@ -1,0 +1,6 @@
+cut at 90 s: 1038 rows in the full run up to the cut, 1038 in the truncated run: IDENTICAL
+cut at 110 s: 1385 rows in the full run up to the cut, 1385 in the truncated run: IDENTICAL
+cut at 130 s: 1728 rows in the full run up to the cut, 1728 in the truncated run: IDENTICAL
+cut at 150 s: 2028 rows in the full run up to the cut, 2028 in the truncated run: IDENTICAL
+CAUSALITY CHECK PASSED
+switches V25_CROP=1 V25_STACK=1 SOLUTION_DIR=solution_v25

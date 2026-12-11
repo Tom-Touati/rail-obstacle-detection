@@ -1,0 +1,5 @@
+v25 timing, 2026-12-11, T4 server idle, full ride (778 frames), Mask2Former live in on_frame, no cache
+v16 on_frame ms: median 290.3, p95 294.0, max 971.0
+v25 on_frame ms: median 401.3, p95 476.4, max 909.1  (V25_CROP=1 V25_STACK=1)
+crop pass, mean per frame: 1.68 crops, GPU 61 ms (36 ms per crop), CPU 23 ms
+rows: v16 sha256 77488373... (= results.csv), v25 sha256 3f69a2a9... (= its dev-cache run)
