@@ -2,9 +2,10 @@
 Every physical object has equal weight within its class; classes have equal weight."""
 import collections, json, os, pickle, sys, warnings
 import numpy as np
-from sklearn.linear_model import LogisticRegression
 from scipy.optimize import minimize_scalar, minimize
 warnings.filterwarnings('ignore')
+if not hasattr(np, '_core'):                                             # sets are pickled with numpy 2
+    sys.modules['numpy._core'] = np.core; sys.modules['numpy._core.multiarray'] = np.core.multiarray; sys.modules['numpy._core.numeric'] = np.core.numeric
 CL = ['person', 'pole', 'low', 'vehicle', 'nothing']; SIZES = [45, 30, 20, 14, 10]; SMALL = (20, 14, 10)
 PERSONS = [19, 20, 21, 22]; BG = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 28, 29, 30, 31, 36, 41, 43, 63, 64]; THING = [i for i in range(65) if i not in BG]
 softmax = lambda z: (lambda e: e / e.sum(1, keepdims=True))(np.exp(z - z.max(1, keepdims=True)))
@@ -17,27 +18,36 @@ class Data:
         self.up = ~np.isin(self.tag, ['lying', 'crouching', 'sitting'])
         rec = [(s['obj'].split('/')[0] if s['cls'] == 'person' and s['src'] == 'rg' else '/'.join(s['obj'].split('/')[:3 if s['src'] == 'rg' else 1]) if s['cls'] == 'nothing' else s['obj']) for s in S]; self.cl = np.array(rec)[self.i]
         self.now = (self.age == 0) & (self.flip == 0)
+        real_on = np.array([s['cls'] in ('low', 'pole') and s['obj'].split('/')[0] == 'rg_yard' and s['obj'].split('/')[-1] in ('stroller', 'bicycle', 'bicycle_lying', 'wheelchair', 'ladder', 'carton', 'signs') and '/' in s['obj'][8:] for s in S])[self.i]
+        self.pasted = self.tag == 'on_track_pasted'; self.real_on = real_on; self.on = real_on | self.pasted | (self.tag == 'track')      # on the track (persons: not used)
 
     def load(self, n):
         return np.load(os.path.join(self.D, n + '.npy')).astype(np.float32)
 
     def weights(self, m):
-        """within the rows m: each class weight 1, each object equal inside its class and size"""
-        w = np.zeros(len(self.y)); idx = np.where(m)[0]; c = collections.Counter((self.y[k], self.size[k], self.obj[k]) for k in idx); n = collections.Counter((a, b) for a, b, _ in c)
+        """within the rows m: each class weight 1, on the track / beside it half each, each object equal inside its class, size and group"""
+        w = np.zeros(len(self.y)); idx = np.where(m)[0]; G = self.on & (self.y != 0); key = lambda k: (self.y[k], self.size[k], G[k]); c = collections.Counter((key(k), self.obj[k]) for k in idx); n = collections.Counter(a for a, _ in c)
         for k in idx:
-            w[k] = 1 / c[(self.y[k], self.size[k], self.obj[k])] / n[(self.y[k], self.size[k])]
+            w[k] = 1 / c[(key(k), self.obj[k])] / n[key(k)]
         for y in range(5):
             q = m & (self.y == y); w[q] /= max(w[q].sum(), 1e-9)
         return w
 
 
 def fit_lr(X, y, w, C):
-    mu, sd = np.average(X, axis=0, weights=w), np.sqrt(np.average((X - np.average(X, axis=0, weights=w)) ** 2, axis=0, weights=w)) + 1e-3
-    m = LogisticRegression(C=C, max_iter=400).fit((X - mu) / sd, y, sample_weight=w / w.mean())
+    """L2 multinomial logistic regression (the scikit-learn objective: 0.5 |W|^2 + C sum w loss, free offsets), L-BFGS in torch, on the GPU if there is one"""
+    import torch
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'; mu = np.average(X, axis=0, weights=w); sd = np.sqrt(np.average((X - mu) ** 2, axis=0, weights=w)) + 1e-3; cl = np.unique(y); t = lambda a, k=torch.float64: torch.tensor(a, dtype=k, device=dev)
+    A, T, wt = t((X - mu) / sd), t(np.searchsorted(cl, y), torch.long), t(w / w.mean()); W = torch.zeros(A.shape[1], len(cl), dtype=torch.float64, device=dev, requires_grad=True); b = torch.zeros(len(cl), dtype=torch.float64, device=dev, requires_grad=True)
+    opt = torch.optim.LBFGS([W, b], max_iter=500, history_size=20, line_search_fn='strong_wolfe', tolerance_grad=1e-5, tolerance_change=1e-10)
+
+    def step():
+        opt.zero_grad(); l = (.5 * (W ** 2).sum() + C * (wt * torch.nn.functional.cross_entropy(A @ W + b, T, reduction='none')).sum()) / len(y); l.backward(); return l
+    opt.step(step); W_, b_ = W.detach().cpu().numpy(), b.detach().cpu().numpy()
 
     def f(Z):
-        z = m.decision_function((Z - mu) / sd); out = np.full((len(Z), 5), -8.0); out[:, m.classes_] = z; return out
-    f.model = (mu, sd, m); return f
+        out = np.full((len(Z), 5), -8.0); out[:, cl] = ((Z - mu) / sd) @ W_ + b_; return out
+    f.model = (mu, sd, W_, b_, cl); return f
 
 
 def temper(z, y, w):

@@ -1,8 +1,8 @@
 """First table (all options of PREREG.md): python run_table.py n2_set.pkl feats_dir out.json out.md"""
-import json, sys
+import json, sys, time
 import numpy as np
 import score as S
-D = S.Data(sys.argv[1], sys.argv[2]); tr = (D.split == 'train') & D.up; dv = (D.split == 'dev') & D.now & D.up; ck = (D.split == 'check') & D.now & D.up; small = np.isin(D.size, S.SMALL)
+T0 = time.time(); D = S.Data(sys.argv[1], sys.argv[2]); tr = (D.split == 'train') & D.up; dv = (D.split == 'dev') & D.now & D.up; ck = (D.split == 'check') & D.now & D.up; small = np.isin(D.size, S.SMALL)
 wt, wd, wc = D.weights(tr), D.weights(dv & small), D.weights(ck & small); sz = S.size_feat(D); opt = {}; pick = []; lopo = {}
 
 
@@ -17,7 +17,7 @@ def lr(X, name, cost):
         f = S.fit_lr(X[tr], D.y[tr], wt[tr], C); z = f(X); a = dv & small; b = S.bacc3(S.softmax(z)[a], D.y[a], wd[a]); pick.append((name, C, round(float(b), 3)))
         if best is None or b > best[0] + 1e-9:
             best = (b, C, z)
-    add(name, best[2], cost, f'C={best[1]}')
+    add(name, best[2], cost, f'C={best[1]}'); print(name, round(time.time() - T0), flush=True)
     lo = tr | dv; z = np.full((len(D.y), 5), np.nan)                          # second view: leave one place out over TRAIN + DEV
     for pl in sorted(set(D.place[lo])):
         q = lo & (D.place != pl); z[D.place == pl] = S.fit_lr(X[q], D.y[q], D.weights(q)[q], best[1])(X[D.place == pl])
