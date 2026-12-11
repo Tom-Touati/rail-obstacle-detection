@@ -4,12 +4,12 @@ from v26b_figure import *
 H_ = os.path.expanduser('~/v26'); RIDE = Package(PK + '/ride')
 ROWS_ = [('var', 'C2', 196, 'CHECK C2: drum, person 4 m behind beside it: both reported now', (560, 360, 230)), ('var', 'C4', 246, 'CHECK C4: person, drum 10 m behind', (560, 360, 230)), ('var', 'C6', 300, 'CHECK C6: two persons 3 m apart', (560, 370, 230)), ('var', 'C1', 290, 'CHECK C1: person behind the barrier, feet hidden: no second row', (560, 360, 230)),
          ('var', 'C3', 292, 'CHECK C3: one person alone: one row', (560, 360, 230)), ('syn', 'scenF', 296, 'Seen scene F: the double row of v26b is gone', (560, 360, 230)), ('syn', 'scenE', 340, 'Seen scene E: person and drum side by side, both reported', (540, 360, 260)),
-         ('ride', 'ride', 670, 'STILL WRONG, real ride 670: person reported twice, second row 16 m too near', (520, 330, 300)), ('ride', 'ride', 621, 'FALSE, real ride 621: object at 54 m where the switch is (3 frames)', (430, 330, 440)), ('ride', 'ride', 763, 'STILL WRONG, real ride 763: far person twice, 8 m too near', (380, 300, 560))]
+         ('ride', 'ride', 670, 'STILL WRONG, real ride 670: person reported twice, second row 16 m too near', (520, 330, 300)), ('ride', 'ride', 621, 'FALSE, real ride 621: object at 54 m where the switch is (3 frames)', (430, 330, 440)), ('ride', 'ride', 763, 'WRONG, real ride 763: hole cut off by the picture edge (near person) read as 30 m', (380, 300, 560))]
 rows = []
 for kind, p, i, title, crop in ROWS_:
     path = dict(var=f'{H_}/var/{p}', syn=f'{PK}/synth/{p}', ride=PK + '/ride')[kind]; run = dict(var=f'{H_}/runv', syn=f'{H_}/runsc', ride=f'{H_}/rep')[kind]; set_geom(); K_ = Package(path); n = next(k for k, x in enumerate(K_.fr) if int(x['index']) == i)
     r = list(K_.run(n, n, warm=60))[-1]; t = int(K_.fr[n]['time_ms']); o = RIDE.ego.odo_at(t); ax = r['ax']; ts, lst = tiles(K_.image(n), ax, r['blobs'], r['rail'], crop); ts = [ts[0], ts[2]]; h = ts[0].height
-    im = Image.new('RGB', (1600, int(h * 1.32) + 38), (255, 255, 255)); q = ImageDraw.Draw(im); bad = title.startswith(('STILL', 'FALSE')); q.text((6, 4), title, font=font(21, True), fill=(180, 20, 20) if bad else (10, 10, 10))
+    im = Image.new('RGB', (1600, int(h * 1.32) + 38), (255, 255, 255)); q = ImageDraw.Draw(im); bad = title.startswith(('STILL', 'FALSE', 'WRONG')); q.text((6, 4), title, font=font(21, True), fill=(180, 20, 20) if bad else (10, 10, 10))
     for k, t_ in enumerate(ts): im.paste(t_.resize((520, int(h * 1.32)), Image.LANCZOS), (k * 530 + 4, 34))
     ob = json.load(open(path + '/truth.json'))['objects'] if kind != 'ride' else [dict(name=x['name'], s=x['s_label_m']) for x in json.load(open(PKG + '/eval/labels/objects.json'))['objects'] if x.get('hazard')]
     real = sorted(x['s'] - o for x in ob if 0 < x['s'] - o < 170); y = 40
