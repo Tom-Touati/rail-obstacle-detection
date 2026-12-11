@@ -1,0 +1,86 @@
+{
+ "11": [
+  {
+   "name": "branch",
+   "kind": "branch",
+   "s": 29.9,
+   "frames": [
+    25,
+    28
+   ]
+  },
+  {
+   "name": "box on rail",
+   "kind": "box on rail",
+   "s": 41.3,
+   "frames": [
+    29,
+    57
+   ]
+  }
+ ],
+ "12": [
+  {
+   "name": "wheelchair",
+   "kind": "wheelchair",
+   "s": 24.8,
+   "frames": [
+    11,
+    21
+   ]
+  },
+  {
+   "name": "bicycle",
+   "kind": "bicycle",
+   "s": 41.2,
+   "frames": [
+    2,
+    78
+   ]
+  }
+ ],
+ "14": [
+  {
+   "name": "ladder",
+   "kind": "ladder",
+   "s": 45.1,
+   "frames": [
+    17,
+    30
+   ]
+  }
+ ],
+ "13": [
+  {
+   "name": "bicycle",
+   "kind": "bicycle",
+   "s": 41.4,
+   "frames": [
+    10,
+    62
+   ]
+  }
+ ],
+ "46": [
+  {
+   "name": "person lying",
+   "kind": "person lying",
+   "s": 75.9,
+   "frames": [
+    37,
+    73
+   ]
+  }
+ ],
+ "48": [
+  {
+   "name": "person lying",
+   "kind": "person lying",
+   "s": 95.7,
+   "frames": [
+    20,
+    42
+   ]
+  }
+ ]
+}

@@ -28,6 +28,7 @@ BREAKS = (40.0, 70.0, 100.0)
 FAR_GAIN = 0.3           # share of an accepted far curvature that enters the map per frame
 Z_CAP = 200.0            # nothing is judged beyond this
 Z_FIT = 200.0            # rows out to here take part in the fit
+HOLD_M = 0.05            # v26b: below this travel since the last frame the train stands
 CELL = 5.0               # m, cell of the curvature map
 PLAUS = 3.0              # curvatures within this many points of the chosen one are still plausible
 CAP_NEW, CAP_SEEN = 1.0 / 500.0, 1.0 / 40000.0    # largest plausible curvature error where the track was never / already seen
@@ -36,7 +37,8 @@ F_REF = P.F_PX            # lens of our camera
 _zg = np.arange(0.0, 420.0, DZ)
 _g = np.sinh(np.linspace(-1, 1, 201) * 6.0) / math.sinh(6.0)
 GRID = _g / 80.0         # curvature changes, fine near 0, up to 1/80
-pen = lambda dk: np.minimum(W_DK * np.abs(dk) * 500.0, PEN_CAP)
+pen = lambda dk, zs=1.0: np.minimum(W_DK * np.abs(dk) * 500.0 * zs * zs, PEN_CAP)
+ZS = lambda: P.F_PX / F_REF      # lens ratio: in another camera every range scales with it and every curvature with its inverse square (1 for ours)
 
 
 def _ins_curvature(rows, t, win=2000):
@@ -119,47 +121,48 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
     """One frame: update the track map (tm) and return the expected rail."""
     m = rail.astype(bool)
     H, W = m.shape
+    zs = ZS(); G_ = GRID if zs == 1.0 else np.clip(GRID / zs ** 2, -1 / 60.0, 1 / 60.0) + GRID * 1e-9
     v_h = P.V_H if v_h is None else v_h
     cs = np.pad(np.cumsum(m, 1, dtype=np.int32), ((0, 0), (1, 0)))
     ys = np.arange(int(v_h) + 12, H, 2)
     Z = P.F_TIMES_H / (ys - v_h)
-    sel = Z < Z_FIT
+    sel = Z < Z_FIT * zs
     ys, Z = ys[sel], Z[sel]
     first = tm.odo is None
     ds = 0.0 if first else max(0.0, odo - tm.odo)
+    hold = not first and ds < HOLD_M      # the train stands: nothing new about the line, so it is not moved by what passes in front of it
     kprof, cap = tm.profile(odo)
     base = tm.x0 + tm.th * _zg + double_integral(kprof)
     xb = np.interp(Z, _zg, base)
-    zs = P.F_PX / F_REF      # ranges scale with the lens, so that a break sits at the same pixel size in any camera (1 for ours)
     near = Z < Z_NEAR * zs
     # 1. near correction d0 (uniform change of curvature)
-    s0, _ = _score(m, cs, ys[near], Z[near], xb[near][None, :] + GRID[:, None] * Z[near][None, :] ** 2 / 2)
-    S = 100.0 * s0.mean(1) - pen(GRID)
+    s0, _ = _score(m, cs, ys[near], Z[near], xb[near][None, :] + G_[:, None] * Z[near][None, :] ** 2 / 2)
+    S = 100.0 * s0.mean(1) - pen(G_, zs)
     if k_ins is not None:
-        S = S - 0.5 * pen(kprof[0] + GRID - k_ins)
-    d0 = float(GRID[int(np.argmax(S))])
+        S = S - 0.5 * pen(kprof[0] + G_ - k_ins, zs)
+    d0 = float(G_[int(np.argmax(S))])
     if not first:
-        lim = RATE * max(ds, 0.1)
+        lim = 0.0 if hold else RATE * max(ds, 0.1) / zs ** 2
         d0 = float(np.clip(d0, -lim, lim))
     xb = xb + d0 * Z ** 2 / 2
     # 2. far correction d1 beyond a break, only with clear support
     best = None
     spread = np.zeros((2, len(_zg)))
-    i0 = int(np.argmin(np.abs(GRID)))
+    i0 = int(np.argmin(np.abs(G_)))
     cands = []
     for zb in [b * zs for b in BREAKS]:
         far = Z >= zb
         if far.sum() < 12:
             continue
         ramp = np.maximum(0.0, Z[far] - zb) ** 2 / 2
-        s1, _ = _score(m, cs, ys[far], Z[far], xb[far][None, :] + GRID[:, None] * ramp[None, :])
-        S1 = 100.0 * s1.mean(1) - pen(GRID)
+        s1, _ = _score(m, cs, ys[far], Z[far], xb[far][None, :] + G_[:, None] * ramp[None, :])
+        S1 = 100.0 * s1.mean(1) - pen(G_, zs)
         j = int(np.argmax(S1))
         g = (S1[j] - S1[i0]) * far.sum()
         cands.append((zb, S1, j))
         if S1[j] - S1[i0] >= GAIN and (best is None or g > best[0]):
-            best = (g, zb, float(GRID[j]))
-    d1, zb1 = (best[2], best[1]) if best else (0.0, None)
+            best = (g, zb, float(G_[j]))
+    d1, zb1 = (best[2], best[1]) if (best and not hold) else (0.0, None)
     k_new = kprof + d0
     if d1:
         k_new = k_new + np.where(_zg >= zb1, d1, 0.0)
@@ -169,16 +172,16 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
         c = j if (d1 and zb == zb1) else i0
         lo, hi = _plausible(S1, c, PLAUS)
         r = np.maximum(0.0, _zg - zb) ** 2 / 2
-        spread[0] = np.maximum(spread[0], (GRID[c] - GRID[lo]) * r); spread[1] = np.maximum(spread[1], (GRID[hi] - GRID[c]) * r)
-    sig = np.minimum(np.maximum(spread[0], spread[1]), double_integral(cap))
+        spread[0] = np.maximum(spread[0], (G_[c] - G_[lo]) * r); spread[1] = np.maximum(spread[1], (G_[hi] - G_[c]) * r)
+    sig = np.minimum(np.maximum(spread[0], spread[1]), double_integral(cap / zs ** 2))
     # 4. enter the map
     _, cov = _score(m, cs, ys, Z, xb[None, :])
     cov = cov[0]
     seen_to = float(Z[cov > 0.5].max()) if (cov > 0.5).any() else 0.0
-    z0 = max([seen_to] + [c * CELL + CELL - odo for c, n in tm.n.items() if n >= 3 and 0 < c * CELL - odo < Z_FIT]) if seen_to else 0.0
+    z0 = max([seen_to] + [c * CELL + CELL - odo for c, n in tm.n.items() if n >= 3 and 0 < c * CELL - odo < Z_FIT * zs]) if seen_to else 0.0
     if z0 > 10.0:                              # beyond the last rail ever seen: position there + its slope + the fastest transition
         s0_ = float(np.interp(z0, _zg, sig)); d_ = np.maximum(0.0, _zg - z0)
-        sig = np.minimum(sig, np.where(_zg > z0, s0_ * (1 + 2 * d_ / z0) + DK_DS * d_ ** 3 / 6, 1e9))
+        sig = np.minimum(sig, np.where(_zg > z0, s0_ * (1 + 2 * d_ / z0) + DK_DS / zs ** 3 * d_ ** 3 / 6, 1e9))
     cell = np.floor((odo + _zg) / CELL).astype(int)
     for c in np.unique(cell[_zg <= max(seen_to, Z_NEAR * zs)]):
         ix = np.nonzero(cell == c)[0]
@@ -197,7 +200,7 @@ def fit(rail, tm, odo, v_h=None, k_ins=None):
     ax.u = P.U_VP + ax.x * P.F_PX / ax.Z
     ax.sig, ax.sig_z = np.interp(ax.Z, _zg, sig), sig
     ax.half = 0.5 * P.RAIL_BAND_W - EDGE_M - ax.sig
-    ax.judged = (ax.Z <= Z_CAP) & (np.arange(H) > v_h + 10) & (ax.half >= 0.25 * P.RAIL_BAND_W) & (P.RAIL_BAND_W * P.F_PX / ax.Z >= MIN_BAND_PX)
+    ax.judged = (ax.Z <= Z_CAP * zs) & (np.arange(H) > v_h + 10) & (ax.half >= 0.25 * P.RAIL_BAND_W) & (P.RAIL_BAND_W * P.F_PX / ax.Z >= MIN_BAND_PX)
     top = np.nonzero(ax.judged)[0]
     ax.z_judge = float(ax.Z[top.min()]) if len(top) else 0.0
     ax.d0, ax.d1, ax.zb1, ax.seen_to = d0, d1, zb1, seen_to
@@ -219,6 +222,7 @@ LAT = np.arange(-0.85, 0.8501, 0.05)     # m across the track
 MIN_W_M, MIN_ROWS = 0.10, 3              # a missing piece is at least this wide (m across) and this many image rows high
 LEG_GAP_M = 1.0                          # two feet at the same distance that together are narrower than this are one object
 SEEN_P = 0.8                             # B4: rail counts as seen from this probability on
+FOOT_HALF = True
 MERGE_LOW_M = 0.5                        # two pieces that join less than this above their feet are one object
 GAP_ROWS = 2                             # seen rows allowed inside one blob
 ENDS_SHARE = 0.85                        # the whole band is missing (share of the judged width)
@@ -324,6 +328,15 @@ def label_regions(miss, Z, comp=None):
     return [a for a in done + act if len(a.rows) >= MIN_ROWS]
 
 
+def _foot_row(q, b, reg):
+    """v26b: the foot is where the dip has reached half of its depth; its outer rim (the network's blur) lies a few rows nearer"""
+    if not FOOT_HALF:
+        return b
+    low = [x for r, x in reg.items() if r >= b - 2]; i, j = min(x[0] for x in low), max(x[1] for x in low)
+    rows = np.arange(max(0, b - 12), b + 1); p = np.nanmean(np.where(np.isfinite(q[rows][:, i:j + 1]), q[rows][:, i:j + 1], 1.0), 1); half = 0.5 * (1.0 + p.min()); k = np.nonzero(p < half)[0]
+    return float(rows[k.max()]) if len(k) else float(b)
+
+
 def missing_blobs(rail_prob, ax, tm=None, labels=None, thing_lut=None):
     """One dict per separate missing piece of expected rail:
        z_foot, z_end (m), lat (m, middle at the foot), w_m (width of the object), h_m (height; a lower bound if open_top), area_m2 (silhouette inside the band),
@@ -356,7 +369,7 @@ def missing_blobs(rail_prob, ax, tm=None, labels=None, thing_lut=None):
     for a in label_regions(miss, Z, comp):
         rr = np.array(sorted(a.rows)); x0 = np.array([a.rows[r][0] for r in rr]); x1 = np.array([a.rows[r][1] for r in rr])
         b, t = int(rr.max()), int(rr.min())
-        zf = P.F_FOOT / (b + 0.5 - ax.v_h); zb = float(Z[b])
+        zf = P.F_FOOT / max(3.0, _foot_row(q, b, a.rows) + 0.5 - ax.v_h); zb = float(Z[b])
         sc = zb / Z[rr]                                          # metres at the object per metre at the ground row
         w = (x1 - x0 + 1) * 0.05 * sc
         area = float((w * zb / P.F_PX).sum())
@@ -415,7 +428,8 @@ def _body(c, ax, labels, lut, rr, x0, x1):
 
 class BlobTracks:
     """Blobs of the last frames at a fixed place on the ground: same odometer position (within the row uncertainty) and same place across the track."""
-    ROW_TOL, WIN, NEED, POS = 9.0, 10, 8, 20       # POS: the place is the median of the last 20 sightings (the horizon shakes by a few rows)
+    MOVE_MIN = 2.0                                    # v26b: the train must have moved this far while the blob stayed at its place
+    ROW_TOL, WIN, NEED, POS = 9.0, 10, 6, 10       # POS: the place is the median of the last 10 sightings (the horizon shakes by a few rows)
 
     def __init__(self):
         self.tr, self.nid, self.frame = [], 0, 0
@@ -443,9 +457,9 @@ class BlobTracks:
             else:
                 t = best[1]
             used.add(t['id'])
-            t['h'].append((self.frame, s, b['lat'], b['w_m'], b.get('score', 0.0))); t['h'] = [h for h in t['h'] if h[0] > self.frame - self.WIN]
+            t['h'].append((self.frame, s, b['lat'], b['w_m'], b.get('score', 0.0), odo)); t['o0'] = min(t.get('o0', odo), odo); t['h'] = [h for h in t['h'] if h[0] > self.frame - self.WIN]
             h = t['h']; t['p'] = (t['p'] + [s])[-self.POS:]
-            b.update(tid=t['id'], hits=len(h), steady=len(h) >= self.NEED, sd_m=float(np.std([x[1] for x in h])), w_sd=float(np.std([x[3] for x in h])), s=float(np.median(t['p'])))
+            b.update(tid=t['id'], hits=len(h), steady=len(h) >= self.NEED and odo - t['o0'] >= self.MOVE_MIN, sd_m=float(np.std([x[1] for x in h])), w_sd=float(np.std([x[3] for x in h])), s=float(np.median(t['p'])))
         self.tr = [t for t in self.tr if t['h'] and t['h'][-1][0] > self.frame - 5]
         return [dict(id=t['id'], s=float(np.median([x[1] for x in t['h']])), lat=float(np.median([x[2] for x in t['h']])), w=float(np.median([x[3] for x in t['h']])),
                      hits=sum(x[0] > self.frame - self.WIN for x in t['h']), score=float(np.mean([x[4] for x in t['h']]))) for t in self.tr]
@@ -573,8 +587,7 @@ class BlobLayer:
             o['on'] = o['on'] or (b is not None and b['steady'])
             if not o['on'] or rng <= 0 or any(abs(o['s'] - s) < max(gate(rng), 0.0) for s in explained_s):
                 continue
-            lo = prior + o['lo'] - (P.INFRA_LLR if any(abs(o['s'] - s) <= max(P.INFRA_GATE_M, 0.03 * rng) for s in infra_s) else 0.0)
-            p = min(self.P_CAP, 1.0 / (1.0 + math.exp(-lo)))
+            p = self.P_CAP                                       # v26b: fixed, as v25's camera-only person
             o['p'] = p
             if p >= P.REPORT_MIN_P:
                 rows.append({'object_id': f'b{tid}', 'class': 'person' if (o['person'] > 0.5 and p >= P.PERSON_MIN_P) else 'obstacle', 'range_m': round(rng, 2), 'confidence': round(p, 3), 'sources': 'camera', 'lateral_m': round(o['lat'], 2)})

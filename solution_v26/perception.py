@@ -26,6 +26,7 @@ import crop25
 
 BLOB = os.environ.get('V26_BLOB', '0') == '1'            # v26: missing rail as evidence for a radar object
 BLOB_ALONE = BLOB and os.environ.get('V26_ALONE', '1') == '1'      # v26: a steady blob without radar is an object of its own
+BLOB_RADAR = BLOB and os.environ.get('V26_RADAR', '0') == '1'      # v26: blob evidence for radar objects (off in v26b)
 if BLOB:
     import railblob
     from camera import _bg_lut, _person_lut
@@ -146,7 +147,7 @@ class Perception:
             cues = view.cues(z_cam, assigned[ob['tid']]) if (view is not None and z_cam > 5) else None
             b.update_radar(ob)
             b.update_camera(cues, z_cam)
-            if self.blob is not None:
+            if BLOB_RADAR:
                 self.add_blob(b, cues, hole.get(ob['tid']))
             p, cls = b.probability(), b.cls()
             fc = far.get(ob['tid'])                      # v25: extra log-odds, recomputed every frame, only if the whole frame shows no person here
@@ -173,7 +174,7 @@ class Perception:
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,
                                        person_lo=b.person_lo, parts=b.last_parts, far=fc,
-                                       **(dict(terms=dict(radar=b.radar_lo, blob=b.blob_lo, identity=b.id_lo + (fc['term'] if fc else 0.0)), blob=self.blob_dbg(hole.get(ob['tid']))) if self.blob is not None else {}),
+                                       **(dict(terms=dict(radar=b.radar_lo, blob=b.blob_lo, identity=b.id_lo + (fc['term'] if fc else 0.0)), blob=self.blob_dbg(hole.get(ob['tid']))) if BLOB_RADAR else {}),
                                        cues={k: v for k, v in cues.items()} if cues else None))
             if ob['confirmed'] and p >= P.REPORT_MIN_P and ob['range'] > 0:
                 row = {'object_id': b.oid, 'class': cls, 'range_m': round(ob['range'], 2),
@@ -195,7 +196,8 @@ class Perception:
                 dbg['blobs'] = [self.blob_dbg(x) for x in self.blob.blobs]
             if BLOB_ALONE:
                 g = lambda z: max(10.0, 0.05 * z, 2 * P.HORIZON_SD_PX * z * z / P.F_TIMES_H)
-                alone = self.blob.alone(odo_exp, odo_now, radar_s + [r['range_m'] + odo_now for r in rows if r['sources'] == 'camera'], [k['s'] for k in known], P.PRIOR_LOGODDS, g)
+                loud = [r['range_m'] + odo_now for r in rows if r['confidence'] >= P.PERSON_MIN_P]      # places that already raise an alarm (radar objects, camera-only persons)
+                alone = self.blob.alone(odo_exp, odo_now, loud, [k['s'] for k in known], P.PRIOR_LOGODDS, g)
                 dbg['alone'] = [dict(r, terms=dict(radar=0.0, blob=self.blob.obj[int(r['object_id'][1:])]['lo'], identity=0.0)) for r in alone]
                 rows += alone
 

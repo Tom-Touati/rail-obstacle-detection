@@ -1,0 +1,35 @@
+{
+ "57a": [
+  {
+   "name": "closed gate",
+   "kind": "gate",
+   "s": 399.6,
+   "frames": [
+    130,
+    138
+   ]
+  }
+ ],
+ "57b": [
+  {
+   "name": "closed gate",
+   "kind": "gate",
+   "s": 344.0,
+   "frames": [
+    126,
+    131
+   ]
+  }
+ ],
+ "43": [
+  {
+   "name": "person lying",
+   "kind": "person lying",
+   "s": 93.6,
+   "frames": [
+    38,
+    63
+   ]
+  }
+ ]
+}
