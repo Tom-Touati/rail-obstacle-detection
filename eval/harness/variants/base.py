@@ -17,13 +17,17 @@ from common import REPO, sha
 class SolutionVariant:
     name, folder, env = None, None, {}
     stages = {}                                    # stage -> ['module.Class.method', ...]; what is not named is 'rest'
+    masks = None                                   # another image model: name of its stored masks (data/masks/<name>, segmenters.py); None = the solution's own
 
     def files(self):
         return [p for p in glob.glob(os.path.join(REPO, self.folder, '*')) if os.path.isfile(p)]
 
     def version(self):
-        """changes whenever the code, its prepared files or its switches change: the key of the cache"""
-        return f"{self.name}-{sha(self.files(), json.dumps(self.env, sort_keys=True))[:12]}"
+        """changes whenever the code, its prepared files, its switches or its image model change: the key of the cache"""
+        return f"{self.name}-{sha(self.files() + self.extra_files(), json.dumps([self.env, self.masks], sort_keys=True))[:12]}"
+
+    def extra_files(self):
+        return []
 
     def load(self, seg='none'):
         os.environ.update(self.env, PERCEPTION_SEG=seg); sys.path.insert(0, os.path.join(REPO, self.folder))
@@ -66,14 +70,19 @@ class SolutionVariant:
     def frame(self, f):
         self.ms = {}; t = time.perf_counter(); rows = self.p.on_frame(f); tot = 1e3 * (time.perf_counter() - t); self.p.debug.clear()
         ms = {k: round(v, 2) for k, v in self.ms.items()}; ms['rest'] = round(tot - sum(self.ms.values()), 2); ms['total'] = round(tot, 2)
-        return [dict(id=r['object_id'], range_m=float(r['range_m']), confidence=float(r['confidence']), sources=r['sources'], **{'class': r['class']}) for r in rows], ms
+        return [dict(id=r['object_id'], range_m=float(r['range_m']), confidence=float(r['confidence']), sources=r['sources'], lateral_m=r.get('lateral_m'), **{'class': r['class']}) for r in rows], ms
 
     def warm(self, f): self.frame(f)
 
 
-def read(fr, image=False):
-    g = lambda p: cv2.imread(p, cv2.IMREAD_GRAYSCALE) if os.path.exists(p) else None
-    d = dict(index=fr['i'], time_ms=fr['t'], labels=g(fr['lab']), rail=g(fr['rail']))
-    if image: d['image'] = cv2.imread(fr['img'])
+def read(fr, image=False, masks=None):
+    g = lambda p: cv2.imread(p, cv2.IMREAD_GRAYSCALE) if p and os.path.exists(p) else None
+    if masks:
+        from common import DATA
+        st = os.path.splitext(os.path.basename(fr['img']))[0]; d = dict(index=fr['i'], time_ms=fr['t'], labels=g(f'{DATA}/masks/{masks}/labels/{st}.png'), rail=g(f'{DATA}/masks/{masks}/rail/{st}.png'))
+    else: d = dict(index=fr['i'], time_ms=fr['t'], labels=g(fr['lab']), rail=g(fr['rail']))
+    d['key'] = os.path.splitext(os.path.basename(fr['img']))[0]
+    if image:
+        d['image'] = cv2.imread(fr['img']); d['image'] = cv2.resize(d['image'], (1280, 720)) if d['image'].shape[1] != 1280 else d['image']
     else: d['image'] = np.zeros((2, 2, 3), np.uint8)
     return d

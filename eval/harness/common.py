@@ -42,8 +42,12 @@ def package(name):
     return load(os.path.join(DATA, 'packages', name + '.json'))
 
 
+SET = os.environ.get('HARNESS_SET', 'subset')                       # subset = step 1 (pasted scenes); real = the judging set of step 2
+RES = os.path.join(DATA, 'results' if SET == 'subset' else 'results_' + SET)
+
+
 def subset():
-    return load(os.path.join(HERE, 'subset.json'))
+    return load(os.path.join(HERE, SET + '.json'))
 
 
 def px(obj, z, f):
@@ -53,7 +57,8 @@ def px(obj, z, f):
 
 
 def dist(pk, obj, fr):
-    """distance of the object from the train at the time of the picture (m)"""
+    """distance of the object from the train at the time of the picture (m); objects of a standing train carry it per picture"""
+    if 'z' in obj: return obj['z'].get(str(fr['i']))
     return obj['s'] - fr['odo']
 
 

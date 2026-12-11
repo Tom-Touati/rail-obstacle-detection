@@ -10,7 +10,18 @@ if __name__ == '__main__':
     from variants.base import read  # noqa: F401
     V = __import__(f'variants.{a.variant}', fromlist=['Variant']).Variant()
     if not a.masks: V.stages = dict(V.stages, segmenter=['camera.M2FSegmenter.__call__'])
-    V.load('none' if a.masks else 'm2f'); V.needs_image = True; R.VAR = V; x = play(a.package, a.first, a.pictures, 0)[a.skip:]
+    own = V.masks and not a.masks                  # the variant brings its own image model: time it in place of the solution's
+    V.load('none' if (a.masks or own) else 'm2f'); V.needs_image = True; R.VAR = V
+    if own:
+        import segmenters as SG
+        g = pkg(a.package).get('geometry', {}); S = SG.Seg(**SG.CFGS[V.masks], v_h=g.get('V_H', 355.3), u_vp=g.get('U_VP', 670.3)); start = V.start
+
+        def start2(pk):
+            start(pk); V.p.seg = lambda f: timed(f)
+        def timed(f):
+            t = time.perf_counter(); r = S(f); V.ms['segmenter'] = V.ms.get('segmenter', 0.0) + 1e3 * (time.perf_counter() - t); return r
+        V.start = start2; V.masks = None
+    x = play(a.package, a.first, a.pictures, 0)[a.skip:]
     T = {}
     for _, ms in x:
         for k, v in ms.items(): T.setdefault(k, []).append(v)

@@ -100,5 +100,131 @@
    },
    "over_budget": 0.0
   }
+ },
+ "v29_s0": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 197.1,
+    "evidence": 25.7,
+    "blobs": 22.2,
+    "rest": 2.5,
+    "total": 248.0
+   },
+   "p95": {
+    "segmenter": 199.3,
+    "evidence": 26.6,
+    "blobs": 32.7,
+    "rest": 2.7,
+    "total": 259.0
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s1": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 198.7,
+    "evidence": 25.5,
+    "blobs": 21.9,
+    "rest": 2.5,
+    "total": 249.4
+   },
+   "p95": {
+    "segmenter": 200.3,
+    "evidence": 26.4,
+    "blobs": 32.1,
+    "rest": 2.6,
+    "total": 258.5
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s3": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 200.0,
+    "evidence": 25.1,
+    "blobs": 21.8,
+    "rest": 2.5,
+    "total": 267.9,
+    "naming": 15.0
+   },
+   "p95": {
+    "segmenter": 202.1,
+    "evidence": 26.4,
+    "blobs": 32.5,
+    "rest": 2.6,
+    "total": 281.5,
+    "naming": 30.1
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s4": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 199.8,
+    "evidence": 25.1,
+    "blobs": 21.5,
+    "rest": 2.5,
+    "total": 267.1,
+    "naming": 14.7
+   },
+   "p95": {
+    "segmenter": 201.4,
+    "evidence": 25.9,
+    "blobs": 31.4,
+    "rest": 2.6,
+    "total": 279.9,
+    "naming": 29.4
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s5": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 199.7,
+    "evidence": 25.4,
+    "blobs": 22.2,
+    "rest": 2.5,
+    "total": 288.7,
+    "naming": 38.0
+   },
+   "p95": {
+    "segmenter": 201.1,
+    "evidence": 26.6,
+    "blobs": 32.6,
+    "rest": 2.7,
+    "total": 320.0,
+    "naming": 65.2
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s0narrow": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 117.2,
+    "evidence": 25.2,
+    "blobs": 22.1,
+    "rest": 2.5,
+    "total": 167.8
+   },
+   "p95": {
+    "segmenter": 119.3,
+    "evidence": 26.2,
+    "blobs": 32.6,
+    "rest": 2.6,
+    "total": 177.4
+   },
+   "over_budget": 0.0
+  }
  }
 }

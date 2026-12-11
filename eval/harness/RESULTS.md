@@ -83,3 +83,65 @@ The stated numbers are far too low here, because the subset is made of real haza
 6. A hit only needs the right distance, so credit taken from another body counts as found (two cases above). `G_person_night` has a drum 4 m and a barrier 12 m behind it.
 7. Changes made after seeing first results: near end 32 -> 40 m (below 33 m the foot leaves the picture; 40 m is the rule of earlier scoring), warm-up 60 -> 80, the switch zone widened to its blades and motor cover, first sight of the real gate set by eye.
 8. The walks are played as drives: the background stands still, which a real approach does not.
+
+# Step 2 and 3: judged on real data only (2026-12-11)
+
+Judging set `real.json` (`HARNESS_SET=real`, `--whole`, every picture):
+* RIDE: whole system, our ride (developed on).
+* RailGoerl24: camera path only, no radar, distances as our lens's equivalent.
+  * DEV (opened by earlier work): walks 05 (x3) and 60; drives 11-14, 46, 48, 57a, 54, 55; 14 standing clips.
+  * HELD: walks 02 (x2), 15 and 37; lying persons 43 and 47; 6 standing clips; 4 children's clips.
+  * There is no held-out real non-person object.
+* OSDaR23: naming benchmark only.
+* Synthetic scenes: not used in any decision.
+
+| step | change | real DEV | HELD / RIDE | T4 p95 | decision |
+|---|---|---|---|---|---|
+| baseline | v29 | persons 5/6 (133-142 m), objects 3/7, right class 4/13 | HELD 4/5 (206-213 m); RIDE 432-433 m, switch 0.9 alarms/min | 345 ms | |
+| 0 narrow | fp16, GPU resize, rows below the horizon, middle 768 columns | rg05a 139 -> 104 m | rg02a 206 -> 175, rg02b 215 -> 161, rg15 122 -> 114 m | 177 ms | dropped: persons lose confirmation within 200 m |
+| 0 band | the same, all columns (v17d / v20 path) | rg60 +1 step | rg15 named 1 step later; RIDE far person 423 -> 386 m, +0.5 alarms/min outside switches | 259 ms | **kept** (faster, no loss within 200 m) |
+| 1 track | Kalman + assignment along the rail; a steady track holds through brief misses | wheelchair 71 -> 82 m, bicycle 72 -> 104 m | RIDE outside switches back to 0; motor cover 1.26 -> 1.62 s/min | 259 ms | **kept** |
+| 2 forks | skeleton forks = switch, label 'infrastructure' below the alarm | objects 3/7 -> 0/7, lying person lost | all switch alarms gone; HELD 0.31 -> 0 alarms/min | +1 ms (CPU) | dropped |
+| 2b N9 | one body, two echoes, known switches last | no change | no change | same | dropped (no gain) |
+| 3 CLIP | zero-shot naming, half-size crops, threshold 0.5 (DEV: 0.3 gives 12.6 % wrong names on the ride, 0.7 names nothing new) | right class 4/13 -> 6/13 (wheelchair 65-71, bicycle 104 m), 0 wrong | no change | 282 ms | dropped by the latency rule (+23 ms) |
+| 4 full frame | crops from the full frame | 7/13 (lying person 53-60, wheelchair 82-87 m), bicycle 104 -> 59-66 m, 3.5 % wrong | no change | 280 ms | dropped (latency) |
+| 5 multi-frame | mean embedding, ECC stack for small crops | 7/13, bicycle back to 104 m, 0 wrong | no change | 320 ms | dropped (latency) |
+| 6 per track | summed log-probabilities, margin, 'unknown obstacle' | no change | no change | (as 5) | dropped (no gain) |
+| 2+3 | forks alarm only on a CLIP-named thing | box lost, wheelchair 82 -> 65-71 m, lying person lost | HELD 0.31 -> 0 alarms/min; ride motor cover unchanged | (as 3) | dropped |
+
+Naming benchmark (`bench_naming.py`, 1,987 real crops at known size; `out/bench_naming.json`):
+
+| | DEV: 10-20 / 20-40 / 40-80 / 80+ px | HELD (RailGoerl24 + OSDaR23) | time per crop |
+|---|---|---|---|
+| CLIP ViT-B/16 | 68 / 81 / 97 / 91 % | 61 / 91 / 75 / 45 % | 31 ms (shared T4) |
+| OWLv2-base | 68 / 74 / 93 / 84 % | 58 / 68 / 81 / 56 % | 792 ms |
+
+The weak held-out 80+ px cell is mostly OSDaR23 catenary poles.
+Weights: openai/clip-vit-base-patch16 (MIT) and google/owlv2-base-patch16-ensemble (Apache-2.0), from the Hugging Face hub on 2026-12-11; no training.
+
+**Step 3, kept configuration (v29_s1 = band model + rail tracking), every picture:**
+
+| | HELD | all RailGoerl24 | RIDE |
+|---|---|---|---|
+| persons found | 4/5, median 206-213 m | 9/11, median 139-148 m | 409-410 m |
+| objects found | none in the split | 3/7 | |
+| right class | 4/5 | 8/18 | 2/3 |
+| false alarms per min | 0.31 (0.49 s/min) | 0.26 | 0 outside switches, 0.9 at switches (1.62 s/min) |
+| standing persons found (about 50 / 200 / 400 m) | 27 / 14 / 0 % | 41 / 31 / 0 % | |
+
+* The quick search and every picture agree on 21 of 21 sequences.
+* T4 p95 259 ms: segmenter 200, evidence 26, blobs 32, rest 3. 200 ms is not reached.
+* On the held-out split the kept configuration equals v29. Its gains (wheelchair, bicycle) are on DEV only.
+
+**Braking at 31 km/h** (8.6 m/s):
+* Assumed: 3 s from alarm to full brake force and a deceleration of 0.5 m/s². This is a typical service-brake value for heavy rail, an assumption **not taken from a verified source**.
+* Stopping distance = 26 + 74 = 100 m; at 1.0 m/s² it is 63 m.
+* Persons named before 100 m: HELD 4/5, DEV 4/6, ride 2/2. Missed: lying persons (rg43, rg46), the dusk walk rg15 (named from 114-122 m, just enough).
+* No object other than persons is named; v29_s1 only says 'obstacle'. Objects found before 100 m: wheelchair 82 m and box 67 m are inside it; bicycle 104 m is just outside.
+
+Remaining failures (`runs/harness/step3_grid.png`):
+* The network paints rail over the branch, bicycle, ladder and gate in switch yards, so there is no hole.
+* Lying persons and children are never found.
+* Standing persons at 400 m are never found.
+* The ride's tripod is found only through the persons' bodies.
+* Note: crops on curves (lying persons 43 / 46) cannot be placed by the straight-track drawing and are left out of the picture.

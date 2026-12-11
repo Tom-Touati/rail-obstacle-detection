@@ -42,7 +42,7 @@ def text(im, s, xy, size=.8, c=WHITE, w=2): cv2.putText(im, s, xy, cv2.FONT_HERS
 
 
 def grid(name, out):
-    v = load(f'{DATA}/results/{name}.json'); Q = {q['id']: q for q in subset()['sequences']}; D = {s['id']: s for s in v['sequences']}; pick = []
+    v = load(f'{RES}/{name}.json'); Q = {q['id']: q for q in subset()['sequences']}; D = {s['id']: s for s in v['sequences']}; pick = []
     for sp in ('tune', 'heldout_reused', 'heldout_clean'):                                       # the rule: first person and first object of every split
         pick += [next(q for q in subset()['sequences'] if q['split'] == sp and (q['class'] == 'person') == p) for p in (True, False)]
     if all(D[q['id']]['detect']['hit_m'] is not None for q in pick): pick.append(next(q for q in subset()['sequences'] if D[q['id']]['detect']['hit_m'] is None))
@@ -81,7 +81,7 @@ def grid(name, out):
 
 
 def look(name, out, items):
-    v = load(f'{DATA}/results/{name}.json'); Q = {q['id']: q for q in subset()['sequences']}; T = []
+    v = load(f'{RES}/{name}.json'); Q = {q['id']: q for q in subset()['sequences']}; T = []
     for it in items:
         it, _, words = it.partition('='); sid, n = it.split(':'); n = int(n); q = Q[sid]; pk = pkg(q['package']); o = next(x for x in pk['objects'] if x['name'] == q['object']); z = dist(pk, o, pk['frames'][n]); rw = v['dense'][q['package']][n][0]; rw = [r for r in rw if abs(row_error(o, z, r)) < WIDE(z) * 1.5]; foot = 'geometry' in pk or pk['name'][0] == 'T' and o['cls'] != 'beam'
         t = np.hstack([crop(pk, n, z, o['h'], min(o['w'], 1.8), o['lat'], 230, foot, rw, m, o['base']) for m in (False, True)]); b = np.full((40, 460, 3), 30, np.uint8); text(b, f"{sid} #{n} {z:.0f} m {px(o, z, pk['f']):.0f} px", (4, 16), .5, WHITE, 1); text(b, (words + ' ' if words else '') + ' '.join(f"{r['id']}@{r['range_m']:.0f}/{100 * r['confidence']:.0f}" for r in rw)[:60], (4, 34), .42, GREEN if hit(o, z, rw) else GREY, 1); T.append(np.vstack([b, t]))
@@ -89,5 +89,23 @@ def look(name, out, items):
     cv2.imwrite(out, np.vstack([np.hstack(T[i:i + 4]) for i in range(0, len(T), 4)]), [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
+def pair(a, b, out, ids, title=''):
+    """one row per sequence: the picture where A starts to find it, and where B does (step pictures for step 2)"""
+    V = {n: {s['id']: s for s in load(f'{RES}/{n}.json')['sequences']} for n in (a, b)}; Q = {q['id']: q for q in subset()['sequences']}; R = []; S = 230
+    for sid in ids:
+        q = Q[sid]; pk = pkg(q['package']); o = next(x for x in pk['objects'] if x['name'] == q['object']); T = []
+        for n in (a, b):
+            d = V[n][sid][os.environ.get('PAIR_KEY', 'detect')]; i = d['hit_frame']; k = 4.655 / (pk['f'] / 1000)
+            if i is None: t = np.full((S, S, 3), 40, np.uint8); text(t, f'{n}: never', (8, 30), .6, RED)
+            else:
+                i += CFG['burst'] - 1; z = dist(pk, o, pk['frames'][i]); foot = 'geometry' in pk
+                t = crop(pk, i, z, o['h'], min(o['w'], 1.8), o['lat'], S, foot, base=o['base']); cv2.rectangle(t, (0, 0), (S - 1, 26), (30, 30, 30), -1); text(t, f"{n}: {'named' if os.environ.get('PAIR_KEY') == 'identify' else 'found'} from {z * k:.0f} m", (6, 19), .55, GREEN)
+            T.append(t)
+        lab = np.full((S, 200, 3), 46, np.uint8); text(lab, sid[:18], (6, 30), .55); text(lab, q['split'], (6, 58), .5, GREY); R.append(np.hstack([lab] + T))
+    head = np.full((40, R[0].shape[1], 3), 30, np.uint8); text(head, title or f'{a} against {b}: where each starts to find it (our lens metres)', (8, 27), .6)
+    cv2.imwrite(out, np.vstack([head] + R), [cv2.IMWRITE_PNG_COMPRESSION, 9]); print(out)
+
+
 if __name__ == '__main__':
-    grid(*sys.argv[2:4]) if sys.argv[1] == 'grid' else look(sys.argv[2], sys.argv[3], sys.argv[4:])
+    if sys.argv[1] == 'pair': pair(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
+    else: grid(*sys.argv[2:4]) if sys.argv[1] == 'grid' else look(sys.argv[2], sys.argv[3], sys.argv[4:])

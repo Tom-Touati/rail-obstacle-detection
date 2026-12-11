@@ -1,127 +1,199 @@
 {
 "v29": [
 {
-"id": "A_person",
-"split": "tune",
+"id": "rg05a_person",
+"split": "DEV",
 "detect": {
 "quick": [
-306.8,
-305.1
+29.0,
+27.3
 ],
 "on_dense": [
-306.8,
-305.1
+29.0,
+27.3
 ],
-"lasting": 305.1,
-"strict": 281.5,
-"share": 0.45,
+"lasting": 27.3,
+"strict": 27.3,
+"share": 0.28,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-306.8,
-305.1
+29.0,
+27.3
 ],
 "on_dense": [
-306.8,
-305.1
+29.0,
+27.3
 ],
-"lasting": 305.1,
-"strict": 281.5,
-"share": 0.45,
+"lasting": 27.3,
+"strict": 27.3,
+"share": 0.28,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "A_hidden_rain",
-"split": "tune",
+"id": "rg05b_person",
+"split": "DEV",
 "detect": {
 "quick": [
-82.8,
-null
+26.8,
+24.8
 ],
 "on_dense": [
-82.8,
-null
+26.8,
+24.8
 ],
-"lasting": null,
-"strict": null,
-"share": 0.2,
+"lasting": 24.8,
+"strict": 24.8,
+"share": 0.24,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-82.8,
-null
+26.8,
+24.8
 ],
 "on_dense": [
-82.8,
-null
+26.8,
+24.8
 ],
-"lasting": null,
-"strict": null,
-"share": 0.16,
+"lasting": 24.8,
+"strict": 24.8,
+"share": 0.24,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "C_tripod",
-"split": "tune",
+"id": "rg05c_person",
+"split": "DEV",
 "detect": {
 "quick": [
-41.2,
-null
+37.4,
+35.7
 ],
 "on_dense": [
-41.2,
-null
+37.4,
+35.7
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
+"lasting": 35.7,
+"strict": 35.7,
+"share": 0.34,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-41.2,
-null
+37.4,
+35.7
 ],
 "on_dense": [
-41.2,
-null
+37.4,
+35.7
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
+"lasting": 35.7,
+"strict": 35.7,
+"share": 0.34,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "G_person_night",
-"split": "tune",
+"id": "rg60_person",
+"split": "DEV",
 "detect": {
 "quick": [
-295.4,
-293.7
+47.9,
+46.2
 ],
 "on_dense": [
-295.4,
-293.7
+47.9,
+46.2
 ],
-"lasting": 293.7,
-"strict": 293.7,
+"lasting": 46.2,
+"strict": 46.2,
+"share": 0.46,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+47.9,
+46.2
+],
+"on_dense": [
+47.9,
+46.2
+],
+"lasting": 46.2,
+"strict": 46.2,
+"share": 0.46,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg02a_person",
+"split": "HELD",
+"detect": {
+"quick": [
+41.8,
+40.3
+],
+"on_dense": [
+41.8,
+40.3
+],
+"lasting": 40.3,
+"strict": 40.3,
+"share": 0.44,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+41.8,
+40.3
+],
+"on_dense": [
+41.8,
+40.3
+],
+"lasting": 40.3,
+"strict": 40.3,
+"share": 0.44,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg02b_person",
+"split": "HELD",
+"detect": {
+"quick": [
+43.6,
+42.1
+],
+"on_dense": [
+43.6,
+42.1
+],
+"lasting": 42.1,
+"strict": 42.1,
 "share": 0.48,
 "ok": true,
 "ok_strict": true,
@@ -129,31 +201,103 @@ null
 },
 "identify": {
 "quick": [
-41.4,
-null
+43.6,
+42.1
 ],
 "on_dense": [
-41.4,
-null
+43.6,
+42.1
 ],
-"lasting": null,
-"strict": null,
-"share": 0.06,
+"lasting": 42.1,
+"strict": 42.1,
+"share": 0.48,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "H_pole_dusk",
-"split": "tune",
+"id": "rg15_person",
+"split": "HELD",
 "detect": {
 "quick": [
-41.4,
+25.5,
+23.9
+],
+"on_dense": [
+25.5,
+23.9
+],
+"lasting": 23.9,
+"strict": 23.9,
+"share": 0.53,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+25.5,
+23.9
+],
+"on_dense": [
+25.5,
+23.9
+],
+"lasting": 23.9,
+"strict": 23.9,
+"share": 0.53,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg37_person",
+"split": "HELD",
+"detect": {
+"quick": [
+45.5,
+43.5
+],
+"on_dense": [
+45.5,
+43.5
+],
+"lasting": 43.5,
+"strict": 43.5,
+"share": 0.02,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+45.5,
+43.5
+],
+"on_dense": [
+45.5,
+43.5
+],
+"lasting": 43.5,
+"strict": 43.5,
+"share": 0.02,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg11_branch",
+"split": "DEV",
+"detect": {
+"quick": [
+8.2,
 null
 ],
 "on_dense": [
-41.4,
+8.2,
 null
 ],
 "lasting": null,
@@ -165,11 +309,11 @@ null
 },
 "identify": {
 "quick": [
-41.4,
+8.2,
 null
 ],
 "on_dense": [
-41.4,
+8.2,
 null
 ],
 "lasting": null,
@@ -181,188 +325,8 @@ null
 }
 },
 {
-"id": "H_branch_fog",
-"split": "tune",
-"detect": {
-"quick": [
-62.8,
-null
-],
-"on_dense": [
-62.8,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-62.8,
-null
-],
-"on_dense": [
-62.8,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "H_beam",
-"split": "tune",
-"detect": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.03,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_box",
-"split": "tune",
-"detect": {
-"quick": [
-null,
-110.3
-],
-"on_dense": [
-null,
-110.3
-],
-"lasting": 110.3,
-"strict": 110.3,
-"share": 1.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_rock_dark",
-"split": "tune",
-"detect": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_child_glare",
-"split": "tune",
-"detect": {
-"quick": [
-98.0,
-96.4
-],
-"on_dense": [
-96.4,
-94.7
-],
-"lasting": 94.7,
-"strict": 94.7,
-"share": 0.06,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-98.0,
-96.4
-],
-"on_dense": [
-93.0,
-91.3
-],
-"lasting": 91.3,
-"strict": 91.3,
-"share": 0.06,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg11_box",
-"split": "tune",
+"id": "rg11_box_on_rail",
+"split": "DEV",
 "detect": {
 "quick": [
 13.2,
@@ -397,8 +361,80 @@ null
 }
 },
 {
+"id": "rg12_wheelchair",
+"split": "DEV",
+"detect": {
+"quick": [
+15.0,
+13.9
+],
+"on_dense": [
+15.0,
+13.9
+],
+"lasting": 13.9,
+"strict": 13.9,
+"share": 0.43,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.5,
+null
+],
+"on_dense": [
+8.5,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg12_bicycle",
+"split": "DEV",
+"detect": {
+"quick": [
+15.5,
+14.2
+],
+"on_dense": [
+15.5,
+14.2
+],
+"lasting": 14.2,
+"strict": 14.2,
+"share": 0.07,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.9,
+null
+],
+"on_dense": [
+8.9,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
 "id": "rg13_bicycle",
-"split": "tune",
+"split": "DEV",
 "detect": {
 "quick": [
 8.2,
@@ -434,7 +470,7 @@ null
 },
 {
 "id": "rg14_ladder",
-"split": "tune",
+"split": "DEV",
 "detect": {
 "quick": [
 8.9,
@@ -469,15 +505,15 @@ null
 }
 },
 {
-"id": "rg57_gate",
-"split": "tune",
+"id": "rg46_person_lying",
+"split": "DEV",
 "detect": {
 "quick": [
-9.1,
+8.4,
 null
 ],
 "on_dense": [
-9.1,
+8.4,
 null
 ],
 "lasting": null,
@@ -489,11 +525,11 @@ null
 },
 "identify": {
 "quick": [
-9.1,
+8.4,
 null
 ],
 "on_dense": [
-9.1,
+8.4,
 null
 ],
 "lasting": null,
@@ -505,451 +541,19 @@ null
 }
 },
 {
-"id": "rg43_lying",
-"split": "tune",
+"id": "rg48_person_lying",
+"split": "DEV",
 "detect": {
 "quick": [
-8.3,
-null
+11.7,
+10.4
 ],
 "on_dense": [
-8.3,
-null
+11.7,
+10.4
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-8.3,
-null
-],
-"on_dense": [
-8.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "B_person_noradar",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-151.5,
-149.9
-],
-"on_dense": [
-151.5,
-149.9
-],
-"lasting": 149.9,
-"strict": 111.2,
-"share": 0.21,
-"ok": true,
-"ok_strict": false,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-151.5,
-149.9
-],
-"on_dense": [
-151.5,
-149.9
-],
-"lasting": 149.9,
-"strict": 111.2,
-"share": 0.21,
-"ok": true,
-"ok_strict": false,
-"ok_warm": true
-}
-},
-{
-"id": "E_person",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-432.6,
-430.9
-],
-"on_dense": [
-432.6,
-430.9
-],
-"lasting": 430.9,
-"strict": 430.9,
-"share": 0.64,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-274.4,
-272.7
-],
-"on_dense": [
-274.4,
-272.7
-],
-"lasting": 272.7,
-"strict": 272.7,
-"share": 0.38,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_person_night",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-236.3,
-234.7
-],
-"on_dense": [
-234.7,
-233.0
-],
-"lasting": 233.0,
-"strict": 233.0,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-236.3,
-234.7
-],
-"on_dense": [
-234.7,
-233.0
-],
-"lasting": 233.0,
-"strict": 233.0,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_barrier_rain",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-115.1,
-113.4
-],
-"on_dense": [
-115.1,
-113.4
-],
-"lasting": 113.4,
-"strict": 113.4,
-"share": 0.16,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.1,
-null
-],
-"on_dense": [
-41.1,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_block_dusk",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-41.5,
-null
-],
-"on_dense": [
-41.5,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.5,
-null
-],
-"on_dense": [
-41.5,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "J_pole",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-51.4,
-49.8
-],
-"on_dense": [
-51.4,
-49.8
-],
-"lasting": 49.8,
-"strict": 49.8,
-"share": 0.02,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T1_beam",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.3,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T2_box",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.4,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T3_pole",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-62.8,
-60.9
-],
-"on_dense": [
-62.8,
-60.9
-],
-"lasting": 60.9,
-"strict": 60.9,
-"share": 0.16,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.9,
-null
-],
-"on_dense": [
-40.9,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T4_gate",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-60.8,
-59.2
-],
-"on_dense": [
-60.8,
-59.2
-],
-"lasting": 59.2,
-"strict": 59.2,
-"share": 0.16,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T5_drum",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-60.8,
-59.1
-],
-"on_dense": [
-60.8,
-59.1
-],
-"lasting": 59.1,
-"strict": 59.1,
-"share": 0.16,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T6_barrier",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-54.1,
-52.4
-],
-"on_dense": [
-54.1,
-52.4
-],
-"lasting": 52.4,
-"strict": 52.4,
+"lasting": 10.4,
+"strict": 10.4,
 "share": 0.1,
 "ok": true,
 "ok_strict": true,
@@ -957,11 +561,11 @@ null
 },
 "identify": {
 "quick": [
-40.7,
+8.1,
 null
 ],
 "on_dense": [
-40.7,
+8.1,
 null
 ],
 "lasting": null,
@@ -973,108 +577,72 @@ null
 }
 },
 {
-"id": "rg02_person",
-"split": "heldout_clean",
+"id": "rg57a_gate",
+"split": "DEV",
 "detect": {
 "quick": [
-43.6,
-42.1
+9.1,
+null
 ],
 "on_dense": [
-43.6,
-42.1
+9.1,
+null
 ],
-"lasting": 42.1,
-"strict": 42.1,
-"share": 0.48,
+"lasting": null,
+"strict": null,
+"share": 0.0,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-43.6,
-42.1
+9.1,
+null
 ],
 "on_dense": [
-43.6,
-42.1
+9.1,
+null
 ],
-"lasting": 42.1,
-"strict": 42.1,
-"share": 0.48,
+"lasting": null,
+"strict": null,
+"share": 0.0,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "rg05_person",
-"split": "heldout_clean",
+"id": "rg43_person_lying",
+"split": "HELD",
 "detect": {
 "quick": [
-37.4,
-35.7
+8.3,
+null
 ],
 "on_dense": [
-37.4,
-35.7
+8.3,
+null
 ],
-"lasting": 35.7,
-"strict": 35.7,
-"share": 0.34,
+"lasting": null,
+"strict": null,
+"share": 0.0,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-37.4,
-35.7
+8.3,
+null
 ],
 "on_dense": [
-37.4,
-35.7
+8.3,
+null
 ],
-"lasting": 35.7,
-"strict": 35.7,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg15_person",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-25.5,
-23.9
-],
-"on_dense": [
-25.5,
-23.9
-],
-"lasting": 23.9,
-"strict": 23.9,
-"share": 0.53,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-25.5,
-23.9
-],
-"on_dense": [
-25.5,
-23.9
-],
-"lasting": 23.9,
-"strict": 23.9,
-"share": 0.53,
+"lasting": null,
+"strict": null,
+"share": 0.0,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
@@ -1082,11 +650,11 @@ null
 },
 {
 "id": "ride_person_near",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
-453.8,
-452.1
+442.0,
+440.3
 ],
 "on_dense": [
 442.0,
@@ -1118,7 +686,7 @@ null
 },
 {
 "id": "ride_person_far",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
 424.9,
@@ -1154,7 +722,7 @@ null
 },
 {
 "id": "ride_tripod",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
 92.5,
@@ -1189,129 +757,201 @@ null
 }
 }
 ],
-"v16": [
+"v29_s1": [
 {
-"id": "A_person",
-"split": "tune",
+"id": "rg05a_person",
+"split": "DEV",
 "detect": {
 "quick": [
-306.8,
-305.1
+29.0,
+27.3
 ],
 "on_dense": [
-306.8,
-305.1
+29.0,
+27.3
 ],
-"lasting": 305.1,
-"strict": 281.5,
-"share": 0.45,
+"lasting": 27.3,
+"strict": 27.3,
+"share": 0.28,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-306.8,
-305.1
+29.0,
+27.3
 ],
 "on_dense": [
-306.8,
-305.1
+29.0,
+27.3
 ],
-"lasting": 305.1,
-"strict": 281.5,
-"share": 0.45,
+"lasting": 27.3,
+"strict": 27.3,
+"share": 0.28,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "A_hidden_rain",
-"split": "tune",
+"id": "rg05b_person",
+"split": "DEV",
 "detect": {
 "quick": [
-82.8,
-null
+26.8,
+24.8
 ],
 "on_dense": [
-82.8,
-null
+26.8,
+24.8
 ],
-"lasting": null,
-"strict": null,
-"share": 0.2,
+"lasting": 24.8,
+"strict": 24.8,
+"share": 0.24,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-82.8,
-null
+26.8,
+24.8
 ],
 "on_dense": [
-82.8,
-null
+26.8,
+24.8
 ],
-"lasting": null,
-"strict": null,
-"share": 0.16,
+"lasting": 24.8,
+"strict": 24.8,
+"share": 0.24,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "C_tripod",
-"split": "tune",
+"id": "rg05c_person",
+"split": "DEV",
 "detect": {
 "quick": [
-41.2,
-null
+37.4,
+35.7
 ],
 "on_dense": [
-41.2,
-null
+37.4,
+35.7
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
+"lasting": 35.7,
+"strict": 35.7,
+"share": 0.34,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-41.2,
-null
+37.4,
+35.7
 ],
 "on_dense": [
-41.2,
-null
+37.4,
+35.7
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
+"lasting": 35.7,
+"strict": 35.7,
+"share": 0.34,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "G_person_night",
-"split": "tune",
+"id": "rg60_person",
+"split": "DEV",
 "detect": {
 "quick": [
-295.4,
-293.7
+49.6,
+47.9
 ],
 "on_dense": [
-295.4,
-293.7
+49.6,
+47.9
 ],
-"lasting": 293.7,
-"strict": 293.7,
+"lasting": 47.9,
+"strict": 47.9,
+"share": 0.52,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+49.6,
+47.9
+],
+"on_dense": [
+49.6,
+47.9
+],
+"lasting": 47.9,
+"strict": 47.9,
+"share": 0.52,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg02a_person",
+"split": "HELD",
+"detect": {
+"quick": [
+41.8,
+40.3
+],
+"on_dense": [
+41.8,
+40.3
+],
+"lasting": 40.3,
+"strict": 40.3,
+"share": 0.44,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+41.8,
+40.3
+],
+"on_dense": [
+41.8,
+40.3
+],
+"lasting": 40.3,
+"strict": 40.3,
+"share": 0.44,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg02b_person",
+"split": "HELD",
+"detect": {
+"quick": [
+43.6,
+42.1
+],
+"on_dense": [
+43.6,
+42.1
+],
+"lasting": 42.1,
+"strict": 42.1,
 "share": 0.48,
 "ok": true,
 "ok_strict": true,
@@ -1319,31 +959,103 @@ null
 },
 "identify": {
 "quick": [
-41.4,
-null
+43.6,
+42.1
 ],
 "on_dense": [
-41.4,
-null
+43.6,
+42.1
 ],
-"lasting": null,
-"strict": null,
-"share": 0.06,
+"lasting": 42.1,
+"strict": 42.1,
+"share": 0.48,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 }
 },
 {
-"id": "H_pole_dusk",
-"split": "tune",
+"id": "rg15_person",
+"split": "HELD",
 "detect": {
 "quick": [
-41.4,
+25.5,
+23.9
+],
+"on_dense": [
+25.5,
+23.9
+],
+"lasting": 23.9,
+"strict": 23.9,
+"share": 0.53,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+23.9,
+22.3
+],
+"on_dense": [
+23.9,
+22.3
+],
+"lasting": 22.3,
+"strict": 22.3,
+"share": 0.47,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg37_person",
+"split": "HELD",
+"detect": {
+"quick": [
+45.5,
+43.5
+],
+"on_dense": [
+45.5,
+43.5
+],
+"lasting": 43.5,
+"strict": 43.5,
+"share": 0.02,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+45.5,
+43.5
+],
+"on_dense": [
+45.5,
+43.5
+],
+"lasting": 43.5,
+"strict": 43.5,
+"share": 0.02,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg11_branch",
+"split": "DEV",
+"detect": {
+"quick": [
+8.2,
 null
 ],
 "on_dense": [
-41.4,
+8.2,
 null
 ],
 "lasting": null,
@@ -1355,11 +1067,11 @@ null
 },
 "identify": {
 "quick": [
-41.4,
+8.2,
 null
 ],
 "on_dense": [
-41.4,
+8.2,
 null
 ],
 "lasting": null,
@@ -1371,200 +1083,20 @@ null
 }
 },
 {
-"id": "H_branch_fog",
-"split": "tune",
+"id": "rg11_box_on_rail",
+"split": "DEV",
 "detect": {
 "quick": [
-62.8,
-null
+13.2,
+13.2
 ],
 "on_dense": [
-62.8,
-null
+13.2,
+13.2
 ],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-62.8,
-null
-],
-"on_dense": [
-62.8,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "H_beam",
-"split": "tune",
-"detect": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_box",
-"split": "tune",
-"detect": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_rock_dark",
-"split": "tune",
-"detect": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.3,
-null
-],
-"on_dense": [
-40.3,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "I_child_glare",
-"split": "tune",
-"detect": {
-"quick": [
-86.3,
-84.6
-],
-"on_dense": [
-84.6,
-82.9
-],
-"lasting": 82.9,
-"strict": 82.9,
-"share": 0.05,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-86.3,
-84.6
-],
-"on_dense": [
-84.6,
-82.9
-],
-"lasting": 82.9,
-"strict": 82.9,
-"share": 0.05,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg11_box",
-"split": "tune",
-"detect": {
-"quick": [
-8.4,
-null
-],
-"on_dense": [
-8.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
+"lasting": 13.2,
+"strict": 13.2,
+"share": 0.44,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
@@ -1576,6 +1108,78 @@ null
 ],
 "on_dense": [
 8.4,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg12_wheelchair",
+"split": "DEV",
+"detect": {
+"quick": [
+17.1,
+16.1
+],
+"on_dense": [
+17.1,
+16.1
+],
+"lasting": 16.1,
+"strict": 16.1,
+"share": 0.57,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.5,
+null
+],
+"on_dense": [
+8.5,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg12_bicycle",
+"split": "DEV",
+"detect": {
+"quick": [
+20.5,
+20.5
+],
+"on_dense": [
+20.5,
+20.5
+],
+"lasting": 20.5,
+"strict": 20.5,
+"share": 0.61,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.9,
+null
+],
+"on_dense": [
+8.9,
 null
 ],
 "lasting": null,
@@ -1588,7 +1192,7 @@ null
 },
 {
 "id": "rg13_bicycle",
-"split": "tune",
+"split": "DEV",
 "detect": {
 "quick": [
 8.2,
@@ -1624,7 +1228,7 @@ null
 },
 {
 "id": "rg14_ladder",
-"split": "tune",
+"split": "DEV",
 "detect": {
 "quick": [
 8.9,
@@ -1659,8 +1263,80 @@ null
 }
 },
 {
-"id": "rg57_gate",
-"split": "tune",
+"id": "rg46_person_lying",
+"split": "DEV",
+"detect": {
+"quick": [
+8.4,
+null
+],
+"on_dense": [
+8.4,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.4,
+null
+],
+"on_dense": [
+8.4,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg48_person_lying",
+"split": "DEV",
+"detect": {
+"quick": [
+11.7,
+10.4
+],
+"on_dense": [
+11.7,
+10.4
+],
+"lasting": 10.4,
+"strict": 10.4,
+"share": 0.1,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+},
+"identify": {
+"quick": [
+8.1,
+null
+],
+"on_dense": [
+8.1,
+null
+],
+"lasting": null,
+"strict": null,
+"share": 0.0,
+"ok": true,
+"ok_strict": true,
+"ok_warm": true
+}
+},
+{
+"id": "rg57a_gate",
+"split": "DEV",
 "detect": {
 "quick": [
 9.1,
@@ -1695,8 +1371,8 @@ null
 }
 },
 {
-"id": "rg43_lying",
-"split": "tune",
+"id": "rg43_person_lying",
+"split": "HELD",
 "detect": {
 "quick": [
 8.3,
@@ -1725,546 +1401,6 @@ null
 "lasting": null,
 "strict": null,
 "share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "B_person_noradar",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-151.5,
-149.9
-],
-"on_dense": [
-151.5,
-149.9
-],
-"lasting": 149.9,
-"strict": 111.2,
-"share": 0.21,
-"ok": true,
-"ok_strict": false,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-151.5,
-149.9
-],
-"on_dense": [
-151.5,
-149.9
-],
-"lasting": 149.9,
-"strict": 111.2,
-"share": 0.21,
-"ok": true,
-"ok_strict": false,
-"ok_warm": true
-}
-},
-{
-"id": "E_person",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-432.6,
-430.9
-],
-"on_dense": [
-432.6,
-430.9
-],
-"lasting": 430.9,
-"strict": 430.9,
-"share": 0.64,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-274.4,
-272.7
-],
-"on_dense": [
-274.4,
-272.7
-],
-"lasting": 272.7,
-"strict": 272.7,
-"share": 0.38,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_person_night",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-236.3,
-234.7
-],
-"on_dense": [
-234.7,
-233.0
-],
-"lasting": 233.0,
-"strict": 233.0,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-236.3,
-234.7
-],
-"on_dense": [
-234.7,
-233.0
-],
-"lasting": 233.0,
-"strict": 233.0,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_barrier_rain",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-91.5,
-89.9
-],
-"on_dense": [
-91.5,
-89.9
-],
-"lasting": 89.9,
-"strict": 89.9,
-"share": 0.11,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.1,
-null
-],
-"on_dense": [
-41.1,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "F_block_dusk",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-41.5,
-null
-],
-"on_dense": [
-41.5,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.5,
-null
-],
-"on_dense": [
-41.5,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "J_pole",
-"split": "heldout_reused",
-"detect": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-41.4,
-null
-],
-"on_dense": [
-41.4,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T1_beam",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T2_box",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T3_pole",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.9,
-null
-],
-"on_dense": [
-40.9,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.9,
-null
-],
-"on_dense": [
-40.9,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T4_gate",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T5_drum",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.6,
-null
-],
-"on_dense": [
-40.6,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "T6_barrier",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-40.7,
-null
-],
-"on_dense": [
-40.7,
-null
-],
-"lasting": null,
-"strict": null,
-"share": 0.0,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg02_person",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-43.6,
-42.1
-],
-"on_dense": [
-43.6,
-42.1
-],
-"lasting": 42.1,
-"strict": 42.1,
-"share": 0.48,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-43.6,
-42.1
-],
-"on_dense": [
-43.6,
-42.1
-],
-"lasting": 42.1,
-"strict": 42.1,
-"share": 0.48,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg05_person",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-37.4,
-35.7
-],
-"on_dense": [
-37.4,
-35.7
-],
-"lasting": 35.7,
-"strict": 35.7,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-37.4,
-35.7
-],
-"on_dense": [
-37.4,
-35.7
-],
-"lasting": 35.7,
-"strict": 35.7,
-"share": 0.34,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-}
-},
-{
-"id": "rg15_person",
-"split": "heldout_clean",
-"detect": {
-"quick": [
-25.5,
-23.9
-],
-"on_dense": [
-25.5,
-23.9
-],
-"lasting": 23.9,
-"strict": 23.9,
-"share": 0.53,
-"ok": true,
-"ok_strict": true,
-"ok_warm": true
-},
-"identify": {
-"quick": [
-25.5,
-23.9
-],
-"on_dense": [
-25.5,
-23.9
-],
-"lasting": 23.9,
-"strict": 23.9,
-"share": 0.53,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
@@ -2272,34 +1408,34 @@ null
 },
 {
 "id": "ride_person_near",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
-453.8,
-452.1
+433.6,
+431.9
 ],
 "on_dense": [
-442.0,
-440.3
+433.6,
+431.9
 ],
-"lasting": 440.3,
-"strict": 440.3,
-"share": 0.46,
+"lasting": 431.9,
+"strict": 431.9,
+"share": 0.45,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-435.3,
-433.6
+430.3,
+428.6
 ],
 "on_dense": [
-435.3,
-433.6
+430.3,
+428.6
 ],
-"lasting": 433.6,
-"strict": 433.6,
+"lasting": 428.6,
+"strict": 428.6,
 "share": 0.45,
 "ok": true,
 "ok_strict": true,
@@ -2308,35 +1444,35 @@ null
 },
 {
 "id": "ride_person_far",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
-424.9,
-423.3
+387.4,
+386.2
 ],
 "on_dense": [
-424.9,
-423.3
+387.4,
+386.2
 ],
-"lasting": 423.3,
-"strict": 423.3,
-"share": 0.46,
+"lasting": 386.2,
+"strict": 386.2,
+"share": 0.42,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
 },
 "identify": {
 "quick": [
-424.9,
-423.3
+385.1,
+384.1
 ],
 "on_dense": [
-424.9,
-423.3
+385.1,
+384.1
 ],
-"lasting": 423.3,
-"strict": 423.3,
-"share": 0.46,
+"lasting": 384.1,
+"strict": 384.1,
+"share": 0.41,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true
@@ -2344,7 +1480,7 @@ null
 },
 {
 "id": "ride_tripod",
-"split": "ride",
+"split": "RIDE",
 "detect": {
 "quick": [
 92.5,
@@ -2356,7 +1492,7 @@ null
 ],
 "lasting": null,
 "strict": null,
-"share": 0.21,
+"share": 0.26,
 "ok": true,
 "ok_strict": true,
 "ok_warm": true

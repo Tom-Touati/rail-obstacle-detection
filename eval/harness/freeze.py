@@ -4,7 +4,7 @@ import gzip, sys
 from common import *
 
 if __name__ == '__main__':
-    sys.path.insert(0, HERE); name, commit = sys.argv[1:3]; V = __import__(f'variants.{name}', fromlist=['Variant']).Variant(); v = load(f'{DATA}/results/{name}.json'); assert v['version'] == V.version()
+    sys.path.insert(0, HERE); name, commit = sys.argv[1:3]; V = __import__(f'variants.{name}', fromlist=['Variant']).Variant(); v = load(f'{RES}/{name}.json'); assert v['version'] == V.version()
     rows = {p: [[f['i'], f['t'], [[r['id'], r['class'], r['range_m'], r['confidence'], r['sources']] for r in x[0]]] for f, x in zip(package(p)['frames'], b)] for p, b in sorted(v['dense'].items())}
     data = json.dumps(rows, separators=(',', ':')).encode(); p = f'{HERE}/baseline/{name}_rows.json.gz'; os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(gzip.compress(data, 9, mtime=0))
     save(f'{HERE}/baseline/{name}.json', dict(variant=name, solution_commit=commit, folder=V.folder, switches=V.env, version=V.version(), harness_config=CFG, files={os.path.basename(f): sha([f]) for f in sorted(V.files())}, rows_file=os.path.basename(p), rows_sha256=hashlib.sha256(data).hexdigest(), packages={p: len(b) for p, b in rows.items()},

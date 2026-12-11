@@ -17,7 +17,7 @@ same = lambda a, b: (a is None) == (b is None) and (a is None or abs(a - b) <= m
 if __name__ == '__main__':
     Q = {q['id']: q for q in subset()['sequences']}; OUT = {}
     for name in sys.argv[1:]:
-        v = load(f'{DATA}/results/{name}.json'); n = {k: [0, 0, 0] for k in ('detect', 'identify')}; t = OUT[name] = []
+        v = load(f'{RES}/{name}.json'); n = {k: [0, 0, 0] for k in ('detect', 'identify')}; t = OUT[name] = []
         print(f'\n{name}, {v["warm"]} pictures warm-up\n{"sequence":20s} quick search   | same search, complete run | all pictures: lasting, strict, share of bursts that detect')
         for s in v['sequences']:
             q = Q[s['id']]; D = v['dense'][q['package']]; r = dict(id=s['id'], split=q['split'])

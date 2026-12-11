@@ -37,7 +37,7 @@ def play(name, first, n, warm):
         fr = pk['frames'][i]
         while k < len(msg) and msg[k][0] <= fr['t']:
             (VAR.on_radar if msg[k][1] else VAR.on_ins)(msg[k][2]); k += 1
-        t = time.perf_counter(); f = read(fr, getattr(VAR, 'needs_image', False)); t = 1e3 * (time.perf_counter() - t)
+        t = time.perf_counter(); f = read(fr, getattr(VAR, 'needs_image', False), VAR.masks); t = 1e3 * (time.perf_counter() - t)
         if i < first: VAR.warm(f)
         else: rows, ms = VAR.frame(f); out.append([rows, dict(ms, read=round(t, 2))])
     return out
@@ -127,7 +127,7 @@ def dense(name):
 def go(variant, warm, search='full', jobs=8, dens=False):
     S = subset(); out = {}; start = {}
     if search == 'from_baseline':
-        start = {r['id']: {k: r[k] for k in ('detect', 'identify')} for r in load(f"{DATA}/results/{CFG['baseline']}.json")['sequences']}
+        start = {r['id']: {k: r[k] for k in ('detect', 'identify')} for r in load(f"{RES}/{CFG['baseline']}.json")['sequences']}
     t = time.time()
     with Pool(jobs, init, (variant,)) as p:
         if warm < 0: p.map(dense, sorted({x['package'] for x in S['sequences'] + S['segments']}), chunksize=1)
@@ -144,6 +144,6 @@ def version():
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--variant', required=True); ap.add_argument('--warm', type=int, default=CFG['warm']); ap.add_argument('--search', default='full'); ap.add_argument('--jobs', type=int, default=8); ap.add_argument('--dense', action='store_true'); ap.add_argument('--whole', action='store_true'); ap.add_argument('--out'); a = ap.parse_args()
-    sys.path.insert(0, HERE); r = go(a.variant, -1 if a.whole else a.warm, a.search, a.jobs, a.dense); save(a.out or f'{DATA}/results/{a.variant}.json', r); print(f"{a.variant} {r['version']}: {len(r['sequences'])} sequences in {r['seconds']} s" + (f", all pictures in {r['dense_seconds']} s" if a.dense else ''))
+    sys.path.insert(0, HERE); r = go(a.variant, -1 if a.whole else a.warm, a.search, a.jobs, a.dense); save(a.out or f'{RES}/{a.variant}.json', r); print(f"{a.variant} {r['version']}: {len(r['sequences'])} sequences in {r['seconds']} s" + (f", all pictures in {r['dense_seconds']} s" if a.dense else ''))
     for q in r['sequences']:
         print(f"{q['id']:20s}", *(f"{k} {q[k]['miss_m']} .. {q[k]['hit_m']}" for k in ('detect', 'identify')), ''.join(str(s[2]) for s in q['detect']['samples']))

@@ -41,4 +41,4 @@ if __name__ == '__main__':
     for w in WARM:
         x = [(s, b) for s, v, r in res if v == w for b in r]; n = len(x); d = [b[1][0] == b[2][0] for _, b in x]; e = [b[1][1] == b[2][1] for _, b in x]; bad = sorted({s for s, b in x if b[1][0] != b[2][0]})
         tab[w] = dict(n=n, detect=sum(d), identify=sum(e), under=sum(b[2][0] and not b[1][0] for _, b in x), over=sum(b[1][0] and not b[2][0] for _, b in x), differ=bad); print(f"{w:4d} | {100 * sum(d) / n:5.1f} % {100 * sum(e) / n:5.1f} % of {n} | {tab[w]['under']} | {tab[w]['over']} | {len(bad)} {bad[:7]}")
-    save(f'{DATA}/results/warmup_{a.variant}.json', dict(table=tab, detail=res)); print(round(time.time() - t), 's')
+    save(f'{RES}/warmup_{a.variant}.json', dict(table=tab, detail=res)); print(round(time.time() - t), 's')

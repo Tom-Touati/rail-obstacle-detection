@@ -58,3 +58,8 @@ Masks are the stored PNGs of the same network. For slow new parts use `common.me
 ## Is the quick search right?
 See `out/validation.json` and `RESULTS.md`. **For v16 and v29 the quick search is slower than playing everything** (they cost little once the masks are stored, and 80 pictures of warm-up for a burst of 4 is expensive). Use `--whole` for such variants.
 The bursts pay off when a variant has a slow part that needs no memory and can be skipped in `warm`.
+
+## Step 2: real judging set
+`HARNESS_SET=real` switches every script to `real.json` (built by `prepare_real.py`), results to `data/results_real/`, the table to `table_real.csv`.
+Step variants: `variants/v29_s0.py` ... `v29_s6.py`, `v29_s23.py`, built from `variants/compose.py` with `track.py`, `forks.py`, `n9.py`, `naming.py`.
+Image models: `segmenters.py NAME data/masks PACKAGES...` on the T4. Naming benchmark: `bench_naming.py`. Keep-or-drop sheet: `compare.py A B`; step pictures: `picture.py pair A B OUT ids`.
