@@ -1,0 +1,40 @@
+{
+ "source": "eval/v25_make_table.py, FAR set DEV half only (eval/out/v25_amendments.md A1)",
+ "frames": 3,
+ "single": {
+  "threshold": 0.002944884356111288,
+  "term": [
+   2.0,
+   2.0,
+   2.0,
+   1.936,
+   1.232
+  ],
+  "bin_hi": [
+   250,
+   350,
+   450,
+   600,
+   800
+  ],
+  "fpr_upper": 0.0932
+ },
+ "stack": {
+  "threshold": 0.002118772827088833,
+  "term": [
+   2.0,
+   2.0,
+   2.0,
+   1.936,
+   1.433
+  ],
+  "bin_hi": [
+   250,
+   350,
+   450,
+   600,
+   800
+  ],
+  "fpr_upper": 0.0932
+ }
+}
