@@ -29,7 +29,7 @@ DEV (A, F, I): false 70.6 -> 38.2 (scene A's empty echo 39.4 -> 14.2), true 285.
 
 ## 3. A person standing on the switch
 His alarm is kept in all eight cases. Alarm seconds without / with a map entry: A 28.2 -> 41.2 / 23.2 -> 36.0, G 46.2 -> 51.6 / 41.6 -> 45.8, F 59.2 -> 59.6 / 49.8 -> 55.2, I (child) 11.0 -> 14.8 / 3.2 -> 10.0. First steady
-alarm: G without map 418 -> 425 m, all others equal or farther out. N10's cases (invented echoes on the persons of B and J) were NOT run: their crop maps are not in v25's cache.
+alarm of these persons: never later, up to 392 m earlier (child with map entry 88 -> 480 m). N10's cases (invented echoes on the persons of B and J) were NOT run: their crop maps are not in v25's cache.
 
 ## 4. The ride (report only)
 | | v25 | v25 + N9 | N27 |
