@@ -1,0 +1,88 @@
+{
+"ride zone 790-820 switch": {
+"first_picture": null,
+"distance_to_start_m": null
+},
+"ride zone 930-1005 crossover": {
+"first_picture": 563,
+"distance_to_start_m": 45.4
+},
+"ride zone 1035-1095 switch": {
+"first_picture": null,
+"distance_to_start_m": null
+},
+"DEV_ride": {
+"tp": 53,
+"fn": 271,
+"fp": 0,
+"tn": 454,
+"fp_where": {},
+"recall": 0.16,
+"precision": 1.0
+},
+"DEV": {
+"tp": 468,
+"fn": 58,
+"fp": 314,
+"tn": 536,
+"fp_where": {
+"rg11:parallel": [
+2,
+11,
+10
+],
+"rg13:parallel": [
+2,
+15,
+13
+],
+"rg46:plain": [
+22,
+48,
+8
+],
+"rg48:plain": [
+21,
+51,
+8
+],
+"rg54:parallel": [
+52,
+59,
+7
+],
+"rg54:plain": [
+165,
+325,
+151
+],
+"rg57a:plain": [
+101,
+244,
+117
+]
+},
+"recall": 0.89,
+"precision": 0.6
+},
+"HELD": {
+"tp": 40,
+"fn": 59,
+"fp": 28,
+"tn": 181,
+"fp_where": {
+"rg43:plain": [
+31,
+74,
+17
+],
+"rg47:plain": [
+21,
+51,
+11
+]
+},
+"recall": 0.4,
+"precision": 0.59
+}
+}

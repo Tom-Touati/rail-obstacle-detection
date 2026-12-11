@@ -1,0 +1,109 @@
+{
+"ride zone 790-820 switch": {
+"first_picture": 402,
+"distance_to_start_m": 133.2
+},
+"ride zone 930-1005 crossover": {
+"first_picture": 458,
+"distance_to_start_m": 179.2
+},
+"ride zone 1035-1095 switch": {
+"first_picture": 592,
+"distance_to_start_m": 102.2
+},
+"DEV_ride": {
+"tp": 324,
+"fn": 0,
+"fp": 395,
+"tn": 59,
+"fp_where": {
+"ride:parallel": [
+2,
+777,
+395
+]
+},
+"recall": 1.0,
+"precision": 0.45
+},
+"DEV": {
+"tp": 447,
+"fn": 79,
+"fp": 748,
+"tn": 102,
+"fp_where": {
+"rg11:parallel": [
+2,
+11,
+10
+],
+"rg13:parallel": [
+2,
+15,
+14
+],
+"rg46:plain": [
+44,
+73,
+30
+],
+"rg48:plain": [
+32,
+43,
+10
+],
+"rg54:parallel": [
+2,
+59,
+58
+],
+"rg54:plain": [
+135,
+325,
+191
+],
+"rg55:parallel": [
+2,
+166,
+165
+],
+"rg57a:plain": [
+44,
+244,
+149
+],
+"rg60:parallel": [
+2,
+66,
+65
+],
+"rg05a:plain": [
+2,
+62,
+56
+]
+},
+"recall": 0.85,
+"precision": 0.37
+},
+"HELD": {
+"tp": 66,
+"fn": 33,
+"fp": 80,
+"tn": 129,
+"fp_where": {
+"rg43:plain": [
+31,
+66,
+11
+],
+"rg02a:plain": [
+2,
+70,
+69
+]
+},
+"recall": 0.67,
+"precision": 0.45
+}
+}

@@ -2,6 +2,8 @@
 Plays the ride (real JPEGs decoded, all radar and INS) from --first on; the first 10 pictures warm the machine up and are not counted. -> latency.json"""
 import argparse, sys
 
+import numpy as np
+
 import run as R
 from run import *
 
@@ -19,11 +21,12 @@ if __name__ == '__main__':
         def start2(pk):
             start(pk); V.p.seg = lambda f: timed(f)
         def timed(f):
-            t = time.perf_counter(); r = S(f); V.ms['segmenter'] = V.ms.get('segmenter', 0.0) + 1e3 * (time.perf_counter() - t); return r
+            t = time.perf_counter(); r = S(f); V.ms['segmenter'] = V.ms.get('segmenter', 0.0) + 1e3 * (time.perf_counter() - t); f['labels'], f['rail'] = r; return r      # steps that read the mask after the picture see the live one
         V.start = start2; V.masks = None
     x = play(a.package, a.first, a.pictures, 0)[a.skip:]
     T = {}
     for _, ms in x:
         for k, v in ms.items(): T.setdefault(k, []).append(v)
     q = lambda v, p: round(sorted(v)[min(len(v) - 1, int(p * len(v)))], 1); p = HERE + '/latency.json'; J = load(p) if os.path.exists(p) else {}
-    T.pop('read'); J.setdefault(a.variant, {})[a.machine] = dict(pictures=len(x), median={k: q(v, .5) for k, v in T.items()}, p95={k: q(v, .95) for k, v in T.items()}, over_budget=round(sum(v > CFG['budget_ms'] for v in T['total']) / len(x), 3)); save(p, J, indent=1); print(a.variant, a.machine, J[a.variant][a.machine])
+    T.pop('read'); np.save(f'/tmp/lat_{a.variant}.npy', np.array([[ms.get('naming', 0), ms['total']] for _, ms in x]))
+    J.setdefault(a.variant, {})[a.machine] = dict(pictures=len(x), median={k: q(v, .5) for k, v in T.items()}, p95={k: q(v, .95) for k, v in T.items()}, over_budget=round(sum(v > CFG['budget_ms'] for v in T['total']) / len(x), 3)); save(p, J, indent=1); print(a.variant, a.machine, J[a.variant][a.machine])

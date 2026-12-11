@@ -63,3 +63,5 @@ The bursts pay off when a variant has a slow part that needs no memory and can b
 `HARNESS_SET=real` switches every script to `real.json` (built by `prepare_real.py`), results to `data/results_real/`, the table to `table_real.csv`.
 Step variants: `variants/v29_s0.py` ... `v29_s6.py`, `v29_s23.py`, built from `variants/compose.py` with `track.py`, `forks.py`, `n9.py`, `naming.py`.
 Image models: `segmenters.py NAME data/masks PACKAGES...` on the T4. Naming benchmark: `bench_naming.py`. Keep-or-drop sheet: `compare.py A B`; step pictures: `picture.py pair A B OUT ids`.
+
+Step 4: `switch_eval.py` (switch recognition against `switch_labels.json`, made with `sheet.py`), `switch_picture.py`, `branch_picture.py`; options `variants/branch.py` (B) and `variants/option_a.py` (A); cheaper naming = `naming.py` fast path (`v29_s5f`).

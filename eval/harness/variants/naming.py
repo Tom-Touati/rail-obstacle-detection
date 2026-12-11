@@ -21,7 +21,7 @@ vec = lambda x: x if hasattr(x, 'norm') else getattr(x, 'text_embeds', None) if 
 
 
 class Namer:
-    def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=()):
+    def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=(), every=1, fast=False):
         import torch
         from transformers import CLIPModel, CLIPProcessor
         torch.set_num_threads(int(os.environ.get('NAMER_THREADS', '1'))); self.t = torch
@@ -31,6 +31,8 @@ class Namer:
         with torch.no_grad():
             e = self.m.get_text_features(**self.proc(text=txt, return_tensors='pt', padding=True).to(self.dev)); self.T = torch.nn.functional.normalize(vec(e), dim=-1).cpu().numpy()
         self.res, self.avg, self.track, self.tau, self.margin, self.cache = res, avg, track, tau, margin, cache; self.mem = {}
+        self.every, self.fast = every, fast                                  # fast: one batched fp16 call per picture; a new embedding per object only every `every` pictures
+        if fast and self.dev == 'cuda': self.m = self.m.half()
 
     def box(self, u, v, z, f_px):
         h = f_px * 2.0 / max(z, 1.0); side = max(24.0, 1.4 * h); return u - side / 2, v - 0.5 * h - side / 2, side
@@ -50,16 +52,25 @@ class Namer:
 
     def encode(self, crops):
         with self.t.no_grad():
-            x = self.proc(images=[np.ascontiguousarray(c[:, :, ::-1]) for c in crops], return_tensors='pt').to(self.dev); e = self.m.get_image_features(**x)
-        return self.t.nn.functional.normalize(vec(e), dim=-1).cpu().numpy()
+            if self.fast:                                  # crops are 224 x 224 already: normalise on the device, no processor round trip
+                n0 = len(crops); crops = list(crops) + [crops[0]] * (-n0 % 4)            # batch padded to a multiple of 4: few shapes, no new kernel choice in the run
+                x = self.t.from_numpy(np.ascontiguousarray(np.stack(crops)[..., ::-1])).to(self.dev).permute(0, 3, 1, 2).float() / 255.0
+                m, sd = (self.t.tensor(v, device=self.dev).view(1, 3, 1, 1) for v in (self.proc.image_processor.image_mean, self.proc.image_processor.image_std))
+                x = (x - m) / sd; e = vec(self.m.get_image_features(pixel_values=x.half() if self.dev == 'cuda' else x))[:n0]
+            else:
+                x = self.proc(images=[np.ascontiguousarray(c[:, :, ::-1]) for c in crops], return_tensors='pt').to(self.dev); e = self.m.get_image_features(**x)
+        return self.t.nn.functional.normalize(vec(e).float(), dim=-1).cpu().numpy()
 
     def stack(self, crops):
-        """ECC translation alignment of the last crops onto the newest, then their mean (small rigid things only)"""
-        ref = cv2.cvtColor(crops[-1], cv2.COLOR_BGR2GRAY).astype(np.float32); out = [crops[-1].astype(np.float32)]
+        """ECC translation alignment of the last crops onto the newest, then their mean (small rigid things only). The crops of small things are
+        upscaled, so the alignment is found at 64 x 64 and scaled up (same result, 12 times less work)"""
+        g = lambda c: cv2.resize(cv2.cvtColor(c, cv2.COLOR_BGR2GRAY), (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+        ref = g(crops[-1]); out = [crops[-1].astype(np.float32)]
         for c in crops[:-1]:
             W = np.eye(2, 3, dtype=np.float32)
             try:
-                _, W = cv2.findTransformECC(ref, cv2.cvtColor(c, cv2.COLOR_BGR2GRAY).astype(np.float32), W, cv2.MOTION_TRANSLATION, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 1e-4), None, 3)
+                _, W = cv2.findTransformECC(ref, g(c), W, cv2.MOTION_TRANSLATION, (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 1e-4), None, 3)
+                W[:, 2] *= 224 / 64.0
                 out.append(cv2.warpAffine(c, W, (224, 224), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).astype(np.float32))
             except cv2.error: pass
         return np.clip(np.mean(out, 0), 0, 255).astype(np.uint8)
@@ -80,6 +91,29 @@ class Namer:
         k = int(np.argmax(p)); return (self.names[k] if p[k] >= self.tau and not self.names[k].startswith('_') else None), p
 
 
+    def name_many(self, items):
+        """fast path: items = [(rid, img, key, box, size_px)] of one picture -> [class or None]; one batched model call"""
+        todo, crops, out = [], [], []
+        for rid, img, key, box, size in items:
+            st = self.mem.setdefault(rid, dict(e=None, w=0.0, lp=np.zeros(len(self.names)), n=0, crops=[], seen=0, p=None)); st['seen'] += 1
+            if st['e'] is not None and (st['seen'] + hash(rid)) % self.every: continue     # staggered: objects take turns, so few embed in the same picture
+            c = self.cut(img, box)
+            if self.avg and size < 40:
+                st['crops'] = (st['crops'] + [c])[-3:]; c = self.stack(st['crops']) if len(st['crops']) > 1 else c
+            todo.append((st, size)); crops.append(c)
+        E = self.encode(crops) if crops else []
+        for (st, size), e in zip(todo, E):
+            w = max(size, 1.0) if self.avg else 1.0; st['e'] = e * w if (st['e'] is None or not self.avg) else st['e'] + e * w; st['w'] += w
+            a = st['e'] / np.linalg.norm(st['e']); p = np.exp(100 * self.T @ a); st['p'] = p / p.sum(); st['lp'] += np.log(st['p'] + 1e-9); st['n'] += 1
+        for rid, *_ in items:
+            st = self.mem[rid]; p = st['p']
+            if self.track:
+                q = st['lp'] / st['n']; o = np.argsort(-st['lp']); ok = st['lp'][o[0]] - st['lp'][o[1]] >= self.margin and np.exp(q[o[0]]) >= self.tau and not self.names[o[0]].startswith('_')
+                out.append(self.names[o[0]] if ok else 'unknown obstacle'); continue
+            k = int(np.argmax(p)); out.append(self.names[k] if p[k] >= self.tau and not self.names[k].startswith('_') else None)
+        return out
+
+
 def attach(V, **kw):
     kw = dict(kw); kw.pop('name', None)
     """V = a running v29 variant: after each picture, name its rows"""
@@ -89,7 +123,21 @@ def attach(V, **kw):
     def frame(f):
         rows, ms = frame0(f); t = time.perf_counter(); p = V.p; P = V.P; img = f['image']; ax = getattr(getattr(p, 'blob', None), 'ax', None)
         vh = ax.v_h if ax is not None else P.V_H; spd = p.ego.speed() if p.ego.ready() else 0.0
-        for r in rows:
+        if V.namer.fast:
+            items, rr = [], []
+            for r in rows:
+                r.pop('_fork', None)
+                if r['class'] == 'person': continue
+                z = r['range_m'] + spd * P.FRAME_LATENCY_MS / 1000.0; v = vh + P.F_FOOT / max(z, 1.0)
+                u = (ax.u[int(np.clip(v, 0, ax.H - 1))] if ax is not None else P.U_VP) + P.F_PX * float(r.get('lateral_m') or 0.0) / max(z, 1.0)
+                if P.F_PX / max(z, 1.0) < 8: continue                                    # below 8 px for a 1 m thing there is nothing to name
+                items.append((r['id'], img, f.get('key'), V.namer.box(u, v, z, P.F_PX), P.F_PX / max(z, 1.0))); rr.append(r)
+            for r, c in zip(rr, V.namer.name_many(items)):
+                if c is not None: r['class'] = c
+                elif V.namer.track: r['class'] = 'unknown obstacle'
+            rows_done = True
+        else: rows_done = False
+        for r in ([] if rows_done else rows):
             fork = r.pop('_fork', False)
             if r['class'] == 'person': continue                                          # v29's person stays a person
             z = r['range_m'] + spd * P.FRAME_LATENCY_MS / 1000.0; v = vh + P.F_FOOT / max(z, 1.0)

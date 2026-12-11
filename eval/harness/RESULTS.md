@@ -107,7 +107,7 @@ Judging set `real.json` (`HARNESS_SET=real`, `--whole`, every picture):
 | 4 full frame | crops from the full frame | 7/13 (lying person 53-60, wheelchair 82-87 m), bicycle 104 -> 59-66 m, 3.5 % wrong | no change | 280 ms | dropped (latency) |
 | 5 multi-frame | mean embedding, ECC stack for small crops | 7/13, bicycle back to 104 m, 0 wrong | no change | 320 ms | dropped (latency) |
 | 6 per track | summed log-probabilities, margin, 'unknown obstacle' | no change | no change | (as 5) | dropped (no gain) |
-| 2+3 | forks alarm only on a CLIP-named thing | box lost, wheelchair 82 -> 65-71 m, lying person lost | HELD 0.31 -> 0 alarms/min; ride motor cover unchanged | (as 3) | dropped |
+| 2+3 | forks alarm only on a CLIP-named thing | box lost, wheelchair 82 -> 65-71 m, lying person lost | no false-alarm gain (an earlier 0.31 -> 0 came from fork cells leaking between recordings, fixed 2026-12-12) | (as 3) | dropped |
 
 Naming benchmark (`bench_naming.py`, 1,987 real crops at known size; `out/bench_naming.json`):
 
@@ -145,3 +145,57 @@ Remaining failures (`runs/harness/step3_grid.png`):
 * Standing persons at 400 m are never found.
 * The ride's tripod is found only through the persons' bodies.
 * Note: crops on curves (lying persons 43 / 46) cannot be placed by the straight-track drawing and are left out of the picture.
+
+# Step 4 (2026-12-12): naming kept, made cheaper; switches
+
+User decision: the kept configuration is **v29_s5** (CLIP naming, full-frame crops, embeddings averaged over pictures). A step may now cost time if it
+adds distance or naming; the cost is reported.
+
+**Cheaper naming (v29_s5f), measured on the T4 (ride, 200 pictures):**
+* Changes: one batched fp16 CLIP call per picture, normalised on the GPU, batch padded to a multiple of 4; text embeddings computed once; a new
+  embedding per object only every 3rd picture, objects taking turns, running average in between; nothing below 8 px named; ECC alignment at 64 px.
+* Naming p95 60 -> 20 ms; total p95 316 -> 273 ms. On RailGoerl24 rg12, naming p95 is 19 ms.
+* Real results identical to v29_s5 on every split.
+* The largest single cost had been the ECC alignment (29 ms median on the CPU), not CLIP.
+
+**What a suitable GPU might give: an ESTIMATE, nothing here was measured.**
+* Measured on the T4: image model 200 ms (Mask2Former Swin-L, fp16, 512 x 1280 input), CPU stages 60 ms (evidence 27, blobs 33), naming 20 ms.
+* Peak figures from NVIDIA's product datasheets, quoted from memory and not re-checked today:
+  * FP16 tensor throughput (dense): T4 65, L4 121, A10 125, A100 312 TFLOPS.
+  * Memory bandwidth: T4 320, L4 300, A10 600, A100 1,555-2,039 GB/s.
+* Bounds for the image model (peak ratios only):
+  * If compute-bound, it scales with the throughput ratio: L4 / A10 about 1.9x, A100 about 4.8x.
+  * If memory-bound, with the bandwidth ratio: L4 1.0x, A10 1.9x, A100 4.9-6.4x.
+* That gives roughly 105-200 ms on an L4, about 105 ms on an A10 and 30-40 ms on an A100.
+* TensorRT and int8 might add more, but I have no measured factor for this model and use none.
+* The 60 ms of CPU stages do not shrink with the GPU. v17d's exact CPU changes (DECISIONS #42 d) are a first step.
+* So on an A10- or A100-class GPU, 200 ms per picture looks reachable (about 105 + 60 + 20 and 40 + 60 + 20 ms). On an L4 it is uncertain. A real run is needed before any claim.
+
+**Switch recognition**:
+* Truth is `switch_labels.json`, by eye from contact sheets: one labeller, frame ranges, about ±10 m.
+* Results are in `out/switch_eval_*.json`; picture: `runs/harness/step4_switch_skeleton.jpg`.
+
+| recogniser | ride (DEV): recall / precision | RailGoerl24 DEV | RailGoerl24 HELD | first recognised before the ride's switches |
+|---|---|---|---|---|
+| skeleton forks (step 2) | 1.00 / 0.45 | 0.85 / 0.37 | 0.67 / 0.45 | 133, 179, 102 m |
+| our rail piece widens to 1.5 track widths | 0.16 / 1.00 | 0.89 / 0.60 | 0.40 / 0.59 | only the crossover, at 45 m |
+
+* The skeleton detector fires on every parallel track and on converging tracks far away.
+* The width rule misses where the segmenter merges both tracks into one piece, and fires on curves.
+
+**Options at switches** (against v29_s5f, real data):
+
+| row | change | DEV | HELD / RIDE | false alarms per min (outside / at switches) | T4 p95 | decision |
+|---|---|---|---|---|---|---|
+| v29_B | everywhere, only our anchored track's rails kept for the hole search | right class 7/13 -> 6/13 (lying person rg48 no longer named) | unchanged | unchanged (DEV 0.24 / 0, HELD 0.31 / 0, ride 0 / 0.9) | 281 ms (+7) | dropped: no gain |
+| v29_A6 | A, crops for a 2 m thing, threshold 0.6 | bicycle rg13 49-57 m; box lost | | ride 61 / 38, HELD 9.0 / 31.9 | | dropped |
+| v29_A6n | A, crops 1.3 track widths, threshold 0.6 | bicycle rg13 76-81 m, named; box lost; standing persons at 50 m 0-78 % -> 100 % | children 0-8 % -> 7-45 % | DEV 2.05 / 2.36, HELD 1.86 / 6.38, ride 11.0 / 20.7 | | dropped |
+| v29_A8n | the same, threshold 0.8 | bicycle rg13 57-63 m, named; box lost | as above | DEV 0.84 / 1.57, HELD 0.62 / 6.38, ride 1.5 / 10.8 | 316 ms (scan 39) | dropped: an object lost, false alarms x5-12 |
+
+* B+A was not run, because B changes nothing.
+* B cannot remove the one remaining switch false alarm on the ride: the motor cover is a real thing between our own rails.
+* A's false alarms are mostly CLIP calling a spot near ride switch A a "barrier" at about 115 m.
+* Fixes found on the way:
+  * fork cells were not cleared between recordings inside one worker;
+  * latency.py did not pass the live mask to steps that read it after the picture;
+  * the cache key did not include every switch of a step (A6 and A8 had shared a key; A8 was re-run as A8n).

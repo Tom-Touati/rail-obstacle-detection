@@ -8,13 +8,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Composite(V29):
     masks, track, forks, n9, naming = None, False, False, False, None      # naming = dict for variants/naming.Namer
+    branch, option_a = False, None                                          # option B (branch.py) / option A (option_a.py: its threshold)
 
     def extra_files(self):
-        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming)) if on]
+        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a)) if on]
         return f + ([os.path.join(os.path.dirname(HERE), 'segmenters.py')] if self.masks else [])
 
     def version(self):
-        return super().version() + ('' if not self.naming else '-' + str(abs(hash(str(sorted(self.naming.items())))) % 10 ** 6))
+        import hashlib
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, os.environ.get('FORK_MODE', 'pieces') if self.forks else ''])
+        return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
         super().load(seg)
@@ -24,6 +27,9 @@ class Composite(V29):
         if self.naming is not None:
             from variants import naming
             naming.attach(self, **self.naming)
+        if self.option_a is not None:
+            from variants import option_a
+            option_a.install(self, tau=self.option_a)
         return self
 
     def start(self, pk):
@@ -34,4 +40,9 @@ class Composite(V29):
         if self.n9:
             from variants import n9
             n9.install(self)
+        if self.branch:
+            from variants import branch
+            branch.install(self)
+        if getattr(self, 'fork_cells', None) is not None: self.fork_cells.clear()
+        if getattr(self, '_oa_st', None) is not None: self._oa_st.update(c={}, nid=0)      # every recording starts empty
         if self.naming is not None: self.namer.mem.clear()

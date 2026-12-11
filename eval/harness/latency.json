@@ -226,5 +226,73 @@
    },
    "over_budget": 0.0
   }
+ },
+ "v29_B": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 197.9,
+    "evidence": 25.4,
+    "blobs": 21.8,
+    "rest": 9.2,
+    "total": 261.8,
+    "naming": 0.1
+   },
+   "p95": {
+    "segmenter": 200.1,
+    "evidence": 26.0,
+    "blobs": 33.5,
+    "rest": 9.5,
+    "total": 280.8,
+    "naming": 19.5
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_A8n": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 200.8,
+    "evidence": 26.2,
+    "blobs": 22.3,
+    "rest": 2.5,
+    "total": 296.6,
+    "naming": 0.1,
+    "scan": 38.6
+   },
+   "p95": {
+    "segmenter": 203.0,
+    "evidence": 27.0,
+    "blobs": 33.6,
+    "rest": 2.7,
+    "total": 315.5,
+    "naming": 19.6,
+    "scan": 39.1
+   },
+   "over_budget": 1.0
+  },
+  "t4_rg12": {
+   "pictures": 70,
+   "median": {
+    "segmenter": 261.0,
+    "evidence": 29.8,
+    "blobs": 35.7,
+    "rest": 0.5,
+    "total": 376.5,
+    "naming": 12.7,
+    "scan": 38.2
+   },
+   "p95": {
+    "segmenter": 264.2,
+    "evidence": 30.7,
+    "blobs": 56.5,
+    "rest": 0.6,
+    "total": 399.3,
+    "naming": 18.9,
+    "scan": 38.7
+   },
+   "over_budget": 1.0
+  }
  }
 }
