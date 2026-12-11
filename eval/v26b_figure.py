@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FB, FN = ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']
 W = 400
-THR = B.SCORE_MIN if hasattr(B, 'SCORE_MIN') else 0.0461
+THR = B.SCORE_MIN
 PAL = [(255, 60, 200), (255, 170, 0), (0, 190, 255), (170, 110, 255)]
 font = lambda s, b=False: ImageFont.truetype(FB if b else FN, s)
 
@@ -51,9 +51,10 @@ def what(b):
 
 
 ROWS = [('ride:680', 'Ride 680: two persons', (500, 300, 320)), ('ride:715', 'Ride 715: two persons, switch blades', (420, 330, 460)), ('ride:737', 'Ride 737: one near, one far', (380, 300, 560)),
-        ('ride:760', 'Ride 760: two persons, curve starts', (380, 300, 560)), ('scenH:360', 'Beam across the rails, 94 m (pasted)', (500, 350, 330)), ('scenH:449', 'Branch on the rails, 63 m (pasted): MISSED', (430, 350, 460)),
-        ('rg:11_00001980', 'Real switch, clear: nothing reported', (330, 170, 620)), ('rg:13_00001800', 'Real bicycle at a switch', (330, 170, 620)), ('ride:775', 'Ride 775: curve', (380, 300, 560)),
-        ('rg:54_00001920', 'FALSE blob 1: very tight yard curve', (500, 100, 280)), ('rg:54_00000180', 'FALSE blob 2: same yard, far end', (500, 100, 280))]
+        ('ride:760', 'Ride 760: two persons, curve starts', (380, 300, 560)), ('scenH:360', 'Beam across the rails, 94 m (pasted)', (500, 350, 330)), ('scenI:260', 'CHECK scene: box, 142 m (pasted)', (560, 370, 220)),
+        ('scenH:449', 'Branch on the rails, 63 m (pasted): MISSED', (430, 350, 460)), ('rg:14_00000780', 'CHECK: real ladder across the track (today: no)', (330, 170, 620)), ('rg:48_00000420', 'CHECK: real person lying across (today: no)', (430, 130, 520)),
+        ('rg:11_00001980', 'Real switch, clear: nothing reported', (330, 170, 620)), ('ride:775', 'Ride 775: curve', (380, 300, 560)),
+        ('rg:54_00001920', 'FALSE blob: very tight yard curve', (500, 100, 280)), ('rg:54_00000180', 'FALSE blob: same yard, far end', (500, 100, 280)), ('rg:54_00004350', 'CHECK, FALSE blob: line follows the wrong rails at a switch', (480, 100, 320))]
 
 
 def main():
@@ -73,18 +74,18 @@ def main():
             im.paste(t, (c * W + 3, 30))
         y = h + 32
         for n, (col, b, _) in enumerate(lst[:2]):
-            d.rectangle((6 + 2 * W, y + 4, 18 + 2 * W, y + 16), fill=col); f = font(14); s = what(b)
+            d.rectangle((6 + 2 * W, y + 4, 18 + 2 * W, y + 16), fill=col); f = font(16); s = what(b)
             while d.textlength(s, font=f) > 2 * W - 40: s = s[:-2]
-            d.text((24 + 2 * W, y), s, font=f, fill=(20, 20, 20)); y += 21
+            d.text((24 + 2 * W, y), s, font=f, fill=(20, 20, 20)); y += 23
         if not lst:
             d.text((6 + 2 * W, y), 'no missing rail reported', font=font(15), fill=(60, 60, 60))
         y = 36; x = 3 * W + 8
         if conf:
-            for n, (nm, ra, bo, idt, pr) in enumerate(conf.get(key, [])[:3]):
+            for n, (nm, ra, bo, idt, pr) in enumerate(conf.get(key, [])[:2]):
                 d.text((x, y), f'{nm}: {100 * pr:.0f} %', font=font(17, True), fill=(10, 10, 10)); y += 24
                 for lab_, v, col in (('radar', ra, (60, 90, 200)), ('blob', bo, (220, 60, 170)), ('identity', idt, (230, 140, 0))):
-                    d.text((x, y), lab_, font=font(14), fill=(40, 40, 40)); L = int(min(abs(v), 5) * 46); d.rectangle((x + 70, y + 3, x + 70 + max(2, L), y + 14), fill=col if v >= 0 else (150, 150, 150)); d.text((x + 76 + L, y), f'{v:+.1f}', font=font(14), fill=(40, 40, 40)); y += 19
-                y += 6
+                    d.text((x, y), lab_, font=font(16), fill=(40, 40, 40)); L = int(min(abs(v), 5) * 46); d.rectangle((x + 70, y + 3, x + 70 + max(2, L), y + 14), fill=col if v >= 0 else (150, 150, 150)); d.text((x + 76 + L, y), f'{v:+.1f}', font=font(14), fill=(40, 40, 40)); y += 22
+                y += 12
             if not conf.get(key):
                 text(d, (x, y), ['nothing reported here' if p != 'rg' else 'single outside picture: no radar, no history'], 15)
         else:
@@ -96,7 +97,7 @@ def main():
                 d.text((x + 20, y), f"clearness {b['depth']:.2f}, size score {b['score']:.2f}", font=font(14), fill=(40, 40, 40)); y += 19
                 d.text((x + 20, y), f"seen in {b.get('hits', 1)} of the last 10 frames" if p != 'rg' else 'single picture', font=font(14), fill=(40, 40, 40)); y += 27
         rows.append(np.asarray(im))
-    top = Image.new('RGB', (4 * W, 92), (25, 25, 35)); d = ImageDraw.Draw(top); d.text((8, 6), 'v26: what hides our rail is an object' + ('' if conf else '  (DEV picture, confidence terms follow)'), font=font(25, True), fill=(255, 255, 255))
+    top = Image.new('RGB', (4 * W, 92), (25, 25, 35)); d = ImageDraw.Draw(top); d.text((8, 6), 'v26: what hides our rail is an object' + ('   (CHECK not passed: too many false blobs on outside pictures)' if conf else '  (DEV picture, confidence terms follow)'), font=font(24, True), fill=(255, 255, 255))
     for c, h in enumerate(heads):
         text(d, (c * W + 8, 42), [h], 15, (255, 230, 120), True)
     im = Image.fromarray(np.vstack([np.asarray(top)] + rows)); im = im.quantize(colors=int(os.environ.get('COLORS', 160)), method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); im.save(sys.argv[1], optimize=True); print(im.size, os.path.getsize(sys.argv[1]) / 1e6, 'MB')

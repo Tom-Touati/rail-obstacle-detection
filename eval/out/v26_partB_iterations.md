@@ -16,3 +16,5 @@ v25's own bodies on the same frames: found 0.23, false 0.0 (distance 15-200 m).
 | B8 | a blob seen in 8 of 10 frames at one place is an object without radar (at most 60 %) | alarms: beam never to 119 m, barrier 76 to 123 m; no other new alarm in C, D, H. Place = median of 20 sightings | yes |
 
 Correction to the interim message: "drum 149 against 137 m, barrier 158 against 128 m" counted both systems only from 200 m on. Counted from 350 m, v25's bodies see the barrier steadily from 236 m and the drum from 218 m, farther than the blob. The blob's gain is the beam, the small real objects and nearer distances, not those two.
+
+After CHECK: B6 counted false blobs on outside pictures only to 39 m (200 m times the lens ratio); the part B definition goes to 52 m, where the chosen limit 0.024 gives 4.0 false per 100 on DEV. The limit was therefore set too low; CHECK was scored with it as frozen.
