@@ -13,8 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 #   n21    one alarm per body and place; the other echoes stay cautions (credit28.py)
 #   id     'person' only for the echo that owns the person body (credit28.py)
 #   v19, v20, v20seg, v20rule   as in v27 (not used)
+# Default = the combination chosen by the frozen rule (eval/out/v28_plan.md): n9, n18, id. n10, n10own, n21 are kept as tested, off.
 # Slots for later: rail-axis blob and identity (perception.py, self.rail_blob), a steadier horizon (v_h in on_frame).
-PARTS = tuple(x for x in os.environ.get('V28_PARTS', 'n9,n10,n18,n21,id').split(',') if x)
+PARTS = tuple(x for x in os.environ.get('V28_PARTS', 'n9,n18,id').split(',') if x)
 if set(PARTS) - {'n9', 'n10', 'n10own', 'n18', 'n21', 'id', 'v19', 'v20', 'v20seg', 'v20rule'} or {'n9', 'n10own'} <= set(PARTS):
     raise KeyError(f'V28_PARTS: unknown part, or two credit rules, in {PARTS}')
 CREDIT_SIZE, CREDIT_N10, CARRY, MAP_BODY, ONE_ALARM, OWN_PERSON = (k in PARTS for k in ('n9', 'n10own', 'n10', 'n18', 'n21', 'id'))
