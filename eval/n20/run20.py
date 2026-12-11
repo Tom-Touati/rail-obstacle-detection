@@ -24,6 +24,33 @@ for fn in ('detect', 'track'):
         return mem[k]
     setattr(A25, fn, f)
 from perception import Perception  # noqa: E402
+# the frame's own view (segmentation, track band, blobs) does not depend on the version either: kept for the current frame only
+import camera  # noqa: E402
+NOW, KEEP = [None], {}
+
+
+def once(cls, fn, get, put):
+    f0 = getattr(cls, fn)
+
+    def f(self, *a):
+        k = (fn, NOW[0], getattr(self, 'v_h', None) if fn == '_components' else None)
+        if fn == '_components' and hasattr(self, '_comps'):
+            return self._comps
+        if k not in KEEP:
+            KEEP[k] = get(self, f0(self, *a)); return f0(self, *a) if fn == '_components' else put(self, KEEP[k])
+        return put(self, KEEP[k])
+    setattr(cls, fn, f)
+
+
+def put_comps(v, c):
+    v._comps = [dict(x) for x in c]; return v._comps
+
+
+def put_band(v, b):
+    v.centre, v.width, v.corridor_px = (x.copy() for x in b)
+
+
+once(camera.CachedSegmenter, '__call__', lambda s, r: r, lambda s, r: (r[0].copy(), r[1].copy())); once(camera.FrameView, '_follow_track', lambda v, r: (v.centre.copy(), v.width.copy(), v.corridor_px.copy()), put_band); once(camera.FrameView, '_components', lambda v, r: [dict(x) for x in r], put_comps)
 F = ['time_ms', 'object_id', 'class', 'range_m', 'lateral_m', 'confidence', 'sources']; ev = [(int(r['time_ms']), 0, r) for r in csv.DictReader(open(pkg + '/ins.csv'))] + [(int(r['time_ms']), 1, r) for r in json.load(open(pkg + '/radar.json'))] + [(int(r['time_ms']), 2, r) for r in csv.DictReader(open(pkg + '/frames.csv'))]; ev.sort(key=lambda e: e[:2]); V = [a.split('=') for a in sys.argv[6:]]; PS, R = [], [[] for _ in V]; T0 = time.time()
 
 
@@ -37,6 +64,7 @@ for _, s in V:
 for t, k, r in ev:
     r = {x: (y if x == 'fix_quality' else int(y) if x == 'time_ms' else float(y)) for x, y in r.items()} if k == 0 else r
     fr = dict(index=int(r['index']), time_ms=t, image=cv2.imread(os.path.join(pkg, r['file']))) if k == 2 else None
+    NOW[0] = t; KEEP.clear() if k == 2 else None
     for (_, s), p, rows in zip(V, PS, R):
         setv(s)
         if k < 2:
