@@ -13,7 +13,7 @@ Plan frozen before scoring: `PLAN.md`, SHA-256 b819a4756f35...; all file hashes 
 - Real, found: wheelchair, bicycle, bicycle lying (exactly on the line, missed at the line set beforehand), ladder lying, person lying across, closed gate. Missed: ladder standing (thin legs), person
   lying along the track (low and long, nearly flat; found only by 5 m). 7 of the 8 are painted over as rail by the segmenter.
 - Report only: stroller at the left rail found, person beside the track not.
-- **Line-up works now:** our ride 92-97 % of the frame pairs, RailGoerl24 test 84 % at 9-16 m, 73 % at 16-28 m (was 6 of 25). Worst: recording 57, fast, one picture per 1.2 s: 60 of its 382 frame steps could not be linked.
+- **Line-up works now:** our ride 92-97 % of the frame pairs, RailGoerl24 test 84 % at 9-16 m, 72 % at 16-28 m (was 6 of 25). Worst: recording 57, fast, one picture per 1.2 s: 60 of its 382 frame steps could not be linked.
 - **Switches:** outside switch parts pass 2.2 % at the 1 % line. On our ride the switch at 970-1075 m stays flat (1.1), the loose rail end at 824 m is called standing (2.65). It does stand up.
 - Shadow across the track at 1078-1096 m: flat (0.4). Ride persons / tripod (report only): farther person 3.9, nearer person 1.5 (missed), real tripod 4.0 at 170-105 m, but the two persons stand in front of it.
 - **Distance:** the strongest place is too far: median +1.5 m at 9-16 m (real), +8.5 m at 60-105 m and +3 m at 32-60 m (pasted). The first place over the line is nearer the truth (median 0 m real, -2 m pasted by 32 m).
