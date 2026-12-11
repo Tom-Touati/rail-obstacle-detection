@@ -1,0 +1,28 @@
+{
+ "ref_offset": -4.5,
+ "ref_n": 100,
+ "keep_frames": 110,
+ "slope": true,
+ "z_near": [
+  60,
+  80,
+  100,
+  130,
+  170,
+  220
+ ],
+ "ratio": 1.7,
+ "ncc": 0.4,
+ "margin": 0.08,
+ "row_sd": 0.5,
+ "corr": 10.0,
+ "huber": 1.5,
+ "w_curve": 4.0,
+ "ref_at": [
+  60,
+  120
+ ],
+ "ref_sd": 3.0,
+ "memory_m": 300.0,
+ "z_trust": 400.0
+}
