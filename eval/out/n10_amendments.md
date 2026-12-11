@@ -36,3 +36,20 @@ N6's curve is for persons; here it is turned into "object = half person, half a 
 ## A4 2026-12-11 02:05, before the credit rule is chosen
 The only DEV echo that shares a body is scene A's phantom, which stands BEHIND a person; a rule "the nearest echo wins" would look perfect on it and fail at a switch in front of people. So the credit rule (change 3) is also read on invented echoes
 50-60 m IN FRONT of a person (A at s = 540, F at s = 717). They are reported apart and do not count in the false-alarm total of rule 2.
+
+## A5 2026-12-11 02:20: iterations 1-4 on DEV (49 runs: A 7 and F 10 stress versions, H 5; 34 person approaches of 4 pasted persons), before any CHECK score
+Constants: cap 2 (v25's own limit for one crop term) and memory 15 frames, because the clearing-time rule (5 s) fails with memory 20 and cap 3 (7 s). Clearing time now 3.4-3.8 s from 15 px up (4.6 s at 12 px).
+
+| iteration | steadiness % | first steady alarm m | share 700-100 m % | 400-700 m % | false-alarm s: shared body + empty track (echo in front of a person, apart) | other obstacles share / steadiness % | DEV verdict |
+|---|---|---|---|---|---|---|---|
+| v25 | 50.7 | 568 | 44.1 | 32.3 | 260 + 64 (183) | 13.2 / 14.0 | |
+| 1 carry, v25's step as input | 59.4 | 514 | 43.5 | 30.6 | 264 + 54 (186) | 13.2 / 15.0 | fails rule 3 |
+| 1 carry, N6 curve, newest crop | 64.7 | 390 | 34.9 | 15.4 | 195 + 6 (132) | 8.8 / 13.1 | fails rules 3, 4 |
+| 1 carry, N6 curve, mean of 3 | 64.0 | 432 | 36.8 | 18.9 | 216 + 7 (145) | 9.7 / 12.9 | fails rules 3, 4 |
+| **1 carry, own steps** | **63.3** | 495 | 45.8 | 35.8 | 284 + 15 (234) | 13.7 / 15.8 | **accepted** |
+| 2 + width rule off under 20 px (N6 mean of 3) | 62.1 | 535 | 49.7 | 46.8 | 387 + 13 (289) | 14.6 / 17.3 | fails rule 2 |
+| 3 + better eye | 69.0 | 544 | 56.6 | 53.3 | 394 + 32 (318) | 16.4 / 20.3 | fails rule 2 |
+| 4 = 1 + 2 + credit to the nearest echo whose averaged size fits (within 0.4 in ln) | **68.7** | 496 | 52.7 | 49.1 | 298 + 20 (179) | 10.5 / 14.2 | **accepted** |
+
+The N6 curve gives the fewest false alarms on empty track, but alone it loses far alarms. Muting the width rule or the sinking sum only helps when the credit question is settled too: without it the empty echo that shares the body stays on just as steadily.
+Iteration 4 was the best of about 30 combinations on 4 persons, so its DEV numbers are too good; neighbours (size limit 0.35-0.5, memory 10-20) give 64-70 % and 287-335 s. CHECK is read once, for iterations 1 and 4, when scenes B, D, E, G, I are complete.

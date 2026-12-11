@@ -1,7 +1,8 @@
 """n10: far-crop evidence that is carried over time (v25 recomputed it in every frame, so the alarm came and went).
-Switches (environment, 0 / 1, default 0 = v25 exactly): N10_CARRY (running average of the crop evidence per object), N10_OWNER (when two echoes claim one body: foot row and
-size averaged over time decide, not the foot row of this frame), N10_EYE (the better of the two camera
-views counts, and a whole frame that cannot see a person of this size gives no "nothing there" evidence). Both need V25_CROP=1.
+Switches (environment, 0 / 1, default 0 = v25 exactly): N10_CARRY (running average of the crop evidence per object), N10_OWNER (when several echoes claim one body: the nearest
+echo whose expected height fits the body, averaged over time, gets it; v25 took the best foot row of each single frame), N10_EYE (the better of the two camera
+views counts, and a whole frame that cannot see a person of this size gives no "nothing there" evidence). Recommended: N10_CARRY=1 N10_OWNER=1 N10_WIDTH_OFF_PX=20 (confidence.py), N10_EYE=0.
+All need V25_CROP=1 V25_STACK=1.
 Numbers: far10.json (eval/n10/make_table.py; score steps and detection rates from the DEV half of v25's FAR windows). Protocol: eval/out/n10_plan.md."""
 import json
 import math
@@ -38,12 +39,15 @@ class Fit:
         self.s = {}
 
     def rank(self, tid, score, geo, hp, tol):
-        """smaller = fits better. T['owner']: 'fit' = averaged foot row + size, 'size' = averaged size only, 'near' = the nearest echo (largest expected person)"""
+        """smaller = fits better. T['owner']: 'fit' = averaged foot row + size, 'size' = averaged size only, 'near' = the nearest echo (largest expected person),
+        'nearfit' = the nearest echo whose averaged size fits within size_ok, else the best size"""
         n, v, h = self.s.get(tid, (0.0, 0.0, 0.0))
         if score > T['fit_score']:
             g = 1.0 - 1.0 / T['fit_memory']; n, v, h = g * n + 1, g * v + geo[0], g * h + math.log(geo[2] / hp) - T['size_bias']; self.s[tid] = (n, v, h)
         if T['owner'] == 'near':
             return -hp
+        if T['owner'] == 'nearfit':
+            return 9.0 if not n else -hp if abs(h / n) <= T['size_ok'] else abs(h / n)
         return (abs(v / n) / tol if T['owner'] == 'fit' else 0.0) + T['size_weight'] * abs(h / n) if n else 9.0
 
 
