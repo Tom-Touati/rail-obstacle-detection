@@ -1,0 +1,18 @@
+"""Step 4: milliseconds per picture and stage with the real network, one process, on a quiet machine.   python latency.py --variant v29 --machine t4 --pictures 150
+Plays the ride (real JPEGs decoded, all radar and INS) from --first on; the first 10 pictures warm the machine up and are not counted. -> latency.json"""
+import argparse, sys
+
+import run as R
+from run import *
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(); ap.add_argument('--variant', required=True); ap.add_argument('--machine', required=True); ap.add_argument('--pictures', type=int, default=150); ap.add_argument('--first', type=int, default=560); ap.add_argument('--skip', type=int, default=10); ap.add_argument('--package', default='ride'); ap.add_argument('--masks', action='store_true', help='stored masks: everything but the network'); a = ap.parse_args()
+    from variants.base import read  # noqa: F401
+    V = __import__(f'variants.{a.variant}', fromlist=['Variant']).Variant()
+    if not a.masks: V.stages = dict(V.stages, segmenter=['camera.M2FSegmenter.__call__'])
+    V.load('none' if a.masks else 'm2f'); V.needs_image = True; R.VAR = V; x = play(a.package, a.first, a.pictures, 0)[a.skip:]
+    T = {}
+    for _, ms in x:
+        for k, v in ms.items(): T.setdefault(k, []).append(v)
+    q = lambda v, p: round(sorted(v)[min(len(v) - 1, int(p * len(v)))], 1); p = HERE + '/latency.json'; J = load(p) if os.path.exists(p) else {}
+    T.pop('read'); J.setdefault(a.variant, {})[a.machine] = dict(pictures=len(x), median={k: q(v, .5) for k, v in T.items()}, p95={k: q(v, .95) for k, v in T.items()}, over_budget=round(sum(v > CFG['budget_ms'] for v in T['total']) / len(x), 3)); save(p, J, indent=1); print(a.variant, a.machine, J[a.variant][a.machine])

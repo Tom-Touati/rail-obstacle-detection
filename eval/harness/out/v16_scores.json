@@ -1,0 +1,1459 @@
+{
+"version": "v16-6c72f05a0a50",
+"warm": 80,
+"sequences": [
+{
+"id": "A_person",
+"package": "scenA",
+"object": "P1",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+0,
+343
+]
+],
+"visible_m": [
+576.4,
+41.0
+],
+"visible_px": [
+14.1,
+198.7
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+306.8,
+305.1,
+572.8,
+41.0
+],
+"identify": [
+306.8,
+305.1,
+572.8,
+41.0
+],
+"lost": null
+},
+{
+"id": "A_hidden_rain",
+"package": "scenA__rain",
+"object": "P2",
+"class": "person",
+"light": "rain",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+256,
+449
+]
+],
+"visible_m": [
+407.3,
+82.8
+],
+"visible_px": [
+8.0,
+39.4
+],
+"blocked": [],
+"size_m": 0.7,
+"detect": [
+82.8,
+null,
+402.3,
+82.8
+],
+"identify": [
+82.8,
+null,
+402.3,
+82.8
+],
+"lost": [
+402.3,
+402.3
+]
+},
+{
+"id": "C_tripod",
+"package": "scenC",
+"object": "C_tripod",
+"class": "tripod",
+"light": "day",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+0,
+438
+]
+],
+"visible_m": [
+736.4,
+41.2
+],
+"visible_px": [
+10.1,
+180.8
+],
+"blocked": [],
+"size_m": 1.6,
+"detect": [
+41.2,
+null,
+732.8,
+41.2
+],
+"identify": [
+41.2,
+null,
+732.8,
+41.2
+],
+"lost": null
+},
+{
+"id": "G_person_night",
+"package": "scenG__night",
+"object": "G1_person",
+"class": "person",
+"light": "night",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+0,
+319
+]
+],
+"visible_m": [
+536.4,
+41.4
+],
+"visible_px": [
+15.2,
+196.8
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+295.4,
+293.7,
+532.8,
+41.4
+],
+"identify": [
+41.4,
+null,
+532.8,
+41.4
+],
+"lost": null
+},
+{
+"id": "H_pole_dusk",
+"package": "scenH__dusk",
+"object": "H_pole",
+"class": "pole",
+"light": "dusk",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+0,
+319
+]
+],
+"visible_m": [
+536.4,
+41.4
+],
+"visible_px": [
+17.4,
+224.9
+],
+"blocked": [],
+"size_m": 2.0,
+"detect": [
+41.4,
+null,
+532.8,
+41.4
+],
+"identify": [
+41.4,
+null,
+532.8,
+41.4
+],
+"lost": null
+},
+{
+"id": "H_branch_fog",
+"package": "scenH__fog",
+"object": "H_branch",
+"class": "branch",
+"light": "fog",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+58,
+449
+]
+],
+"visible_m": [
+711.8,
+62.8
+],
+"visible_px": [
+8.0,
+90.8
+],
+"blocked": [],
+"size_m": 0.6,
+"detect": [
+62.8,
+null,
+708.4,
+62.8
+],
+"identify": [
+62.8,
+null,
+708.4,
+62.8
+],
+"lost": null
+},
+{
+"id": "H_beam",
+"package": "scenH",
+"object": "H_beam",
+"class": "beam",
+"light": "day",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+183,
+391
+]
+],
+"visible_m": [
+390.1,
+40.3
+],
+"visible_px": [
+8.0,
+77.5
+],
+"blocked": [],
+"size_m": 0.15,
+"detect": [
+40.3,
+null,
+385.1,
+40.3
+],
+"identify": [
+40.3,
+null,
+385.1,
+40.3
+],
+"lost": null
+},
+{
+"id": "I_box",
+"package": "scenI",
+"object": "I_box",
+"class": "box",
+"light": "day",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+275,
+319
+]
+],
+"visible_m": [
+115.4,
+41.4
+],
+"visible_px": [
+8.1,
+22.5
+],
+"blocked": [],
+"size_m": 0.2,
+"detect": [
+41.4,
+null,
+110.3,
+41.4
+],
+"identify": [
+41.4,
+null,
+110.3,
+41.4
+],
+"lost": null
+},
+{
+"id": "I_rock_dark",
+"package": "scenI__underexp",
+"object": "I_rock",
+"class": "rock",
+"light": "underexposed",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+312,
+391
+]
+],
+"visible_m": [
+173.1,
+40.3
+],
+"visible_px": [
+8.1,
+34.7
+],
+"blocked": [],
+"size_m": 0.3,
+"detect": [
+40.3,
+null,
+168.1,
+40.3
+],
+"identify": [
+40.3,
+null,
+168.1,
+40.3
+],
+"lost": null
+},
+{
+"id": "I_child_glare",
+"package": "scenI__glare",
+"object": "I_child",
+"class": "person",
+"light": "glare",
+"zone": "straight",
+"split": "tune",
+"source": "pasted",
+"visible": [
+[
+93,
+449
+]
+],
+"visible_m": [
+661.5,
+62.8
+],
+"visible_px": [
+8.0,
+84.3
+],
+"blocked": [],
+"size_m": 1.137,
+"detect": [
+86.3,
+84.6,
+656.5,
+62.8
+],
+"identify": [
+86.3,
+84.6,
+656.5,
+62.8
+],
+"lost": null
+},
+{
+"id": "rg11_box",
+"package": "rg11",
+"object": "rg11_box_on_rail",
+"class": "box",
+"light": "day",
+"zone": "switch",
+"split": "tune",
+"source": "outside",
+"visible": [
+[
+8,
+53
+]
+],
+"visible_m": [
+39.4,
+8.4
+],
+"visible_px": [
+8.1,
+38.0
+],
+"blocked": [],
+"size_m": 0.35,
+"detect": [
+42.8,
+null,
+188.6,
+43.0
+],
+"identify": [
+42.8,
+null,
+188.6,
+43.0
+],
+"lost": null
+},
+{
+"id": "rg13_bicycle",
+"package": "rg13",
+"object": "rg13_bicycle",
+"class": "bicycle",
+"light": "dusk",
+"zone": "switch",
+"split": "tune",
+"source": "outside",
+"visible": [
+[
+0,
+59
+]
+],
+"visible_m": [
+41.4,
+8.2
+],
+"visible_px": [
+22.1,
+111.3
+],
+"blocked": [],
+"size_m": 1.0,
+"detect": [
+41.8,
+null,
+211.1,
+41.7
+],
+"identify": [
+41.8,
+null,
+211.1,
+41.7
+],
+"lost": null
+},
+{
+"id": "rg14_ladder",
+"package": "rg14",
+"object": "rg14_ladder",
+"class": "ladder",
+"light": "dusk",
+"zone": "switch",
+"split": "tune",
+"source": "outside",
+"visible": [
+[
+0,
+25
+]
+],
+"visible_m": [
+43.7,
+8.9
+],
+"visible_px": [
+11.4,
+56.2
+],
+"blocked": [],
+"size_m": 0.15,
+"detect": [
+45.4,
+null,
+201.1,
+45.6
+],
+"identify": [
+45.4,
+null,
+201.1,
+45.6
+],
+"lost": null
+},
+{
+"id": "rg57_gate",
+"first": 110,
+"package": "rg57a",
+"object": "rg57a_gate",
+"class": "gate",
+"light": "day",
+"zone": "curve",
+"split": "tune",
+"source": "outside",
+"visible": [
+[
+110,
+137
+]
+],
+"visible_m": [
+87.6,
+9.1
+],
+"visible_px": [
+25.5,
+245.7
+],
+"blocked": [],
+"size_m": 1.5,
+"detect": [
+46.4,
+null,
+398.2,
+46.4
+],
+"identify": [
+46.4,
+null,
+398.2,
+46.4
+],
+"lost": null
+},
+{
+"id": "rg43_lying",
+"package": "rg43",
+"object": "rg43_person_lying",
+"class": "person",
+"light": "day",
+"zone": "curve",
+"split": "tune",
+"source": "outside",
+"visible": [
+[
+38,
+58
+]
+],
+"visible_m": [
+47.5,
+8.3
+],
+"visible_px": [
+13.7,
+78.5
+],
+"blocked": [],
+"size_m": 0.3,
+"detect": [
+42.3,
+null,
+206.6,
+42.4
+],
+"identify": [
+42.3,
+null,
+206.6,
+42.4
+],
+"lost": null
+},
+{
+"id": "B_person_noradar",
+"package": "scenB",
+"object": "P3",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+0,
+373
+]
+],
+"visible_m": [
+626.4,
+40.5
+],
+"visible_px": [
+13.0,
+201.1
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+151.5,
+149.9,
+622.8,
+40.5
+],
+"identify": [
+151.5,
+149.9,
+622.8,
+40.5
+],
+"lost": null
+},
+{
+"id": "E_person",
+"package": "scenE",
+"object": "E_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+0,
+367
+]
+],
+"visible_m": [
+616.4,
+40.6
+],
+"visible_px": [
+13.2,
+200.6
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+432.6,
+430.9,
+612.8,
+40.6
+],
+"identify": [
+274.4,
+272.7,
+612.8,
+40.6
+],
+"lost": null
+},
+{
+"id": "F_person_night",
+"package": "scenF__night",
+"object": "R2_person_a",
+"class": "person",
+"light": "night",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+0,
+339
+]
+],
+"visible_m": [
+569.9,
+41.2
+],
+"visible_px": [
+18.4,
+255.1
+],
+"blocked": [],
+"size_m": 2.258,
+"detect": [
+236.3,
+234.7,
+566.3,
+41.2
+],
+"identify": [
+236.3,
+234.7,
+566.3,
+41.2
+],
+"lost": null
+},
+{
+"id": "F_barrier_rain",
+"package": "scenF__rain",
+"object": "R3_barrier",
+"class": "barrier",
+"light": "rain",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+0,
+271
+]
+],
+"visible_m": [
+455.4,
+41.1
+],
+"visible_px": [
+12.4,
+137.0
+],
+"blocked": [],
+"size_m": 1.21,
+"detect": [
+91.5,
+89.9,
+451.8,
+41.1
+],
+"identify": [
+41.1,
+null,
+451.8,
+41.1
+],
+"lost": null
+},
+{
+"id": "F_block_dusk",
+"package": "scenF__dusk",
+"object": "R4_block",
+"class": "block",
+"light": "dusk",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+362,
+389
+]
+],
+"visible_m": [
+86.9,
+41.5
+],
+"visible_px": [
+30.2,
+63.3
+],
+"blocked": [
+[
+327.5,
+88.6
+]
+],
+"size_m": 0.564,
+"detect": [
+41.5,
+null,
+81.9,
+41.5
+],
+"identify": [
+41.5,
+null,
+81.9,
+41.5
+],
+"lost": null
+},
+{
+"id": "J_pole",
+"package": "scenJ",
+"object": "J_pole",
+"class": "pole",
+"light": "day",
+"zone": "straight",
+"split": "heldout_reused",
+"source": "pasted",
+"visible": [
+[
+0,
+319
+]
+],
+"visible_m": [
+536.4,
+41.4
+],
+"visible_px": [
+17.4,
+224.9
+],
+"blocked": [],
+"size_m": 2.0,
+"detect": [
+41.4,
+null,
+532.8,
+41.4
+],
+"identify": [
+41.4,
+null,
+532.8,
+41.4
+],
+"lost": null
+},
+{
+"id": "T1_beam",
+"package": "T1",
+"object": "T1_beam",
+"class": "beam",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+79
+]
+],
+"visible_m": [
+173.6,
+40.7
+],
+"visible_px": [
+18.0,
+76.7
+],
+"blocked": [],
+"size_m": 0.15,
+"detect": [
+40.7,
+null,
+168.5,
+40.7
+],
+"identify": [
+40.7,
+null,
+168.5,
+40.7
+],
+"lost": null
+},
+{
+"id": "T2_box",
+"package": "T2",
+"object": "T2_box",
+"class": "box",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+79
+]
+],
+"visible_m": [
+173.6,
+40.7
+],
+"visible_px": [
+10.7,
+45.7
+],
+"blocked": [],
+"size_m": 0.4,
+"detect": [
+40.7,
+null,
+168.5,
+40.7
+],
+"identify": [
+40.7,
+null,
+168.5,
+40.7
+],
+"lost": null
+},
+{
+"id": "T3_pole",
+"package": "T3",
+"object": "T3_pole",
+"class": "pole",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+81
+]
+],
+"visible_m": [
+173.9,
+40.9
+],
+"visible_px": [
+53.5,
+227.6
+],
+"blocked": [],
+"size_m": 2.0,
+"detect": [
+40.9,
+null,
+169.8,
+40.9
+],
+"identify": [
+40.9,
+null,
+169.8,
+40.9
+],
+"lost": null
+},
+{
+"id": "T4_gate",
+"package": "T4",
+"object": "T4_gate",
+"class": "gate",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+79
+]
+],
+"visible_m": [
+173.5,
+40.6
+],
+"visible_px": [
+62.7,
+267.9
+],
+"blocked": [],
+"size_m": 1.3,
+"detect": [
+40.6,
+null,
+168.4,
+40.6
+],
+"identify": [
+40.6,
+null,
+168.4,
+40.6
+],
+"lost": null
+},
+{
+"id": "T5_drum",
+"package": "T5",
+"object": "T5_drum",
+"class": "drum",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+79
+]
+],
+"visible_m": [
+173.5,
+40.6
+],
+"visible_px": [
+24.1,
+103.2
+],
+"blocked": [],
+"size_m": 0.9,
+"detect": [
+40.6,
+null,
+168.5,
+40.6
+],
+"identify": [
+40.6,
+null,
+168.5,
+40.6
+],
+"lost": null
+},
+{
+"id": "T6_barrier",
+"package": "T6",
+"object": "T6_barrier",
+"class": "barrier",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "pasted",
+"visible": [
+[
+0,
+79
+]
+],
+"visible_m": [
+173.5,
+40.7
+],
+"visible_px": [
+26.8,
+114.4
+],
+"blocked": [],
+"size_m": 1.0,
+"detect": [
+40.7,
+null,
+168.5,
+40.7
+],
+"identify": [
+40.7,
+null,
+168.5,
+40.7
+],
+"lost": null
+},
+{
+"id": "rg02_person",
+"package": "rg02",
+"object": "rg02_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "outside",
+"visible": [
+[
+21,
+71
+]
+],
+"visible_m": [
+83.8,
+9.3
+],
+"visible_px": [
+21.2,
+191.4
+],
+"blocked": [],
+"size_m": 1.95,
+"detect": [
+222.3,
+214.7,
+404.7,
+47.2
+],
+"identify": [
+222.3,
+214.7,
+404.7,
+47.2
+],
+"lost": null
+},
+{
+"id": "rg05_person",
+"package": "rg05",
+"object": "rg05_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "heldout_clean",
+"source": "outside",
+"visible": [
+[
+37,
+86
+]
+],
+"visible_m": [
+95.1,
+9.4
+],
+"visible_px": [
+18.0,
+182.6
+],
+"blocked": [],
+"size_m": 1.88,
+"detect": [
+190.7,
+182.0,
+458.0,
+48.1
+],
+"identify": [
+190.7,
+182.0,
+458.0,
+48.1
+],
+"lost": null
+},
+{
+"id": "rg15_person",
+"package": "rg15",
+"object": "rg15_person",
+"class": "person",
+"light": "dusk",
+"zone": "switch",
+"split": "heldout_clean",
+"source": "outside",
+"visible": [
+[
+21,
+42
+]
+],
+"visible_m": [
+43.1,
+9.4
+],
+"visible_px": [
+38.8,
+177.7
+],
+"blocked": [],
+"size_m": 1.83,
+"detect": [
+130.0,
+121.9,
+195.3,
+48.0
+],
+"identify": [
+130.0,
+121.9,
+195.3,
+48.0
+],
+"lost": null
+},
+{
+"id": "ride_person_near",
+"package": "ride",
+"object": "person_near",
+"class": "person",
+"light": "day",
+"zone": "switch",
+"split": "ride",
+"source": "ride",
+"visible": [
+[
+85,
+714
+]
+],
+"visible_m": [
+1017.0,
+40.3
+],
+"visible_px": [
+8.0,
+202.1
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+453.8,
+452.1,
+1012.1,
+40.3
+],
+"identify": [
+435.3,
+433.6,
+1012.1,
+40.3
+],
+"lost": null
+},
+{
+"id": "ride_person_far",
+"package": "ride",
+"object": "person_far",
+"class": "person",
+"light": "day",
+"zone": "switch",
+"split": "ride",
+"source": "ride",
+"visible": [
+[
+100,
+748
+]
+],
+"visible_m": [
+1017.0,
+40.3
+],
+"visible_px": [
+8.0,
+202.1
+],
+"blocked": [],
+"size_m": 1.75,
+"detect": [
+424.9,
+423.3,
+1012.0,
+40.3
+],
+"identify": [
+424.9,
+423.3,
+1012.0,
+40.3
+],
+"lost": null
+},
+{
+"id": "ride_tripod",
+"package": "ride",
+"object": "tripod",
+"class": "tripod",
+"light": "day",
+"zone": "switch",
+"split": "ride",
+"source": "ride",
+"visible": [
+[
+184,
+777
+]
+],
+"visible_m": [
+930.4,
+92.5
+],
+"visible_px": [
+8.0,
+80.5
+],
+"blocked": [],
+"size_m": 1.6,
+"detect": [
+92.5,
+null,
+925.3,
+92.5
+],
+"identify": [
+92.5,
+null,
+925.3,
+92.5
+],
+"lost": [
+248.3,
+128.2
+]
+}
+],
+"false_alarms": {
+"tune": {
+"min": 2.5533333333333332,
+"sw_min": 0.23999999999999969,
+"outside": [
+5.200000000000002,
+1
+],
+"switch": [
+0,
+0
+],
+"misplaced": [
+0,
+0
+]
+},
+"heldout_reused": {
+"min": 1.3333333333333333,
+"sw_min": 0.23999999999999969,
+"outside": [
+0,
+0
+],
+"switch": [
+0,
+0
+],
+"misplaced": [
+0,
+0
+]
+},
+"ride": {
+"min": 3.7433333333333336,
+"sw_min": 2.8500000000000387,
+"outside": [
+0,
+0
+],
+"switch": [
+0,
+0
+],
+"misplaced": [
+0,
+0
+]
+}
+},
+"calibration": {
+"tune": {
+"n": 1929,
+"gap": 0.6693105235873509,
+"bins": [
+{
+"bin": [
+0.15,
+0.3
+],
+"n": 1686,
+"stated": 0.21424021352313166,
+"right": 0.9525504151838672
+},
+{
+"bin": [
+0.3,
+0.5
+],
+"n": 107,
+"stated": 0.3883364485981308,
+"right": 0.6635514018691588
+},
+{
+"bin": [
+0.5,
+0.7
+],
+"n": 32,
+"stated": 0.58734375,
+"right": 0.875
+},
+{
+"bin": [
+0.7,
+0.9
+],
+"n": 17,
+"stated": 0.8277647058823528,
+"right": 0.5294117647058824
+},
+{
+"bin": [
+0.9,
+1.01
+],
+"n": 87,
+"stated": 0.9702988505747127,
+"right": 1.0
+}
+]
+},
+"heldout": {
+"n": 2220,
+"gap": 0.646299099099099,
+"bins": [
+{
+"bin": [
+0.15,
+0.3
+],
+"n": 1653,
+"stated": 0.2357229280096794,
+"right": 0.9927404718693285
+},
+{
+"bin": [
+0.3,
+0.5
+],
+"n": 132,
+"stated": 0.3653863636363637,
+"right": 1.0
+},
+{
+"bin": [
+0.5,
+0.7
+],
+"n": 243,
+"stated": 0.5989465020576131,
+"right": 0.9629629629629629
+},
+{
+"bin": [
+0.7,
+0.9
+],
+"n": 36,
+"stated": 0.8033888888888889,
+"right": 1.0
+},
+{
+"bin": [
+0.9,
+1.01
+],
+"n": 156,
+"stated": 0.9735192307692307,
+"right": 1.0
+}
+]
+}
+}
+}

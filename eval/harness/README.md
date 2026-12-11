@@ -1,0 +1,60 @@
+# Evaluation harness (step 1)
+
+Answers one question per variant: **from how far away is each thing found, and how much false alarm does that cost?**
+It never reads `evaluate.py`, creates no scenes and changes no solution.
+
+## Run it
+Python with `numpy`, `opencv-python-headless`, `pillow`. The recordings and stored masks are not in git; say where they are:
+
+| step | command | time (8 cores) |
+|---|---|---|
+| 1 list the recordings | `PK=... TEST=... RG=... RGSEG=... RGTRUTH=... python prepare.py` | seconds |
+| 2 run a variant | `python run.py --variant v29` (first time 5 min, from cache 1 s) | see below |
+| 2b compare a new one with the baseline | `python run.py --variant NEW --search from_baseline` | shorter |
+| 2c or: exact, for variants that are cheap per picture | `python run.py --variant NEW --whole` | 1-2 min |
+| 3 metrics and `table.csv` | `python score.py v29 v16` | seconds |
+| 4 milliseconds per stage, real network | `python latency.py --variant v29 --machine t4` | 1-5 min |
+| 5 check against every picture | `python run.py --variant v29 --dense`, then `python validate.py v29` | 2 min |
+| warm-up study | `python warmup.py --variant v29` | 20 min |
+| freeze, pictures | `python freeze.py v29 COMMIT`, `python picture.py grid v29 OUT.png` | seconds |
+
+Set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1` for step 2. `HARNESS_DATA` moves the data folder (default `data/`).
+
+## Add a variant = add one file
+`variants/NAME.py` with a class `Variant`. For a `solution_xx` folder see `v29.py` (folder, switches, what counts as which stage). For anything else write
+`start`, `on_ins`, `on_radar`, `warm`, `frame` as described in `variants/base.py`. `frame` returns rows and milliseconds per stage.
+
+## How it searches
+1. Places are spaced by size in the picture: at least 20 % more pixels per step, at most 8 places from first sight to 40 m. A long approach therefore has wider steps.
+2. At each place 4 pictures in a row. **Found = an alarm (30 % or more) on the object in at least 3 of the 4.** With 4 pictures the rule is used literally.
+3. Two random nearer places (fixed seed) must also be found. The distance is the farthest place from which ALL nearer sampled places are found.
+4. The gap between the last miss and the first lasting hit is halved three times, again if a check moved it. The answer is that last gap; nothing finer is claimed.
+5. A new variant (`from_baseline`) is tested on the baseline's own pictures from its distance outwards, on its two random places and on one nearer place. If it is worse, the nearer ones too.
+
+All radar and INS messages since the start are always fed. Before each burst come **80 pictures (16 s) of warm-up**; 30-40 pictures are not enough, see below.
+
+## Truth
+* On the object = within 5 m or 3 %, the assignment's rule.
+* Objects pasted into scenes A-J stand on the rail-top plane and look 4 % too far. A distance read from the picture is compared with where the object *appears*, a radar distance with where it is. Checked per type: all are affected except the beams, which
+  really lie on the rails; T1-T6 were pasted on the right plane. The baseline places beams about 4 % too far itself, and that is counted as its error.
+* First sight = 8 pixels high; for things wider than twice their height (beam, branch, gate, lying person) the side of a square of the same area.
+* Stretches where nearer pasted objects cover at least half of it are `blocked` and not used (`F_block_dusk`).
+* The ride's two persons and the tripod are real objects in every package made from the ride: never a false alarm.
+* RailGoerl24 has nominal distances only, so size is the axis; `table.csv` gives them as metres of our lens (same pixels). Three recordings show a person walking towards the standing train. They are played as a drive: 1.5-1.75 m per picture, which at 5 pictures per second is our speed.
+  Their horizon is fitted from the person boxes.
+
+## Splits (`subset.json`)
+* `tune`: 15 sequences. Thresholds may be set here. Scenes A, C, G, H, I and outside recordings on which the blob rules were set.
+* `heldout_reused`: 6 sequences from scenes B, E, F, J. Not for tuning from now on, but earlier work has seen them, and they share the ride's background.
+* `heldout_clean`: 9 sequences. T1-T6 (scored once, for v26d) and three RailGoerl24 walks that were never opened while the rules of v16 and v29 were set.
+* `ride`: report only.
+
+OSDaR23 is not used: ten pictures per clip are shorter than any warm-up, and no clip has a person or thing on our own track over several distances.
+
+## Cache
+`data/packages/` recordings and truth, `data/cache/<kind>/<key>.json` results. Rows: `rows/<variant>-<hash of code and switches>/<package>/<first>_<count>_w<warm-up>.json`, so changed code never reads old results.
+Masks are the stored PNGs of the same network. For slow new parts use `common.memo(kind, key, fn)` with kind `masks`, `blobs`, `crops` or `embeddings`; the baseline's blobs depend on its memory, so they are cached only as part of the rows.
+
+## Is the quick search right?
+See `out/validation.json` and `RESULTS.md`. **For v16 and v29 the quick search is slower than playing everything** (they cost little once the masks are stored, and 80 pictures of warm-up for a burst of 4 is expensive). Use `--whole` for such variants.
+The bursts pay off when a variant has a slow part that needs no memory and can be skipped in `warm`.
