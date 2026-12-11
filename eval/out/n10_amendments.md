@@ -67,3 +67,6 @@ After 5 alarm frames in a row the alarm holds until the confidence falls under a
 
 The first two pass the letter of the rule. Not adopted: with the echoes in front of a person included, false alarms are above v25's again (578 and 636 s against 565 s), so it only buys steadiness with false-alarm time. The switch stays in the code (hold_off, 0 = off).
 **Final candidate: iteration 4.** The sixth iteration is not used.
+
+## A7 2026-12-11 04:50: picture rule, written before CHECK is read
+Four fixed distances (600, 450, 300, 150 m). Row 1: the ride's nearer person (the case that started this; report only). Row 2 (the failure): the CHECK person approach in a clean scene with the smallest gain in steadiness. Row 3: the false echo of the clean CHECK or DEV scenes with the most false-alarm seconds under N10.

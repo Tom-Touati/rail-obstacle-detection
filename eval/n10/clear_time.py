@@ -9,10 +9,11 @@ from confidence import ObjectBelief  # noqa: E402
 
 def run(hp, score0, score1, gone=None):
     b = ObjectBelief('x'); b.radar_lo = 1.0; z = P.F_PX * P.PERSON_H_M / hp; mk = lambda s: dict(one=s, score=s, hp=hp, denied=False, term=0.0)
-    for _ in range(400): p = C.update(b, mk(score0), None, z)
+    f = (lambda p: C.alarm(b, max(p, P.RADAR_FLOOR_P))) if C.ALARM else (lambda p: p); lim = 0.5 if C.ALARM else 0.3
+    for _ in range(400): p = f(C.update(b, mk(score0), None, z))
     for n in range(400):
-        p = C.update(b, None if gone == 'not looked at' else dict(mk(score1), denied=gone == 'credit lost'), None, z)
-        if (p >= .3) == (score1 > score0): return f'{(n + 1) * .2:.1f} s'
+        p = f(C.update(b, None if gone == 'not looked at' else dict(mk(score1), denied=gone == 'credit lost'), None, z))
+        if (p >= lim) == (score1 > score0): return f'{(n + 1) * .2:.1f} s'
     return 'never'
 
 

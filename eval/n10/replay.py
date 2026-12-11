@@ -11,7 +11,7 @@ from confidence import ObjectBelief  # noqa: E402
 PERSON = dict(A={11: 600., 12: 820.}, B={14: 780.}, E={27: 640.}, F={41: 766.9, 42: 593.5}, G={31: 560., 33: 710., 34: 820.}, I={56: 800.})
 OTHER = dict(C={21: 560., 22: 760.}, D={24: 600., 25: 720.}, E={28: 840.}, F={43: 479., 44: 677.9}, G={32: 572.}, H={51: 560., 52: 680., 53: 800.}, I={54: 560., 55: 680.})
 FALSE = dict(A={13: 700.}, C={23: 660.}, D={26: 520.})
-SPLIT = dict(DEV='AFCH', CHECK='BEGDI'); TABLE = dict(carry10.T)
+SPLIT = dict(DEV='AFCH', CHECK='BEGDI'); TH = .3; TABLE = dict(carry10.T)
 
 
 def replay(R, cfg):
@@ -61,7 +61,7 @@ def false_frames(R, X, tid, s):
         z = s - f['odo']
         if z <= 0 or tid not in x: continue
         if (200 <= z <= 700 and tid in f.get('lost', [])) or any(h - f['odo'] < 800 and abs(P.F_FOOT / (h - f['odo']) - P.F_FOOT / z) <= FrameView.row_tol(z) for h in (1142.3, 1167.2)): continue
-        n += 1; m += x[tid][0] >= .3; w += x[tid][0] >= .15 and x[tid][1] == 'person'
+        n += 1; m += x[tid][0] >= TH; w += x[tid][0] >= .15 and x[tid][1] == 'person'
     return m * .2, n * .2, w
 
 
