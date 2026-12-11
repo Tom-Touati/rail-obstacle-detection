@@ -68,5 +68,5 @@ scenes A and F the "safe" pairs were wrong ones (0 of 7 and 0 of 6 right): the m
 * Do not take N1. It removes real alarms (second person on the ride, drum in scene D), which is worse than the false alarms it removes.
 * N9 is a candidate behind its switch for v27, not a pass: it cuts A-J false alarms by 15 % and switch 2 by 22 %, adds 7 % alarm time on true objects and takes the ride's switch-2 alarm from 3.6 to 1.0 s, but two
   single first alarms come later and wrong person rows on the ride rise from 35 to 46.
-* Most of switch 2's remaining alarms on the scenes (80 of 125 s) have a nearer body whose own radar echo is missing or weak (P2, P3, the child, the pole). Deciding between echoes alone cannot solve
+* With both switches 52 of the remaining 80 s on switch 2 lie in scenes A, B and J. There most of its credits came from a nearer body whose own radar echo is missing or weak (P2, P3, the child, the pole). Deciding between echoes alone cannot solve
   that. Next: let the camera keep its own bodies over time (place on the track, size growth), and let an echo only take a body that is not already one of those.
