@@ -27,3 +27,29 @@ Plan frozen before scoring: `PLAN.md`, SHA-256 b819a4756f35...; all file hashes 
 4. The 1 % line of the first column comes from the test's own clear places, as the plan says; a live system has only the line set beforehand.
 5. A standing or very slow train learns nothing. Ground beside the rails lies lower than the track and gives the strongest false place (2.4, inside of a curve).
 6. After freezing, one line in `run.py` was added: skip frames without an image (the pasted sets have gaps). No scoring change. Paths in `data.py` were made generic before any score was seen.
+
+## Fast version (07:45, after the test; a regression check on used material, not a new test)
+Code: `fast.py` (line-up and score), `live.py` (time per frame), `regress.py` (old against fast), `regression_fast.txt`, `lines_fast.json`.
+
+| one core, as it would run live | median | p95 | longest |
+|---|---|---|---|
+| CPU server (Xeon 8488C), frames 100-299 | **11.1 ms** | 12.1 | 13.2 |
+| desktop PC, frames 0-599 | 29.0 ms | 34.2 | 59.7 |
+
+- The old version needs 22 ms per frame pair on the server, the fast one 3.7 (desktop about 73 against 10). Reading the picture file is not counted.
+- What was done: keep only the track strip; line each band up at the resolution where a pixel is about 3-4 cm; cut all seven patches from one straightened patch;
+  places every 2 m instead of 1 m; nearer beds only when the direct line-up fails; a new set of nine pairs only every 5.6 m of travel, at most three pairs per frame. (The test also used one set per 5.6 m.)
+- The numbers shift a little, so scale and lines were derived again from the same development runs by the same rule. Fixed lines at the deciding level: real 1.82 -> 1.84, ride 2.30 -> 2.04.
+
+| deciding level | old | fast | different verdicts |
+|---|---|---|---|
+| real, fixed line | 5 of 8 | 5 of 8 | none |
+| real, 1 false per 100 | 6 of 8 | 6 of 8 | none |
+| pasted, fixed line | 16 of 16 | 16 of 16 | none |
+| pasted, 1 false per 100 | 15 of 16 | 13 of 16 | lost block, branch, tripod at 412 m; gained tripod at 322 m |
+
+- The three lost ones score 2.25-2.45 (old 2.84-3.04) and fall below the loose rail end of the switch at 785-832 m, which sets that line (2.47). Finer patches, finer resolution and places every metre did not bring them back; cause not found.
+- On the ride the fixed line now lets 9.1 % of the planned clear places through instead of 3.4 %, all on that same switch; the highest score on track without a switch was 1.35 (old 1.14), the weakest pasted object 2.25.
+- Other levels: late real +standing ladder, +gate, -person lying along; early 1 to 3 changes; by 32 m one pasted object less at the fixed line (15 of 16). Scores of old and fast agree well (correlation 0.93 over 1,769 outside places, five-shift variant).
+- Line-up got no worse: ride 93-100 % of pairs (old 92-97), outside test 92 % at 9-16 m and 78 % at 16-28 m (old 84 and 72).
+- The strongest place reads farther: +2.4 m real (old +1.5), +10 m pasted (old +8).

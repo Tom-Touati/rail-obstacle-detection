@@ -1,0 +1,31 @@
+rg       early     1 % line old 2.28 fast 2.03 | fixed line old 2.09 fast 1.99 | clear over fixed line old 1.7 % fast 1.9 % | switch places over 1 % line old 3.9 % fast 6.2 %
+rg       DECIDING  1 % line old 1.61 fast 1.60 | fixed line old 1.82 fast 1.84 | clear over fixed line old 0.7 % fast 0.0 % | switch places over 1 % line old 2.2 % fast 3.6 %
+rg       late      1 % line old 1.18 fast 1.28 | fixed line old 1.31 fast 1.49 | clear over fixed line old 0.0 % fast 0.0 % | switch places over 1 % line old 3.6 % fast 11.2 %
+ride     early     1 % line old 2.59 fast 2.47 | fixed line old 2.01 fast 1.65 | clear over fixed line old 10.3 % fast 10.2 % | switch places over 1 % line old 0.0 % fast 0.0 %
+ride     DECIDING  1 % line old 2.65 fast 2.47 | fixed line old 2.30 fast 2.04 | clear over fixed line old 3.4 % fast 9.1 % | switch places over 1 % line old 0.0 % fast 0.0 %
+ride     late      1 % line old 2.39 fast 2.58 | fixed line old 2.67 fast 2.62 | clear over fixed line old 0.0 % fast 0.0 % | switch places over 1 % line old 0.0 % fast 0.0 %
+rideobj  early     1 % line old 2.59 fast 2.47 | fixed line old 2.01 fast 1.65 | clear over fixed line old 10.3 % fast 10.2 % | switch places over 1 % line old 0.0 % fast 0.0 %
+rideobj  DECIDING  1 % line old 2.65 fast 2.47 | fixed line old 2.30 fast 2.04 | clear over fixed line old 3.4 % fast 9.1 % | switch places over 1 % line old 0.0 % fast 0.0 %
+rideobj  late      1 % line old 2.39 fast 2.58 | fixed line old 2.67 fast 2.62 | clear over fixed line old 0.0 % fast 0.0 % | switch places over 1 % line old 0.0 % fast 0.0 %
+rg    early     found at 1 %: old 1 fast 2 of 8 | at the fixed line: old 2 fast 2 | distance error old +2.5 fast +2.0 | changed: gate gained 2.22->2.15
+      changed at the fixed line: none
+rg    DECIDING  found at 1 %: old 6 fast 6 of 8 | at the fixed line: old 5 fast 5 | distance error old +1.5 fast +2.4 | changed: none
+      changed at the fixed line: none
+rg    late      found at 1 %: old 6 fast 7 of 8 | at the fixed line: old 5 fast 6 | distance error old +1.7 fast +1.5 | changed: ladder standing gained 1.03->1.48; person lying lost 1.28->1.04; gate gained nan->2.76
+      changed at the fixed line: gate nan->2.76
+ride  early     found at 1 %: old 5 fast 6 of 16 | at the fixed line: old 13 fast 14 | distance error old +5.0 fast +8.0 | changed: branch 322 gained 2.47->2.50; block 412 lost 2.80->2.43; tripod 226 gained 2.26->2.63
+      changed at the fixed line: tripod 412 1.96->1.95
+ride  DECIDING  found at 1 %: old 15 fast 13 of 16 | at the fixed line: old 16 fast 16 | distance error old +8.0 fast +10.0 | changed: branch 412 lost 3.04->2.45; tripod 412 lost 2.97->2.26; tripod 322 gained 2.65->2.49; block 412 lost 2.84->2.25
+      changed at the fixed line: none
+ride  late      found at 1 %: old 16 fast 16 of 16 | at the fixed line: old 16 fast 15 | distance error old +3.0 fast +4.0 | changed: none
+      changed at the fixed line: branch 322 2.86->2.58
+report only person_near early 2.18 -> 2.71
+report only person_far early 3.95 -> 4.0
+report only tripod early 4.0 -> 3.6
+report only turnout_2 early -0.22 -> -0.26
+report only turnout_1 early 0.12 -> 0.19
+report only person_near DECIDING 1.5 -> 1.05
+report only person_far DECIDING 3.86 -> 4.0
+report only tripod DECIDING None -> 2.91
+report only turnout_2 DECIDING 0.38 -> 0.09
+report only turnout_1 DECIDING 0.29 -> 0.23
