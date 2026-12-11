@@ -145,6 +145,8 @@ class Perception:
             cues = view.cues(z_cam, assigned[ob['tid']]) if (view is not None and z_cam > 5) else None
             if cues is not None and shadow.SHADOW and (ob['tid'] in hidden and not assigned[ob['tid']] or self.shadow.muted(ob['tid'])):
                 cues.update(occluded=True, person=0.0, thing=0.0)      # N1: hidden behind a nearer body = no camera evidence either way
+            if self.bodies is not None and cues is not None and not assigned[ob['tid']] and not cues['occluded'] and self.bodies.own(ob, objs) is not None:
+                cues['occluded'] = True              # N27: its body was there a moment ago: a missed frame is no evidence against it
             b.update_radar(ob)
             lo0, pe0 = b.cam_lo, b.person_lo
             b.update_camera(cues, z_cam)
@@ -191,6 +193,8 @@ class Perception:
                     and c['v'] < view.H - 2]
             for row in self.cam_only.update(free, odo_exp, odo_now, radar_s):
                 rows.append(row)
+            if self.bodies is not None:
+                rows += self.bodies.rows(objs, odo_now, [r for r in rows if r['sources'] == 'camera'])
             dbg['cam_only'] = self.cam_only.debug()
 
         rows.sort(key=lambda r: -r['confidence'])

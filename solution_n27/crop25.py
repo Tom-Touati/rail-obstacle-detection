@@ -121,6 +121,12 @@ class FarCrop:
                     e['body'] = b.id
                     if not bodies.may(b, o, objs):
                         e['denied'] = e['term']; e['term'] = 0.0
+                    else:
+                        b.term[o['tid']] = e['term']
+                elif e['term'] <= 0:              # nothing seen now: the echo keeps the fading credit of its own remembered body
+                    b = bodies.own(o, objs)
+                    if b is not None and b.age > 0 and o['tid'] in b.term:
+                        e.update(term=b.term[o['tid']] * .9 ** b.age, held=b.id, body=b.id, u=b.box['u'], v=b.foot, hp=b.hp)
         return self.exclusive(out, persons)
 
     def evidence(self, tid, Z, view):
@@ -153,7 +159,7 @@ class FarCrop:
         for tid, e in sorted(out.items(), key=lambda kv: kv[1]['misfit'] + (SIZE_W * kv[1]['size'] if N9 else 0.0)):
             if e['term'] <= 0:
                 continue
-            if any(self.same_place(e, k) for k in kept) or any(self.same_place(e, dict(u=b['u'], v=b['v'], hp=b['h'])) for t, bs in persons.items() if t != tid for b in bs):
+            if any(self.same_place(e, k) or 'body' in e and e['body'] == k.get('body') for k in kept) or any(self.same_place(e, dict(u=b['u'], v=b['v'], hp=b['h'])) for t, bs in persons.items() if t != tid for b in bs):
                 e['term'] = 0.0
             else:
                 kept.append(e)
