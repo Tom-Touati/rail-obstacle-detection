@@ -102,4 +102,5 @@ The verdict and the reference numbers are in section 0; every criterion and all 
 ## 5. Deviations and limits
 
 See A1-A8. The main ones: two FAR tables were void or superseded and their CHECK halves had been seen; after that g, median, 9-frame super-resolution and 3-frame mean were not rerun; the colour cue was tested on the superseded set only; robust weights were not compared with equal weights (c uses robust weights); intervals treat dependent windows as independent;
-the x4 crop idea came from the ride's two persons, so the ride is not a clean test of it; the evidence threshold does not transfer (15 % of CHECK clear windows instead of 5 %).
+the x4 crop idea came from the ride's two persons, so the ride is not a clean test of it; the evidence threshold does not transfer (15 % of CHECK clear windows instead of 5 %). From the independent review (A8): the person step has no forgetting beyond 565 m, so a person label can stick there; the far set has a smaller placement error than the ride; its halves hold only 15 and 5 different real people.
+The timing run on an idle machine is still to do (`~/v25/suite/time_alone.sh` on the GPU server).
