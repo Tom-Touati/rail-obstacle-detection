@@ -25,10 +25,10 @@ Average m of N6's curve and the network's calibrated log-odds, then a monotone c
 
 ## Why it fails
 * **What it does well:** switch 2 false-alarm frames 2906 -> 935, wrong person rows halved. The network only accepts a body of the right size for the distance.
-* **Children.** They look like adults farther away. Alarm share of children at 200-700 m 21 -> 4 %; 10 of the 18 lost hazards are in the stressed versions of scene I.
+* **Children.** They look like adults farther away. Alarm share of children at 200-700 m 21 -> 4 %; 14 of the 18 lost hazards are in scene I (1 clean, 13 stressed), the scene with the child; 3 are in scene A, 1 in H.
 * **The ride's real people and dark, foggy or blurred pictures.** N20 already missed them beyond 500 m. Persons with nobody in front of them: 400-700 m 30 -> 18 %.
 * **Borrowed alarms.** Persons hidden behind a nearer one lose too (36 -> 27 %): the body in the crop was the nearer person's, so this part of the loss is correct, but it is not the main part.
-* v25's early alarms rest on very weak answers (score above 0.002). Those are mostly right in these scenes, because a radar echo is there already. The outside test asked for 1 false in 1000 places without any radar, which is a stricter question than the solution asks.
+* v25's early alarms rest on very weak answers (score above 0.002). My reading, not measured: with a radar echo already there, even a weak answer is worth something. The outside test asked for 1 false in 1000 places without any radar, which is a stricter question than the solution asks.
 
 ## Is it at least the better ranking? Not clearly (post hoc)
 The same rows with other alarm levels: at about 518 s of false alarms, N9 with the alarm from 40 % keeps **192 hazards and 33.9 %** of the person frames, N20b at 30 % only 179 and 30.2 %. At low levels the order turns: N20b with the alarm from 20 % has 800 s, 215 hazards and 49.3 %, better than N9 at 30 % on all three. That level lies close above what radar alone gives, was seen on these scenes, and proves nothing.
