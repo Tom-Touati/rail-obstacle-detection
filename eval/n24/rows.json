@@ -1,0 +1,21 @@
+{"title": "N24: standing or flat?|The older frame is laid over the newer one as if everything were flat ground. What stands up does not fit. Found by 9 m (wide outside lens) or 60 m (our camera) at 1 false per 100 clear places: 6 of 8 real objects, 15 of 16 pasted ones.",
+ "rows": [
+ "Real objects, RailGoerl24 test recordings (7 of the 8 are painted over as rail by the segmenter)",
+ ["Wheelchair", "rg12", -48.5, 0.78, 1, 1.3, "STANDING: found", "Score 2.1, line 1.6.", "g", 12, 1.9, 1, 0.5],
+ ["Bicycle", "rg12", -27.5, -0.13, 1, 1.3, "STANDING: found", "Score 3.4, line 1.6.", "g", 11, 1.9, 2, 1.0],
+ ["Bicycle, lying", "rg13", 48.6, -0.22, 1, 1.3, "STANDING: only just", "Score 1.61, line 1.61. Missed at the line set beforehand (1.82).", "n", 13, 1.9, 2, 0.5],
+ ["Ladder, lying", "rg14", 2.2, -0.1, 1, 1.3, "STANDING: found", "Score 2.8, line 1.6. Place read 2 m too far.", "g", 10, 1.9, 2, 0.5],
+ ["Person, lying across", "rg48", 1.6, -0.03, 1, 1.3, "STANDING: found", "Score 2.0, line 1.6.", "g", 10, 1.9, 2, 0.45],
+ ["Closed gate", "rg57", 27259.4, -0.1, 1, 1.3, "STANDING: found", "Score 2.7, line 1.6.", "g", 11, 2.6, 4, 1.6],
+ ["Person, lying along", "rg43", -0.4, 0.02, 1, 1.3, "MISSED by 9 m", "Score 1.1. Low and long, so almost flat. Found only by 5 m.", "r", 11, 1.9, 1, 0.45],
+ ["Ladder, standing", "rg13", 76.5, -0.5, 1, 1.3, "MISSED", "Score 1.0. Two thin legs, gravel seen between them.", "r", 13, 1.9, 1.4, 0.9],
+ "Pasted on our ride, foot on the ballast",
+ ["Grey block, 0.6 m", "paste:T2", 412, -0.1, 1, 1.3, "STANDING: found", "Score 2.8, line 2.65.", "g", 75, 1.9, 1.1, 0.6],
+ ["Rock, 0.3 m", "paste:T0", 322, -0.2, 1, 1.3, "STANDING: found", "Score 3.1, line 2.65.", "g", 75, 1.9, 0.6, 0.35],
+ ["Branch", "paste:T3", 860, 0.0, 1, 1.3, "STANDING: found", "Score 3.2, line 2.65.", "g", 75, 1.9, 2.6, 0.6],
+ ["Tripod", "paste:T2", 322, 0.25, 1, 1.3, "JUST MISSED by 60 m", "Score 2.64, line 2.65. Found by 32 m.", "r", 75, 1.9, 1.1, 1.6],
+ "Nothing there",
+ ["Shadow on the track", "rideall", 1078, 0.0, 1, 1.3, "FLAT: correct", "Score 0.4. A shadow lies flat, so it cancels itself.", "g", 75, 2.4, 2.4, 0.5],
+ ["Switch, loose rail end", "rideall", 825, -0.5, 1, 1.3, "FALSE PLACE", "Score 2.6, it sets our camera's line. The rail end really sticks up.", "r", 75, 2.2, 1, 0.5],
+ ["Clear ballast", "rideall", 270, 0.0, 1, 1.3, "FLAT: correct", "Everything fits, only noise left.", "g", 75, 1.9, 1.1, 0.5]
+ ]}

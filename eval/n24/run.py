@@ -35,7 +35,7 @@ if __name__ == '__main__':
     tag, step = sys.argv[1], int(sys.argv[2]); os.makedirs(f'{SC}/{tag}', exist_ok=True)
     with PE(int(os.environ.get('NP', 4))) as ex:
         for n in sys.argv[3:]:
-            G = seq(n); ks = moving(G, step); ch = [(n, ks[i::4]) for i in range(4)]; t = time.time(); o = sum(ex.map(job, ch), []); o.sort(key=lambda x: x['k'])
+            G = seq(n); ks = [k for k in moving(G, step) if os.path.exists(G.path(k))]; ch = [(n, ks[i::4]) for i in range(4)]; t = time.time(); o = sum(ex.map(job, ch), []); o.sort(key=lambda x: x['k'])
             pickle.dump(o, open(f"{SC}/{tag}/{n.replace(':', '_')}.pkl", 'wb'))
             msg = []
             for b in range(3):

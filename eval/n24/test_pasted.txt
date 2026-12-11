@@ -1,0 +1,74 @@
+paste:T0 lined up 32-60 m 159 of 168, 60-105 m 183 of 192, 105-170 m 189 of 198
+paste:T1 lined up 32-60 m 159 of 168, 60-105 m 184 of 192, 105-170 m 190 of 198
+paste:T2 lined up 32-60 m 158 of 168, 60-105 m 183 of 192, 105-170 m 189 of 198
+paste:T3 lined up 32-60 m 159 of 168, 60-105 m 183 of 192, 105-170 m 190 of 198
+rideall lined up 32-60 m 302 of 312, 60-105 m 319 of 339, 105-170 m 336 of 366
+
+=== from far to 105 m: 1 % line on these clear places 4.00 (n 388, about 38 independent), frozen line 2.01 passes 11.6 % of them; switch places over the 1 % line 0.0 %, over the frozen line 0.0 % (n 184)
+   paste:T0  block 226              score 2.18  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral 0.1
+   paste:T0  rock 322               score 2.74  missed (frozen line: found)  strongest place +1.0 m, first place over the line +nan m, lateral -0.2
+   paste:T0  branch 412             score 2.50  missed (frozen line: found)  strongest place +9.0 m, first place over the line +nan m, lateral 0.0
+   paste:T0  tripod 860             score 2.09  missed (frozen line: found)  strongest place +14.0 m, first place over the line +nan m, lateral 0.2
+   paste:T1  rock 226               score 3.48  missed (frozen line: found)  strongest place +5.0 m, first place over the line +nan m, lateral -0.2
+   paste:T1  branch 322             score 2.47  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral 0.0
+   paste:T1  tripod 412             score 1.96  missed (frozen line: missed)  strongest place +15.0 m, first place over the line +nan m, lateral 0.2
+   paste:T1  block 860              score 1.71  missed (frozen line: missed)  strongest place +15.0 m, first place over the line +nan m, lateral -0.1
+   paste:T2  branch 226             score 3.81  missed (frozen line: found)  strongest place +8.0 m, first place over the line +nan m, lateral 0.0
+   paste:T2  tripod 322             score 1.58  missed (frozen line: missed)  strongest place +15.0 m, first place over the line +nan m, lateral 0.2
+   paste:T2  block 412              score 2.80  missed (frozen line: found)  strongest place +3.0 m, first place over the line +nan m, lateral -0.1
+   paste:T2  rock 860               score 2.43  missed (frozen line: found)  strongest place +1.0 m, first place over the line +nan m, lateral 0.1
+   paste:T3  tripod 226             score 2.26  missed (frozen line: found)  strongest place +13.0 m, first place over the line +nan m, lateral 0.2
+   paste:T3  block 322              score 2.15  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral -0.1
+   paste:T3  rock 412               score 2.10  missed (frozen line: found)  strongest place +2.0 m, first place over the line +nan m, lateral 0.1
+   paste:T3  branch 860             score 2.66  missed (frozen line: found)  strongest place +7.0 m, first place over the line +nan m, lateral 0.0
+   rideall   person_near            score 2.18  missed (frozen line: found)  strongest place +14.7 m, first place over the line +nan m, lateral 0.0
+   rideall   person_far             score 3.95  missed (frozen line: found)  strongest place +3.8 m, first place over the line +nan m, lateral 0.0
+   rideall   tripod                 score 4.00  missed (frozen line: found)  strongest place -14.9 m, first place over the line +nan m, lateral 0.0
+   rideall   turnout_2              score -0.22  missed (frozen line: missed)  strongest place -14.5 m, first place over the line +nan m, lateral 0.0
+   rideall   turnout_1              score 0.12  missed (frozen line: missed)  strongest place +14.2 m, first place over the line +nan m, lateral 0.0
+
+=== from far to 60 m: 1 % line on these clear places 3.91 (n 388, about 38 independent), frozen line 2.30 passes 5.4 % of them; switch places over the 1 % line 0.0 %, over the frozen line 0.0 % (n 184)
+   paste:T0  block 226              score 3.08  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral 0.1
+   paste:T0  rock 322               score 3.13  missed (frozen line: found)  strongest place -1.0 m, first place over the line +nan m, lateral -0.2
+   paste:T0  branch 412             score 3.04  missed (frozen line: found)  strongest place +8.0 m, first place over the line +nan m, lateral 0.0
+   paste:T0  tripod 860             score 3.04  missed (frozen line: found)  strongest place +14.0 m, first place over the line +nan m, lateral 0.2
+   paste:T1  rock 226               score 3.61  missed (frozen line: found)  strongest place +3.0 m, first place over the line +nan m, lateral -0.2
+   paste:T1  branch 322             score 2.96  missed (frozen line: found)  strongest place +5.0 m, first place over the line +nan m, lateral 0.0
+   paste:T1  tripod 412             score 2.97  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral 0.2
+   paste:T1  block 860              score 2.82  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral -0.1
+   paste:T2  branch 226             score 3.64  missed (frozen line: found)  strongest place +8.0 m, first place over the line +nan m, lateral 0.0
+   paste:T2  tripod 322             score 2.65  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral 0.2
+   paste:T2  block 412              score 2.84  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral -0.1
+   paste:T2  rock 860               score 3.20  missed (frozen line: found)  strongest place -2.0 m, first place over the line +nan m, lateral 0.1
+   paste:T3  tripod 226             score 3.13  missed (frozen line: found)  strongest place +9.0 m, first place over the line +nan m, lateral 0.2
+   paste:T3  block 322              score 2.75  missed (frozen line: found)  strongest place +15.0 m, first place over the line +nan m, lateral -0.1
+   paste:T3  rock 412               score 3.03  missed (frozen line: found)  strongest place +2.0 m, first place over the line +nan m, lateral 0.1
+   paste:T3  branch 860             score 3.23  missed (frozen line: found)  strongest place -1.0 m, first place over the line +nan m, lateral 0.0
+   rideall   person_near            score 1.50  missed (frozen line: missed)  strongest place +14.7 m, first place over the line +nan m, lateral 0.0
+   rideall   person_far             score 3.86  missed (frozen line: found)  strongest place +2.8 m, first place over the line +nan m, lateral 0.0
+   rideall   tripod                 NOT SCORED
+   rideall   turnout_2              score 0.38  missed (frozen line: missed)  strongest place -14.5 m, first place over the line +nan m, lateral 0.0
+   rideall   turnout_1              score 0.29  missed (frozen line: missed)  strongest place +14.2 m, first place over the line +nan m, lateral 0.0
+
+=== from far to 32 m: 1 % line on these clear places 2.39 (n 379, about 37 independent), frozen line 2.67 passes 0.0 % of them; switch places over the 1 % line 0.0 %, over the frozen line 0.0 % (n 184)
+   paste:T0  block 226              score 3.38  FOUND (frozen line: found)  strongest place +6.0 m, first place over the line -5.0 m, lateral 0.1
+   paste:T0  rock 322               score 3.42  FOUND (frozen line: found)  strongest place -1.0 m, first place over the line -5.0 m, lateral -0.2
+   paste:T0  branch 412             score 3.04  FOUND (frozen line: found)  strongest place +1.0 m, first place over the line -2.0 m, lateral 0.0
+   paste:T0  tripod 860             score 3.25  FOUND (frozen line: found)  strongest place +4.0 m, first place over the line -2.0 m, lateral 0.2
+   paste:T1  rock 226               score 3.55  FOUND (frozen line: found)  strongest place -1.0 m, first place over the line -6.0 m, lateral -0.2
+   paste:T1  branch 322             score 2.86  FOUND (frozen line: found)  strongest place +4.0 m, first place over the line -1.0 m, lateral 0.0
+   paste:T1  tripod 412             score 3.29  FOUND (frozen line: found)  strongest place +4.0 m, first place over the line +0.0 m, lateral 0.2
+   paste:T1  block 860              score 3.19  FOUND (frozen line: found)  strongest place +5.0 m, first place over the line -2.0 m, lateral -0.1
+   paste:T2  branch 226             score 3.40  FOUND (frozen line: found)  strongest place -2.0 m, first place over the line -5.0 m, lateral 0.0
+   paste:T2  tripod 322             score 2.95  FOUND (frozen line: found)  strongest place +4.0 m, first place over the line +0.0 m, lateral 0.2
+   paste:T2  block 412              score 3.23  FOUND (frozen line: found)  strongest place +9.0 m, first place over the line -2.0 m, lateral -0.1
+   paste:T2  rock 860               score 3.18  FOUND (frozen line: found)  strongest place -5.0 m, first place over the line -6.0 m, lateral 0.1
+   paste:T3  tripod 226             score 3.15  FOUND (frozen line: found)  strongest place +2.0 m, first place over the line -2.0 m, lateral 0.2
+   paste:T3  block 322              score 3.17  FOUND (frozen line: found)  strongest place +8.0 m, first place over the line -2.0 m, lateral -0.1
+   paste:T3  rock 412               score 3.15  FOUND (frozen line: found)  strongest place +1.0 m, first place over the line -4.0 m, lateral 0.1
+   paste:T3  branch 860             score 3.25  FOUND (frozen line: found)  strongest place -2.0 m, first place over the line -7.0 m, lateral 0.0
+   rideall   person_near            score 1.35  missed (frozen line: missed)  strongest place +14.7 m, first place over the line +8.7 m, lateral 0.0
+   rideall   person_far             score 3.55  FOUND (frozen line: found)  strongest place -6.2 m, first place over the line -14.2 m, lateral 0.0
+   rideall   tripod                 NOT SCORED
+   rideall   turnout_2              score 0.88  missed (frozen line: missed)  strongest place +3.5 m, first place over the line +nan m, lateral 0.0
+   rideall   turnout_1              score 0.41  missed (frozen line: missed)  strongest place +7.2 m, first place over the line +nan m, lateral 0.0

@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'C:/Users/tomto/workspaces/n24_work/exp_n24'); from data import *
+import sys; sys.path.insert(0,'../n24_work/exp_n24'); from data import *
 T=[]
 for a in sys.argv[2:]:
     r,ks=a.split(':'); G=Goerl(r)
