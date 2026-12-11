@@ -8,7 +8,7 @@ HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); OUT = os.
 sys.path.insert(0, os.path.join(HERE, 'solution_n30'))
 import slope30 as S30, params as P
 from camera import FrameView
-ZQ = [50., 60., 80., 100., 130., 170., 220., 290., 400., 550., 700.]; OFF = 25                # scenes start at ride frame 25
+ZQ = [50., 60., 80., 100., 130., 170., 220., 290., 400., 550., 700.]; OFF = 0                 # the scenes are ride frames 0-449 (the first judging run wrongly used 25; code of the version unchanged)
 
 
 def stem(i, pk):
