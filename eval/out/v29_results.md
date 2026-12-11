@@ -1,5 +1,7 @@
 # v29 = v16 + blob objects without radar (2026-12-11): 4 of 5 marks met, NOT passed (false-alarm time)
 
+**Read "After the review" at the end first: the suite gain is in-sample for the blob, and one explanation below was wrong.**
+
 Frozen plan `v29_plan.md`; 83 packages, once, stored masks, far crop off, code unchanged from v26d. Tables: `v29_suite.txt` (`eval/v29_table.py`).
 
 | mark | v16 | v29 | |
@@ -41,7 +43,7 @@ The cover is a real thing between the rails, but no obstacle.
 ## What the 93 s more are (24 pictures looked at, `eval/v29_look.py`)
 * **Right object, wrong distance: 49 s.** 36 s of it only because the pasted objects stand on the wrong plane (4 % too far for the camera, a fault of the scenes). Without that fault about 59 s more would remain, +18 %: the mark fails either way.
 * **Nothing there: 22 s**, see above.
-* **The rest, about 22 s: a second row at a spot v16 already reports** (the scorer counts it as a false alarm). 11 s are scene E, where a person and a drum stand side by side.
+* ~~The rest, about 22 s: a second row at a spot v16 already reports.~~ Wrong, see "After the review", point 3.
 * Switch 1's motor cover appears too (4 s, scene I, counted above as a wrong distance to the child behind it).
 
 ## What is gained
@@ -52,3 +54,18 @@ Never found: grey blocks, tripod, branch, rock. Hanging objects (gate) are place
 
 ## For the decision
 Every gain comes without touching a row of v16, and the price is wrong distances and double rows rather than phantoms. The frozen limit for false-alarm time is missed, so this is not a passed replacement for v16. `solution/` and `results.csv` are untouched.
+
+## After the review (2026-12-11, documentation only, code unchanged)
+Verdict of the independent review: **not fit to replace the submission.** The code is safe and no crash was found. What has to be read differently:
+
+1. **The suite gain is in-sample for the blob.** All 31 new alarms come from scenes G, H, I, J and their stressed copies, and the rules of v26d were set on scenes C-J. The only held-out evidence is v26d's six new scenes: 6 of 6 objects alarmed, one of four marks failed.
+2. **The 19 ride packages gain no alarm at all.** They only get 19.4 s of false alarm, the cover of a switch motor.
+3. **The false-alarm accounting was explained wrongly.** `own_eval.py` does not count a second row that lies within 5 m or 3 % of a hazard. The added time is, recounted: 70 s of rows at a wrong place or with nothing there, and 26 s of rows still shown just after the object was passed. Second rows within the rule
+   (another 12 s) are **not** in the 93 s, so the cost of duplicates is understated: in scene E 49 blob rows stand beside radar row r27 and only 24 were counted. "Right object, wrong distance" in this file accepts up to 15 m or 10 %, which is generous.
+4. **Risks never tested.** Anything that replaces the rail on the ground alarms steadily: a made-up 4 m level crossing (by the reviewer) gave an alarm from 118 m to 3 m at 60 %. Blob rows also ignore the map of known structures.
+5. **Open code points for a later version** (nothing was changed):
+   * blob rows must only take free places of the 10 rows: with 12 radar tracks a blob pushed out radar rows (`perception.py:202-206`);
+   * the switch is silent and the solution hash is the same switched on and off (`perception.py:27`), so a result file does not show which one ran;
+   * `anchor.json` and `blob_llr.json` are prepared files that no report describes (source: ride frames 0-449 and the DEV set);
+   * the ids of blob objects are not stable when a hole is lost and comes back;
+   * the per-package summaries of the suite are not in the repository, only the table `v29_suite.txt`.
