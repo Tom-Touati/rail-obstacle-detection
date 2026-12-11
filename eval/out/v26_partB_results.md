@@ -1,7 +1,7 @@
 # v26 part B, result (2026-12-11): CHECK NOT PASSED
 
 v26 = v25 + "what hides our own rail is an object" (`solution_v26/railblob.py`, switch `V26_BLOB`). Off = byte-identical to v25 (full ride and scene H, far crop off).
-Protocol: `v26_partB.md` + amendment 1, both hashed before scoring; code state hashed before CHECK (`v26_partB_state.FROZEN.txt`). CHECK was run once. Raw output: `v26_partB_check.log`.
+Protocol: `v26_partB.md` + amendment 1, both hashed before scoring; code state hashed before CHECK (`v26_partB_state.FROZEN.txt`). CHECK was run once. Raw output: `v26_partB_check.txt`.
 
 ## Marks (CHECK)
 | mark | v25 | v26 | result |
