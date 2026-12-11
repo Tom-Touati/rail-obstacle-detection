@@ -134,6 +134,7 @@ class Perception:
                     taken.add(c['k']); assigned[tid].append(c)
 
         far = self.far(frame['image'], view, objs, odo_exp, t_exp, {k: [c for c in v if c['person_frac'] >= 0.5] for k, v in assigned.items()}) if (self.far is not None and view is not None) else {}
+        self.bodies = {f'r{ob["tid"]}': self.one_body(assigned[ob['tid']], view, ob['z_cam']) for ob in objs}      # v26c: the image body of each radar object
         hole = {}
         if self.blob is not None and view is not None:          # v26: where our own rail should be seen and is not
             rot = self.far.past[-1]['rot'] if (self.far is not None and len(self.far.past) > 1) else None
@@ -189,21 +190,35 @@ class Perception:
             # start or feed a camera-only object (near miss c1 in eval/out/camera_fp.md; DECISIONS #31)
             free = [c for c in view._components() if c['k'] not in taken and c['person_frac'] >= 0.5
                     and c['v'] < view.H - 2]
+            self.bodies['c'] = free
             for row in self.cam_only.update(free, odo_exp, odo_now, radar_s):
                 rows.append(row)
             dbg['cam_only'] = self.cam_only.debug()
             if self.blob is not None:
                 dbg['blobs'] = [self.blob_dbg(x) for x in self.blob.blobs]
             if BLOB_ALONE:
-                g = lambda z: max(10.0, 0.05 * z, 2 * P.HORIZON_SD_PX * z * z / P.F_TIMES_H)
-                loud = [r['range_m'] + odo_now for r in rows if r['confidence'] >= P.PERSON_MIN_P]      # places that already raise an alarm (radar objects, camera-only persons)
-                alone = self.blob.alone(odo_exp, odo_now, loud, [k['s'] for k in known], P.PRIOR_LOGODDS, g)
+                alone = self.blob_rows(rows, odo_exp, odo_now)
                 dbg['alone'] = [dict(r, terms=dict(radar=0.0, blob=self.blob.obj[int(r['object_id'][1:])]['lo'], identity=0.0)) for r in alone]
                 rows += alone
 
         rows.sort(key=lambda r: -r['confidence'])
         self.debug.append(dbg)
         return rows[:10]
+
+    @staticmethod
+    def one_body(parts, view, z):
+        """v26c: v25 credits every left-over blob near a radar object to it, also a second person beside it. Here only the body whose foot fits the radar distance best, and pieces above or below it, count as that object."""
+        if not parts or z <= 5:
+            return []
+        v0 = view.row_of(z); m = min(parts, key=lambda c: abs(c['v'] - v0)); over = lambda a, b: min(a['u'] + a['w'] / 2, b['u'] + b['w'] / 2) - max(a['u'] - a['w'] / 2, b['u'] - b['w'] / 2)
+        return [c for c in parts if c is m or over(c, m) >= 0.5 * min(c['w'], m['w'])]
+
+    def blob_rows(self, rows, odo_exp, odo_now):
+        """v26b: objects seen only as a steady blob; rows = what v25 reports in this frame. Places that already raise an alarm keep their own row."""
+        g = lambda z: max(10.0, 0.05 * z, 2 * P.HORIZON_SD_PX * z * z / P.F_TIMES_H)
+        loud = [(r['range_m'] + odo_now, self.bodies.get(r['object_id']) or ([c for c in self.bodies.get('c', []) if abs(c['Z'] + odo_exp - r['range_m'] - odo_now) < g(r['range_m'])] if r['object_id'][0] == 'c' else []))
+                for r in rows if r['confidence'] >= P.PERSON_MIN_P]
+        return self.blob.alone(odo_exp, odo_now, loud, g)
 
     def add_blob(self, b, cues, x):
         """v26: the body (identity, v25's cue table) and the hole under it are one piece of evidence: the frame counts the larger of the two.

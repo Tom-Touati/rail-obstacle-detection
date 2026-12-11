@@ -39,7 +39,7 @@ def run(a):
         rail, lab = png('rail', st), png('labels', st); bl = L.frame(lab, rail, P.V_H, odo, 0)
         view = C.FrameView(lab, rail, P.V_H); comps = view._components()
         pr = co.update([c for c in comps if c['person_frac'] >= .5 and c['v'] < view.H - 2], odo, odo, [])
-        al = L.alone(odo, odo, [r['range_m'] + odo for r in pr], [], P.PRIOR_LOGODDS, g)
+        al = L.alone(odo, odo, [r['range_m'] + odo for r in pr], g)
         out.append(dict(seq=seq, n=n, stem=st, odo=odo, z_judge=L.ax.z_judge, reach=L.info['reach'], x=[round(B.lat_of(L.ax, z), 2) for z in (10, 20, 30, 40)],
                         blobs=[{k: (round(float(v), 3) if isinstance(v, (float, np.floating)) else v) for k, v in b.items() if k != 'reg'} for b in bl], person=pr, alone=al))
     return out

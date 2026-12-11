@@ -7,7 +7,7 @@ from v26c_own import WIDE, GATE, K
 run, tags, pk = sys.argv[1], sys.argv[2].split(','), sys.argv[3:]; SUM = {t: [0.0, 0.0, 0.0, 0.0] for t in tags}; ERR = collections.defaultdict(list)
 f = lambda v: '-' if v is None else f'{v:.0f}'
 for p in pk:
-    Q = Package(f'{PK}/synth/{p}'); obs = [o for o in json.load(open(Q.path + '/truth.json'))['objects']]; T = [int(x['time_ms']) for x in Q.fr]; od = [Q.ego.odo_at(t) for t in T]; on = [o for o in obs if abs(o['lat']) < 1.5]; R = {}
+    Q = Package(PK + '/ride' if p == 'ride' else f'{PK}/synth/{p}'); obs = [dict(name=o['name'], s=o['s_label_m'], lat=0.0 if o.get('hazard') else 9.0) for o in json.load(open(PKG + '/eval/labels/objects.json'))['objects']] if p == 'ride' else json.load(open(Q.path + '/truth.json'))['objects']; plane = 1.0 if p == 'ride' else K; T = [int(x['time_ms']) for x in Q.fr]; shown = {o['name'] for o in obs}; obs += [] if p == 'ride' else [dict(name=o['name'], s=o['s_label_m'], lat=0.0) for o in json.load(open(PKG + '/eval/labels/objects.json'))['objects'] if o.get('hazard')]; od = [Q.ego.odo_at(t) for t in T]; on = [o for o in obs if abs(o['lat']) < 1.5 and o['name'] in shown]; R = {}
     for t in tags:
         rows = collections.defaultdict(list)
         for r in csv.DictReader(open(f'{run}/{t}__{p}.csv')): rows[int(r['time_ms'])].append(r)
@@ -16,7 +16,7 @@ for p in pk:
             wide, strict, bad, mis, cam = set(), set(), False, False, collections.Counter()
             for r in rows[ti]:
                 if float(r['confidence']) < .3: continue
-                c = r['object_id'][0]; z = float(r['range_m']) / (K if c in 'bc' else 1.0); d = sorted((abs(o['s'] - o_ - z), o['name'], z - (o['s'] - o_)) for o in obs)
+                c = r['object_id'][0]; z = float(r['range_m']) / (plane if c in 'bc' else 1.0); d = sorted((abs(o['s'] - o_ - z), o['name'], z - (o['s'] - o_)) for o in obs)
                 w = WIDE(z) if c in 'bc' else GATE(z)
                 if d[0][0] <= w:
                     wide |= {n for e, n, _ in d if e <= (GATE(z) if c not in 'bc' else w) and e <= d[0][0] + 3}; strict |= {n for e, n, _ in d if e <= GATE(z)}; mis |= d[0][0] > GATE(z); cam[d[0][1]] += 1
@@ -30,7 +30,7 @@ for p in pk:
         R[t] = ({n: [next((x[q][0] for q in range(9, len(x)) if sum(b[w] for b in x[q - 9:q + 1]) >= 8), None) for w in (1, 2)] + [np.mean([b[1] for b in x if 30 <= b[0] < 200] or [np.nan])] for n, x in h.items()}, {k: len(v) for k, v in places.items()})
     print(p)
     for o in on: print(f"  {o['name']:13s}" + ' | '.join(f"{t}: steady alarm {f(R[t][0][o['name']][0]):>4s} m (5 m / 3 % rule {f(R[t][0][o['name']][1]):>4s}), share 30-200 m {R[t][0][o['name']][2]:.2f}" for t in tags))
-    for t in tags: print(f'  false places {t}:', R[t][1])
+    for t in tags: print(f'  false places {t}:', dict(sorted(R[t][1].items(), key=lambda v: -v[1])[:8]))
 for t in tags: print(f'{t}: {SUM[t][0] / 60:.1f} min, false alarm {SUM[t][1]:.1f} s, misplaced object {SUM[t][2]:.1f} s, two rows on one object {SUM[t][3]:.1f} s')
 for t, e in ERR.items():
     for lo, hi in ((0, 100), (100, 250)):

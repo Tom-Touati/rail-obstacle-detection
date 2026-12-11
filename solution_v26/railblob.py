@@ -223,6 +223,7 @@ MIN_W_M, MIN_ROWS = 0.10, 3              # a missing piece is at least this wide
 LEG_GAP_M = 1.0                          # two feet at the same distance that together are narrower than this are one object
 SEEN_P = 0.8                             # B4: rail counts as seen from this probability on
 FOOT_HALF = True
+CLAIM = os.environ.get('V26_CLAIM', '1') == '1'      # v26c: a blob on a body that is reported already is not a second object (0 = v26b)
 MERGE_LOW_M = 0.5                        # two pieces that join less than this above their feet are one object
 GAP_ROWS = 2                             # seen rows allowed inside one blob
 ENDS_SHARE = 0.85                        # the whole band is missing (share of the judged width)
@@ -545,6 +546,8 @@ class BlobLayer:
             r = sorted(b['reg'])[::max(1, len(b['reg']) // 10)]
             u = [int(np.clip(self.ax.u[q] + 0.5 * (LAT[b['reg'][q][0]] + LAT[b['reg'][q][1]]) * P.F_PX / self.ax.Z[q], 0, self.ax.W - 1)) for q in r]
             b['person'] = float(np.mean(self.plut[labels[r, u]]))
+            q = [x for x in b['reg'] if x >= b['r1'] - max(2, len(b['reg']) // 5)]; k = P.F_PX / self.ax.Z                # columns of its foot
+            b['x0'], b['x1'] = float(min(self.ax.u[x] + (LAT[b['reg'][x][0]] - .025) * k[x] for x in q)), float(max(self.ax.u[x] + (LAT[b['reg'][x][1]] + .025) * k[x] for x in q))
         return self.blobs
 
     def evidence(self, b):
@@ -570,13 +573,32 @@ class BlobLayer:
                 out[tid] = self.blobs[k]; used.add(k)
         return out
 
-    def alone(self, odo_exp, odo_now, explained_s, infra_s, prior, gate):
-        """objects seen only as a steady blob (8 of the last 10 frames at one place); explained_s = places of radar objects and of v25's camera-only persons"""
-        seen = {b['tid']: b for b in self.blobs if 'tid' in b}
+    def claim(self, loud, gate, odo):
+        """v26c: which blobs belong to objects that are reported already. loud = [(place on the line, [bodies v25 credited to it])].
+        In the image a body and the hole under it have the same foot, whatever the horizon does; without a body the nearest blob within the gate is taken, one per object.
+        Any other blob (another person beside or behind, with feet of its own) stays free."""
+        mine = {}                                          # blob -> place of the object it belongs to
+        for s, bodies in loud:
+            hit = [k for k, b in enumerate(self.blobs) if any(self.on_body(b, c) for c in bodies)]
+            if not hit:
+                near = sorted((abs(b['s'] - s), k) for k, b in enumerate(self.blobs) if 's' in b and k not in mine and abs(b['s'] - s) < gate(max(s - odo, 1.0)))
+                hit = [near[0][1]] if near else []
+            mine.update({k: s for k in hit if k not in mine})
+        return {self.blobs[k]['tid']: s for k, s in mine.items() if 'tid' in self.blobs[k]}
+
+    @staticmethod
+    def on_body(b, c):
+        x0, x1 = c['u'] - c['w'] / 2, c['u'] + c['w'] / 2
+        return min(b['x1'], x1) - max(b['x0'], x0) >= 0.5 * min(b['x1'] - b['x0'], x1 - x0) and c['top'] <= b['r1'] <= c['v'] + max(6.0, 0.15 * c['h'])
+
+    def alone(self, odo_exp, odo_now, loud, gate):
+        """objects seen only as a steady blob; loud = places (or (place, bodies) pairs) that already raise an alarm"""
+        loud = [x if isinstance(x, tuple) else (x, []) for x in loud]
+        seen = {b['tid']: b for b in self.blobs if 'tid' in b}; mine = self.claim(loud, gate, odo_now) if CLAIM else {}
         for tid, b in seen.items():
-            o = self.obj.setdefault(tid, dict(lo=0.0, on=False, hits=[], person=0.0))
+            o = self.obj.setdefault(tid, dict(lo=0.0, on=False, hits=[], person=0.0, mine=[]))
             o.update(s=b['s'], lat=b['lat'], z=b['z_foot'], w=b['w_m'], steady=b['steady'])
-            o['person'] = 0.9 * o['person'] + 0.1 * b['person']
+            o['person'] = 0.9 * o['person'] + 0.1 * b['person']; o['mine'] = (o['mine'] + [tid in mine])[-10:]; o['of'] = mine.get(tid, o.get('of'))
         rows = []
         for tid in list(self.obj):
             o = self.obj[tid]; b = seen.get(tid)
@@ -585,7 +607,8 @@ class BlobLayer:
             if rng < -P.DROP_BEHIND_M or (b is None and sum(o['hits']) < self.KEEP_HITS and not (o['on'] and near)):
                 del self.obj[tid]; continue
             o['on'] = o['on'] or (b is not None and b['steady'])
-            if not o['on'] or rng <= 0 or any(abs(o['s'] - s) < max(gate(rng), 0.0) for s in explained_s):
+            taken = (tid in mine or 2 * sum(o['mine']) >= len(o['mine'])) and o['of'] is not None and any(abs(s - o['of']) < 5.0 for s, _ in loud) if CLAIM else any(abs(o['s'] - s) < gate(rng) for s, _ in loud)
+            if not o['on'] or rng <= 0 or taken:
                 continue
             p = self.P_CAP                                       # v26b: fixed, as v25's camera-only person
             o['p'] = p

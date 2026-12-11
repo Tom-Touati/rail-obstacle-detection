@@ -14,7 +14,7 @@ def run(a):
     i0, i1 = (30, 340) if p == 'ride' else (60, len(pk.fr) - 1)
     for i in range(i0, i1 + 1):
         j = int(np.searchsorted(pk._t, pk.t_exp(i), 'right')); L.ins = pk.ins[max(0, j - 400):j]; odo = pk.odo(i)
-        bl = L.frame(pk.labels(i), pk.rail(i), pk.v_h(i), odo, pk.t_exp(i)); al = L.alone(odo, odo, [], [], P.PRIOR_LOGODDS, g)
+        bl = L.frame(pk.labels(i), pk.rail(i), pk.v_h(i), odo, pk.t_exp(i)); al = L.alone(odo, odo, [], g)
         out.append(dict(seq=p, i=i, odo=odo, alone=al, nb=sum(b['score'] >= .01 for b in bl)))
     return out
 
