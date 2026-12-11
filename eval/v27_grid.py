@@ -1,5 +1,6 @@
 """Picture grid v16 / v25 / v27 by the rule frozen in eval/out/v27_prereg.md -> runs/v27/v27_grid.png (about 1600 px wide, <= 2 MB).
-    python eval/v27_grid.py --runs runs/v27 --cand v27 --v16 <dir with v16__ride.csv, v16__scenX.csv> --synth <folder with scenA...> --out runs/v27/v27_grid.png"""
+    python eval/v27_grid.py --runs runs/v27 --cand v27 --v16 <dir with v16__ride.csv, v16__scenX.csv> --synth <folder with scenA...> --out runs/v27/v27_grid.png [--spots real_spots.json]
+--spots: picture positions (column, row) of the ride's persons and tripod per frame, as made by tools/error_explorer/real_spots.py (only for drawing)."""
 import argparse, csv, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -16,8 +17,8 @@ def frames(pkg):
 
 
 def main():
-    ap = argparse.ArgumentParser(); [ap.add_argument('--' + k) for k in ('runs', 'cand', 'v16', 'synth', 'out')]; a = ap.parse_args()
-    ins, *_ = OE.load_ins(); odo = lambda t: float(np.interp(t, np.array(ins['t'], float), np.array(ins['odo'])))
+    ap = argparse.ArgumentParser(); [ap.add_argument('--' + k) for k in ('runs', 'cand', 'v16', 'synth', 'out', 'spots')]; a = ap.parse_args()
+    ins, *_ = OE.load_ins(); TI, OD = np.array(ins['t'], float), np.array(ins['odo']); odo = lambda t: float(np.interp(t, TI, OD))
     path = lambda v, s: os.path.join(a.v16 if v == 'v16' else a.runs, f'{v}__{s}.csv'); V = ['v16', 'v25', a.cand]
     lab = {o['name']: o for o in json.load(open(os.path.join(PKG, 'eval/labels/objects.json'), encoding='utf-8'))['objects']}; ride = frames(PKG); rows = []
     near = lambda n, z: min(range(len(ride)), key=lambda i: abs(lab[n]['s_label_m'] - odo(ride[i][0]) - z))
@@ -39,13 +40,17 @@ def main():
                 k, so = e[len(e) // 2]; best = (len(e), (f'False alarm, synthetic scene {c}', 'scen' + c, d, fr[k], so, 1.0))
     if best[1]:
         rows.append(best[1])
+    SP = json.load(open(a.spots, encoding='utf-8')) if a.spots else {}; KEY = {'Nearer person': 'person_near', 'Farther person': 'person_far', 'Tripod,': 'tripod'}
     head, cap, RH = 112, 0, TH + 18; im = Image.new('RGB', (W, head + RH * len(rows) + 40), 'white'); d = ImageDraw.Draw(im); CW = (W - L - TW - 2 * G) // 3
     d.text((14, 8), 'What each version reports at the same place and moment', fill='#111', font=F(34, True)); X = [L + TW + 2 * G + k * CW for k in range(3)]
     for x, t in zip([14, L] + X, ['Place', 'Picture (zoomed)', 'v16 (submitted)', 'v25 (current leader)', a.cand]):
         d.text((x, 66), t, fill='#111', font=F(25, True))
     for i, (nm, sc, pkg, (t, f), so, h) in enumerate(rows):
         y = head + i * RH; z = so - odo(t); z_cam = so - odo(t - P.FRAME_LATENCY_MS); D = json.load(open(os.path.join(a.runs, f'{a.cand}__{sc}.debug.json'), encoding='utf-8')); q = next(x for x in D if x['time_ms'] == t); hp = P.F_PX * h / z_cam; v = (q['v_h'] or P.V_H) + P.F_TIMES_H / z_cam
-        pic = Image.open(f).convert('RGB'); cw = max(64., 3.2 * P.F_PX * 1.7 / z_cam); ch = cw * TH / TW; b = (P.U_VP - cw / 2, v - ch * .62 - hp * .3, P.U_VP + cw / 2, v + ch * .38 - hp * .3); im.paste(pic.resize((TW, TH), Image.BICUBIC, box=b), (L, y)); m = TW / cw
+        key = next((v_ for k_, v_ in KEY.items() if nm.startswith(k_)), None); uc = P.U_VP
+        if key in SP and sc == 'ride':
+            uc, v = SP[key][next(k for k, x in enumerate(ride) if x[0] == t)]
+        pic = Image.open(f).convert('RGB'); cw = max(64., 3.2 * P.F_PX * 1.7 / z_cam); ch = cw * TH / TW; b = (uc - cw / 2, v - ch * .62 - hp * .3, uc + cw / 2, v + ch * .38 - hp * .3); im.paste(pic.resize((TW, TH), Image.BICUBIC, box=b), (L, y)); m = TW / cw
         d.rectangle([L + TW / 2 - .3 * hp * m - 5, y + (v - hp - b[1]) * m - 5, L + TW / 2 + .3 * hp * m + 5, y + (v - b[1]) * m + 5], outline='#ffd400', width=3)
         words, ln, yy = nm.split(), '', y + 4
         for w in words + ['']:
