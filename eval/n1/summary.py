@@ -2,7 +2,7 @@
 False alarm = a row with confidence >= 0.3 that lies on no true object (eval/own_eval.py gate max(5 m, 3 %)), seconds of frames. Steady alarm = 4 of 5 frames."""
 import json, os, sys
 import numpy as np
-R = sys.argv[1:]; PK = json.load(open(R[0] + '/packages.json')); nm = [os.path.basename(r) for r in R]; tot, true = {}, {}
+R = [a for a in sys.argv[1:] if a[0] != "-"]; PK = json.load(open(R[0] + '/packages.json')); nm = [os.path.basename(r) for r in R]; tot, true = {}, {}
 
 
 def one(run, name, pk):
