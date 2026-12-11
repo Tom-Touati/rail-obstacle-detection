@@ -33,6 +33,8 @@ def run(sol, pkg, seg=None):
             def __call__(self, crops):
                 res = [None] * len(crops); miss = []
                 for j, c in enumerate(crops):
+                    g = gpu.get((key[0], key[1][j]))       # v25's own GPU map of this track and frame
+                    if g is not None: res[j] = gmap[g].astype(np.float32); continue
                     k = os.path.join(cache, hashlib.sha1(c.tobytes()).hexdigest() + '.npy')
                     if os.path.exists(k): res[j] = np.load(k).astype(np.float32)
                     else: miss.append((j, k))
@@ -42,7 +44,18 @@ def run(sol, pkg, seg=None):
                     for (j, k), m in zip(miss, self.net([crops[j] for j, _ in miss])):
                         res[j] = m; np.save(k + '.%d.tmp.npy' % os.getpid(), m.astype(np.float16)); os.replace(k + '.%d.tmp.npy' % os.getpid(), k)
                 return res
-        crop25.CropNet = Net
+        crop25.CropNet = Net; key = [0, []]; gpu, gmap = {}, None
+        name = os.environ.get('N1_PKG', ''); from credits import SC
+        f = os.path.join(os.environ.get('N1_GPU', ''), (name if name == 'ride' else 'scen' + SC.get(name, name)) + '.npz')
+        if os.path.exists(f):
+            G = np.load(f); gmap = G['map']; gone = {70, 71} | ({11, 13, 31, 32, 42, 56} if name[0] == 'S' else set())
+            gpu = {(int(t), int(k)): i for i, (t, k) in enumerate(zip(G['time_ms'], G['track'])) if int(k) not in gone}
+        fc = crop25.FarCrop.__call__
+
+        def call(self, image, view, objs, odo, t_exp, *a, **kw):
+            key[0] = int(t_exp) + crop25.P.FRAME_LATENCY_MS; key[1] = [o['tid'] for o in sorted((o for o in objs if o['confirmed'] and crop25.Z_MIN <= o['z_cam'] <= crop25.Z_MAX), key=lambda o: o['z_cam'])[:crop25.MAX_TRACKS]]
+            return fc(self, image, view, objs, odo, t_exp, *a, **kw)
+        crop25.FarCrop.__call__ = call
     p = Perception(); rec = []; now = []
     orig_c, orig_f = camera.FrameView.cues, camera.FrameView.__init__
 

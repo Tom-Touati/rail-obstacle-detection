@@ -2,7 +2,7 @@
     python eval/n1/credits.py <run dir> <truth_boxes.json> [-v]"""
 import collections, json, os, sys
 import numpy as np
-SC = dict(A20='A', A60='A', G100='G', G80='G', E120='E', F40='F', F100='F', B80='B', B30='B', I60='I', Af60='A', Ef50='E', Gf30='G', Ff50='F', Bf40='B', If50='I')
+SC = dict(A20='A', A60='A', G100='G', G80='G', E120='E', F40='F', F100='F', B80='B', B30='B', I60='I', Af60='A', Ef50='E', Gf30='G', Ff50='F', Bf40='B', If50='I', SA='A', SG='G', SF='F', SI='I')
 
 
 def owner(b, boxes):
