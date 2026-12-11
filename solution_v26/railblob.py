@@ -223,6 +223,8 @@ MIN_W_M, MIN_ROWS = 0.10, 3              # a missing piece is at least this wide
 LEG_GAP_M = 1.0                          # two feet at the same distance that together are narrower than this are one object
 SEEN_P = 0.8                             # B4: rail counts as seen from this probability on
 FOOT_HALF = True
+ROWS_OFF = 4.0                           # v26d: typical error of a foot row (horizon jitter 3.7 rows per frame, calibration.json)
+LEGS = 0.35                              # v26d: the network often leaves out the legs: the hole may start up to a third of a person's height below the body
 CLAIM = os.environ.get('V26_CLAIM', '1') == '1'      # v26c: a blob on a body that is reported already is not a second object (0 = v26b)
 MERGE_LOW_M = 0.5                        # two pieces that join less than this above their feet are one object
 GAP_ROWS = 2                             # seen rows allowed inside one blob
@@ -370,7 +372,7 @@ def missing_blobs(rail_prob, ax, tm=None, labels=None, thing_lut=None):
     for a in label_regions(miss, Z, comp):
         rr = np.array(sorted(a.rows)); x0 = np.array([a.rows[r][0] for r in rr]); x1 = np.array([a.rows[r][1] for r in rr])
         b, t = int(rr.max()), int(rr.min())
-        zf = P.F_FOOT / max(3.0, _foot_row(q, b, a.rows) + 0.5 - ax.v_h); zb = float(Z[b])
+        fr = _foot_row(q, b, a.rows); zf = P.F_FOOT / max(3.0, fr + 0.5 - ax.v_h); zb = float(Z[b])
         sc = zb / Z[rr]                                          # metres at the object per metre at the ground row
         w = (x1 - x0 + 1) * 0.05 * sc
         area = float((w * zb / P.F_PX).sum())
@@ -386,7 +388,7 @@ def missing_blobs(rail_prob, ax, tm=None, labels=None, thing_lut=None):
         w_, h_ = float(np.percentile(w, 90)), float(P.CAM_H * (1 - zb / Z[t]))
         depth = float(np.mean([1.0 - np.nanmean(q[r, i:j + 1]) for r, i, j in zip(rr, x0, x1)]))
         score = inner * math.sqrt(depth) * min(1.0, 3.0 * w_ / max(h_, 0.01))       # silhouette x how clear the dip is, less for long thin slivers along the rail
-        c = dict(score=score, r0=t, r1=b, rows=len(rr), z_foot=float(zf), z_end=float(Z[t]), lat=float(np.mean(LAT[x0[foot]] + LAT[x1[foot]]) / 2 * 1.0),
+        c = dict(foot_row=fr, score=score, r0=t, r1=b, rows=len(rr), z_foot=float(zf), z_end=float(Z[t]), lat=float(np.mean(LAT[x0[foot]] + LAT[x1[foot]]) / 2 * 1.0),
                  lat0=float(LAT[x0[foot]].min()), lat1=float(LAT[x1[foot]].max()), w_m=w_, h_m=h_,
                  area_m2=area, share=share, full=full, depth=depth, open_top=bool(open_top), foot_cut=bool(b >= H - 2), sig=float(ax.sig[b]), kind='blob', body=None, reg=a.rows)
         # the mask simply ends: nothing seen further out over the whole width, about where it usually ends
@@ -435,35 +437,49 @@ class BlobTracks:
     def __init__(self):
         self.tr, self.nid, self.frame = [], 0, 0
 
-    def update(self, blobs, odo):
-        """adds to every usable blob: tid, hits (frames of the last 10 it was seen in), steady, sd_m, w_sd (spread of its place and width)"""
+    JUMP_PX, JUMP_WIN = 4.0, 15                       # v26d: while the horizon is more than this off its median of the last 3 s, no distance is measured
+    FIX_N, SPREAD = 5, 0.03                           # v26d: a place needs 5 measurements that agree within 3 % (at least 2 m)
+
+    def update(self, blobs, odo, v_h=None, H=720):
+        """adds to every usable blob: tid, hits (frames of the last 10 it was seen in), steady (seen often enough AND its place is fixed), s (its place on the line).
+        v26d: the place is one point on the line, held by the odometer and averaged over all calm measurements, near ones counting most. A hole whose foot is cut off by the picture's edge only keeps an object alive that was placed before."""
         self.frame += 1
+        self.vh = (getattr(self, 'vh', []) + ([v_h] if v_h is not None else []))[-self.JUMP_WIN:]
+        calm = v_h is None or abs(v_h - float(np.median(self.vh))) <= self.JUMP_PX
+        edge = 1.1 * P.F_FOOT / max(5.0, H - (v_h if v_h is not None else P.V_H))          # nearer than this the foot is below the picture
         used = set()
         for b in sorted((b for b in blobs if b['kind'] in ('blob', 'mask ends')), key=lambda b: (b['kind'] != 'blob', -b['area_m2'])):
             s, z = odo + b['z_foot'], max(b['z_foot'], 1.0)
-            gate = max(2.5, self.ROW_TOL * z * z / P.F_TIMES_H, 0.06 * z)
+            gate = max(2.5, self.ROW_TOL * z * z / P.F_TIMES_H, 0.06 * z) * (1.0 if calm else 2.0)
             best = None
             for t in self.tr:
-                if t['id'] in used:
+                if t['id'] in used or abs(t['h'][-1][2] - b['lat']) > 0.6:
                     continue
-                d = abs(np.median([h[1] for h in t['h'][-5:]]) - s)
-                if d <= gate and abs(t['h'][-1][2] - b['lat']) <= 0.6 and (best is None or d < best[0]):
+                at = t['fix'][0] if t['fix'] else t['last']
+                d = (0.0 if t['fix'] and at - odo < edge else 1e9) if b['foot_cut'] else abs(at - s)
+                if d <= gate and (best is None or d < best[0]):
                     best = (d, t)
-            if b['kind'] == 'mask ends':                         # the rail ends where an object was already seen standing: the same object
-                if best is None or len(best[1]['h']) < 4:
+            if best is None and (b['foot_cut'] or not calm or b['kind'] == 'mask ends'):
+                continue                                         # nothing may start from a cut foot, during a horizon jump or where the mask just ends
+            if b['kind'] == 'mask ends':
+                if len(best[1]['h']) < 4:
                     continue
                 b['kind'] = 'blob'
             if best is None:
-                t = dict(id=self.nid, h=[], p=[]); self.nid += 1; self.tr.append(t)
+                t = dict(id=self.nid, h=[], p=[], fix=None, last=s, o0=odo); self.nid += 1; self.tr.append(t)
             else:
                 t = best[1]
             used.add(t['id'])
-            t['h'].append((self.frame, s, b['lat'], b['w_m'], b.get('score', 0.0), odo)); t['o0'] = min(t.get('o0', odo), odo); t['h'] = [h for h in t['h'] if h[0] > self.frame - self.WIN]
-            h = t['h']; t['p'] = (t['p'] + [s])[-self.POS:]
-            b.update(tid=t['id'], hits=len(h), steady=len(h) >= self.NEED and odo - t['o0'] >= self.MOVE_MIN, sd_m=float(np.std([x[1] for x in h])), w_sd=float(np.std([x[3] for x in h])), s=float(np.median(t['p'])))
-        self.tr = [t for t in self.tr if t['h'] and t['h'][-1][0] > self.frame - 5]
-        return [dict(id=t['id'], s=float(np.median([x[1] for x in t['h']])), lat=float(np.median([x[2] for x in t['h']])), w=float(np.median([x[3] for x in t['h']])),
-                     hits=sum(x[0] > self.frame - self.WIN for x in t['h']), score=float(np.mean([x[4] for x in t['h']]))) for t in self.tr]
+            t['h'] = [h for h in t['h'] + [(self.frame, s, b['lat'], b['w_m'], b.get('score', 0.0), odo)] if h[0] > self.frame - self.WIN]
+            if calm and not b['foot_cut']:
+                t['last'] = s; t['p'].append((s, z ** -4.0))             # the foot row is off by a few rows at any distance, so the place error grows with the distance squared
+                q, w = np.array(t['p'][-60:]).T; m = float((w * q).sum() / w.sum())
+                if len(q) >= self.FIX_N and (t['fix'] is not None or math.sqrt(float((w * (q - m) ** 2).sum() / w.sum())) <= max(2.0, self.SPREAD * z)):
+                    t['fix'] = (m, z)
+            h = t['h']
+            b.update(tid=t['id'], hits=len(h), steady=t['fix'] is not None and len(h) >= self.NEED and odo - t['o0'] >= self.MOVE_MIN, s=t['fix'][0] if t['fix'] else float(t['last']), placed=t['fix'] is not None)
+        self.tr = [t for t in self.tr if t['h'][-1][0] > self.frame - 5]
+        return [dict(id=t['id'], s=t['fix'][0] if t['fix'] else t['last'], lat=t['h'][-1][2], w=t['h'][-1][3], hits=len(t['h']), score=float(np.mean([x[4] for x in t['h']]))) for t in self.tr]
 
 
 class DoubtMap:
@@ -517,7 +533,7 @@ class BlobLayer:
     Evidence of one frame = log-likelihood ratio of the score step (+ the steadiness step), times the same 0.15 as the v25 cue table, capped like its cells."""
     KAPPA, CELL_CAP = 0.15, 3.0
     P_CAP = 0.6                                       # a camera-only object never gets more than this (as v25's camera-only person)
-    KEEP_HITS, COAST_M = 4, 32.0
+    KEEP_HITS, COAST_M, COAST_N = 4, 32.0, 25         # v26d: below the picture's edge an object is carried for at most 25 frames (5 s) without its hole
 
     def __init__(self, thing_lut, person_lut):
         a = json.load(open(os.path.join(HERE, 'anchor.json'), encoding='utf-8')); self.T = json.load(open(os.path.join(HERE, 'blob_llr.json'), encoding='utf-8'))
@@ -539,9 +555,9 @@ class BlobLayer:
         bl, self.info = missing_blobs(rail, self.ax, self.tm, labels, self.lut)
         for b in bl:
             if self.jit and not b['foot_cut']:
-                b['z_foot'] = float(P.F_FOOT / max(5.0, b['r1'] + 0.5 - v_h - self.jit))
-        self.bt.update(bl, odo)
-        self.blobs = [b for b in bl if b['kind'] == 'blob' and b['score'] >= SCORE_MIN]
+                b['z_foot'] = float(P.F_FOOT / max(5.0, b['foot_row'] + 0.5 - v_h - self.jit))      # v26d: keeps the half-depth foot
+        self.bt.update(bl, odo, v_h, labels.shape[0])
+        self.blobs = [b for b in bl if b['kind'] == 'blob' and 'tid' in b and b['score'] >= SCORE_MIN]
         for b in self.blobs:
             r = sorted(b['reg'])[::max(1, len(b['reg']) // 10)]
             u = [int(np.clip(self.ax.u[q] + 0.5 * (LAT[b['reg'][q][0]] + LAT[b['reg'][q][1]]) * P.F_PX / self.ax.Z[q], 0, self.ax.W - 1)) for q in r]
@@ -589,7 +605,7 @@ class BlobLayer:
     @staticmethod
     def on_body(b, c):
         x0, x1 = c['u'] - c['w'] / 2, c['u'] + c['w'] / 2
-        return min(b['x1'], x1) - max(b['x0'], x0) >= 0.5 * min(b['x1'] - b['x0'], x1 - x0) and c['top'] <= b['r1'] <= c['v'] + max(6.0, 0.15 * c['h'])
+        return min(b['x1'], x1) - max(b['x0'], x0) >= 0.5 * min(b['x1'] - b['x0'], x1 - x0) and c['top'] <= b['r1'] and b['r0'] <= c['v'] + 2 and b['r1'] - c['v'] <= max(6.0, LEGS * P.F_PX * P.PERSON_H_M / max(c['Z'], 1.0))
 
     def alone(self, odo_exp, odo_now, loud, gate):
         """objects seen only as a steady blob; loud = places (or (place, bodies) pairs) that already raise an alarm"""
@@ -602,11 +618,11 @@ class BlobLayer:
         rows = []
         for tid in list(self.obj):
             o = self.obj[tid]; b = seen.get(tid)
-            o['lo'] = min(P.CAM_LOGODDS_MAX, P.CAM_FORGET * o['lo'] + (self.evidence(b) if b else 0.0)); o['hits'] = (o['hits'] + [b is not None])[-10:]
+            o['lo'] = min(P.CAM_LOGODDS_MAX, P.CAM_FORGET * o['lo'] + (self.evidence(b) if b else 0.0)); o['hits'] = (o['hits'] + [b is not None])[-10:]; o['gone'] = 0 if b is not None else o.get('gone', 0) + 1
             rng, near = o['s'] - odo_now, o['s'] - odo_exp < self.COAST_M
-            if rng < -P.DROP_BEHIND_M or (b is None and sum(o['hits']) < self.KEEP_HITS and not (o['on'] and near)):
+            if rng < -P.DROP_BEHIND_M or (b is None and sum(o['hits']) < self.KEEP_HITS and not (o['on'] and near and o['gone'] <= self.COAST_N)):
                 del self.obj[tid]; continue
-            o['on'] = o['on'] or (b is not None and b['steady'])
+            o['on'] = o['on'] or (b is not None and b['steady'] and ROWS_OFF * b['z_foot'] ** 2 / P.F_FOOT <= 5.0)      # v26d: reported once a few rows of foot error are worth at most 5 m (117 m in our camera)
             taken = (tid in mine or 2 * sum(o['mine']) >= len(o['mine'])) and o['of'] is not None and any(abs(s - o['of']) < 5.0 for s, _ in loud) if CLAIM else any(abs(o['s'] - s) < gate(rng) for s, _ in loud)
             if not o['on'] or rng <= 0 or taken:
                 continue

@@ -58,7 +58,7 @@ class Package:
             rail, lab, vh, odo = self.rail(i), self.labels(i), self.v_h(i), self.odo(i)
             ax = B.fit(rail >= 128, tm, odo, v_h=vh, k_ins=self.k_ins(i))
             bl, info = B.missing_blobs(rail, ax, tm, lab, THING)
-            trs = tr.update(bl, odo) if tr is not None else []
+            trs = tr.update(bl, odo, vh, rail.shape[0]) if tr is not None else []
             if strip is not None:
                 st = strip(dm, rail, ax, odo)
             if i >= i0:
