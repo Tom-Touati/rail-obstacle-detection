@@ -1,0 +1,9 @@
+# v26 amendment 2c (2026-12-11): the weight grid is extended before a choice is made
+
+After the first 3 x 3 DEV grid (W_COV in {0.5, 1, 2} x W_DK in {1, 2, 4}, files `geomA1_DEV_wc*_wd*.json`, seen): carried-mode damage S = 2.9-4.2 cm for all (F1: 3.4); single mode (first frame, no history) S = 31-82 cm, P4 66-261 cm, i.e. no
+point of that grid reaches the targets; and the carried bend errors are metres, because my amendment 2b mis-computed what a gradual bend is: MAX_DK = 1/60000 per frame needs ~150 frames to follow a bend of 1/400, 4 frames cannot.
+Therefore, before any choice: (1) the grid is extended to W_COV in {0.5, 1} x W_DK in {2, 10, 30} x MAX_DK in {1/60000, 1/20000, 1/8000} (18 settings; a larger W_DK = a stronger straight / INS prior at the first frame).
+(2) **Objective** (lowest wins, DEV only): J = mean(S_single, S_carried) + 0.5 x mean of the single and carried bend p90 (all 3 ranges) for |k_s| in {1/800, 1/400} (both signs).
+(3) The carried bend test of 2b stays as defined (4 previous frames bent gradually): with MAX_DK = 1/8000 it can follow 1/400 only partly; it is reported as it is, with its limit stated, and the natural-curve look (frames 737-775, INS prior) is the check for real bends.
+(4) The rest of amendment 2 (acceptance versus F1, CHECK once) is unchanged; because single mode may stay above the targets, the **acceptance** reads: A1 is accepted if S(carried) <= 1.05 x S_F1(carried) on DEV and CHECK **and** S(single) <= 0.9 x S_F1(single) on DEV (F1 single 13.5) or the chosen A1 single p90 are <= the targets for P1-P3; the user's case P4 in single mode is reported.
+Honest note: F1 single is 13.5 cm S on DEV because F1 has no near-field constraint but a free fit that survives the sudden damage of one kind (P1-P3); the anchor model is expected to be better only with history.

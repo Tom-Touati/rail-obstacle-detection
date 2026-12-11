@@ -1,0 +1,86 @@
+C1 CHECK front barrier +0.1, rear person_b -0.1 12 m behind, feet hidden, radar FR: of 34 frames v25 reports front 33 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C2 CHECK front drum +0.5, rear person_a -0.5 4 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 15, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 15 {('b1', 15, -0.31): 5, ('b1', 16, -0.42): 3, ('b1', 14, -0.28): 1, ('b1', 14, -0.43): 1}
+C3 CHECK front person_b +0.0, alone, radar F: of 34 frames v25 reports front 33 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C4 CHECK front person_a +0.6, rear drum -0.5 10 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 1, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 1 {('b0', 15, 0.19): 1}
+C5 CHECK front drum +0.1, rear person_b +0.1 15 m behind, feet hidden, radar FR: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C6 CHECK front person_b -0.5, rear person_a +0.5 3 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+v26b: rows too many 0, frames with both visible objects reported 16; duplicates 1 rows, rear found 15 frames; place error 90 %: above 100 m 11.8 (n 16), below -1.0 (n 0)
+C1 CHECK front barrier +0.1, rear person_b -0.1 12 m behind, feet hidden, radar FR: of 34 frames v25 reports front 33 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C2 CHECK front drum +0.5, rear person_a -0.5 4 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 25, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 25 {('b1', 15, -0.31): 5, ('b1', 16, -0.42): 3, ('b1', 6, -0.5): 2, ('b1', 13, -0.28): 1}
+C3 CHECK front person_b +0.0, alone, radar F: of 34 frames v25 reports front 33 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C4 CHECK front person_a +0.6, rear drum -0.5 10 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 2, rear (visible, not in v25) 17, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 19 {('b1', 6, -0.47): 3, ('b0', 15, 0.19): 2, ('b1', 11, -0.51): 1, ('b1', 10, -0.51): 1}
+C5 CHECK front drum +0.1, rear person_b +0.1 15 m behind, feet hidden, radar FR: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 0, rear (visible, not in v25) 0, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 0 {}
+C6 CHECK front person_b -0.5, rear person_a +0.5 3 m behind, feet visible, radar F: of 34 frames v25 reports front 34 rear 0; blob rows: duplicate 3, rear (visible, not in v25) 4, front not in v25 0; ROWS TOO MANY 0, both visible objects reported 7 {('b1', 9, 0.41): 2, ('b1', 9, 0.44): 2, ('b0', -6, -0.42): 1, ('b0', -5, -0.4): 1}
+v26c: rows too many 0, frames with both visible objects reported 51; duplicates 5 rows, rear found 46 frames; place error 90 %: above 100 m 11.8 (n 38), below 4.4 (n 13)
+scenC
+  C_block      v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00
+  C_tripod     v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenD
+  D_barrier    v25: steady alarm   76 m (5 m / 3 % rule   76), share 30-200 m 0.35 | v26b: steady alarm  145 m (5 m / 3 % rule   90), share 30-200 m 0.75 | v26c: steady alarm  145 m (5 m / 3 % rule   90), share 30-200 m 0.75
+  D_drum       v25: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 0.45 | v26b: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 1.00 | v26c: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 1.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenE
+  E_person     v25: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26b: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26c: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00
+  E_drum       v25: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26b: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26c: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00
+  E_small      v25: steady alarm  461 m (5 m / 3 % rule  461), share 30-200 m 0.00 | v26b: steady alarm  461 m (5 m / 3 % rule  461), share 30-200 m 0.00 | v26c: steady alarm  461 m (5 m / 3 % rule  461), share 30-200 m 0.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenF
+  R1_person_a  v25: steady alarm  184 m (5 m / 3 % rule  184), share 30-200 m 0.98 | v26b: steady alarm  184 m (5 m / 3 % rule  184), share 30-200 m 0.98 | v26c: steady alarm  184 m (5 m / 3 % rule  184), share 30-200 m 0.98
+  R2_person_a  v25: steady alarm  470 m (5 m / 3 % rule  470), share 30-200 m 1.00 | v26b: steady alarm  470 m (5 m / 3 % rule  470), share 30-200 m 1.00 | v26c: steady alarm  470 m (5 m / 3 % rule  470), share 30-200 m 1.00
+  R3_barrier   v25: steady alarm   81 m (5 m / 3 % rule   81), share 30-200 m 0.38 | v26b: steady alarm  144 m (5 m / 3 % rule  132), share 30-200 m 0.74 | v26c: steady alarm  144 m (5 m / 3 % rule  132), share 30-200 m 0.74
+  R4_block     v25: steady alarm  439 m (5 m / 3 % rule  439), share 30-200 m 0.00 | v26b: steady alarm  439 m (5 m / 3 % rule  439), share 30-200 m 0.00 | v26c: steady alarm  439 m (5 m / 3 % rule  439), share 30-200 m 0.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenG
+  G1_person    v25: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 1.00 | v26b: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 1.00 | v26c: steady alarm  472 m (5 m / 3 % rule  472), share 30-200 m 1.00
+  G1_drum      v25: steady alarm    - m (5 m / 3 % rule  476), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule  476), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule  476), share 30-200 m 0.00
+  G1_barrier   v25: steady alarm    - m (5 m / 3 % rule  484), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule  484), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule  484), share 30-200 m 0.00
+  G2_block     v25: steady alarm    - m (5 m / 3 % rule  459), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule  459), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule  459), share 30-200 m 0.00
+  G2_left      v25: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76 | v26b: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76 | v26c: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76
+  G2_right     v25: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76 | v26b: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76 | v26c: steady alarm  469 m (5 m / 3 % rule  469), share 30-200 m 0.76
+  G3_front     v25: steady alarm  323 m (5 m / 3 % rule  323), share 30-200 m 1.00 | v26b: steady alarm  323 m (5 m / 3 % rule  323), share 30-200 m 1.00 | v26c: steady alarm  323 m (5 m / 3 % rule  323), share 30-200 m 1.00
+  G3_behind    v25: steady alarm    - m (5 m / 3 % rule  327), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule  327), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule  327), share 30-200 m 0.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenH
+  H_pole       v25: steady alarm   38 m (5 m / 3 % rule   38), share 30-200 m 0.12 | v26b: steady alarm   43 m (5 m / 3 % rule   43), share 30-200 m 0.15 | v26c: steady alarm   43 m (5 m / 3 % rule   43), share 30-200 m 0.15
+  H_beam       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm  123 m (5 m / 3 % rule  123), share 30-200 m 0.51 | v26c: steady alarm  123 m (5 m / 3 % rule  123), share 30-200 m 0.51
+  H_branch     v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+scenI
+  I_box        v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm  159 m (5 m / 3 % rule  142), share 30-200 m 0.83 | v26c: steady alarm  159 m (5 m / 3 % rule  142), share 30-200 m 0.83
+  I_rock       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26c: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00
+  I_child      v25: steady alarm   85 m (5 m / 3 % rule   85), share 30-200 m 0.26 | v26b: steady alarm  128 m (5 m / 3 % rule   86), share 30-200 m 0.57 | v26c: steady alarm  128 m (5 m / 3 % rule   86), share 30-200 m 0.57
+  false places v25: {}
+  false places v26b: {('b11', 780.0): 2}
+  false places v26c: {('b11', 780.0): 2}
+scenJ
+  J_pole       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm   46 m (5 m / 3 % rule   46), share 30-200 m 0.17 | v26c: steady alarm   46 m (5 m / 3 % rule   46), share 30-200 m 0.17
+  J_beam       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm  111 m (5 m / 3 % rule  111), share 30-200 m 0.55 | v26c: steady alarm  111 m (5 m / 3 % rule  111), share 30-200 m 0.55
+  J_child      v25: steady alarm  125 m (5 m / 3 % rule  121), share 30-200 m 0.47 | v26b: steady alarm  138 m (5 m / 3 % rule  138), share 30-200 m 0.59 | v26c: steady alarm  138 m (5 m / 3 % rule  138), share 30-200 m 0.59
+  false places v25: {}
+  false places v26b: {}
+  false places v26c: {}
+v25: 12.0 min, false alarm 0.0 s, misplaced object 0.4 s, two rows on one object 0.0 s
+v26b: 12.0 min, false alarm 0.4 s, misplaced object 19.8 s, two rows on one object 4.4 s
+v26c: 12.0 min, false alarm 0.4 s, misplaced object 18.8 s, two rows on one object 9.8 s
+  v26b place error of blob objects 0-100 m: median +0.8, 90 % within 2.3 m (n 276)
+  v26b place error of blob objects 100-250 m: median +0.5, 90 % within 9.6 m (n 209)
+  v26c place error of blob objects 0-100 m: median +0.9, 90 % within 2.5 m (n 306)
+  v26c place error of blob objects 100-250 m: median +0.3, 90 % within 9.0 m (n 206)
+6374d23f439649d2931b
+6374d23f439649d2931b
+77488373aa2d827dad89
+77488373aa2d827dad89
+done
