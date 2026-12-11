@@ -1,0 +1,40 @@
+scenE
+  E_person     v25: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26b: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00
+  E_drum       v25: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00 | v26b: steady alarm  422 m (5 m / 3 % rule  422), share 30-200 m 1.00
+  E_small      v25: steady alarm  461 m (5 m / 3 % rule  461), share 30-200 m 0.00 | v26b: steady alarm  461 m (5 m / 3 % rule  461), share 30-200 m 0.00
+  false places v25: {('r3', 1140.0): 9}
+  false places v26b: {('r3', 1140.0): 9}
+scenF
+  R1_person_a  v25: steady alarm  184 m (5 m / 3 % rule  184), share 30-200 m 0.98 | v26b: steady alarm  184 m (5 m / 3 % rule  184), share 30-200 m 0.98
+  R2_person_a  v25: steady alarm  470 m (5 m / 3 % rule  470), share 30-200 m 1.00 | v26b: steady alarm  470 m (5 m / 3 % rule  470), share 30-200 m 1.00
+  R3_barrier   v25: steady alarm   81 m (5 m / 3 % rule   81), share 30-200 m 0.38 | v26b: steady alarm  144 m (5 m / 3 % rule  132), share 30-200 m 0.74
+  R4_block     v25: steady alarm  439 m (5 m / 3 % rule  439), share 30-200 m 0.00 | v26b: steady alarm  439 m (5 m / 3 % rule  439), share 30-200 m 0.00
+  false places v25: {('r3', 1140.0): 17}
+  false places v26b: {('r3', 1140.0): 17}
+scenJ
+  J_pole       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm   46 m (5 m / 3 % rule   46), share 30-200 m 0.17
+  J_beam       v25: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26b: steady alarm  111 m (5 m / 3 % rule  111), share 30-200 m 0.55
+  J_child      v25: steady alarm  125 m (5 m / 3 % rule  121), share 30-200 m 0.47 | v26b: steady alarm  138 m (5 m / 3 % rule  138), share 30-200 m 0.59
+  false places v25: {('r3', 1140.0): 33}
+  false places v26b: {('r3', 1140.0): 33}
+v25: 4.5 min, false alarm 11.8 s, misplaced object 0.4 s, two rows on one object 0.0 s
+v26b: 4.5 min, false alarm 11.8 s, misplaced object 3.6 s, two rows on one object 2.0 s
+  v26b place error of blob objects 0-100 m: median +1.2, 90 % within 2.1 m (n 101)
+  v26b place error of blob objects 100-250 m: median +0.3, 90 % within 12.9 m (n 67)
+523 frames
+  57a closed gate      v25 person None  blob object from 9.0 m  place error median 1.3 max 1.3 m
+  57b closed gate      v25 person None  blob object from 12.2 m  place error median 0.5 max 1.3 m
+  43  person lying     v25 person None  blob object from 8.2 m  place error median 0.2 max 0.6 m
+   57a {'new': 0.0, 'v25': 0.0, 'total': 245.0, 'moving': 138.0, 'metres': 394}
+   57b {'new': 0.0, 'v25': 0.0, 'total': 139.0, 'moving': 107.0, 'metres': 338}
+   43 {'new': 0.0, 'v25': 0.0, 'total': 87.0, 'moving': 54.0, 'metres': 92}
+   47 {'new': 0.0, 'v25': 0.0, 'total': 52.0, 'moving': 44.0, 'metres': 87}
+  false-alarm seconds new 0 (v25 0) in 8.7 min = 0.0 s per 10 min; 911 m; places []
+('57a', 'b49') n 107 frames 138-244 place 399.8 -> 398.3 first at 9.1 m lat -0.06
+('57b', 'b34') n 12 frames 127-138 place 344.6 -> 342.7 first at 12.8 m lat -0.05
+('43', 'b22') n 28 frames 59-86 place 94.2 -> 93.8 first at 8.8 m lat -0.14
+908ec167ac8c03ad3e0d
+908ec167ac8c03ad3e0d
+77488373aa2d827dad89
+77488373aa2d827dad89
+done
