@@ -9,6 +9,7 @@ v25 + one thing: a hole in the expected rail seen in 6 of the last 10 frames at 
 | 3 place error | scenes below 100 m: 90 % within 2.1 m (limit 5); **above 100 m: 12.9 m (limit 12)**; outside at most 1.3 m (limit 3) | **missed** |
 | 4 switched off | byte-identical to v25 (ride, scene E; far crop off) | met |
 
+*Correction (same day): the next sentence is wrong about the cause. The feet are not hidden; the horizon taken from the INS pitch moves by 9 rows within 2 s (`v26c_plan.md`).*
 The distance miss is one object: in scene F the person 114 m behind the barrier has hidden feet, so the hole starts too high and the place is 13 m too far; the row lives on for 1.8 s beside the correct radar row. Without it the largest error above 100 m is 7.4 m (looked up after the test, not a verdict).
 Under the 5 m / 3 % rule the new rows are misplaced for 3.2 s more than v25's in 4.5 min (about 7 s per 10 min), and two rows sit on one object for 2.0 s. The alarm distances under that rule: beam 111 m, barrier 132 m (v25 81), pole 46 m, child 138 m (v25 121).
 

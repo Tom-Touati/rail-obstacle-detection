@@ -1,0 +1,61 @@
+scenE b8 39 rows (311, 146, 651, '-0.34', ('r27', 640, '0.982')) (392, 0, 642, '-0.47', None) | beside an alarm: 38 [(311, 146, 651, '-0.34', ('r27', 640, '0.982'))] [(374, 31, 642, '-0.44', ('r27', 640, '0.982'))]
+  false places v25: {('r13', 700.0): 214, ('r2', 1090.0): 135}
+  false places v26c: {('r13', 700.0): 214, ('r2', 1090.0): 135}
+  false places v25: {('r2', 1090.0): 120, ('c1', 700.0): 8, ('c1', 680.0): 6, ('c1', 690.0): 3, ('c1', 670.0): 1}
+  false places v26c: {('r2', 1090.0): 120, ('c1', 700.0): 8, ('c1', 680.0): 6, ('c1', 690.0): 3, ('c1', 670.0): 1}
+  false places v25: {('r2', 1090.0): 9, ('r23', 660.0): 7}
+  false places v26c: {('r2', 1090.0): 9, ('r23', 660.0): 7}
+  false places v25: {('r2', 1090.0): 32}
+  false places v26c: {('r2', 1090.0): 32}
+  false places v25: {('r2', 1090.0): 24}
+  false places v26c: {('r2', 1090.0): 24}
+  false places v25: {('r2', 1090.0): 17}
+  false places v26c: {('r2', 1090.0): 17}
+  false places v25: {('r2', 1090.0): 22}
+  false places v26c: {('r2', 1090.0): 22}
+  false places v25: {('r2', 1090.0): 32}
+  false places v26c: {('r2', 1090.0): 32}
+  false places v25: {('r2', 1090.0): 74}
+  false places v26c: {('r2', 1090.0): 74, ('b11', 780.0): 2}
+  false places v25: {('r2', 1090.0): 161}
+  false places v26c: {('r2', 1090.0): 161}
+v25: 15.0 min, false alarm 163.6 s, misplaced object 4.2 s, two rows on one object 0.0 s
+v26b: 15.0 min, false alarm 163.8 s, misplaced object 25.4 s, two rows on one object 6.2 s
+v26c: 15.0 min, false alarm 163.8 s, misplaced object 23.2 s, two rows on one object 10.6 s
+  v26b place error of blob objects 0-100 m: median +0.9, 90 % within 2.3 m (n 293)
+  v26b place error of blob objects 100-250 m: median +0.9, 90 % within 10.7 m (n 218)
+  v26c place error of blob objects 0-100 m: median +1.0, 90 % within 2.4 m (n 323)
+  v26c place error of blob objects 100-250 m: median +0.2, 90 % within 9.1 m (n 210)
+ride
+  person_near  v25: steady alarm  669 m (5 m / 3 % rule  669), share 30-200 m 1.00 | v26b: steady alarm  669 m (5 m / 3 % rule  669), share 30-200 m 1.00 | v26c: steady alarm  669 m (5 m / 3 % rule  669), share 30-200 m 1.00
+  person_far   v25: steady alarm  415 m (5 m / 3 % rule  415), share 30-200 m 1.00 | v26b: steady alarm  415 m (5 m / 3 % rule  415), share 30-200 m 1.00 | v26c: steady alarm  415 m (5 m / 3 % rule  415), share 30-200 m 1.00
+  tripod       v25: steady alarm  241 m (5 m / 3 % rule  241), share 30-200 m 0.69 | v26b: steady alarm  241 m (5 m / 3 % rule  241), share 30-200 m 0.69 | v26c: steady alarm  241 m (5 m / 3 % rule  241), share 30-200 m 0.69
+  false places v25: {}
+  false places v26b: {('b15', 1130.0): 15, ('b2', 1130.0): 7, ('b5', 1030.0): 3, ('b2', 1120.0): 1}
+  false places v26c: {('b15', 1130.0): 14, ('b5', 1030.0): 3}
+v25: 2.6 min, false alarm 0.0 s, misplaced object 0.0 s, two rows on one object 0.0 s
+v26b: 2.6 min, false alarm 5.2 s, misplaced object 2.8 s, two rows on one object 2.8 s
+v26c: 2.6 min, false alarm 3.4 s, misplaced object 5.8 s, two rows on one object 5.8 s
+  v26b place error of blob objects 0-100 m: median +9.7, 90 % within 12.0 m (n 9)
+  v26b place error of blob objects 100-250 m: median -13.9, 90 % within 14.8 m (n 5)
+  v26c place error of blob objects 0-100 m: median -8.2, 90 % within 11.1 m (n 29)
+6/rep/v26c__ride.csv
+   b5 3 (619, 56.3, 1031, 'obstacle', 348.2) (621, 54.1, 1032, 'obstacle', 346.5) (628, 44.5, 1032, 'obstacle', 343.8)
+   b15 14 (662, 91.7, 1125, 'obstacle', 349.4) (670, 81.1, 1126, 'obstacle', 348.9) (676, 73.4, 1126, 'obstacle', 349.2)
+   b16 29 (749, 27.5, 1155, 'obstacle', 350.8) (763, 29.6, 1159, 'obstacle', 350.8) (777, 29.8, 1159, 'obstacle', 350.1)
+ride
+  person_near  v25nr: steady alarm  286 m (5 m / 3 % rule  270), share 30-200 m 0.99 | v26cnr: steady alarm  286 m (5 m / 3 % rule  270), share 30-200 m 0.99
+  person_far   v25nr: steady alarm  183 m (5 m / 3 % rule   55), share 30-200 m 0.62 | v26cnr: steady alarm  183 m (5 m / 3 % rule   55), share 30-200 m 0.62
+  tripod       v25nr: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00 | v26cnr: steady alarm    - m (5 m / 3 % rule    -), share 30-200 m 0.00
+  false places v25nr: {('c4', 1130.0): 14, ('c2', 1120.0): 6, ('c4', 1120.0): 6}
+  false places v26cnr: {('c4', 1130.0): 14, ('c2', 1120.0): 6, ('c4', 1120.0): 6, ('b5', 1030.0): 3, ('b2', 1120.0): 3, ('b2', 1130.0): 2}
+v25nr: 2.6 min, false alarm 5.2 s, misplaced object 26.8 s, two rows on one object 9.8 s
+v26cnr: 2.6 min, false alarm 6.8 s, misplaced object 34.8 s, two rows on one object 19.8 s
+  v26cnr place error of blob objects 0-100 m: median -0.7, 90 % within 10.2 m (n 98)
+  v26cnr place error of blob objects 100-250 m: median -14.3, 90 % within 14.7 m (n 5)
+rep/v26cnr__ride.csv
+   b5 3 (619, 56.3, 1031, 'obstacle', 348.2) (621, 54.1, 1032, 'obstacle', 346.5) (628, 44.5, 1032, 'obstacle', 343.8)
+   b2 10 (621, 150.6, 1128, 'obstacle', 346.5) (629, 137.7, 1126, 'obstacle', 344.8) (669, 73.5, 1117, 'person', 349.0)
+   b15 51 (727, 27.1, 1142, 'person', 351.9) (752, 13.4, 1142, 'person', 350.9) (777, 12.2, 1142, 'person', 350.1)
+   b27 47 (731, 26.9, 1144, 'obstacle', 351.9) (754, 27.7, 1156, 'obstacle', 350.8) (777, 29.2, 1159, 'obstacle', 350.1)
+done
