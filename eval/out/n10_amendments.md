@@ -70,3 +70,12 @@ The first two pass the letter of the rule. Not adopted: with the echoes in front
 
 ## A7 2026-12-11 04:50: picture rule, written before CHECK is read
 Four fixed distances (600, 450, 300, 150 m). Row 1: the ride's nearer person (the case that started this; report only). Row 2 (the failure): the CHECK person approach in a clean scene with the smallest gain in steadiness. Row 3: the false echo of the clean CHECK or DEV scenes with the most false-alarm seconds under N10.
+
+## A8 2026-12-11 04:55: CHECK, read once (55 runs, 48 approaches of 6 persons)
+| | steadiness % | clean scenes % | first steady alarm m | 700-100 m % | 400-700 m % | switch-offs | false-alarm s of 3733 |
+|---|---|---|---|---|---|---|---|
+| v25 | 57.6 | 65.7 | 559 | 51.4 | 38.0 | 17.7 | 278 |
+| iteration 1 | 61.0 | 72.6 | 469 | 46.8 | 29.4 | 3.3 | 132 |
+| iteration 4 | 62.5 | 80.3 | 502 | 52.6 | 43.5 | 3.2 | 189 |
+
+Both meet the CHECK condition (steadiness up, false alarms not above v25). The gain is a third of the DEV gain (+5 against +16 points) and 48 approaches are only 6 persons. Iteration 1 loses far alarms. Iteration 4 stays the candidate.
