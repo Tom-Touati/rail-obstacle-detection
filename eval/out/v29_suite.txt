@@ -1,0 +1,56 @@
+packages 83 ; rows of v16 unchanged in 83 []
+hazards alarmed of 289: v16 178, v29 209; false alarm s: v16 328.8, v29 422.0 (+28.3 %)
+persons alarmed later than v16: []
+hazards lost: []
+wrong person rows: v16 2714 v29 2824 ; ride {'v16': 0, 'v29': 0} ride false alarm s {'v16': 0.0, 'v29': 0.2}
+
+new hazards alarmed:
+   scenH [('H_beam', 79)]
+   scenI [('I_box', 120)]
+   scenJ [('J_beam', 86), ('J_pole', 55)]
+   scenG__dusk [('G3_behind', 124)]
+   scenG__night [('G3_behind', 114)]
+   scenH__dirty [('H_beam', 39)]
+   scenH__dusk [('H_beam', 39)]
+   scenH__fog [('H_beam', 37)]
+   scenH__glare [('H_beam', 102)]
+   scenH__lowres [('H_beam', 42)]
+   scenH__motion [('H_beam', 37)]
+   scenH__night [('H_beam', 37)]
+   scenH__noise [('H_beam', 30)]
+   scenH__overexp [('H_beam', 81)]
+   scenH__shake [('H_beam', 49)]
+   scenH__underexp [('H_beam', 77)]
+   scenI__dirty [('I_box', 120), ('I_child', 74)]
+   scenI__dusk [('I_box', 100)]
+   scenI__fog [('I_box', 105)]
+   scenI__glare [('I_box', 120)]
+   scenI__jpeg20 [('I_box', 73)]
+   scenI__lowres [('I_box', 73)]
+   scenI__motion [('I_box', 73)]
+   scenI__night [('I_box', 73)]
+   scenI__noise [('I_box', 73)]
+   scenI__overexp [('I_box', 73)]
+   scenI__shake [('I_box', 105)]
+   scenI__underexp [('I_box', 73), ('I_child', 74)]
+
+type       pkgs hazards  v16  v29 |  fa v16  fa v29 | blob rows, s: right, misplaced (of it only the 4 % plane), nothing there, second row
+clean        11      33   21   25 |    60.6    78.2 |   67.0   14.2 (12.6)    0.2   11.0
+blur_jpeg     4      16   13   13 |     0.0     2.8 |    1.4    1.6 (1.6)    0.0    0.0
+dirty         3       9    4    7 |     0.0     8.4 |   21.4    4.0 (4.0)    3.8    0.0
+dusk          6      22   14   17 |    25.8    29.0 |   19.2    1.6 (1.6)    0.0    1.0
+fog           6      22   12   14 |     6.8    16.2 |   24.6    7.0 (6.6)    0.2    0.0
+glare         6      22   15   17 |    40.4    44.8 |   30.8    2.6 (0.0)    0.2    1.0
+jpeg20        3       9    4    5 |     0.0     0.4 |    9.2    0.0 (0.0)    0.0    0.0
+lowres        3       9    5    7 |     0.0     4.4 |   15.2    3.8 (3.4)    0.0    0.2
+motion        3       9    3    5 |     0.0     3.0 |   13.2    0.6 (0.6)    2.0    0.0
+night         6      22   11   14 |    13.6    15.4 |   18.4    0.0 (0.0)    0.0    0.6
+noise         3       9    4    6 |     0.0     1.2 |   13.6    0.4 (0.0)    0.0    0.0
+overcast      4      16   12   12 |    16.8    19.8 |    1.0    0.2 (0.2)    2.0    0.2
+overexp       3       9    5    7 |     0.0     2.0 |   17.2    1.4 (0.2)    0.0    1.4
+pitch         4      16   12   12 |    43.6    46.8 |    4.6    0.4 (0.0)    1.4    0.4
+rain          4      16   12   12 |    27.6    34.2 |    4.0    0.0 (0.0)    5.6    0.0
+roll          4      16   11   11 |    33.2    43.4 |    4.6    5.4 (0.0)    3.8    7.0
+shake         3       9    5    7 |    13.6    15.6 |   21.0    0.0 (0.0)    1.0    1.2
+underexp      3       9    4    7 |     0.0     6.2 |   18.0    5.4 (5.0)    0.0    0.0
+yaw           4      16   11   11 |    46.8    50.2 |    4.8    0.6 (0.0)    1.6    1.0
