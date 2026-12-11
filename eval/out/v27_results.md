@@ -17,5 +17,5 @@ Plan: `v27_prereg.md` (frozen) and `v27_amendments.md`. Full table: `v27_step1.m
 * The far crop repairs v20's late 'person' label of the farther person (372 m without it, 649 m with it).
 * **Speed stays open.** v25 takes 401 / 476 ms per frame live (its own measurement), the frames come every 200 ms. v20's masks are the only known way down (322 -> 204 ms for v16). On quality they are level with v25 except for 3-4 frames of the farther person's
   first alarm, so the limit, not the part, deserves a second look by a person. It was not softened here.
-* By eye (24 errors on the ride): every switch 2 alarm and every 'person' label on the tripod has the box on one of the two real persons. The fault is the credit between radar echoes, not the masks. This led to v28.
+* By eye (24 errors on the ride; notes and pictures are in the night log, not in the repository): every switch 2 alarm and every 'person' label on the tripod has the box on one of the two real persons. The fault is the credit between radar echoes, not the masks. This led to v28.
 * Not done: step 2 (83 packages, live run), the v27 picture grid.
