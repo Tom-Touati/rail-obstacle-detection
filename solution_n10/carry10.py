@@ -71,3 +71,15 @@ def update(b, fc, cues, z):
     if fc is not None and fc['term'] > 0 and not (cues is not None and cues['person'] > 0):
         b.person_lo = min(6.0, b.person_lo + fc['term'] / 3.0)       # class evidence, unchanged from v25
     return 1.0 / (1.0 + math.exp(-(P.PRIOR_LOGODDS + b.radar_lo + cam)))
+
+
+def hold(b, p):
+    """Hysteresis on the alarm (T['hold_off'] > 0): after 5 alarm frames in a row the alarm stays until the confidence falls under hold_off."""
+    if not T['hold_off']:
+        return p
+    b.on_run = getattr(b, 'on_run', 0) + 1 if p >= 0.3 else 0
+    if b.on_run >= 5:
+        b.held = True
+    if p < T['hold_off']:
+        b.held = False
+    return max(p, 0.3) if getattr(b, 'held', False) else p

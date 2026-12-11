@@ -29,6 +29,7 @@ def replay(R, cfg):
             b.update_radar(o); b.update_camera(o['cues'], f['z'].get(t, o['range'])); p = carry10.update(b, fc, o['cues'], f['z'].get(t, o['range']))
             if o['known_infra']: p = 1 / (1 + np.exp(-(np.log(p / (1 - p)) - P.INFRA_LLR)))
             elif o['confirmed']: p = max(p, P.RADAR_FLOOR_P)
+            p = carry10.hold(b, p)
             row[t] = (p if o['confirmed'] else 0., b.cls(p))
         out.append(row)
     return out
@@ -45,18 +46,19 @@ def track(R, X, tid, s):
 
 def true_score(R, X, tid, s):
     q = track(R, X, tid, s); k = steady([a for _, a in q])
-    return dict(steady=np.mean([a for _, a in q[k:]]) if k is not None else 0., first=q[k][0] if k is not None else 0., whole=np.mean([a for _, a in q]), far=np.mean([a for r, a in q if r >= 400] or [np.nan]), offs=sum(x and not y for (_, x), (_, y) in zip(q[k:], q[k + 1:])) if k is not None else 0)
+    lab = next((s - f['odo'] for f, x in zip(R, X) if x.get(tid, (0, ''))[1] == 'person' and x[tid][0] >= .3 and s - f['odo'] <= 700), 0.)
+    return dict(label=lab, steady=np.mean([a for _, a in q[k:]]) if k is not None else 0., first=q[k][0] if k is not None else 0., whole=np.mean([a for _, a in q]), far=np.mean([a for r, a in q if r >= 400] or [np.nan]), offs=sum(x and not y for (_, x), (_, y) in zip(q[k:], q[k + 1:])) if k is not None else 0)
 
 
 def false_frames(R, X, tid, s):
     """seconds with a false alarm on this echo, outside the frames where a ride person is in its row gate or no crop map exists"""
-    n = m = 0
+    n = m = w = 0
     for f, x in zip(R, X):
         z = s - f['odo']
         if z <= 0 or tid not in x: continue
         if (200 <= z <= 700 and tid in f.get('lost', [])) or any(h - f['odo'] < 800 and abs(P.F_FOOT / (h - f['odo']) - P.F_FOOT / z) <= FrameView.row_tol(z) for h in (1142.3, 1167.2)): continue
-        n += 1; m += x[tid][0] >= .3
-    return m * .2, n * .2
+        n += 1; m += x[tid][0] >= .3; w += x[tid][0] >= .15 and x[tid][1] == 'person'
+    return m * .2, n * .2, w
 
 
 def score(D, split, cfg, want=None):
@@ -68,17 +70,17 @@ def score(D, split, cfg, want=None):
         if not virt:
             T += [dict(true_score(R, X, t, s), name=f'{n}:{t}') for t, s in PERSON.get(sc, {}).items()]; O += [dict(true_score(R, X, t, s), name=f'{n}:{t}') for t, s in OTHER.get(sc, {}).items()]
         for t, s in (list(enumerate(map(float, n.split('@')[1].split('+')), 90)) if virt else FALSE.get(sc, {}).items()):
-            a, b = false_frames(R, X, t, s); F.append(dict(fa=a, t=b, name=f'{n}:{t}', kind=('front' if sc in 'AF' else 'empty track') if virt else 'labelled'))
+            a, b, w = false_frames(R, X, t, s); F.append(dict(fa=a, t=b, wrong=w, name=f'{n}:{t}', kind=('front' if sc in 'AF' else 'empty track') if virt else 'labelled'))
     return T, O, F
 
 
 def line(name, T, O, F):
     m = lambda L, k: 100 * np.mean([x[k] for x in L]) if L else float('nan'); fa = lambda k: sum(x['fa'] for x in F if x['kind'] == k)
     cl = [x for x in T if '__' not in x['name']]
-    return f"| {name} | {m(T, 'steady'):.1f} | {m(cl, 'steady'):.1f} | {np.mean([x['first'] for x in T]):.0f} | {m(T, 'whole'):.1f} | {100 * np.nanmean([x['far'] for x in T]):.1f} | {np.mean([x['offs'] for x in T]):.1f} | {fa('labelled') + fa('empty track'):.1f} ({fa('labelled'):.1f} + {fa('empty track'):.1f}) of {sum(x['t'] for x in F if x['kind'] != 'front'):.0f}; {fa('front'):.1f} of {sum(x['t'] for x in F if x['kind'] == 'front'):.0f} | {m(O, 'whole'):.1f} / {m(O, 'steady'):.1f} |"
+    return f"| {name} | {m(T, 'steady'):.1f} | {m(cl, 'steady'):.1f} | {np.mean([x['first'] for x in T]):.0f} | {m(T, 'whole'):.1f} | {100 * np.nanmean([x['far'] for x in T]):.1f} | {np.mean([x['offs'] for x in T]):.1f} | {fa('labelled') + fa('empty track'):.1f} ({fa('labelled'):.1f} + {fa('empty track'):.1f}) of {sum(x['t'] for x in F if x['kind'] != 'front'):.0f}; {fa('front'):.1f} of {sum(x['t'] for x in F if x['kind'] == 'front'):.0f} | {m(O, 'whole'):.1f} / {m(O, 'steady'):.1f} | {sum(x['wrong'] for x in F if x['kind'] != 'front')} / {sum(x['wrong'] for x in F if x['kind'] == 'front')} |"
 
 
-HEAD = '| version | steadiness % (first steady alarm to 100 m) | clean scenes only | first steady alarm m | alarm share 700-100 m % | 400-700 m % | switch-offs per approach | false-alarm s (labelled + empty track) of s; echo in front of a person | other obstacles: share 700-100 / steadiness % |\n|' + '---|' * 9
+HEAD = '| version | steadiness % (first steady alarm to 100 m) | clean scenes only | first steady alarm m | alarm share 700-100 m % | 400-700 m % | switch-offs per approach | false-alarm s (labelled + empty track) of s; echo in front of a person | other obstacles: share 700-100 / steadiness % | rows called person on false echoes (counted / in front) |\n|' + '---|' * 10
 if __name__ == '__main__':
     base, split = sys.argv[1:3]; D = {f: pickle.load(open(f, 'rb')) for f in glob.glob(base + '/scen*.pkl') if os.path.basename(f)[4] in SPLIT[split]}
     cfgs = [('v25', None)] + [(a.split('=', 1)[0], json.loads(a.split('=', 1)[1])) for a in sys.argv[3:]]; res = {n: score(D, split, c) for n, c in cfgs}

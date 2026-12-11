@@ -158,6 +158,8 @@ class Perception:
                 # the camera ranks a radar-confirmed, still-measured object down but never removes it: it may be thin,
                 # hidden behind something, or outside what the segmenter sees (DECISIONS #22)
                 p = max(p, P.RADAR_FLOOR_P)
+            if carry10.CARRY:
+                p = carry10.hold(b, p)
             cls = b.cls(p)
             dbg['objects'].append(dict(id=b.oid, known_infra=ob['known_infra'], s_obj=ob['s_obj'], range=ob['range'], n=ob['n'], stale_s=ob['stale_s'],
                                        confirmed=ob['confirmed'], p=p, cls=cls, radar_lo=b.radar_lo, cam_lo=b.cam_lo,

@@ -61,6 +61,7 @@
  "memory": 15,
  "idle_memory": 10,
  "gain": 1.0,
+ "hold_off": 0.0,
  "denied": "fade",
  "owner": "nearfit",
  "size_bias": -0.15,
