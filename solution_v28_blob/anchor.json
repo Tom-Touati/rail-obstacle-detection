@@ -1,0 +1,7 @@
+{
+ "x0_m": 0.10318245779429064,
+ "theta_rad": 0.00017169380883725864,
+ "resid_mad_m": 0.010039350355039244,
+ "rows": 3012,
+ "source": "ride frames 0-449 every 10th, label-free, railaxis.calibrate_anchor"
+}

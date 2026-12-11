@@ -12,7 +12,7 @@ def one(job):
     (tag, parts), p = job; n = os.path.basename(os.path.normpath(p)); o = os.path.join(a.out, f'{tag}__{n}'); summ = os.path.join(ROOT, 'eval', 'out', 'v28', f'{tag}__{n}', 'summary.json')
     if os.path.exists(summ):
         return f'{tag} {n} exists'
-    sol = os.path.join(ROOT, parts[1:] if parts[:1] == '@' else 'solution_v28'); e = dict(os.environ, V28_PARTS='' if parts[:1] == '@' else parts, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1')
+    sol = os.path.join(ROOT, parts[1:] if parts[:1] == '@' else 'solution_v28'); e = dict(os.environ, V28_PARTS='n9,n18,id' if parts == '@solution_v28_blob' else '' if parts[:1] == '@' else parts, V26_BLOB='1' if parts == '@solution_v28_blob' else '0', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', PYTHONDONTWRITEBYTECODE='1')
     r = subprocess.run([sys.executable, ME + '/v28_replay.py', sol, p, o, '--maps', os.path.join(a.maps, n + '.npz'), '--rot', a.rot], env=e, capture_output=True, text=True)
     if r.returncode:
         return f'RUN FAIL {tag} {n} {r.stderr[-900:]}'
