@@ -18,13 +18,14 @@ class Composite(V29):
         f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto), ('conf7', self.conf7), ('person9', self.person9)) if on]
         n8 = self.naming and (self.naming.get('hl') or self.naming.get('base'))                               # step 8 modules and tables are part of the cache key only when used
         f += [os.path.join(HERE, n + '.py') for n in ('highlight', 'region')] if n8 else []
+        f += [os.path.join(HERE, 'order9.py')] if self.far_excl in ('median', 'oracle') else []
         f += [os.path.join(os.path.dirname(HERE), self.naming['hl']['norm'])] if n8 and (self.naming.get('hl') or {}).get('norm') else []
         f += [os.path.join(os.path.dirname(HERE), self.naming['head'])] if self.naming and self.naming.get('head') else []
         return f + ([os.path.join(os.path.dirname(HERE), 'segmenters.py')] if self.masks else [])
 
     def version(self):
         import hashlib
-        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []) + ([self.mask_lag, self.far_prev] if self.mask_lag or self.far_prev else []) + (['far_excl'] if self.far_excl else []))
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []) + ([self.mask_lag, self.far_prev] if self.mask_lag or self.far_prev else []) + (['far_excl' if self.far_excl is True else f'far_excl {self.far_excl}'] if self.far_excl else []))
         return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
@@ -72,7 +73,10 @@ class Composite(V29):
                 def __call__(s_, image, view, *a):
                     v = s_.last if s_.last is not None else view; s_.last = view; return far(image, v, *a)
             self.p.far = PrevView()
-        if self.far_excl and getattr(self.p, 'far', None) is not None:
+        if self.far_excl in ('median', 'oracle') and getattr(self.p, 'far', None) is not None:      # idea B: bodies handed to echoes by order (variants/order9.py)
+            from variants import order9
+            order9.install(self, pk, self.far_excl)
+        elif self.far_excl and getattr(self.p, 'far', None) is not None:
             far2 = self.p.far
 
             class OneTrack:                                                                # v25's A6 asks for half a body of vertical overlap; a switch echo 50 m in front of a person finds the same person lower in its
@@ -85,6 +89,16 @@ class Composite(V29):
                         else: kept.append(e)
                     return out
             self.p.far = OneTrack()
+        if os.environ.get('S9_FARLOG') and getattr(self.p, 'far', None) is not None:      # debugging: what the far crop said per radar track and picture
+            far3 = self.p.far; import json as _j
+
+            class Log:
+                def __getattr__(s_, k): return getattr(far3, k)
+                def __call__(s_, image, view, objs, odo, *a):
+                    out = far3(image, view, objs, odo, *a)
+                    with open(os.environ['S9_FARLOG'], 'a', encoding='utf-8') as fh: fh.write(_j.dumps(dict(odo=round(odo, 1), tr={o['tid']: [round(o['z_cam'], 1), round(view.row_of(o['z_cam']), 1)] + ([round(float(out[o['tid']][k]), 4) for k in ('score', 'term', 'u', 'v', 'hp', 'misfit')] if o['tid'] in out else []) for o in objs if o['confirmed']})) + '\n')
+                    return out
+            self.p.far = Log()
         self._lag = None
         if self.track:
             from variants import track

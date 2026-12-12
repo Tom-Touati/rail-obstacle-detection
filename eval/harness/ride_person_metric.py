@@ -12,6 +12,8 @@
                90 % of all later pictures count; given as first hit - last miss (the picture before). Detection: the same without the name.
   wrong person rows named 'person' at or above the threshold with no person within max(15 m, 10 %): events per minute, ride and RailGoerl24 DEV
   VARIANT@L    step-9 rows re-read with the fused person evidence's level L (variants/person9.py) instead of the level they were run with
+  board()      the robust reading used on the results board: matched on false-alarm SECONDS per minute (one event cannot flip it), at 0.5 x, 1 x and
+               2 x the fixed version's figure, and matched on wrong-'person' seconds per minute pooled over the ride and DEV
   fixed point  the false-alarm events per minute AND seconds per minute of FIX (default v29_s8r) at the harness's alarm threshold (config.json).
                Every version is read at its LOWEST threshold from which on (that threshold and every higher one) neither ride figure is above
                the fixed point (events alone are not monotone: one long alarm can split in two); its own rate there is printed.
@@ -67,6 +69,27 @@ def wp_rate(F, minutes, th):
         if n - last.get((seg, i), -99) > 5: ev += 1
         last[(seg, i)] = n
     return ev / minutes if minutes else 0.0
+
+
+def wp_sec(v, th):
+    """seconds per minute with a wrong 'person' row at or above th, pooled over the ride and (if run) the RailGoerl24 DEV segments"""
+    n = len({(0, seg, pic) for seg, pic, i, c in v['ride_W'] if c >= th}) + len({(1, seg, pic) for seg, pic, i, c in v.get('dev_W', []) if c >= th})
+    return 0.2 * n / (v['ride_min'] + v.get('dev_min', 0.0))
+
+
+def matched(v, target, f):
+    """the lowest threshold from which on (it and every higher one) f(v, threshold) is not above target"""
+    bad = [t for t in TH if f(v, t) > target + 1e-9]; return next((t for t in TH if not bad or t > bad[-1]), None)
+
+
+def board(v, fix):
+    """the board's robust reading of one version against the fixed version `fix` (both from version()):
+    thresholds matched on false-alarm SECONDS per minute of the ride at 0.5 x, 1 x and 2 x the fixed version's figure at the harness threshold, and
+    one matched on wrong-'person' seconds per minute (ride + DEV); the workers' lasting classification distance at each"""
+    fa = lambda v_, t: rate(v_['ride_F'], v_['ride_min'], t)[1]; s0 = fa(fix, CFG['alarm']); w0 = wp_sec(fix, CFG['alarm']); out = dict(s0=s0, w0=w0, pts=[])
+    for k in (0.5, 1.0, 2.0):
+        th = matched(v, k * s0, fa); x = at(v, th) if th is not None else None; out['pts'].append((k, th, x))
+    th = matched(v, w0, wp_sec); out['wp'] = (th, at(v, th) if th is not None else None); return out
 
 
 def false_rows(pk, R, a, b):
