@@ -338,5 +338,29 @@
    },
    "over_budget": 1.0
   }
+ },
+ "v29_s9ogbh": {
+  "t4_step9": {
+   "pictures": 190,
+   "median": {
+    "segmenter": 274.1,
+    "evidence": 29.9,
+    "farcrop": 134.4,
+    "blobs": 20.5,
+    "rest": 2.8,
+    "total": 481.5,
+    "naming": 14.8
+   },
+   "p95": {
+    "segmenter": 288.4,
+    "evidence": 37.5,
+    "farcrop": 136.5,
+    "blobs": 24.3,
+    "rest": 3.0,
+    "total": 499.1,
+    "naming": 25.8
+   },
+   "over_budget": 1.0
+  }
  }
 }
