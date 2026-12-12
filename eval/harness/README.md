@@ -119,3 +119,7 @@ Step 16 (branch exp/dino-detector; a class-agnostic DINO detector on the straigh
 * `dinotxt16.py run | table | picture`: dino.txt (DINOv2 ViT-L/14 + text tower from the official facebookresearch/dinov2 torch.hub entry; `TORCH_HOME` = the folder
   that holds it; its tokenizer needs `ftfy`) as a namer beside CLIP and the k-NN.
 * Needs `HARNESS_DATA` with the far packages of `simx.py`, their pictures and `masks/own`; `SW_CACHE` / `SW_CACHE_RO` and `X11_OUT` for the system runs as in step 11.
+
+Step 17 (half done; dino.txt as the namer in the system): `variants/dinotxt17.py` (the wrapper: class word only), rows `variants/v29_s17n.py` (core + dino.txt names)
+and `variants/v29_s17k.py` (v29_s16 + dino.txt names); `dinotxt16.py roll | two` (smoothed log-odds per track; the name in two steps). They need
+`TORCH_HOME=<folder with the dino.txt hub checkpoint>` and `ftfy` on the python path; one process per GPU (868 M parameters, fp16).
