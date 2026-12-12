@@ -10,6 +10,8 @@ class Composite(V29):
     masks, track, forks, n9, naming = None, False, False, False, None      # naming = dict for variants/naming.Namer
     conf7 = None                                                                                          # step 7.5: dict(table=..., clear=, kappa=) for variants/conf7.py
     branch, option_a, veto, crossing = False, None, None, False                                          # option B (branch.py) / option A (option_a.py: its threshold)
+    far_excl = False                                                                                      # step 9: one crop person counts for one radar track, by a wider 'same person' test than v25's
+    mask_lag, far_prev = 0, False                                                                         # step 9 (latency graph): everything that reads the mask gets the PREVIOUS picture's mask; the far crop is placed with the previous picture's view
     person9 = None                                                                                        # step 9: dict(level=, seg=, clip=) for variants/person9.py (fused person evidence)
 
     def extra_files(self):
@@ -22,7 +24,7 @@ class Composite(V29):
 
     def version(self):
         import hashlib
-        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []))
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []) + ([self.mask_lag, self.far_prev] if self.mask_lag or self.far_prev else []) + (['far_excl'] if self.far_excl else []))
         return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
@@ -45,6 +47,13 @@ class Composite(V29):
         if self.person9 is not None:
             from variants import person9
             person9.install(self, **self.person9)
+        if self.mask_lag:                                                                  # outermost: every step below sees the older mask with the new picture
+            f0 = self.frame
+
+            def frame(f):
+                prev = getattr(self, '_lag', None); self._lag = (f.get('labels'), f.get('rail'))
+                return f0(dict(f, labels=prev[0], rail=prev[1]) if prev is not None and prev[0] is not None else f)
+            self.frame = frame
         return self
 
     def start(self, pk):
@@ -54,6 +63,29 @@ class Composite(V29):
             if not hasattr(crop25, '_net9'):
                 C = crop25.CropNet; crop25._net9 = []; crop25.CropNet = lambda seg: (crop25._net9 or crop25._net9.append(C(seg)) or crop25._net9)[0]
             self.p.far = crop25.FarCrop(self.p.seg)
+        if self.far_prev and getattr(self.p, 'far', None) is not None:
+            far = self.p.far
+
+            class PrevView:                                                                # the crop is cut where the PREVIOUS picture's rail axis and horizon put the track: it needs no mask of this picture
+                last = None
+                def __getattr__(s_, k): return getattr(far, k)
+                def __call__(s_, image, view, *a):
+                    v = s_.last if s_.last is not None else view; s_.last = view; return far(image, v, *a)
+            self.p.far = PrevView()
+        if self.far_excl and getattr(self.p, 'far', None) is not None:
+            far2 = self.p.far
+
+            class OneTrack:                                                                # v25's A6 asks for half a body of vertical overlap; a switch echo 50 m in front of a person finds the same person lower in its
+                def __getattr__(s_, k): return getattr(far2, k)                            # own gate and keeps it. Here: same column (within half a body) and any vertical overlap = the same person; the better foot fit keeps it
+                def __call__(s_, *a):
+                    out = far2(*a); kept = []
+                    for tid, e in sorted(out.items(), key=lambda kv: kv[1]['misfit']):
+                        if e['term'] <= 0: continue
+                        if any(abs(e['u'] - k['u']) < 0.5 * max(e['hp'], k['hp']) and min(e['v'], k['v']) - max(e['v'] - e['hp'], k['v'] - k['hp']) > 0 for k in kept): e['term'] = 0.0
+                        else: kept.append(e)
+                    return out
+            self.p.far = OneTrack()
+        self._lag = None
         if self.track:
             from variants import track
             track.install(self.p)

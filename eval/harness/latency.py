@@ -11,6 +11,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--variant', required=True); ap.add_argument('--machine', required=True); ap.add_argument('--pictures', type=int, default=150); ap.add_argument('--first', type=int, default=560); ap.add_argument('--skip', type=int, default=10); ap.add_argument('--package', default='ride'); ap.add_argument('--masks', action='store_true', help='stored masks: everything but the network'); a = ap.parse_args()
     from variants.base import read  # noqa: F401
     V = __import__(f'variants.{a.variant}', fromlist=['Variant']).Variant()
+    if V.masks == 'own': V.masks = None            # step 9: 'own' = the stored masks of the solution's own whole-frame pass: timed live with the solution's segmenter
     if not a.masks: V.stages = dict(V.stages, segmenter=['camera.M2FSegmenter.__call__'])
     own = V.masks and not a.masks                  # the variant brings its own image model: time it in place of the solution's
     V.load('none' if (a.masks or own) else 'm2f'); V.needs_image = True; R.VAR = V

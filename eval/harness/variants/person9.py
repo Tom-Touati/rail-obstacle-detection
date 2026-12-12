@@ -5,7 +5,8 @@ For every row that is not yet 'person' (radar rows and hole rows; its distance i
          its height is between LO (LO_NEAR where a person is NEAR = 28 rows or more) and HI of a 1.75 m person's rows there (far labels cover only part of the body: 4-6 rows where 17-20 are
          nominal) and its lowest row is not below the foot row + TOL. Per picture +HIT if such a piece is there; -MISS if not, but only where a
          person would be at least 14 rows high (below that the label is not expected, so its absence says nothing); forgetting
-         sum over the row's life (the solution's own CAM_FORGET), as the solution's person_lo does above 14 rows.
+         sum over the row's life (the solution's own CAM_FORGET), as the solution's person_lo does above 14 rows. One piece counts for one row
+         only: the row whose foot row it fits best (v25's rule A6), so that a person standing behind a switch echo is not credited to it.
   clip   the person-prompt ensemble (variants/words8.PERSON_AB + 'person' of the class list, summed in one softmax with the other classes
          and the background prompts) on the row's frame-averaged embedding that naming.py already computes (rows from 8 px per metre):
          +C_HIT while the summed person probability is at least 0.5, -C_MISS below (not summed over pictures: the embedding is the average)
@@ -19,7 +20,7 @@ import math, sys
 import cv2
 import numpy as np
 
-NEAR, LO_NEAR = 28.0, 0.6       # from 28 rows (twice the solution's 14-row limit) the label must cover most of a person: a low thing with a few person pixels (motor cover, turnout) is none
+NEAR, LO_NEAR, TIE = 28.0, 0.6, 2.0       # from 28 rows (twice the solution's 14-row limit) the label must cover most of a person: a low thing with a few person pixels (motor cover, turnout) is none
 CORR, TOL, LO, HI, HIT, MISS, C_HIT, C_MISS, KAPPA, CAP = 1.6, 4.0, 0.2, 1.3, 1.0, 0.15, 1.75, 0.6, 0.5, 4.0
 
 
@@ -41,20 +42,26 @@ def install(V, level=2.0, seg=True, clip=False, conf=True):
     def frame(f):
         rows, ms = f0(f); p = V.p; P = V.P; ax = getattr(getattr(p, 'blob', None), 'ax', None); lab = f.get('labels')
         if ax is None or lab is None: return rows, ms
-        lut = sys.modules['camera']._person_lut; vh = ax.v_h; spd = p.ego.speed() if p.ego.ready() else 0.0; H, W = lab.shape; live = set()
+        lut = sys.modules['camera']._person_lut; vh = ax.v_h; spd = p.ego.speed() if p.ego.ready() else 0.0; H, W = lab.shape; live = set(); geo = {}; own = {}
+        n, _, cs, cen = cv2.connectedComponentsWithStats(lut[lab].astype(np.uint8), connectivity=8) if seg else (1, None, None, None)      # the person-labelled pieces of the picture
         for r in rows:
             z = max(r['range_m'] + spd * P.FRAME_LATENCY_MS / 1000.0, 1.0); s = P.F_PX / z; v = vh + P.F_FOOT / z; live.add(r['id'])
             if v >= H - 1 or v <= vh + 1: continue
-            q = st.setdefault(r['id'], dict(seg=0.0)); u = float(ax.u[int(np.clip(v, 0, ax.H - 1))]); hp = 1.75 * s; hit = False; rel = 0.0
-            if seg:
-                tol = max(TOL, 0.03 * P.F_FOOT / z); y0, y1 = int(max(0, v - 2.0 * s - tol)), int(min(H, v + tol + 1)); x0, x1 = int(max(0, u - max(CORR * s, 6))), int(min(W, u + max(CORR * s, 6) + 1))
-                pm = lut[lab[y0:y1, x0:x1]].astype(np.uint8)
-                if pm.any():
-                    n, _, cs, _ = cv2.connectedComponentsWithStats(pm, connectivity=8)
-                    for k in range(1, n):
-                        h = cs[k, cv2.CC_STAT_HEIGHT]
-                        if (LO if hp < NEAR else LO_NEAR) * hp <= h <= HI * hp + 2 and h / hp > rel: hit = True; rel = float(h / hp)
-                q['seg'] = P.CAM_FORGET * q['seg'] + (HIT if hit else -MISS if hp >= P.MIN_PERSON_PX_FOR_ID else 0.0); q['seg'] = max(-2.0, min(6.0, q['seg']))
+            u = float(ax.u[int(np.clip(v, 0, ax.H - 1))]); hp = 1.75 * s; tol = max(TOL, 0.03 * P.F_FOOT / z); geo[r['id']] = (s, v, hp); fits = []
+            for k in range(1, n):
+                h = cs[k, cv2.CC_STAT_HEIGHT]; bot = cs[k, cv2.CC_STAT_TOP] + h - 1
+                if abs(cen[k][0] - u) <= max(CORR * s, 6) and v - 2.0 * s - tol <= cs[k, cv2.CC_STAT_TOP] and bot <= v + tol and (LO if hp < NEAR else LO_NEAR) * hp <= h <= HI * hp + 2: fits.append((k, abs(bot - v), float(h / hp)))
+            for k, d, rel in fits:                           # one piece counts for one row: the row whose foot row it fits best (a person 50 m behind a switch echo is not at the switch)
+                own.setdefault(k, []).append((r['id'], d, rel))
+        got = {}
+        for c in own.values():
+            best = min(d for _, d, _ in c)
+            for rid, d, rel in c:
+                if d <= best + TIE: got[rid] = max(got.get(rid, 0.0), rel)      # two rows whose foot rows differ by less than TIE rows share the piece (two persons standing close)
+        for r in rows:
+            if r['id'] not in geo: continue
+            s, v, hp = geo[r['id']]; q = st.setdefault(r['id'], dict(seg=0.0)); rel = got.get(r['id'], 0.0); hit = rel > 0
+            if seg: q['seg'] = P.CAM_FORGET * q['seg'] + (HIT if hit else -MISS if hp >= P.MIN_PERSON_PX_FOR_ID else 0.0); q['seg'] = max(-2.0, min(6.0, q['seg']))
             pc = None; S = q['seg']
             if clip and getattr(V, 'namer', None) is not None:
                 m = V.namer.mem.get(r['id'])
