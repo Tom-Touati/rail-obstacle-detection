@@ -294,5 +294,49 @@
    },
    "over_budget": 1.0
   }
+ },
+ "v29_s5cn": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 197.5,
+    "evidence": 25.9,
+    "blobs": 22.3,
+    "rest": 2.6,
+    "total": 255.4,
+    "naming": 0.1
+   },
+   "p95": {
+    "segmenter": 199.6,
+    "evidence": 26.8,
+    "blobs": 33.7,
+    "rest": 2.7,
+    "total": 274.5,
+    "naming": 19.7
+   },
+   "over_budget": 1.0
+  }
+ },
+ "v29_s5a": {
+  "t4": {
+   "pictures": 200,
+   "median": {
+    "segmenter": 199.2,
+    "evidence": 25.8,
+    "blobs": 22.2,
+    "rest": 2.5,
+    "total": 255.6,
+    "naming": 0.1
+   },
+   "p95": {
+    "segmenter": 200.9,
+    "evidence": 26.7,
+    "blobs": 32.7,
+    "rest": 2.7,
+    "total": 275.0,
+    "naming": 19.7
+   },
+   "over_budget": 1.0
+  }
  }
 }

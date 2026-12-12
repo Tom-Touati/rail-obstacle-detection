@@ -199,3 +199,36 @@ adds distance or naming; the cost is reported.
   * fork cells were not cleared between recordings inside one worker;
   * latency.py did not pass the live mask to steps that read it after the picture;
   * the cache key did not include every switch of a step (A6 and A8 had shared a key; A8 was re-run as A8n).
+
+# Step 5 (2026-12-12): live ride and switch false alarms
+
+**Live run of v29_s5f, as a submission would be made:**
+* inject.py, full ride, band segmenter and CLIP live, no stored masks, no cache, no time window. Entry point `live/perception_s5f.py`; files in `runs/harness/live/` of the main folder.
+* 2,021 rows, 0 rejected, results SHA-256 1d25ed55...
+* on_frame on the T4: median 249, p95 279, max 796 ms (the first picture).
+* The rows are identical in all 778 pictures to the harness's run from stored band masks.
+* Against v16's submitted results.csv: 836 rows unchanged and 1,199 changed (other image model plus rail tracking); 9 blob rows added.
+* Names other than person / obstacle:
+  * 60 rows of the turnout-1 radar echo named 'barrier'. They sit at the 16 % floor, below the alarm.
+  * 9 alarm rows named 'barrier' on the motor cover of switch 2.
+* Alarm rows at the three switches: 9 (the motor cover); v16 has none.
+
+**Switch false alarms of v29_s5f on real data, looked at by eye** (`runs/harness/step5_false_alarm_causes.jpg`):
+* ride frames 629-637: the cover of switch 2's point machine between our rails (low, flat);
+* rg43 frames 37-44: a paved level crossing (flat, not a switch);
+* rg54 frames 263-279: a real person at the end of the track whom the data set does not label (truth gap, not a false alarm).
+
+| row | change | real DEV | HELD false alarm s/min | ride at switches s/min | T4 p95 | decision |
+|---|---|---|---|---|---|---|
+| v29_s5f | kept configuration | persons 5/6, objects 3/7, right class 7/13 | 0.49 | 1.62 | 273 ms | |
+| v29_s5c | idea c: low hole (height < 0.5 m) whose naming crop's best prompt is switch furniture is held below the alarm | no change | 0.49 | 1.62 | | no effect |
+| v29_s5a | idea a, height only: low hole inside a fork zone held below the alarm | box on rail lost (67 m -> never) | 0.49 | 0 | 275 ms | dropped (object lost) |
+| v29_s5cn | idea c with its own crop only 1.3 track widths wide; held when its best prompt is background | no change | 0.19 | 0.54 | 275 ms | |
+| v29_s5cm | v29_s5cn + memory: held once called background in 2 of its last 5 pictures | no change, no person lost | **0.12** | **0.54** | (as cn) | **kept** |
+
+* Why c failed and cn works: the naming crop (sized for a 2 m tall thing) takes in the fence beside the track, so CLIP calls the motor cover a 'barrier' (0.89). The narrow crop shows rails and gravel (background 0.64). See `step5_veto.jpg`; its middle tile shows a row at the picture's edge, not the box.
+* Heights do not separate the cases: the motor cover's hole is 0.45 m, the real box's only 0.33 m. That is why a, by height, loses the box.
+* N24's standing-or-flat check was not ported (time).
+* Idea b (fixed track furniture) was not run: every still object sits at one place on the line, the box too, and the motor cover is only seen from about 58 m. I saw no way to separate them by place within the time.
+* The alarm counts per minute stay the same: what goes down is the time under false alarm.
+* Latency caveat: the veto's extra CLIP call (one crop, about 10 ms when a low hole is present) runs after the timed part and is not in the 275 ms.
