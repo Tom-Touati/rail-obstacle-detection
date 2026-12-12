@@ -87,3 +87,9 @@ Step 8 (fair re-test of the highlight and of the clear-track baseline; all switc
 * Variants `v29_s8*` (`naming=dict(..., hl=..., base=..., head=...)`); kept: `v29_s8r`, live entry `live/perception_s8.py`; server run: `SERVER=user@host SSH_KEY=path bash step8_run.sh`.
 * Studies of a marker without hole or radar: `rba8.py` (score from the Mask2Former outputs), `dino8.py` (DINOv2 patch anomaly on our band, `SCORE=un` for the segmenter's score), `dump8.py` (the crops that name the rows in the system).
 * `rect8.py` (rectified track strip: continuity along the rail and a memory of clear strips as the expected layer; detector table), `prompts8.py` + `variants/words8.py` (person variants and an infrastructure answer for CLIP's name; `v29_s8q`).
+
+Step 9 (the workers' classification distance; second look; track layer study):
+* Headline metric: `ride_person_metric.py VARIANT... [NAME=ride.csv]` (lasting rule with `GAP`, fixed false-alarm point, curve, `VARIANT@L`), `ride_person_cues.py` (where each cue first says 'person'), `step9_table.py` (headline, switches, DEV in one line per version), `ride_person_picture.py OUT.jpg "640,600,..." VARIANT...`.
+* Quick evaluator: `quick9.py VARIANT...` (the ride only, from stored masks and the content cache `data/cache/quick9` of far-crop outputs and CLIP embeddings; `QJOBS`, `QFORCE=1` to play again, `QSAVE=1` to overwrite rows). Fill the cache once on the GPU with a variant that uses the far crop and CLIP, then copy it.
+* Variants `v29_s9*`: `masks='own'` (the solution's whole-frame masks in `data/masks/own`), `env V25_CROP=1` (far crop, segmented live), `far_excl='median' | 'oracle'` + `far_hold` (`variants/order9.py`), `person9` (`variants/person9.py`), `vest9` (`variants/vest9.py`), `mask_lag`, `far_prev`. Kept candidate: `v29_s9ogbh`.
+* `bench9.py` (what one T4 overlaps), `latency.py` (now also for `masks='own'`), `layer9.py OUT PACKAGE[:START]...`, `--table`, `--picture` (track layer study).
