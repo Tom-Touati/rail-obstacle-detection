@@ -16,6 +16,8 @@ same place in the earlier pictures). Everything is causal: only the current and 
   mf_mean5_usm              mf_mean5 + unsharp mask (shift-and-add, then sharpening)
   drizzle9                  drizzle-style accumulation on the 4 x grid: every source pixel of 9 registered pictures is dropped as a shrunken square
                             (pixfrac 0.5); grid cells nobody hit are filled from mf_med9
+  <m>_x6, <m>_x8            a LARGER enlargement instead of a sharper one: the 64 x 64 (48 x 48) source pixels around the foot point enlarged 6 x (8 x)
+                            for echoes beyond 400 m, bilinear, after m = bilinear / tden5 / nlm5; the network's map is put back on the 96 x 96 grid
   tden5                     temporal denoising only: registered mean of 5 at SOURCE resolution, then the usual bilinear enlargement
   nlm5                      non-local means over 5 registered patches at source resolution (OpenCV fastNlMeansDenoisingColoredMulti; the
                             VBM4D-style stand-in), then bilinear
@@ -28,13 +30,24 @@ import numpy as np
 
 N, SC, FX, FY = 96, 4, 48, 70                      # as solution_v26/crop25.py
 PAD = 16; L = N + 2 * PAD; C0 = np.array([PAD + FX, PAD + FY], float)
-METHODS = ['bilinear', 'bicubic', 'lanczos', 'clahe', 'usm', 'gamma', 'resrgan', 'swinir', 'rbvsr5', 'bvsrpp5', 'mf_mean5', 'mf_med9', 'mf_mean5_usm', 'drizzle9', 'tden5', 'nlm5']
+METHODS = ['bilinear', 'bicubic', 'lanczos', 'clahe', 'usm', 'gamma', 'resrgan', 'swinir', 'rbvsr5', 'bvsrpp5', 'mf_mean5', 'mf_med9', 'mf_mean5_usm', 'drizzle9', 'tden5', 'nlm5',
+           'bilinear_x6', 'bilinear_x8', 'tden5_x6', 'tden5_x8', 'nlm5_x6', 'nlm5_x8']
+ZOOM_MIN_Z = 400.0                                 # the larger enlargements show fewer source pixels: only where a person is at most 20 px tall
 DEEP = dict(resrgan='resrgan', swinir='swinir', rbvsr5='rbvsr', bvsrpp5='bvsrpp')
 A = lambda a, bx, by: np.array([[a, 0, bx], [0, a, by]], float)
 warp = lambda img, M, n, flag: cv2.warpAffine(img, M, (n, n), flags=flag, borderMode=cv2.BORDER_REPLICATE)
 base_M = lambda f: A(SC, SC * (FX - f[0]) + (SC - 1) / 2, SC * (FY - f[1]) + (SC - 1) / 2)
 _hann = cv2.createHanningWindow((L, L), cv2.CV_32F)
 _nets = {}
+
+
+def window(z):
+    """the source window (x0, y0, side, in the 96 x 96 crop's pixels) that an enlargement z > 4 shows in 384 px: the foot point stays inside, most of it above"""
+    w = N * SC // z; return FX - w // 2, min(N - w, FY - int(0.75 * w)), w
+
+
+def zoom_M(f, z):
+    x0, y0, w = window(z); return A(z, z * (FX - f[0] - x0) + (z - 1) / 2, z * (FY - f[1] - y0) + (z - 1) / 2)
 
 
 def usm(x, sigma=4.0, amount=1.0):
@@ -85,7 +98,7 @@ def register(cur, past, lim=14.0):
 class Enhancer:
     def __init__(self, method, dev=None):
         assert method in METHODS, method
-        self.method = method; self.ms = []; self.reg = {}; self.dev = dev
+        self.method = method; self.base = method.split('_x')[0]; self.ms = []; self.reg = {}; self.dev = dev
         if method in DEEP:
             import torch, sr12_models
             self.t = torch; self.dev = dev or ('cuda' if torch.cuda.is_available() else 'cpu'); k = DEEP[method]
@@ -124,6 +137,16 @@ class Enhancer:
             y = self.net(x) if self.method in ('resrgan', 'swinir') else self.net(x[None])[0, -1:]
         return (y[-1].clamp(0, 1).permute(1, 2, 0).float().cpu().numpy()[..., ::-1] * 255 + 0.5).astype(np.uint8)
 
+    def zoom_of(self, Z):
+        """enlargement of this crop: 4, or the method's _x6 / _x8 for far echoes"""
+        return int(self.method.split('_x')[1]) if '_x' in self.method and Z and Z >= ZOOM_MIN_Z else SC
+
+    def back(self, m, Z):
+        """the network's map of a more enlarged crop (96 x 96 over a smaller window) -> the usual 96 x 96 map in source pixels (zero outside the window)"""
+        z = self.zoom_of(Z)
+        if z == SC: return m
+        x0, y0, w = window(z); out = np.zeros_like(m); out[..., y0:y0 + w, x0:x0 + w] = np.stack([cv2.resize(a, (w, w), interpolation=cv2.INTER_AREA) for a in m.reshape(-1, N, N)]).reshape(m.shape[:-2] + (w, w)); return out
+
     def crop(self, hist):
         t0 = time.perf_counter(); out = self._crop(hist)
         if self.dev == 'cuda': self.t.cuda.synchronize()
@@ -131,6 +154,9 @@ class Enhancer:
 
     def _crop(self, hist):
         m = self.method; img, f, Z = hist[-1]; n = N * SC
+        z = self.zoom_of(Z)
+        if m.startswith('bilinear_x'): return warp(img, base_M(f), n, cv2.INTER_LINEAR) if z == SC else warp(img, zoom_M(f, z), n, cv2.INTER_LINEAR)
+        m = m.split('_x')[0] if '_x' in m else m
         if m in ('bilinear', 'clahe', 'usm', 'gamma'):
             x = warp(img, base_M(f), n, cv2.INTER_LINEAR); return x if m == 'bilinear' else dict(clahe=clahe, usm=usm, gamma=gamma)[m](x)
         if m in ('bicubic', 'lanczos'): return warp(img, base_M(f), n, cv2.INTER_CUBIC if m == 'bicubic' else cv2.INTER_LANCZOS4)
@@ -147,6 +173,7 @@ class Enhancer:
             else:
                 k = len(st) if len(st) % 2 else len(st) - 1; order = st[1:k][::2][::-1] + [st[0]] + st[1:k][1::2]      # the current patch in the middle (the order in time does not matter to NLM)
                 p = cv2.fastNlMeansDenoisingColoredMulti(order, len(order) // 2, len(order), None, 3, 3, 5, 11)
+            if z != SC: w0 = window(z)[:2]; return warp(p, A(z, -z * (PAD + e[0] + w0[0]) + (z - 1) / 2, -z * (PAD + e[1] + w0[1]) + (z - 1) / 2), n, cv2.INTER_LINEAR)
             return from_sr(cv2.resize(p, (L * SC, L * SC), interpolation=cv2.INTER_LINEAR), e)
         k = 5 if '5' in m else 9; al = self.aligned(hist, k); ws = [warp(im, self.fine_M(fj, r, d), n, cv2.INTER_CUBIC).astype(np.float32) for im, fj, r, d in al]
         if m == 'mf_mean5': return np.clip(np.mean(ws, 0) + 0.5, 0, 255).astype(np.uint8)
@@ -202,7 +229,12 @@ def install(V, method, zmax=None, zmin=None):
             if s.hist and s.hist[-1][0] != n - 1: s.hist.clear()                    # a gap: start again
             s.hist.append((n, image, feet))
             if method == 'bilinear': return s.inner(crops)
-            return s.inner([enh.crop([(im, ft[o['tid']][0], ft[o['tid']][1]) for _, im, ft in s.hist if o['tid'] in ft]) for o in near])
+            out = s.inner([enh.crop([(im, ft[o['tid']][0], ft[o['tid']][1]) for _, im, ft in s.hist if o['tid'] in ft]) for o in near])
+            if '_x' in method:
+                out = [enh.back(np.asarray(m), o['z_cam']) for m, o in zip(out, near)]
+                if getattr(s.inner, 'rail10', None) is not None: s.inner.rail10 = [enh.back(np.asarray(m), o['z_cam']) for m, o in zip(s.inner.rail10, near)]      # step 10 reads the crop's rail map from the same pass
+                out = np.stack(out) if len(out) else out
+            return out
 
     def call(self, image, view, objs, odo, t_exp, persons):
         self._sr12_ctx = (image, view, objs)

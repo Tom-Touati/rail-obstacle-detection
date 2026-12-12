@@ -1,0 +1,176 @@
+
+## ride: far25 threshold 0.0029; bilinear's false rate on the person-free crops 9.1 % (428 crops)
+
+(a) near worker's crop, % of pictures with the segmenter's person score above far25's threshold | above the matched threshold, per 40 m of range
+| method | 400-440 | 440-480 | 480-520 | 520-560 | 560-600 | 600-640 | 640-680 | 680-720 | 720-760 | 760-800 | 800-840 | 840-880 | 880-920 | 920-960 | 520-960 all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pictures | 24 | 24 | 24 | 24 | 23 | 24 | 24 | 24 | 24 | 23 | 24 | 24 | 24 | 23 | 261 |
+| bilinear | 100 / 100 | 100 / 100 | 96 / 96 | 88 / 88 | 43 / 43 | 54 / 54 | 46 / 46 | 29 / 29 | 50 / 58 | 48 / 52 | 25 / 29 | 29 / 29 | 25 / 25 | 0 / 0 | 40 / 41 |
+| bilinear_x6 | 100 / 100 | 96 / 96 | 92 / 88 | 100 / 88 | 83 / 65 | 67 / 33 | 58 / 33 | 54 / 38 | 67 / 42 | 52 / 26 | 38 / 25 | 42 / 8 | 21 / 17 | 0 / 0 | 53 / 34 |
+| bilinear_x8 | 100 / 100 | 100 / 96 | 96 / 71 | 96 / 50 | 91 / 35 | 75 / 50 | 62 / 25 | 67 / 33 | 46 / 12 | 39 / 4 | 38 / 4 | 38 / 8 | 21 / 12 | 0 / 0 | 52 / 21 |
+| tden5_x6 | 100 / 100 | 100 / 100 | 100 / 100 | 100 / 100 | 96 / 83 | 83 / 71 | 79 / 75 | 50 / 38 | 58 / 38 | 61 / 57 | 29 / 17 | 62 / 33 | 17 / 17 | 0 / 0 | 58 / 48 |
+| tden5_x8 | 100 / 100 | 100 / 100 | 100 / 88 | 96 / 46 | 70 / 39 | 92 / 83 | 96 / 75 | 62 / 50 | 33 / 4 | 52 / 17 | 17 / 4 | 79 / 42 | 42 / 21 | 0 / 0 | 58 / 35 |
+| nlm5_x6 | 100 / 100 | 96 / 96 | 100 / 96 | 100 / 100 | 100 / 87 | 79 / 50 | 62 / 38 | 67 / 33 | 79 / 42 | 87 / 43 | 62 / 12 | 58 / 4 | 25 / 8 | 0 / 0 | 66 / 38 |
+| nlm5_x8 | 100 / 100 | 100 / 100 | 96 / 67 | 96 / 62 | 91 / 48 | 92 / 58 | 58 / 21 | 58 / 29 | 46 / 8 | 52 / 0 | 50 / 4 | 71 / 4 | 38 / 8 | 9 / 0 | 60 / 22 |
+
+(a2) median person score x 1000 (near worker), per 40 m
+| method | 400-440 | 440-480 | 480-520 | 520-560 | 560-600 | 600-640 | 640-680 | 680-720 | 720-760 | 760-800 | 800-840 | 840-880 | 880-920 | 920-960 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bilinear | 502.0 | 50.8 | 17.5 | 10.8 | 1.9 | 4.7 | 1.4 | 1.0 | 3.0 | 2.9 | 0.5 | 0.5 | 0.4 | 0.3 |
+| bilinear_x6 | 614.1 | 106.8 | 45.3 | 25.5 | 8.9 | 4.3 | 4.3 | 3.2 | 4.4 | 3.4 | 1.9 | 2.1 | 0.6 | 0.3 |
+| bilinear_x8 | 643.8 | 198.5 | 35.5 | 12.4 | 6.4 | 10.2 | 6.8 | 6.0 | 2.5 | 2.4 | 1.0 | 1.4 | 1.2 | 0.9 |
+| tden5_x6 | 399.9 | 65.7 | 77.5 | 26.2 | 7.6 | 5.8 | 8.8 | 2.8 | 3.4 | 4.9 | 1.2 | 3.5 | 0.4 | 0.3 |
+| tden5_x8 | 558.8 | 114.6 | 34.6 | 6.9 | 6.1 | 18.9 | 17.8 | 9.0 | 2.3 | 3.6 | 0.9 | 6.8 | 2.0 | 0.9 |
+| nlm5_x6 | 651.4 | 152.9 | 49.5 | 50.4 | 22.0 | 8.3 | 3.7 | 5.2 | 6.1 | 7.1 | 4.1 | 3.6 | 0.4 | 0.3 |
+| nlm5_x8 | 644.0 | 229.3 | 30.0 | 26.3 | 15.6 | 29.9 | 4.8 | 3.7 | 2.6 | 3.2 | 2.4 | 3.6 | 2.4 | 0.9 |
+
+(a3) CLIP on the enhanced crop, near worker: median person probability / % of pictures where 'person' is the top name, per 80 m
+| method | 400-480 | 480-560 | 560-640 | 640-720 | 720-800 | 800-880 | 880-960 | person top on person-free crops |
+|---|---|---|---|---|---|---|---|---|
+| bilinear | 0.09 / 12 | 0.10 / 12 | 0.08 / 2 | 0.12 / 35 | 0.13 / 38 | 0.14 / 58 | 0.13 / 45 | 11 |
+| bilinear_x6 | 0.08 / 19 | 0.07 / 6 | 0.06 / 6 | 0.06 / 4 | 0.06 / 6 | 0.05 / 2 | 0.06 / 9 | 4 |
+| bilinear_x8 | 0.07 / 17 | 0.07 / 4 | 0.05 / 6 | 0.04 / 2 | 0.05 / 0 | 0.04 / 0 | 0.04 / 0 | 2 |
+| tden5_x6 | 0.07 / 10 | 0.05 / 2 | 0.04 / 2 | 0.04 / 2 | 0.04 / 0 | 0.03 / 0 | 0.05 / 0 | 1 |
+| tden5_x8 | 0.05 / 4 | 0.06 / 0 | 0.04 / 2 | 0.04 / 0 | 0.04 / 0 | 0.03 / 0 | 0.04 / 0 | 0 |
+| nlm5_x6 | 0.07 / 6 | 0.05 / 2 | 0.04 / 0 | 0.03 / 0 | 0.03 / 0 | 0.03 / 0 | 0.03 / 0 | 2 |
+| nlm5_x8 | 0.06 / 8 | 0.05 / 2 | 0.04 / 0 | 0.03 / 0 | 0.03 / 0 | 0.03 / 0 | 0.03 / 0 | 1 |
+
+(c2) ride, near worker at 520-700 m against the side crops of the same pictures' range (107 crops with, 54 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.170 | 0.258 | 0.838 | 17 (107) | 83 |
+| bilinear_x6 | 0.177 | 0.461 | 0.931 | 7 (107) | 74 |
+| bilinear_x8 | 0.490 | 0.692 | 0.936 | 6 (107) | 52 |
+| tden5_x6 | 0.303 | 0.434 | 0.966 | 3 (107) | 52 |
+| tden5_x8 | 0.549 | 0.783 | 0.964 | 1 (107) | 48 |
+| nlm5_x6 | 0.195 | 0.490 | 0.932 | 1 (107) | 41 |
+| nlm5_x8 | 0.502 | 0.622 | 0.904 | 1 (107) | 30 |
+
+(c2) ride, near worker at 700-960 m against the side crops of the same pictures' range (154 crops with, 78 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.683 | 0.353 | 0.657 | 46 (154) | 77 |
+| bilinear_x6 | 0.075 | 0.476 | 0.672 | 5 (154) | 77 |
+| bilinear_x8 | 0.190 | 0.585 | 0.671 | 0 (154) | 62 |
+| tden5_x6 | 0.172 | 0.510 | 0.694 | 0 (154) | 55 |
+| tden5_x8 | 0.273 | 0.520 | 0.751 | 0 (154) | 50 |
+| nlm5_x6 | 0.260 | 0.499 | 0.692 | 0 (154) | 36 |
+| nlm5_x8 | 0.343 | 0.456 | 0.700 | 0 (154) | 23 |
+
+(c2) ride, tripod at 200-700 m (it stands behind the workers: partly hidden) against all side crops (83 crops with, 174 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.567 | 0.651 | 0.946 | 14 (83) | 79 |
+| bilinear_x6 | 0.482 | 0.747 | 0.973 | 4 (83) | 77 |
+| bilinear_x8 | 0.630 | 0.855 | 0.959 | 2 (83) | 59 |
+| tden5_x6 | 0.572 | 0.774 | 0.991 | 2 (83) | 56 |
+| tden5_x8 | 0.723 | 0.860 | 0.983 | 2 (83) | 50 |
+| nlm5_x6 | 0.462 | 0.739 | 0.983 | 0 (83) | 40 |
+| nlm5_x8 | 0.596 | 0.818 | 0.961 | 0 (83) | 29 |
+
+(d) person-free crops of the ride: % with the person score above far25's threshold (crops), and the matched threshold x 1000
+| method | clear (78) | side (174) | pole (176) | all | matched thr | 99th pct score on poles x 1000 |
+|---|---|---|---|---|---|---|
+| bilinear | 1 | 11 | 11 | 9 | 2.87 | 60.0 |
+| bilinear_x6 | 1 | 17 | 24 | 17 | 5.85 | 133.9 |
+| bilinear_x8 | 1 | 25 | 31 | 23 | 11.83 | 188.8 |
+| tden5_x6 | 0 | 12 | 22 | 14 | 4.37 | 154.1 |
+| tden5_x8 | 0 | 17 | 28 | 18 | 8.44 | 195.9 |
+| nlm5_x6 | 0 | 20 | 27 | 19 | 8.14 | 138.8 |
+| nlm5_x8 | 0 | 32 | 34 | 27 | 16.42 | 487.4 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | bilinear_x6 | bilinear_x8 | tden5_x6 | tden5_x8 | nlm5_x6 | nlm5_x8 |
+|---|---|---|---|---|---|---|
+| 0, 0 | 0, 0 | 0, 0 | 21, 42 | 21, 40 | 227, 299 | 229, 303 |
+
+## ext: far25 threshold 0.0029; bilinear's false rate on the person-free crops 11.2 % (258 crops)
+
+(c) REAL far persons (RailGoerl24), by height in px: % named by the segmenter at far25's threshold | at the matched threshold; false % at far25's threshold on person-free crops
+| method | 8-12 px (15) | 12-16 px (87) | 16-22 px (200) | all persons | false: 8-12 / 12-16 / 16-22 | matched thr x 1000 | CLIP person top: persons / free |
+|---|---|---|---|---|---|---|---|
+| bilinear | 40 / 47 | 49 / 49 | 90 / 90 | 76 / 76 | 20 / 2 / 15 | 2.86 | 60 / 34 |
+| clahe | 53 / 53 | 45 / 40 | 88 / 88 | 74 / 73 | 20 / 4 / 17 | 4.18 | 56 / 39 |
+| usm | 53 / 53 | 52 / 52 | 90 / 90 | 77 / 77 | 13 / 5 / 14 | 2.94 | 49 / 29 |
+| resrgan | 53 / 60 | 48 / 52 | 80 / 84 | 70 / 73 | 13 / 4 / 12 | 1.96 | 24 / 5 |
+| swinir | 73 / 73 | 48 / 48 | 78 / 78 | 69 / 69 | 13 / 6 / 14 | 2.82 | 21 / 9 |
+| bilinear_x6 | 47 / 47 | 51 / 51 | 91 / 91 | 77 / 77 | 20 / 5 / 16 | 3.37 | 46 / 26 |
+| bilinear_x8 | 53 / 40 | 62 / 53 | 92 / 92 | 82 / 78 | 13 / 10 / 17 | 7.28 | 36 / 22 |
+
+(c2) persons (302 crops with, 258 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.626 | 0.856 | 0.880 | 60 (302) | 86 |
+| clahe | 0.740 | 0.846 | 0.857 | 56 (302) | 84 |
+| usm | 0.756 | 0.855 | 0.879 | 49 (302) | 78 |
+| resrgan | 0.680 | 0.780 | 0.848 | 24 (302) | 84 |
+| swinir | 0.726 | 0.740 | 0.820 | 21 (302) | 71 |
+| bilinear_x6 | 0.561 | 0.876 | 0.908 | 46 (302) | 87 |
+| bilinear_x8 | 0.548 | 0.881 | 0.916 | 36 (302) | 82 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | clahe | usm | resrgan | swinir | bilinear_x6 | bilinear_x8 |
+|---|---|---|---|---|---|---|
+| 0, 0 | 3, 4 | 4, 5 | 378, 508 | 557, 686 | 0, 0 | 0, 0 |
+
+## sim: far25 threshold 0.0029; bilinear's false rate on the person-free crops 21.7 % (120 crops)
+
+(c) SIMULATED far bursts of persons (RailGoerl24), by height in px: % named by the segmenter at far25's threshold | at the matched threshold; false % at far25's threshold on person-free crops
+| method | 10 px (60) | 16 px (60) | all persons | false: 10 / 16 | matched thr x 1000 | CLIP person top: persons / free |
+|---|---|---|---|---|---|---|
+| bilinear | 85 / 85 | 97 / 97 | 91 / 91 | 37 / 7 | 2.65 | 79 / 38 |
+| bilinear_x6 | 78 / 85 | 97 / 100 | 88 / 92 | 18 / 10 | 1.35 | 68 / 18 |
+| bilinear_x8 | 82 / 90 | 93 / 98 | 88 / 94 | 20 / 8 | 1.15 | 46 / 17 |
+| tden5_x6 | 78 / 90 | 95 / 98 | 87 / 94 | 13 / 8 | 1.17 | 64 / 14 |
+| tden5_x8 | 83 / 87 | 93 / 100 | 88 / 93 | 13 / 8 | 1.00 | 47 / 16 |
+| nlm5_x6 | 73 / 75 | 98 / 98 | 86 / 87 | 28 / 7 | 2.48 | 48 / 12 |
+| nlm5_x8 | 80 / 83 | 98 / 100 | 89 / 92 | 20 / 13 | 1.51 | 42 / 12 |
+
+(c2) persons (120 crops with, 120 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.781 | 0.826 | 0.926 | 79 (120) | 52 |
+| bilinear_x6 | 0.687 | 0.876 | 0.938 | 68 (120) | 58 |
+| bilinear_x8 | 0.545 | 0.885 | 0.941 | 46 (120) | 79 |
+| tden5_x6 | 0.699 | 0.871 | 0.945 | 64 (120) | 58 |
+| tden5_x8 | 0.575 | 0.887 | 0.948 | 47 (120) | 73 |
+| nlm5_x6 | 0.563 | 0.792 | 0.915 | 48 (120) | 53 |
+| nlm5_x8 | 0.533 | 0.830 | 0.921 | 42 (120) | 68 |
+
+(c2) things, simulated far (194 crops with, 194 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.499 | 0.561 | 0.627 | 1 (154) | 62 |
+| bilinear_x6 | 0.487 | 0.571 | 0.612 | 1 (154) | 65 |
+| bilinear_x8 | 0.460 | 0.536 | 0.582 | 1 (154) | 71 |
+| tden5_x6 | 0.466 | 0.576 | 0.623 | 1 (154) | 61 |
+| tden5_x8 | 0.441 | 0.545 | 0.598 | 1 (154) | 69 |
+| nlm5_x6 | 0.431 | 0.587 | 0.644 | 0 (154) | 65 |
+| nlm5_x8 | 0.451 | 0.582 | 0.628 | 1 (154) | 60 |
+
+(c2) things, REAL far (20 crops with, 20 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.375 | 0.095 | 0.064 | 0 (5) | 100 |
+| bilinear_x6 | 0.166 | 0.045 | 0.045 | 0 (5) | 100 |
+| bilinear_x8 | 0.193 | 0.052 | 0.034 | 0 (5) | 100 |
+| tden5_x6 | 0.235 | 0.048 | 0.045 | 0 (5) | 100 |
+| tden5_x8 | 0.258 | 0.055 | 0.034 | 0 (5) | 100 |
+| nlm5_x6 | 0.370 | 0.087 | 0.033 | 0 (5) | 75 |
+| nlm5_x8 | 0.362 | 0.330 | 0.198 | 0 (5) | 75 |
+
+(c3) simulated far things: CLIP's top name is the right class, % per class (classes CLIP has a prompt for)
+| method | bicycle (52) | box (16) | branch (8) | buffer_stop (20) | ladder (22) | pole (40) | road_vehicle (20) | wheelchair (16) |
+|---|---|---|---|---|---|---|---|---|
+| bilinear | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| bilinear_x6 | 0 | 0 | 12 | 0 | 0 | 2 | 0 | 0 |
+| bilinear_x8 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+| tden5_x6 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
+| tden5_x8 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| nlm5_x6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| nlm5_x8 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | bilinear_x6 | bilinear_x8 | tden5_x6 | tden5_x8 | nlm5_x6 | nlm5_x8 |
+|---|---|---|---|---|---|---|
+| 0, 0 | 0, 0 | 0, 0 | 15, 18 | 15, 18 | 183, 211 | 183, 211 |

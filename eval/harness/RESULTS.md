@@ -780,3 +780,136 @@ picture on (one added line in `order9.py`). Played on the CPU server from the T4
 
 Not run: RailGoerl24 and HELD rows of the combined rows (no radar there; the switch rule and the order rule's hook cannot act), a GPU or
 inject.py run, the pole / drum scenes.
+
+## Step 12 (branch exp/far-sr): does enhancing the far crop name far things earlier?
+
+Question: the second look enlarges 96 x 96 source pixels 4 x (bilinear) before the segmenter. Do standard denoising / super-resolution (single
+picture and multi-frame) / contrast methods, applied to that crop and to CLIP's crop, let the pipeline classify far persons and other things
+earlier? Code: `sr12.py`, `sr12_models.py`, `sr12_study.py`, `sr12_picture.py`, rows `v29_s12_*`. Nothing was trained or fitted; no threshold was
+changed. Tables: `out/step12_study.txt`, `out/step12_study_zoom.txt`, `out/step12_board.txt`. Picture: `runs/harness/step12_sr.jpg`.
+
+Methods (pretrained weights from the official releases; licences in `sr12_models.py`): bicubic / Lanczos (controls); CLAHE, unsharp mask, gamma;
+Real-ESRGAN x4plus (BSD-3), SwinIR-M real-SR x4 GAN (Apache-2.0); RealBasicVSR and BasicVSR++ REDS4 over the last 5 pictures (Apache-2.0, MMagic
+checkpoints, networks rewritten in plain torch, strict load); classical multi-frame: each earlier crop scaled by Z_then / Z_now, registered by
+phase correlation + ECC (translation), then mean of 5 / median of 9 on the 4 x grid, drizzle of 9 (pixfrac 0.5), temporal mean of 5 and temporal
+non-local means of 5 at source resolution (OpenCV; the VBM4D stand-in); and, on the coordinator's request, a LARGER enlargement (6 x, 8 x of the 64 /
+48 source pixels around the foot point, beyond 400 m) instead of a sharper one.
+Not run: a burst-SR network (the public ones take RAW bursts), VBM4D itself, Lanczos / gamma / median-of-9 beyond the first external table,
+DEV / HELD harness runs of any row (no row qualified), `quickx.py` / TRANSFER.md (not there yet when this was run: an own external set was used).
+
+### Sets
+* Ride (development data): the near worker's crop in every picture from 960 to 380 m (placed by the true range and the picture's rail axis), the
+  tripod at 200-700 m (it stands behind the workers), and 428 person-free crops (78 clear track, 174 beside the track at the workers' row, 176 poles
+  of the stored label mask read as a 14 px person).
+* RailGoerl24 REAL far persons: 302 boxes 8-22 px tall (15 / 87 / 200 at 8-12 / 12-16 / 16-22 px) + 258 crops of the same place in a picture without
+  a person. Single pictures (the store has every 30th picture), so only single-picture methods.
+* SIMULATED far bursts (marked simulated): 60 RailGoerl24 persons 64-90 px tall and 97 non-person things 40-200 px (RailGoerl24: 16 bicycles, 8 boxes,
+  4 branches, 8 wheelchairs, 11 ladders; OSDaR23: 10 bicycles, 20 poles, 10 buffer stops, 10 road vehicles), blurred (sigma 0.8 x the factor), shrunk to 10 and
+  16 px, 9 pictures with random shake (2.5 px sd) and placement error (1 px sd), noise (sd 2), JPEG 90; the same number of crops without the thing.
+  A static thing and pure translation: the best case for multi-frame methods. REAL far things: only 20 exist (drag shoes, bicycles, a few others):
+  too few and with poor 'without' crops (AUC below 0.5 for every method, bilinear included); listed, not used.
+* Scores: segmenter person score as crop25 reads it ('named' = above far25.json's threshold, and at each method's own threshold with bilinear's
+  false rate on the set's person-free crops); class-agnostic: segmenter 'any thing class' probability and CLIP's object probability (1 - background
+  prompts) as with-vs-without AUC; CLIP's right-class rate.
+
+### (a) Ride, near worker: % of pictures named at the matched false rate (9.1 %), per range
+| method | 520-600 | 600-680 | 680-760 | 760-840 | 840-960 | 520-960 |
+|---|---|---|---|---|---|---|
+| bilinear (today) | 66 | 50 | 44 | 40 | 18 | 41 |
+| bicubic | 66 | 44 | 35 | 38 | 17 | 38 |
+| CLAHE / unsharp | 81 / 62 | 42 / 19 | 29 / 40 | 19 / 19 | 11 / 8 | 34 / 28 |
+| Real-ESRGAN / SwinIR | 28 / 6 | 25 / 4 | 31 / 2 | 15 / 4 | 13 / 7 | 21 / 5 |
+| RealBasicVSR / BasicVSR++ | 26 / 66 | 4 / 33 | 8 / 31 | 19 / 34 | 23 / 27 | 16 / 37 |
+| registered mean of 5 (4 x grid) | 77 | 52 | 50 | 30 | 14 | 42 |
+| drizzle of 9 | 66 | 33 | 58 | 79 | 45 | 55 |
+| temporal mean of 5 | 72 | 69 | 56 | 32 | 18 | 47 |
+| temporal NLM of 5 | 77 | 52 | 48 | 47 | 27 | 48 |
+| bilinear 6 x / 8 x | 77 / 43 | 33 / 38 | 40 / 23 | 26 / 4 | 8 / 7 | 34 / 21 |
+| temporal mean 6 x / 8 x | 91 / 43 | 73 / 79 | 38 / 27 | 36 / 11 | 17 / 21 | 48 / 35 |
+(23-24 pictures per 40 m; the full 40 m table is in `out/step12_study.txt`.) The GAN networks draw crisp vests and legs from 650 m (picture), and the
+segmenter's person score FALLS: median score x 1000 at 480-520 m: bilinear 17.5, Real-ESRGAN 12.8, SwinIR 0.5, RealBasicVSR 0.8. CLIP's 'person' on the
+worker is the top name in 2-58 % of the pictures for bilinear and 0-4 % after Real-ESRGAN / SwinIR. The larger enlargements raise the score on the
+worker AND on poles / trees (false rate at far25's threshold 9 % -> 17 % at 6 x, 23 % at 8 x): at the matched rate they are not better.
+
+### (b) Pipeline, on top of v29_s10bh (strict lasting rule, 1 x; `step10_play.py` + `step10_board.py`, second-round switch settings: the base reproduces 649 / 576)
+| far crop | near / far worker (m) | FA events, s /min at 0.30 | wrong 'person' /min | switch-2 echo rows named 'switch' |
+|---|---|---|---|---|
+| bilinear = v29_s10bh | 649 / 576 | 0.50, 0.20 | 1.00 | 28 of 30 |
+| second look out to 950 m instead of 700 (bilinear) | 647 / 576 | 0.50, 0.20 | 1.00 | 28 of 30 |
+| bicubic | 619 / 517 | 0.50, 0.20 | 1.00 | 9 of 32 |
+| CLAHE | 651 / 561 | 0.50, 0.20 | 1.00 | 21 of 30 |
+| unsharp mask | 598 / 514 | 0.50, 0.20 | 0.50 | 16 of 32 |
+| Real-ESRGAN | 467 / 448 | 2.00, 3.29 | 3.99 | 13 of 67; 31 alarm rows 'person' |
+| SwinIR | 447 / 428 | 1.00, 1.20 | 3.99 | 0 of 26; 9 alarm rows 'person' |
+| RealBasicVSR | 444 / 373 | 2.00, 4.29 | 2.50 | 0 of 66; 41 alarm rows 'person' |
+| BasicVSR++ | 625 / 517 | 0.50, 0.20 | 0.50 | 8 of 34 |
+| registered mean of 5 | 629 / 559 | 0.50, 0.20 | 0.50 | 8 of 27 |
+| drizzle of 9 | 669 / 591 | 0.50, 0.20 | 1.00 | 6 of 26 |
+| temporal mean of 5 | 651 / 556 | 0.50, 0.20 | 1.00 | 25 of 27 |
+| temporal NLM of 5 | 585 / 467 | 0.50, 0.20 | 1.50 | 9 of 34 |
+| bilinear 6 x / 8 x | 666 / 496, 688 / 457 | 0.50, 0.20 | 2.00 | 0 of 34 |
+| temporal mean 6 x, temporal NLM 6 x | 654 / 485, 671 / 467 | 0.50, 0.20 | 0.50, 2.00 | 0 of 34 |
+The GAN rows put 'person' on the switch-2 echo with alarm confidence (the thing the switch class of step 10 removed). The larger enlargements
+give the near worker +5 to +39 m and cost the far worker 80-119 m: the crop's rail map then covers 64 / 48 source pixels, the switch class no longer
+names the switch-2 echo (0 of 34 rows) and the echo competes for the bodies again. Keeping the 4 x crop for the rail map beside a 6 x crop for
+the person map (a second crop pass, about + 34 ms per echo) was not run.
+
+### (c) External
+| method | REAL far persons named, matched (302) | 8-12 / 12-16 / 16-22 px | segmenter person AUC | CLIP 'person' top: with / without | SIMULATED persons named, matched (120) | simulated: person AUC, CLIP right % |
+|---|---|---|---|---|---|---|
+| bilinear | 76 | 47 / 49 / 90 | 0.880 | 60 / 34 | 91 | 0.926, 79 |
+| bicubic | 78 | 53 / 51 / 92 | 0.874 | 60 / 41 | 91 | 0.921, 82 |
+| CLAHE | 73 | 53 / 40 / 88 | 0.857 | 56 / 39 | 86 | 0.908, 77 |
+| unsharp | 77 | 53 / 52 / 90 | 0.879 | 49 / 29 | 92 | 0.927, 83 |
+| Real-ESRGAN | 73 | 60 / 52 / 84 | 0.848 | 24 / 5 | 88 | 0.919, 35 |
+| SwinIR | 69 | 73 / 48 / 78 | 0.820 | 21 / 9 | 85 | 0.891, 25 |
+| bilinear 6 x / 8 x | 77 / 78 | 47 / 51 / 91, 40 / 53 / 92 | 0.908 / 0.916 | (CLIP not valid: its cut assumes 4 x) | 92 / 94 | 0.938 / 0.941 |
+| RealBasicVSR / BasicVSR++ | single pictures only | | | | 86 / 92 | 0.926 / 0.934, 42 / 74 |
+| registered mean of 5 / drizzle of 9 | | | | | 92 / 89 | 0.933 / 0.915, 74 / 62 |
+| temporal mean of 5 / NLM of 5 | | | | | 90 / 76 | 0.930 / 0.892, 72 / 38 |
+| temporal mean 6 x / 8 x | | | | | 94 / 93 | 0.945 / 0.948 |
+Non-person things (simulated far, 194 with / 194 without; CLIP knows the class of 154): the segmenter's 'any thing' AUC is 0.52-0.59 for every
+method (bilinear 0.561): the second look does not see a 10-16 px wheelchair, bicycle, box, ladder or buffer stop, enhanced or not. CLIP's right-class
+rate is 0-3 % for every method (bilinear 1 %). CLIP's object-vs-background AUC is 0.50 for bilinear and rises with the GAN networks (Real-ESRGAN
+0.73, RealBasicVSR 0.76, SwinIR 0.66; CLAHE 0.65, unsharp 0.64; persons 0.78 -> 0.92 / 0.90 / 0.88); on the REAL far persons the same score gives
+0.63 bilinear, 0.68 Real-ESRGAN, 0.73 SwinIR, 0.74 CLAHE, 0.76 unsharp: a contrast step does as much as the networks there, and the ride's
+worker-against-side-crops figure moves both ways (520-700 m: 0.17 -> 0.69-0.78; tripod: 0.57 -> 0.34-0.41). Not a result to build on yet.
+The ride's tripod (83 crops, partly hidden): CLIP names it 'tripod' in 14 % (bilinear), 25 % BasicVSR++, 0-17 % the others.
+
+### (d) Wrong 'person' names
+* Ride person-free crops, % above far25's threshold (clear / beside / pole): bilinear 1 / 11 / 11; Real-ESRGAN 5 / 4 / 14; SwinIR 32 / 4 / 10;
+  RealBasicVSR 5 / 3 / 12; NLM 0 / 16 / 16; 6 x 1 / 17 / 24; 8 x 1 / 25 / 31; the classical multi-frame ones 0-1 / 6-8 / 8-12.
+  The strongest pole scores grow with the generative networks (99th percentile x 1000: bilinear 60, Real-ESRGAN 271, BasicVSR++ 278,
+  RealBasicVSR 221, SwinIR 186, drizzle 183): rare, but confident. SwinIR names clear track 'person' in 32 % of the crops (wooden-plank
+  texture drawn on the ballast, picture). By eye no person shape is drawn on the two poles of the picture; SwinIR puts a person box on the
+  simulated wheelchair, the NLM row on a pole.
+* In the pipeline the GAN rows give 2.5-4 wrong 'person' events per minute against 1.0, and 1.2-4.3 false-alarm seconds per minute against 0.2.
+
+### (e) Time on the T4 per crop (enhancement alone; the crop's segmenter pass is 34 ms more) and place in the graph
+| | idle T4 | T4 shared by three jobs (median) |
+|---|---|---|
+| bicubic, CLAHE, unsharp, larger enlargement | 0-3 ms (CPU) | 6 ms |
+| temporal mean of 5 (registration: phase correlation + ECC on 128 x 128) | 14 ms (CPU) | 21 ms |
+| registered mean of 5 on the 4 x grid | 30 ms (CPU) | 57 ms |
+| temporal NLM of 5, drizzle of 9 | 114, 158 ms (CPU) | 214, 290 ms |
+| Real-ESRGAN (128 x 128 in, fp32) | 177 ms | 494 ms |
+| RealBasicVSR, BasicVSR++ (5 x 128 x 128) | 273, 321 ms | 792, 871 ms |
+| SwinIR-M | 345 ms | 767 ms |
+All of them need only the picture(s), the rail axis and the radar range, so they sit beside the whole-frame segmenter pass (276 ms), before the
+crop's pass. With up to 4 echoes per picture only the CPU methods fit there; the networks would take 0.7-1.4 s per picture.
+
+### Verdict
+* No method qualifies. The only row that beats the leader on the ride (drizzle of 9: 669 / 591 against 649 / 576) does nothing on the external
+  bursts built to favour it (89 % against 91 %, person AUC 0.915 against 0.926), breaks the switch class (6 of 26 rows) and shows grid artefacts:
+  a ride-only gain, not adopted.
+* Generative SR (Real-ESRGAN, SwinIR, RealBasicVSR) is harmful here: sharper to the eye, but the segmenter and CLIP name the persons less, on the
+  ride and on real external persons (76 -> 73 / 69 %; CLIP 60 -> 24 / 21 %), and wrong 'person' names rise in the pipeline.
+* Temporal averaging (mean of 5) is neutral: +2 m near, -20 m far on the ride, 90 % against 91 % on the simulated bursts. This repeats the earlier
+  by-eye finding with numbers: registered averaging removes noise but adds no detail the networks use; noise is not what limits the name at 12-16 px.
+* A larger enlargement is the one direction with an external signal: segmenter person AUC on 302 real far persons 0.880 -> 0.908 (6 x) -> 0.916
+  (8 x), simulated 0.926 -> 0.938 / 0.941; but it raises the false rate by the same step (matched: 76 -> 77 / 78 %), does nothing for non-person
+  things, and as built it costs the far worker 80-119 m through the switch class. Worth one more test only with the rail map kept at 4 x and a
+  threshold table for the new scale made from external data.
+* For non-person things at 10-16 px neither model says anything with or without enhancement; nothing here is person-specific, and nothing
+  helps the other classes.
+

@@ -99,3 +99,11 @@ Step 10 (branch exp/switch-class; the 'switch' class for radar echoes):
 * Without a GPU: `variants/cache10.py` + `SW_CACHE=dir [SW_REF=quick9 store] python step10_play.py VARIANT ride` (`SW_CHUNK=k/n` fills the far-crop store in n processes).
 * `step10_table.py VARIANT...` (switch figures of the ride), `switch10_eval.py DEV|HELD` (recogniser against `switch_labels.json`), `switch10_picture.py OUT.jpg`; `FIXBY=sec` in `ride_person_metric.py`.
 * Second round: `step10_board.py VARIANT...` (strict lasting rule, 0.5 x / 1 x / 2 x; `ALL=1` every picture), rows `v29_s10b`, `v29_s10bh` (candidate + switch class), `v29_s10bs`, `v29_s10bha`; settings by environment (`SW_ROWM`, `SW_OBJWIN`, `SW_ECHO`, `SW_BODY`, `SW_ZOOM`); `switch10_picture.py OUT.jpg BASE=v29_s9ogbh NEW=v29_s10bh`.
+
+Step 12 (branch exp/far-sr; does enhancing the far crop let the second look and CLIP name far things earlier?):
+* `sr12.py` (the enhancers: interpolation controls, CLAHE / unsharp / gamma, Real-ESRGAN, SwinIR, RealBasicVSR, BasicVSR++, registered multi-frame mean /
+  median / drizzle, temporal denoising; `install` puts one in front of the far crop's network), `sr12_models.py` (the networks in plain torch; official
+  weights in `SR_WEIGHTS`, SwinIR's network file in `SR_SRC`; licences in its header).
+* `sr12_study.py ride | ext | sim | table DIR` (segmenter person score, segmenter 'any thing' score and CLIP on the enhanced crop: the ride's worker and
+  tripod, RailGoerl24 real far persons, simulated far bursts of persons and of non-person things, person-free crops and poles), `sr12_picture.py`.
+* Rows `v29_s12_<method>` (= v29_s10bh with that crop) and `v29_s12_<method>_z950` (second look out to 950 m instead of 700 m); `quick9.py`, `step10_board.py` read them.

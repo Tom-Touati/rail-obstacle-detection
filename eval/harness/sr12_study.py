@@ -55,6 +55,7 @@ class Bench:
     def flush(self):
         if not self.todo: return
         crops = [t[4] for t in self.todo]; maps = np.concatenate([self.net(crops[i:i + 16]) for i in range(0, len(crops), 16)])
+        maps = np.stack([self.enh[t[3]].back(mp, t[2]) for t, mp in zip(self.todo, maps)])
         if self.namer is not None:
             cl = [clip_cut(t[4], t[2], self.f) for t in self.todo]; E = np.concatenate([self.namer.encode(cl[i:i + 32]) for i in range(0, len(cl), 32)]); P = np.exp(100 * E @ self.namer.T.T); P /= P.sum(1, keepdims=True)
         for j, (tag, target, Z, m, crop, tv, tu, pic, cls) in enumerate(self.todo):

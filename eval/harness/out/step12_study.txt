@@ -1,0 +1,238 @@
+
+## ride: far25 threshold 0.0029; bilinear's false rate on the person-free crops 9.1 % (428 crops)
+
+(a) near worker's crop, % of pictures with the segmenter's person score above far25's threshold | above the matched threshold, per 40 m of range
+| method | 400-440 | 440-480 | 480-520 | 520-560 | 560-600 | 600-640 | 640-680 | 680-720 | 720-760 | 760-800 | 800-840 | 840-880 | 880-920 | 920-960 | 520-960 all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pictures | 24 | 24 | 24 | 24 | 23 | 24 | 24 | 24 | 24 | 23 | 24 | 24 | 24 | 23 | 261 |
+| bilinear | 100 / 100 | 100 / 100 | 96 / 96 | 88 / 88 | 43 / 43 | 54 / 54 | 46 / 46 | 29 / 29 | 50 / 58 | 48 / 52 | 25 / 29 | 29 / 29 | 25 / 25 | 0 / 0 | 40 / 41 |
+| bicubic | 100 / 100 | 96 / 96 | 79 / 79 | 88 / 88 | 43 / 43 | 50 / 50 | 38 / 38 | 21 / 21 | 50 / 50 | 52 / 52 | 25 / 25 | 17 / 21 | 29 / 29 | 0 / 0 | 38 / 38 |
+| clahe | 100 / 100 | 92 / 92 | 88 / 83 | 92 / 92 | 74 / 70 | 50 / 50 | 33 / 33 | 17 / 17 | 46 / 42 | 39 / 30 | 8 / 8 | 8 / 8 | 25 / 25 | 0 / 0 | 36 / 34 |
+| usm | 100 / 100 | 92 / 88 | 83 / 83 | 88 / 83 | 39 / 39 | 25 / 25 | 12 / 12 | 25 / 17 | 79 / 62 | 30 / 30 | 8 / 8 | 12 / 4 | 25 / 21 | 0 / 0 | 31 / 28 |
+| resrgan | 67 / 67 | 50 / 50 | 58 / 58 | 29 / 33 | 22 / 22 | 42 / 42 | 8 / 8 | 33 / 33 | 29 / 29 | 9 / 9 | 21 / 21 | 12 / 12 | 8 / 8 | 17 / 17 | 21 / 21 |
+| swinir | 71 / 71 | 12 / 8 | 12 / 12 | 8 / 8 | 9 / 4 | 0 / 0 | 8 / 8 | 4 / 0 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 8 / 8 | 13 / 9 | 6 / 5 |
+| rbvsr5 | 62 / 71 | 25 / 29 | 21 / 25 | 21 / 25 | 22 / 26 | 0 / 0 | 8 / 8 | 0 / 4 | 12 / 12 | 22 / 22 | 17 / 17 | 0 / 4 | 12 / 17 | 43 / 48 | 14 / 16 |
+| bvsrpp5 | 100 / 100 | 88 / 88 | 83 / 83 | 79 / 83 | 43 / 48 | 38 / 38 | 29 / 29 | 12 / 12 | 50 / 50 | 48 / 48 | 21 / 21 | 38 / 38 | 33 / 33 | 9 / 9 | 36 / 37 |
+| mf_mean5 | 100 / 100 | 100 / 100 | 96 / 100 | 92 / 92 | 52 / 61 | 46 / 54 | 50 / 50 | 17 / 21 | 62 / 79 | 48 / 52 | 8 / 8 | 25 / 25 | 17 / 17 | 0 / 0 | 38 / 42 |
+| drizzle9 | 100 / 100 | 83 / 88 | 96 / 96 | 83 / 83 | 43 / 48 | 29 / 38 | 25 / 29 | 38 / 38 | 71 / 79 | 91 / 91 | 67 / 67 | 79 / 79 | 25 / 29 | 26 / 26 | 52 / 55 |
+| tden5 | 100 / 100 | 100 / 100 | 92 / 96 | 88 / 92 | 52 / 52 | 79 / 79 | 54 / 58 | 29 / 33 | 75 / 79 | 48 / 48 | 17 / 17 | 29 / 33 | 21 / 21 | 0 / 0 | 45 / 47 |
+| nlm5 | 100 / 100 | 100 / 100 | 100 / 100 | 96 / 96 | 70 / 57 | 54 / 54 | 58 / 50 | 50 / 42 | 71 / 54 | 57 / 48 | 50 / 46 | 54 / 46 | 38 / 33 | 0 / 0 | 54 / 48 |
+
+(a2) median person score x 1000 (near worker), per 40 m
+| method | 400-440 | 440-480 | 480-520 | 520-560 | 560-600 | 600-640 | 640-680 | 680-720 | 720-760 | 760-800 | 800-840 | 840-880 | 880-920 | 920-960 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| bilinear | 502.0 | 50.8 | 17.5 | 10.8 | 1.9 | 4.7 | 1.4 | 1.0 | 3.0 | 2.9 | 0.5 | 0.5 | 0.4 | 0.3 |
+| bicubic | 387.9 | 46.4 | 20.4 | 8.8 | 2.3 | 3.4 | 0.5 | 0.9 | 3.2 | 2.9 | 0.5 | 0.8 | 0.9 | 0.3 |
+| clahe | 427.5 | 29.3 | 10.6 | 8.6 | 5.6 | 3.4 | 1.0 | 1.4 | 2.3 | 2.2 | 0.8 | 0.6 | 0.5 | 0.5 |
+| usm | 308.6 | 32.6 | 23.0 | 6.1 | 1.4 | 0.4 | 0.4 | 1.4 | 4.1 | 1.6 | 0.5 | 0.5 | 0.8 | 0.4 |
+| resrgan | 52.9 | 4.2 | 12.8 | 0.6 | 0.7 | 1.0 | 0.3 | 0.8 | 0.7 | 0.5 | 0.7 | 0.6 | 0.6 | 0.9 |
+| swinir | 37.5 | 0.5 | 0.5 | 0.3 | 0.2 | 0.2 | 0.3 | 0.5 | 0.4 | 0.6 | 0.6 | 1.0 | 0.8 | 1.0 |
+| rbvsr5 | 9.8 | 0.9 | 0.8 | 0.4 | 0.6 | 0.2 | 0.2 | 0.2 | 0.4 | 0.5 | 0.3 | 0.3 | 0.6 | 1.7 |
+| bvsrpp5 | 400.7 | 24.8 | 8.9 | 7.6 | 2.3 | 1.6 | 0.5 | 0.7 | 2.9 | 2.5 | 0.8 | 0.6 | 0.6 | 0.3 |
+| mf_mean5 | 312.2 | 39.5 | 14.7 | 11.6 | 3.6 | 2.4 | 2.7 | 0.7 | 3.3 | 2.8 | 0.5 | 0.6 | 0.4 | 0.2 |
+| drizzle9 | 145.4 | 15.5 | 14.2 | 10.9 | 1.4 | 1.0 | 0.4 | 0.2 | 10.9 | 19.2 | 16.4 | 23.1 | 0.8 | 0.9 |
+| tden5 | 335.3 | 48.0 | 17.1 | 11.4 | 3.2 | 8.0 | 8.7 | 1.1 | 3.8 | 1.6 | 0.4 | 0.7 | 0.3 | 0.2 |
+| nlm5 | 548.7 | 168.0 | 52.1 | 19.2 | 6.8 | 6.0 | 4.1 | 3.1 | 4.5 | 3.9 | 3.3 | 3.3 | 1.0 | 0.3 |
+
+(a3) CLIP on the enhanced crop, near worker: median person probability / % of pictures where 'person' is the top name, per 80 m
+| method | 400-480 | 480-560 | 560-640 | 640-720 | 720-800 | 800-880 | 880-960 | person top on person-free crops |
+|---|---|---|---|---|---|---|---|---|
+| bilinear | 0.09 / 12 | 0.10 / 12 | 0.08 / 2 | 0.12 / 35 | 0.13 / 38 | 0.14 / 58 | 0.13 / 45 | 11 |
+| bicubic | 0.09 / 10 | 0.12 / 38 | 0.08 / 15 | 0.10 / 21 | 0.13 / 36 | 0.12 / 44 | 0.11 / 47 | 8 |
+| clahe | 0.12 / 33 | 0.09 / 31 | 0.06 / 4 | 0.07 / 19 | 0.09 / 28 | 0.10 / 38 | 0.08 / 17 | 18 |
+| usm | 0.10 / 12 | 0.07 / 10 | 0.06 / 0 | 0.06 / 2 | 0.08 / 15 | 0.10 / 23 | 0.09 / 13 | 12 |
+| resrgan | 0.03 / 0 | 0.04 / 4 | 0.03 / 0 | 0.04 / 4 | 0.05 / 4 | 0.05 / 2 | 0.05 / 0 | 1 |
+| swinir | 0.03 / 2 | 0.02 / 0 | 0.03 / 0 | 0.03 / 2 | 0.03 / 0 | 0.03 / 4 | 0.04 / 0 | 6 |
+| rbvsr5 | 0.03 / 12 | 0.04 / 6 | 0.04 / 0 | 0.04 / 6 | 0.05 / 13 | 0.04 / 6 | 0.03 / 0 | 3 |
+| bvsrpp5 | 0.08 / 17 | 0.11 / 31 | 0.08 / 19 | 0.09 / 12 | 0.09 / 17 | 0.10 / 12 | 0.08 / 6 | 5 |
+| mf_mean5 | 0.07 / 4 | 0.10 / 12 | 0.06 / 2 | 0.07 / 12 | 0.09 / 13 | 0.10 / 27 | 0.10 / 26 | 3 |
+| drizzle9 | 0.09 / 2 | 0.09 / 8 | 0.07 / 4 | 0.06 / 0 | 0.07 / 2 | 0.08 / 4 | 0.07 / 2 | 9 |
+| tden5 | 0.06 / 0 | 0.07 / 6 | 0.06 / 0 | 0.07 / 15 | 0.09 / 15 | 0.10 / 40 | 0.10 / 26 | 6 |
+| nlm5 | 0.07 / 4 | 0.05 / 2 | 0.04 / 0 | 0.05 / 2 | 0.08 / 6 | 0.09 / 23 | 0.08 / 4 | 3 |
+
+(c2) ride, near worker at 520-700 m against the side crops of the same pictures' range (107 crops with, 54 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.170 | 0.258 | 0.838 | 17 (107) | 83 |
+| bicubic | 0.262 | 0.233 | 0.811 | 23 (107) | 67 |
+| clahe | 0.353 | 0.238 | 0.847 | 12 (107) | 69 |
+| usm | 0.329 | 0.240 | 0.745 | 2 (107) | 81 |
+| resrgan | 0.685 | 0.534 | 0.783 | 4 (107) | 80 |
+| swinir | 0.778 | 0.540 | 0.683 | 1 (107) | 61 |
+| rbvsr5 | 0.510 | 0.697 | 0.769 | 4 (107) | 87 |
+| bvsrpp5 | 0.506 | 0.218 | 0.764 | 18 (107) | 70 |
+| mf_mean5 | 0.404 | 0.269 | 0.885 | 10 (107) | 54 |
+| drizzle9 | 0.486 | 0.213 | 0.724 | 4 (107) | 9 |
+| tden5 | 0.309 | 0.282 | 0.928 | 7 (107) | 57 |
+| nlm5 | 0.173 | 0.293 | 0.913 | 1 (107) | 50 |
+
+(c2) ride, near worker at 700-960 m against the side crops of the same pictures' range (154 crops with, 78 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.683 | 0.353 | 0.657 | 46 (154) | 77 |
+| bicubic | 0.611 | 0.354 | 0.688 | 39 (154) | 62 |
+| clahe | 0.511 | 0.311 | 0.673 | 27 (154) | 65 |
+| usm | 0.668 | 0.408 | 0.616 | 16 (154) | 82 |
+| resrgan | 0.642 | 0.469 | 0.847 | 2 (154) | 97 |
+| swinir | 0.663 | 0.581 | 0.776 | 1 (154) | 85 |
+| rbvsr5 | 0.522 | 0.494 | 0.746 | 6 (154) | 91 |
+| bvsrpp5 | 0.653 | 0.333 | 0.703 | 11 (154) | 67 |
+| mf_mean5 | 0.567 | 0.277 | 0.674 | 20 (154) | 53 |
+| drizzle9 | 0.480 | 0.405 | 0.876 | 3 (154) | 24 |
+| tden5 | 0.624 | 0.313 | 0.646 | 25 (154) | 51 |
+| nlm5 | 0.763 | 0.502 | 0.720 | 10 (154) | 35 |
+
+(c2) ride, tripod at 200-700 m (it stands behind the workers: partly hidden) against all side crops (83 crops with, 174 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.567 | 0.651 | 0.946 | 14 (83) | 79 |
+| bicubic | 0.545 | 0.645 | 0.940 | 17 (83) | 66 |
+| clahe | 0.723 | 0.608 | 0.950 | 8 (83) | 68 |
+| usm | 0.693 | 0.629 | 0.925 | 12 (83) | 82 |
+| resrgan | 0.380 | 0.728 | 0.917 | 13 (83) | 87 |
+| swinir | 0.408 | 0.730 | 0.847 | 2 (83) | 72 |
+| rbvsr5 | 0.335 | 0.822 | 0.931 | 2 (83) | 83 |
+| bvsrpp5 | 0.625 | 0.655 | 0.946 | 25 (83) | 72 |
+| mf_mean5 | 0.556 | 0.643 | 0.976 | 5 (83) | 57 |
+| drizzle9 | 0.519 | 0.648 | 0.955 | 0 (83) | 21 |
+| tden5 | 0.613 | 0.637 | 0.975 | 7 (83) | 60 |
+| nlm5 | 0.549 | 0.666 | 0.960 | 0 (83) | 45 |
+
+(d) person-free crops of the ride: % with the person score above far25's threshold (crops), and the matched threshold x 1000
+| method | clear (78) | side (174) | pole (176) | all | matched thr | 99th pct score on poles x 1000 |
+|---|---|---|---|---|---|---|
+| bilinear | 1 | 11 | 11 | 9 | 2.87 | 60.0 |
+| bicubic | 0 | 10 | 12 | 9 | 2.90 | 83.6 |
+| clahe | 1 | 11 | 16 | 12 | 3.21 | 44.1 |
+| usm | 0 | 15 | 11 | 11 | 3.36 | 99.8 |
+| resrgan | 5 | 4 | 14 | 8 | 2.82 | 270.5 |
+| swinir | 32 | 4 | 10 | 11 | 3.47 | 185.6 |
+| rbvsr5 | 5 | 3 | 12 | 7 | 2.23 | 221.0 |
+| bvsrpp5 | 3 | 10 | 11 | 9 | 2.86 | 277.9 |
+| mf_mean5 | 0 | 7 | 11 | 7 | 2.11 | 97.2 |
+| drizzle9 | 1 | 6 | 8 | 6 | 1.82 | 183.3 |
+| tden5 | 0 | 8 | 12 | 8 | 2.58 | 60.2 |
+| nlm5 | 0 | 16 | 16 | 13 | 4.25 | 93.9 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | bicubic | clahe | usm | resrgan | swinir | rbvsr5 | bvsrpp5 | mf_mean5 | drizzle9 | tden5 | nlm5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0, 0 | 6, 11 | 6, 11 | 6, 11 | 494, 792 | 767, 1138 | 792, 1202 | 871, 1390 | 57, 92 | 290, 408 | 21, 40 | 214, 285 |
+
+## ext: far25 threshold 0.0029; bilinear's false rate on the person-free crops 11.2 % (258 crops)
+
+(c) REAL far persons (RailGoerl24), by height in px: % named by the segmenter at far25's threshold | at the matched threshold; false % at far25's threshold on person-free crops
+| method | 8-12 px (15) | 12-16 px (87) | 16-22 px (200) | all persons | false: 8-12 / 12-16 / 16-22 | matched thr x 1000 | CLIP person top: persons / free |
+|---|---|---|---|---|---|---|---|
+| bilinear | 40 / 47 | 49 / 49 | 90 / 90 | 76 / 76 | 20 / 2 / 15 | 2.86 | 60 / 34 |
+| bicubic | 53 / 53 | 51 / 51 | 92 / 92 | 78 / 78 | 13 / 2 / 15 | 2.65 | 60 / 41 |
+| lanczos | 47 / 53 | 52 / 52 | 92 / 92 | 78 / 79 | 13 / 2 / 15 | 2.79 | 56 / 46 |
+| clahe | 53 / 53 | 45 / 40 | 88 / 88 | 74 / 73 | 20 / 4 / 17 | 4.18 | 56 / 39 |
+| usm | 53 / 53 | 52 / 52 | 90 / 90 | 77 / 77 | 13 / 5 / 14 | 2.94 | 49 / 29 |
+| gamma | 47 / 47 | 47 / 47 | 89 / 90 | 75 / 75 | 7 / 2 / 15 | 2.76 | 51 / 25 |
+| resrgan | 53 / 60 | 48 / 52 | 80 / 84 | 70 / 73 | 13 / 4 / 12 | 1.96 | 24 / 5 |
+| swinir | 73 / 73 | 48 / 48 | 78 / 78 | 69 / 69 | 13 / 6 / 14 | 2.82 | 21 / 9 |
+
+(c2) persons (302 crops with, 258 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | - | - | 0.880 | - | 86 |
+| bicubic | - | - | 0.874 | - | 90 |
+| lanczos | - | - | 0.869 | - | 93 |
+| clahe | - | - | 0.857 | - | 84 |
+| usm | - | - | 0.879 | - | 78 |
+| gamma | - | - | 0.876 | - | 84 |
+| resrgan | - | - | 0.848 | - | 84 |
+| swinir | - | - | 0.820 | - | 71 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | bicubic | lanczos | clahe | usm | gamma | resrgan | swinir |
+|---|---|---|---|---|---|---|---|
+| 0, 0 | 5, 10 | 23, 36 | 5, 9 | 5, 10 | 2, 3 | 352, 551 | 561, 772 |
+
+## sim: far25 threshold 0.0029; bilinear's false rate on the person-free crops 21.7 % (120 crops)
+
+(c) SIMULATED far bursts of persons (RailGoerl24), by height in px: % named by the segmenter at far25's threshold | at the matched threshold; false % at far25's threshold on person-free crops
+| method | 10 px (60) | 16 px (60) | all persons | false: 10 / 16 | matched thr x 1000 | CLIP person top: persons / free |
+|---|---|---|---|---|---|---|
+| bilinear | 85 / 85 | 97 / 97 | 91 / 91 | 37 / 7 | 2.65 | 79 / 38 |
+| bicubic | 87 / 87 | 95 / 95 | 91 / 91 | 35 / 5 | 2.65 | 82 / 35 |
+| clahe | 78 / 78 | 93 / 93 | 86 / 86 | 40 / 7 | 3.05 | 77 / 55 |
+| usm | 88 / 88 | 95 / 95 | 92 / 92 | 40 / 5 | 2.98 | 83 / 54 |
+| resrgan | 72 / 87 | 80 / 90 | 76 / 88 | 5 / 2 | 0.50 | 35 / 5 |
+| swinir | 67 / 80 | 82 / 90 | 74 / 85 | 18 / 5 | 1.27 | 25 / 3 |
+| rbvsr5 | 70 / 85 | 87 / 87 | 78 / 86 | 5 / 3 | 0.81 | 42 / 2 |
+| bvsrpp5 | 90 / 90 | 93 / 95 | 92 / 92 | 33 / 5 | 2.31 | 74 / 42 |
+| mf_mean5 | 80 / 88 | 95 / 95 | 88 / 92 | 32 / 5 | 2.09 | 74 / 12 |
+| drizzle9 | 77 / 83 | 95 / 95 | 86 / 89 | 28 / 5 | 1.84 | 62 / 33 |
+| tden5 | 80 / 83 | 97 / 97 | 88 / 90 | 30 / 5 | 2.17 | 72 / 18 |
+| nlm5 | 60 / 58 | 93 / 93 | 77 / 76 | 45 / 8 | 3.25 | 38 / 8 |
+
+(c2) persons (120 crops with, 120 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.781 | 0.826 | 0.926 | 79 (120) | 52 |
+| bicubic | 0.809 | 0.819 | 0.921 | 82 (120) | 49 |
+| clahe | 0.730 | 0.788 | 0.908 | 77 (120) | 81 |
+| usm | 0.859 | 0.797 | 0.927 | 83 (120) | 68 |
+| resrgan | 0.915 | 0.811 | 0.919 | 35 (120) | 40 |
+| swinir | 0.876 | 0.734 | 0.891 | 25 (120) | 20 |
+| rbvsr5 | 0.900 | 0.775 | 0.926 | 42 (120) | 42 |
+| bvsrpp5 | 0.775 | 0.821 | 0.934 | 74 (120) | 57 |
+| mf_mean5 | 0.803 | 0.828 | 0.933 | 74 (120) | 34 |
+| drizzle9 | 0.704 | 0.802 | 0.915 | 62 (120) | 43 |
+| tden5 | 0.779 | 0.828 | 0.930 | 72 (120) | 38 |
+| nlm5 | 0.674 | 0.766 | 0.892 | 38 (120) | 32 |
+
+(c2) things, simulated far (194 crops with, 194 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.499 | 0.561 | 0.627 | 1 (154) | 62 |
+| bicubic | 0.533 | 0.557 | 0.603 | 0 (154) | 59 |
+| clahe | 0.653 | 0.571 | 0.616 | 1 (154) | 79 |
+| usm | 0.638 | 0.560 | 0.601 | 1 (154) | 63 |
+| resrgan | 0.727 | 0.561 | 0.548 | 1 (154) | 57 |
+| swinir | 0.664 | 0.542 | 0.518 | 1 (154) | 44 |
+| rbvsr5 | 0.759 | 0.540 | 0.547 | 3 (154) | 64 |
+| bvsrpp5 | 0.559 | 0.565 | 0.610 | 0 (154) | 48 |
+| mf_mean5 | 0.464 | 0.574 | 0.623 | 2 (154) | 64 |
+| drizzle9 | 0.531 | 0.521 | 0.568 | 1 (154) | 48 |
+| tden5 | 0.453 | 0.565 | 0.617 | 0 (154) | 66 |
+| nlm5 | 0.475 | 0.538 | 0.603 | 0 (154) | 53 |
+
+(c2) things, REAL far (20 crops with, 20 without): with-vs-without AUC and CLIP's right-class rate
+| method | CLIP object prob. AUC | segmenter 'thing' AUC | segmenter 'person' AUC | CLIP right class % (crops whose class CLIP knows) | CLIP names a thing on crops without % |
+|---|---|---|---|---|---|
+| bilinear | 0.375 | 0.095 | 0.064 | 0 (5) | 100 |
+| bicubic | 0.351 | 0.116 | 0.080 | 0 (5) | 100 |
+| clahe | 0.517 | 0.022 | 0.031 | 0 (5) | 85 |
+| usm | 0.372 | 0.075 | 0.059 | 0 (5) | 90 |
+| resrgan | 0.520 | 0.100 | 0.139 | 0 (5) | 95 |
+| swinir | 0.424 | 0.022 | 0.107 | 0 (5) | 95 |
+| rbvsr5 | 0.432 | 0.295 | 0.297 | 0 (5) | 80 |
+| bvsrpp5 | 0.261 | 0.182 | 0.087 | 0 (5) | 100 |
+| mf_mean5 | 0.351 | 0.116 | 0.080 | 0 (5) | 100 |
+| drizzle9 | 0.302 | 0.075 | 0.059 | 0 (5) | 95 |
+| tden5 | 0.357 | 0.086 | 0.062 | 0 (5) | 100 |
+| nlm5 | 0.487 | 0.013 | 0.018 | 0 (5) | 75 |
+
+(c3) simulated far things: CLIP's top name is the right class, % per class (classes CLIP has a prompt for)
+| method | bicycle (52) | box (16) | branch (8) | buffer_stop (20) | ladder (22) | pole (40) | road_vehicle (20) | wheelchair (16) |
+|---|---|---|---|---|---|---|---|---|
+| bilinear | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| bicubic | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| clahe | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
+| usm | 0 | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| resrgan | 0 | 0 | 0 | 0 | 5 | 2 | 0 | 0 |
+| swinir | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| rbvsr5 | 0 | 0 | 0 | 0 | 5 | 8 | 0 | 0 |
+| bvsrpp5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| mf_mean5 | 0 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
+| drizzle9 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| tden5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| nlm5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+(e) milliseconds per crop on this machine (median, 95th pct; the enhancement alone, before the segmenter's crop pass)
+| bilinear | bicubic | clahe | usm | resrgan | swinir | rbvsr5 | bvsrpp5 | mf_mean5 | drizzle9 | tden5 | nlm5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0, 4 | 9, 17 | 8, 17 | 8, 16 | 597, 844 | 919, 1176 | 908, 1267 | 1042, 1439 | 62, 110 | 413, 571 | 19, 39 | 256, 385 |
