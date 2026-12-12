@@ -21,7 +21,7 @@ vec = lambda x: x if hasattr(x, 'norm') else getattr(x, 'text_embeds', None) if 
 
 
 class Namer:
-    def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=(), every=1, fast=False):
+    def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=(), every=1, fast=False, narrow_forks=False):
         import torch
         from transformers import CLIPModel, CLIPProcessor
         torch.set_num_threads(int(os.environ.get('NAMER_THREADS', '1'))); self.t = torch
@@ -31,7 +31,7 @@ class Namer:
         with torch.no_grad():
             e = self.m.get_text_features(**self.proc(text=txt, return_tensors='pt', padding=True).to(self.dev)); self.T = torch.nn.functional.normalize(vec(e), dim=-1).cpu().numpy()
         self.res, self.avg, self.track, self.tau, self.margin, self.cache = res, avg, track, tau, margin, cache; self.mem = {}
-        self.every, self.fast = every, fast                                  # fast: one batched fp16 call per picture; a new embedding per object only every `every` pictures
+        self.every, self.fast, self.narrow_forks = every, fast, narrow_forks                                  # fast: one batched fp16 call per picture; a new embedding per object only every `every` pictures
         if fast and self.dev == 'cuda': self.m = self.m.half()
 
     def box(self, u, v, z, f_px):
@@ -131,7 +131,13 @@ def attach(V, **kw):
                 z = r['range_m'] + spd * P.FRAME_LATENCY_MS / 1000.0; v = vh + P.F_FOOT / max(z, 1.0)
                 u = (ax.u[int(np.clip(v, 0, ax.H - 1))] if ax is not None else P.U_VP) + P.F_PX * float(r.get('lateral_m') or 0.0) / max(z, 1.0)
                 if P.F_PX / max(z, 1.0) < 8: continue                                    # below 8 px for a 1 m thing there is nothing to name
-                items.append((r['id'], img, f.get('key'), V.namer.box(u, v, z, P.F_PX), P.F_PX / max(z, 1.0))); rr.append(r)
+                box = V.namer.box(u, v, z, P.F_PX)
+                if V.namer.narrow_forks and getattr(V, 'fork_cells', None):         # step 6: in a fork zone the crop is only as wide as our track
+                    from variants import forks as FK
+                    now = p.ego.odo_at(f['time_ms']); s_ = now + r['range_m']
+                    if any(c * FK.CELL - FK.NEAR <= s_ <= c * FK.CELL + FK.CELL + FK.NEAR for c, n in V.fork_cells.items() if n >= FK.NEED):
+                        sd = max(24.0, 1.3 * P.RAIL_BAND_W * P.F_PX / max(z, 1.0)); box = (u - sd / 2, v - 0.8 * sd, sd)
+                items.append((r['id'], img, f.get('key'), box, P.F_PX / max(z, 1.0))); rr.append(r)
             for r, c in zip(rr, V.namer.name_many(items)):
                 if c is not None: r['class'] = c
                 elif V.namer.track: r['class'] = 'unknown obstacle'

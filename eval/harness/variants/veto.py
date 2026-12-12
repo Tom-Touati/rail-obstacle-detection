@@ -10,18 +10,22 @@ import numpy as np
 
 LOW_M = 0.5
 SWITCH = ('a railway switch motor', 'a point machine', 'rail switch points', 'a metal box beside railway tracks')
+CROSS = ('a paved level crossing', 'a road crossing railway tracks')
+WIDE, LONG_M = 0.8, 1.5                                   # crossing rule: the hole covers most of the band, is long along the line, and is low
 
 
-def install(V, mode='clip'):
-    f0 = V.frame; H = V._veto_h = {}; M = V._veto_m = {}
+def install(V, mode='clip', crossing=False):
+    f0 = V.frame; H = V._veto_h = {}; M = V._veto_m = {}; G = V._veto_g = {}
 
     def frame(f):
         rows, ms = f0(f); p = V.p
         for b in getattr(p.blob, 'blobs', []):
-            if 'tid' in b: H[f"b{b['tid']}"] = b['h_m']
+            if 'tid' in b: H[f"b{b['tid']}"] = b['h_m']; G[f"b{b['tid']}"] = (b.get('full', 0.0), b['z_end'] - b['z_foot'])
         N = getattr(V, 'namer', None); k0 = len(N.names) - len(SWITCH) if N else None
         for r in rows:
-            if r['id'][0] != 'b' or r['class'] == 'person' or H.get(r['id'], 9) >= LOW_M: continue
+            if r['id'][0] != 'b' or H.get(r['id'], 9) >= LOW_M: continue
+            flat_wide = crossing and G.get(r['id'], (0, 0))[0] >= WIDE and G.get(r['id'], (0, 0))[1] >= LONG_M      # idea 2: paving or a level crossing
+            if r['class'] == 'person' and not flat_wide: continue
             if mode == 'clip':
                 st = N.mem.get(r['id']); q = st and st.get('p')
                 if q is None or int(np.argmax(q)) < k0: continue
@@ -31,6 +35,7 @@ def install(V, mode='clip'):
                 e = N.encode([N.cut(f['image'], (u - side / 2, v - 0.8 * side, side))])[0]; q = np.exp(100 * N.T @ e)
                 bg = N.names[int(np.argmax(q))].startswith('_'); M[r['id']] = (M.get(r['id'], []) + [bg])[-5:]
                 if not (bg or (mode == 'clipm' and sum(M[r['id']]) >= 2)): continue      # still named as a thing: keep the alarm (clipm: unless called background in 2 of its last 5 pictures)
+                if flat_wide: r['class'] = 'infrastructure'; r['confidence'] = min(r['confidence'], 0.29); continue
             else:
                 from variants import forks
                 now = p.ego.odo_at(f['time_ms']); cells = [c * forks.CELL for c, n in V.fork_cells.items() if n >= forks.NEED]

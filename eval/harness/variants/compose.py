@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Composite(V29):
     masks, track, forks, n9, naming = None, False, False, False, None      # naming = dict for variants/naming.Namer
-    branch, option_a, veto = False, None, None                                          # option B (branch.py) / option A (option_a.py: its threshold)
+    branch, option_a, veto, crossing = False, None, None, False                                          # option B (branch.py) / option A (option_a.py: its threshold)
 
     def extra_files(self):
         f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto)) if on]
@@ -16,7 +16,7 @@ class Composite(V29):
 
     def version(self):
         import hashlib
-        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, os.environ.get('FORK_MODE', 'pieces') if self.forks else ''])
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing, os.environ.get('FORK_MODE', 'pieces') if self.forks else ''])
         return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
@@ -32,7 +32,7 @@ class Composite(V29):
             option_a.install(self, tau=self.option_a)
         if self.veto is not None:
             from variants import veto
-            veto.install(self, mode=self.veto)
+            veto.install(self, mode=self.veto, crossing=self.crossing)
         return self
 
     def start(self, pk):
@@ -47,6 +47,6 @@ class Composite(V29):
             from variants import branch
             branch.install(self)
         if getattr(self, 'fork_cells', None) is not None: self.fork_cells.clear()
-        if getattr(self, '_veto_h', None) is not None: self._veto_h.clear(); self._veto_m.clear()
+        if getattr(self, '_veto_h', None) is not None: self._veto_h.clear(); self._veto_m.clear(); self._veto_g.clear()
         if getattr(self, '_oa_st', None) is not None: self._oa_st.update(c={}, nid=0)      # every recording starts empty
         if self.naming is not None: self.namer.mem.clear()

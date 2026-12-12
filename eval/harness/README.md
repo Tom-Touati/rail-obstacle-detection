@@ -67,3 +67,5 @@ Image models: `segmenters.py NAME data/masks PACKAGES...` on the T4. Naming benc
 Step 4: `switch_eval.py` (switch recognition against `switch_labels.json`, made with `sheet.py`), `switch_picture.py`, `branch_picture.py`; options `variants/branch.py` (B) and `variants/option_a.py` (A); cheaper naming = `naming.py` fast path (`v29_s5f`).
 
 Step 5: live entry point `live/perception_s5f.py` (for inject.py); switch veto `variants/veto.py` (`v29_s5cm` kept), pictures `veto_picture.py`.
+
+Step 6: final configuration `variants/v29_s6x.py` (live entry `live/perception_s6x.py`).

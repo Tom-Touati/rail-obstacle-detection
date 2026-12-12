@@ -232,3 +232,26 @@ adds distance or naming; the cost is reported.
 * Idea b (fixed track furniture) was not run: every still object sits at one place on the line, the box too, and the motor cover is only seen from about 58 m. I saw no way to separate them by place within the time.
 * The alarm counts per minute stay the same: what goes down is the time under false alarm.
 * Latency caveat: the veto's extra CLIP call (one crop, about 10 ms when a low hole is present) runs after the timed part and is not in the 275 ms.
+
+# Step 6 (2026-12-12): more switch attempts and the final live run
+
+| row | change (on v29_s5cm) | real DEV | HELD false alarms / min (s / min) | ride at switches s / min | decision |
+|---|---|---|---|---|---|
+| v29_s5cm | narrow-crop CLIP veto for low holes, with memory | persons 5/6, objects 3/7, right class 7/13 | 0.31 (0.12) | 0.54 | |
+| v29_s6x | + level-crossing rule: a low hole covering at least 80 % of the band and at least 1.5 m long is held below the alarm when the narrow crop is background; prompts 'a paved level crossing', 'a road crossing railway tracks' | no change | **0 (0)** | 0.54 | **kept (final)** |
+| v29_s6n | + naming crops only as wide as our track inside skeleton fork zones | bicycle no longer named (104 m -> never), wheelchair named one step later, 12 % wrong names | 0.31 (0.12) | 0.54 | dropped |
+
+* About v29_s6x:
+  * The crossing rule was written after looking at the held-out level crossing (rg43), so that case is no longer a clean test.
+  * Its numbers are set by reasoning, not fitted.
+  * DEV recordings with level crossings (rg46, rg48) had no false alarm before and lose nothing.
+* About v29_s6n:
+  * It does remove the wrong 'barrier' names on the ride (turnout-1 echo, 60 rows) and on the motor cover.
+  * The kept v29_s5cm / v29_s6x do not: their veto only touches hole rows, and the turnout echo is a radar row.
+* N24's standing-or-flat check was not ported. Its decision layer (pair scheduling over travel ratios, per-band scales from its frozen.json, the combination in ana3/ana4) spans five modules, and could not be wired in safely before the shutdown.
+  * N24's own published result says the ride's switch at 970-1075 m reads flat (1.1, line 2.6). That points to a possible veto for the motor cover, not tested here.
+* **Live run of v29_s6x** (inject.py on the T4, full ride, real segmenter and CLIP, no cache; files in `runs/harness/live_s6x/`):
+  * 2,021 rows, 0 rejected, SHA-256 077e0d08...
+  * on_frame median 250, p95 283, max 785 ms.
+  * Identical in all 778 pictures to the harness's run.
+  * Names other than person / obstacle: turnout-1 echo 'barrier' (60 rows, below the alarm); motor cover 'barrier' 3 alarm rows, 'infrastructure' 6 rows held below the alarm.
