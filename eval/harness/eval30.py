@@ -149,10 +149,10 @@ def kind_of(pk, f, r):
     if k == 'on':
         c = [(abs(row_error(o, dist(pk, o, f), r)), o['name']) for o in pk['objects'] if o['hazard'] and abs(row_error(o, dist(pk, o, f), r)) <= TOL(dist(pk, o, f))]
         return min(c)[1] if c else 'bystander'
-    if k == 'misplaced': return 'misplaced'
     p = f['odo'] + r['range_m']; tol = TOL(r['range_m'])
-    for name, s, _ in PLACES[:2]:
+    for name, s, _ in PLACES[:2]:                                                            # a switch echo within the assignment's tolerance is that echo, also where a worker 51 m behind it is within 10 %
         if abs(p - s) <= tol: return name
+    if k == 'misplaced': return 'misplaced'
     if abs(p - PLACES[2][1]) <= max(6.0, 0.05 * r['range_m']): return 'motor cover'
     if 885.0 <= p <= 905.0: return 'road bridge'
     return 'switch region' if at_switch(pk, p) else 'nothing'
@@ -270,37 +270,38 @@ def format_checks(R, D):
 
 
 def radar_state(pk):
-    """per picture: {track id: (range at the last report, seconds since the track's last measurement, report time)} of the newest report at or before the picture"""
-    rep = load(pk['radar']) if pk.get('radar') else []; out = []; k = -1
+    """per picture: [(track id, place on the line = odometer at the track's last measurement + range, seconds since that measurement)] of the newest report at or before the picture"""
+    rep = load(pk['radar']) if pk.get('radar') else []; out = []; k = -1; ft = [f['t'] for f in pk['frames']]; fo = [f['odo'] for f in pk['frames']]
     for f in pk['frames']:
         while k + 1 < len(rep) and rep[k + 1]['time_ms'] <= f['t']: k += 1
-        out.append({} if k < 0 else {d['track_id']: (d['range_m'], (f['t'] - d['last_update_time_ms']) / 1e3, rep[k]['time_ms']) for d in rep[k]['detections']})
+        out.append([] if k < 0 else [(d['track_id'], float(np.interp(min(d['last_update_time_ms'], rep[k]['time_ms']), ft, fo)) + d['range_m'], (f['t'] - d['last_update_time_ms']) / 1e3) for d in rep[k]['detections']])      # a track that is no longer measured repeats its last range: its place is where it was measured
     return out
 
 
 def source_checks(pk, R, K, D, real_names):
-    """'sources' against the evidence that can exist, and rows that outlive it"""
-    RS = radar_state(pk); n = sum(len(r) for r in R); no_track = []; cam_far = []; cam_near = []; hidden = []; stale = collections.defaultdict(list); life = collections.defaultdict(list)
+    """'sources' against the evidence that can exist (by place on the line, whatever the row ids are), and rows that outlive it"""
+    RS = radar_state(pk); n = sum(len(r) for r in R); no_track = []; cam_far = []; cam_near = []; hidden = []; stale = collections.defaultdict(list); life = collections.defaultdict(list); only = collections.Counter()
     for i, rows in enumerate(R):
-        for r, k in zip(rows, K[i] if K else [None] * len(rows)):
-            m = re.fullmatch(r'r(\d+)', r['id']); tid = int(m.group(1)) if m else None; tr = RS[i].get(tid) if tid is not None else None; life[r['id']].append(i)
-            if 'radar' in r['sources'] and tr is None: no_track.append(i)
-            if 'radar' not in r['sources'] and tr is not None: hidden.append(i)
+        odo = pk['frames'][i]['odo']
+        for r, k in zip(rows, K[i]):
+            near = [t for t in RS[i] if abs(odo + r['range_m'] - t[1]) <= TOL(r['range_m']) + 2.0]; life[r['id']].append(i)
+            if 'radar' in r['sources'] and not near: no_track.append(i)
+            if 'radar' not in r['sources'] and any(t[2] <= 2.5 for t in near): hidden.append(i)
             if 'camera' in r['sources'] and r['range_m'] > CAM_FAR_M: cam_far.append(i)
             if 'camera' in r['sources'] and r['range_m'] < NEAR_M: cam_near.append(i)
-            if tr is not None and tr[1] > 5.0: stale[r['id']].append((i, tr[1], r['confidence'], k))
-    if no_track: D.append(('major', f"'sources' names the radar on {len(no_track)} rows whose id is no radar track in the newest report (pictures {runs(set(no_track))})"))
-    if hidden: D.append(('minor', f"'sources' leaves the radar out on {len(hidden)} rows that carry a live radar track's id (pictures {runs(set(hidden))})"))
+            if near and min(t[2] for t in near) > 5.0: stale[r['id']].append((i, min(t[2] for t in near), r['confidence'], k))
+            if not near: only[r['id']] += 1
+    if no_track: D.append(('major', f"'sources' names the radar on {len(no_track)} rows with no radar track at their place in the newest report (pictures {runs(set(no_track))})"))
+    if hidden: D.append(('minor', f"'sources' leaves the radar out on {len(hidden)} rows that lie on a freshly measured radar track (pictures {runs(set(hidden))})"))
     if cam_far: D.append(('major' if len(cam_far) > 0.2 * n else 'minor', f"'sources' names the camera on {len(cam_far)} rows beyond {CAM_FAR_M:.0f} m ({100 * len(cam_far) / max(n, 1):.0f} % of all rows), where a person is under 12 px and the far crop does not look (pictures {runs(set(cam_far))})"))
     if cam_near: D.append(('minor', f"'sources' names the camera on {len(cam_near)} rows nearer than {NEAR_M:.0f} m, below the picture's lower edge (pictures {runs(set(cam_near))})"))
     S = {}
     for rid, v in stale.items():
-        S[rid] = dict(rows=len(v), first_frame=v[0][0], last_frame=v[-1][0], longest_s=round(max(x[1] for x in v), 1), on=collections.Counter(x[3] for x in v).most_common(1)[0][0] if K else None, conf_last=round(v[-1][2], 3))
-        on_real = S[rid]['on'] in real_names
-        D.append(('minor', f"row {rid} ({S[rid]['on']}) is carried for {len(v)} pictures ({v[0][0]}-{v[-1][0]}) after the radar's last measurement of that track, up to {S[rid]['longest_s']:.0f} s stale" + ('' if on_real else ': it outlives its evidence unless the camera holds it')))
-    blips = {rid: v for rid, v in life.items() if len(v) < 3 and not re.fullmatch(r'r\d+', rid)}
+        S[rid] = dict(rows=len(v), first_frame=v[0][0], last_frame=v[-1][0], longest_s=round(max(x[1] for x in v), 1), on=collections.Counter(x[3] for x in v).most_common(1)[0][0], conf_last=round(v[-1][2], 3))
+        D.append(('minor', f"row {rid} ({S[rid]['on']}) is carried for {len(v)} pictures ({v[0][0]}-{v[-1][0]}) after the radar's last measurement of the track at its place, up to {S[rid]['longest_s']:.0f} s stale" + ('' if S[rid]['on'] in real_names else ': it outlives its evidence unless the camera holds it')))
+    blips = {rid: v for rid, v in life.items() if len(v) < 3 and only.get(rid, 0) == len(v)}
     if blips: D.append(('minor', f"{len(blips)} camera-only ids live for 1-2 pictures only: " + ', '.join(f"{rid} @{v[0]}" for rid, v in list(blips.items())[:10]) + (' ...' if len(blips) > 10 else '')))
-    return dict(radar_named_without_track=len(no_track), radar_left_out=len(hidden), camera_named_beyond_700m=len(cam_far), camera_named_under_28m=len(cam_near), stale=S, short_lived_ids=len(blips), ids=len(life))
+    return dict(radar_named_without_track=len(no_track), radar_left_out=len(hidden), camera_named_beyond_700m=len(cam_far), camera_named_under_28m=len(cam_near), stale=S, short_lived_ids=len(blips), ids=len(life), ids_never_on_a_radar_track=sum(1 for rid, v in life.items() if only.get(rid, 0) == len(v)))
 
 
 def ride(R, D, log):
@@ -314,6 +315,16 @@ def ride(R, D, log):
     for k in (0.5, 1.0, 2.0):
         th = M.matched(v, k * FIX_S0, fa); x = M.at(v, th) if th is not None else None; g = lambda w, j: None if x is None else x[2][w][j][0]
         pts.append(dict(x=k, thr=th, near_classified=g('person_near', 0), far_classified=g('person_far', 0), near_detected=g('person_near', 1), far_detected=g('person_far', 1), fa_s_per_min_segments=None if th is None else round(fa(v, th), 2)))
+    R2 = [[x for x in rows if x['class'] not in INFRA] for rows in R]
+    if any(len(a_) != len(b_) for a_, b_ in zip(R, R2)):                                     # second reading: a row named switch / infrastructure is information, not an alarm
+        M.whole = lambda v_, pn, k: R2 if pn == 'ride' else None
+        try: v2 = M.version('x')
+        finally: M.whole = w0
+        p2 = []
+        for k in (0.5, 1.0, 2.0):
+            th = M.matched(v2, k * FIX_S0, fa); x = M.at(v2, th) if th is not None else None; g = lambda w, j: None if x is None else x[2][w][j][0]
+            p2.append(dict(x=k, thr=th, near_classified=g('person_near', 0), far_classified=g('person_far', 0), near_detected=g('person_near', 1), far_detected=g('person_far', 1)))
+        out['headline_infra_rows_not_alarms'] = p2
     out['headline'] = pts; thr1 = pts[1]['thr'] if pts[1]['thr'] is not None else 0.30; out['thr_1x'] = thr1; x3 = M.at(v, 0.30); out['at_0.30'] = dict(near_classified=x3[2]['person_near'][0][0], far_classified=x3[2]['person_far'][0][0], near_detected=x3[2]['person_near'][1][0], far_detected=x3[2]['person_far'][1][0], wrong_person_events_per_min=round(x3[3][0], 2))
     K = [[kind_of(pk, f, r) for r in rows] for f, rows in zip(F, R)]
     # every labelled thing: the workers, the tripod
@@ -371,8 +382,9 @@ def ride(R, D, log):
     for rid, v in shared.items(): D.append(('major', f"id {rid} is the row of more than one thing over the ride: {', '.join(v)}"))
     for k, v in wrongp.items():
         al = [i for i, c in v if c >= 0.3]
-        if al: D.append(('major', f"wrong pairing: 'person' at alarm level on the {k} in {len(al)} pictures ({runs(al)}), peak {max(c for _, c in v):.2f}"))
-        elif v: D.append(('minor', f"'person' below alarm level on the {k} in {len(v)} pictures ({runs([i for i, _ in v])})"))
+        kn = 'a real thing at the wrong distance' if k == 'misplaced' else 'the ' + k if k != 'nothing' else 'nothing'
+        if al: D.append(('major', f"wrong pairing: 'person' at alarm level on {kn} in {len(al)} pictures ({runs(al)}), peak {max(c for _, c in v):.2f}"))
+        elif v: D.append(('minor', f"'person' below alarm level on {kn} in {len(v)} pictures ({runs([i for i, _ in v])})"))
     for k, v in infra_real.items(): D.append(('blocker', f"a real thing is named infrastructure: {k} in {len(v)} pictures ({runs(v)})"))
     if len(sep2) < 0.9 * len(both_view): D.append(('major' if len(sep2) < 0.5 * len(both_view) else 'minor', f"the two workers have separate rows in {len(sep2)} of {len(both_view)} pictures from the first row of the later one to 40 m (pictures {st2}-714)"))
     return out, K, seqs
@@ -747,7 +759,9 @@ def report(J, path):
     w('## A. The ride (development data)\n'); w(f"Fixed false-alarm point: {FIX_S0:.2f} s per minute in the scored segments (v29_s8r at 0.30). Lasting rule: 90 % of all later pictures and no miss run over 1 s. Distances in m.\n")
     w('| point | threshold | near worker classified | far worker classified | near detected | far detected |'); w('|---|---|---|---|---|---|')
     for p in r['headline']: w(f"| {p['x']} x | {fm(p['thr'], 2)} | {fm(p['near_classified'])} | {fm(p['far_classified'])} | {fm(p['near_detected'])} | {fm(p['far_detected'])} |")
-    a3 = r['at_0.30']; w(f"| at 0.30 | 0.30 | {fm(a3['near_classified'])} | {fm(a3['far_classified'])} | {fm(a3['near_detected'])} | {fm(a3['far_detected'])} |\n")
+    a3 = r['at_0.30']; w(f"| at 0.30 | 0.30 | {fm(a3['near_classified'])} | {fm(a3['far_classified'])} | {fm(a3['near_detected'])} | {fm(a3['far_detected'])} |")
+    for p in r.get('headline_infra_rows_not_alarms', []): w(f"| {p['x']} x, rows named switch / infrastructure not counted as alarms | {fm(p['thr'], 2)} | {fm(p['near_classified'])} | {fm(p['far_classified'])} | {fm(p['near_detected'])} | {fm(p['far_detected'])} |")
+    w('')
     w('Every labelled thing (lasting detection from, m; first picture at or above the level in brackets):\n'); w('| thing | in view m | first row | any row | at 0.30 | at the 1x threshold | at 0.50 | first specific class | classes of its row (pictures) |'); w('|---|---|---|---|---|---|---|---|---|')
     for nm, t in r['things'].items():
         d = t['detection']; g = lambda k: f"{fm(d[k]['detected_m'])} ({fm(d[k]['first_m'])})"; fs = t['first_specific_class']
@@ -768,7 +782,7 @@ def report(J, path):
     w('\n## B. Cleanliness of the output\n'); f = r['format']
     w(f"{f['rows']} rows; rows per picture {f['rows_per_picture']} (max {f['max_rows']}); classes {f['classes']}; sources {f['sources']}.")
     w(f"Rows nearer than 28 m: {f['nearer_than_28m']['rows']} ({f['nearer_than_28m']['alarm_rows']} at alarm level; ids {f['nearer_than_28m']['ids']}). Rows beyond 1000 m: {f['beyond_1000m']['rows']} (ids {f['beyond_1000m']['ids']}).")
-    s = r['sources']; w(f"Sources: radar named without a live track {s['radar_named_without_track']}; radar left out {s['radar_left_out']}; camera named beyond 700 m {s['camera_named_beyond_700m']}; camera named under 28 m {s['camera_named_under_28m']}; ids in the file {s['ids']} ({s['short_lived_ids']} live 1-2 pictures).\n")
+    s = r['sources']; w(f"Sources: radar named with no radar track at the row's place {s['radar_named_without_track']}; radar left out on a freshly measured track {s['radar_left_out']}; camera named beyond 700 m {s['camera_named_beyond_700m']}; camera named under 28 m {s['camera_named_under_28m']}; ids in the file {s['ids']} ({s.get('ids_never_on_a_radar_track', '?')} never on a radar track; {s['short_lived_ids']} of them live 1-2 pictures).\n")
     w('| object | pictures with a row / in view | class changes (settle s) | confidence: jumps > 0.2, drops >= 0.1 (largest), pictures falling | range step vs odometer: sd, max m | id switches (ids) | duplicate pictures | gaps > 1 s / short | missing at the end |'); w('|---|---|---|---|---|---|---|---|---|')
     for nm, t in list(r['things'].items()) + [(k, p) for k, p in r['places'].items() if 'clean' in p]:
         c = t['clean']
@@ -831,7 +845,8 @@ def board_line(J):
         xf = '; '.join(f"{lab} {s[lab]['zones']['all']['fa_s_per_min']} s/min" for lab in s)
     f3 = r['false_alarms']['0.3']['all']; La = J.get('latency') or {}
     lat = f"{La['median'].get('total', 0):.0f} ms sum, {La.get('critical_path_ms')} crit" + (' (machine shared)' if La.get('gpu_shared_with') or La.get('load_average', 0) > 3 else '') if 'median' in La else 'not run'
-    return f"| {J['version']} | {fm(h['near_classified'])} / {fm(h['far_classified'])} (thr {fm(h['thr'], 2)}) | {'; '.join(oth) or '-'} | {xo} | {xp} | ride {f3['events']} ev, {f3['s_per_min']} s/min at 0.30; ext {xf} | {n['blocker']} B, {n['major']} M, {n['minor']} m | {lat} | |"
+    h2 = (r.get('headline_infra_rows_not_alarms') or [None, None])[1]; alt = f"; infrastructure-named rows not counted: {fm(h2['near_classified'])} / {fm(h2['far_classified'])} (thr {fm(h2['thr'], 2)})" if h2 and (h2['thr'], h2['near_classified'], h2['far_classified']) != (h['thr'], h['near_classified'], h['far_classified']) else ''
+    return f"| {J['version']} | {fm(h['near_classified'])} / {fm(h['far_classified'])} (thr {fm(h['thr'], 2)}){alt} | {'; '.join(oth) or '-'} | {xo} | {xp} | ride {f3['events']} ev, {f3['s_per_min']} s/min at 0.30; ext {xf} | {n['blocker']} B, {n['major']} M, {n['minor']} m | {lat} | |"
 
 
 def main():
