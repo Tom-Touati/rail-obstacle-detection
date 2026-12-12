@@ -917,3 +917,169 @@ Not done: a foot offset measured on RailGoerl24's person boxes; a frog-angle est
 * Not simulated: a second person behind the first, the ride's yard, a switch echo in front of a walker (a walk's camera stands still).
 * Thresholds: each version is read at its threshold at the ride's fixed false-alarm rate (0.24 for v16, 0.44 for the plain far crop, 0.30 else).
 * Synthetic scenes (drums, poles, barriers pasted into the ride) were NOT run: their stored masks share the ride's file names in this store.
+
+# Step 15 (2026-12-12, branch exp/zoom-holes): zoomed tiles along our track, hole search and class-free pieces in the tiles
+
+The user's hypothesis: things on the rails show as rail-mask holes only from 63-70 m (our-lens metres, 11.5) because the hole search reads the
+whole-frame mask alone; with the segmenter run on zoomed crops along the far track they should show as holes from much farther.
+Tool: `zoom15.py` (seg on the T4, scan / table / picture on CPU). Tables: `out/step15/`. Picture: `runs/harness/step15_zoom_holes.jpg`.
+Not in the system; nothing of the solution changed. Never reads evaluate.py.
+
+**15.0 The three starting facts, checked in the code.**
+1. Right: the hole search (`railblob.BlobLayer.frame`, called from `perception.py`) gets the whole-frame labels and rail map only.
+2. Right: the far crop (`crop25.FarCrop`) is cut only at confirmed radar tracks 200-700 m ahead (at most 4). No echo, no zoomed look; RailGoerl24 has no radar.
+3. Half wrong. 40 px per metre is a 57 px gauge, yes. But the whole-frame pass is not downscaled (720 x 1280 goes in as 704 x 1280); what is
+   coarse is the network's mask, 1/4 of the input (176 x 320, then bilinear). And 'Rail Track' is one filled band per track (1.70 m), never two
+   rails, at any size. v29's rule also judges a row only where that band is at least 30 px wide (264 m) and asks for 0.10 m across and 3 rows.
+
+**15.1 What was built.**
+* Tiles: 3 per picture, zoom 2 x / 4 x / 8 x, each 384 x 384 after bilinear enlargement (source 192 / 96 / 48 px square), stacked along our
+  track: rows 10-202, 6-102 and 0-48 below the horizon, centred on the track axis. Judged where the fitted band is 60-300 px wide in the tile
+  (40-300 at 8 x): 2 x covers 53-264 m, 4 x 106-528 m, 8 x 211-1580 m of our lens; the band is 9-11 px wide in the picture at 700-900 m.
+* Placement needs no radar and no mask of the same picture: the axis u = a + b d + c / d (offset, heading, curvature; d = rows below the horizon)
+  is fitted to the clean band rows of the PREVIOUS picture's whole frame and tiles, the horizon is the previous pictures' (median of 5).
+  So the tile pass can run beside the whole-frame pass.
+* One rule for every view (the whole frame is zoom 1), sizes in metres:
+  * band = the expected band moved by its two edges separately (start / end of a 'Rail Track' run near the expected edge; Huber fit with a ridge
+    towards no correction). A tile without any rail keeps the expected band.
+  * hole = connected not-rail pixels inside the band (outer 0.1 m left out), at least 0.3 m across and 0.3 m high at its foot row, and at
+    least 6 x 4 px of the network's input; only below the top-most rows where half the band is seen. 'strict' hole = most of it is not a
+    ground label either (the user's wording: not rail, not ground).
+  * piece = connected pixels of any non-background label (the solution's BACKGROUND list; no class is named) whose foot stands inside the band
+    or up to 0.4 m beside it; same sizes. Poles, signs and lights (labels 44-50) are left out as line-side furniture.
+  * 'any' = strict hole or piece.
+  * range = F / (foot row - horizon). External packages: nominal horizon. Ride: the row where the whole-frame band's width runs to zero + the
+    solution's band-width constant (`band_width.json`).
+  * confirmed = at the same place of the line (odometer + range) in 3 of the last 4 pictures. Rows nearer than 10 rows to the horizon are dropped.
+* Scoring: 'on the thing' = within max(5 m, 10 %, 3 picture rows) of the labelled distance (a camera-only range cannot keep the assignment's 3 %;
+  with the nominal horizon the foot rows of rg12 were 1-9 % off). 'appears' = first confirmed picture; 'lasting' = the headline's rule (90 % of
+  all later pictures, no miss run over 1 s), down to 40 m. False = confirmed and farther than max(15 m, 20 %, 5 rows) from every labelled thing
+  and person; an event ends after 1 s without it.
+* Packages: the far packages of 11.5, rebuilt bit-identically on the GPU server (`simx.py build`; picture hashes and truth compared for
+  x_rg12_B). '_A' = RailGoerl24's own pixels read as our lens (real), '_B' = the same recording shrunk to half size (SIMULATED, twice as far).
+  Whole-frame masks: the stored ones of 11.5 where they existed, else made with the same pass. The radar is not used at all.
+
+**15.2 How far the mask keeps a clean band** (rows with one rail run from edge to edge, both edges within 0.1 widths of the fit; all 19 DEV packages)
+
+| view | 40-70 m | 70-100 | 100-150 | 150-200 | 200-300 | 300-450 | 450-700 | 700-1000 |
+|---|---|---|---|---|---|---|---|---|
+| whole frame | 77 % | 65 % | 45 % | 30 % | 22 % | 14 % | 7 % | 1 % |
+| zoomed tiles | 13 % (not judged under 53 m) | 62 % | 53 % | 43 % | 34 % | 25 % | 16 % | 6 % |
+
+The tiles keep a band about one distance band farther, not more. Looked at (`step15_zoom_holes.jpg` and tile sheets): in a yard the tile is
+often painted 'Rail Track' from track to track (the ballast between the tracks included), and far 8 x tiles are often not painted rail at all.
+
+**15.3 Detector table, DEV** (our-lens metres; appears / lasting; 'whole' = whole frame alone, '+ zoom' = whole frame and tiles together)
+
+| thing | pixels | in view from | hole, any label: whole | + zoom | any (strict hole or piece): whole | + zoom |
+|---|---|---|---|---|---|---|
+| bicycle rg12 (upright against the rail) | real | 209 | 196 / 91 | 202 / 79 | 122 / 91 | **196 / 196** |
+| bicycle rg12 | simulated | 420 | 195 / 115 | 253 / 195 | 103 / 103 | **234 / 227** |
+| bicycle rg13 (lying flat) | real | 210 | 100 / 43 | 100 / 43 | 41 / 41 | 75 / 41 |
+| bicycle rg13 | simulated | 421 | 195 / 66 | 245 / 82 | 72 / 72 | 89 / 89 |
+| wheelchair rg12 | real | 126 | 116 / 66 | 117 / 66 | 97 / 49 | 97 / 61 |
+| wheelchair rg12 | simulated | 254 | 159 / never | 231 / 159 | 102 / 64 | 231 / 71 |
+| box rg11 | real | 209 | 47 / 47 | 47 / 47 | never | never |
+| box rg11 | simulated | 419 | 58 / 58 | 88 / 83 | never | never |
+| ladder rg14 | real | 228 | 217 / 52 | 219 / 52 | never | 216 / never |
+| ladder rg14 | simulated | 457 | 433 / 72 | 453 / 73 | 58 / never | 63 / never |
+| branch rg11 | real, simulated | 151, 303 | never; 186 / never | never; 245 / never | never | never |
+| gate rg57a | real | 2036 | 203 / never | 280 / never | 447 / never | 548 / never |
+| lying person rg46 | real | 386 | 90 / never | 135 / never | 319 / never | 374 / never |
+| lying person rg46 | simulated | 773 | 103 / 82 | 266 / 82 | 591 / 63 | 691 / 72 |
+| lying person rg48 | real | 489 | 66 / never | 105 / never | never | 442 / never |
+| lying person rg48 | simulated | 979 | 93 / never | 167 / never | 762 / never | 766 / never |
+| walking person rg05a | real | 447 | 242 / 242 | 433 / 330 | 318 / 242 | **435 / 328** |
+| walking person rg05a | simulated | 898 | 439 / 255 | 890 / 577 | 532 / 252 | **725 / 725** |
+| walking person rg60 | real | 504 | 210 / 177 | 492 / 215 | 483 / 483 | 500 / 500 |
+| walking person rg60 | simulated | 898 | 420 / never | 871 / never | 847 / never | 864 / never |
+
+Share of the pictures with a confirmed 'any' candidate on the thing, whole -> whole + zoom, per distance band: bicycle rg12 real 0.18 -> 1.00
+at 100-150 m and 0.00 -> 0.79 at 150-200 m (simulated 0.07 -> 1.00, 0.00 -> 0.91, and 0.00 -> 0.30 at 200-300 m); bicycle rg13 real 0.06 -> 0.65
+at 40-70 m and 0.00 -> 0.22 at 70-100 m, nothing beyond; wheelchair real 0.50 -> 0.72 at 40-70 m, 0.06 -> 0.06 at 70-100 m; box and branch 0
+everywhere; ladder real 0 -> 0.24 at 200-300 m only. The far first sights of the lying persons, the gate and the ladder are short stretches
+(shares 0.03-0.34) and were not checked picture by picture: a helper standing at the same distance would give the same row.
+
+False confirmed candidates per minute of each kind of track, all distances, events (seconds), DEV, 22.8 minutes:
+
+| detector | plain (7.0 min) | switch (11.5) | parallel (4.2) | labelled as a body, any zone (22.8) |
+|---|---|---|---|---|
+| hole, any label: whole | 14.8 (22.5 s) | 18.9 (30.3 s) | 6.0 (7.3 s) | 0.3 (0.1 s) |
+| hole, any label: whole + zoom | 40.0 (46.1 s) | 61.5 (60.5 s) | 11.4 (11.4 s) | 1.1 (2.8 s) |
+| strict hole: whole | 0.1 (0.1 s) | 0.1 (0.0 s) | 0.0 | 0.1 (0.0 s) |
+| strict hole: whole + zoom | 1.1 (2.0 s) | 1.2 (0.3 s) | 0.2 (0.1 s) | 0.8 (2.5 s) |
+| piece: whole | 0.4 (0.4 s) | 2.1 (2.5 s) | 0.0 | 1.3 (1.8 s) |
+| piece: whole + zoom | 3.3 (2.5 s) | 5.0 (5.9 s) | 0.7 (2.0 s) | 5.7 (7.7 s) |
+| any: whole | 0.6 (0.5 s) | 2.3 (2.5 s) | 0.0 | 1.3 (1.8 s) |
+| any: whole + zoom | 4.3 (4.5 s) | 6.2 (6.4 s) | 1.0 (2.1 s) | 5.8 (8.0 s) |
+
+By distance (`out/step15/table_dev.md`): most false 'any' candidates of the tiles lie at 200-400 m (plain 3.4, switch 3.7 per minute).
+'Labelled as a body' are person / rider labels with no labelled person at that range: bystanders of the yards, and in the simulated packages
+the copy of the walker in the picture's filled frame; they were not checked one by one. The zone is the label of the picture
+(`switch_labels.json`), not of the candidate's place. No level crossing is labelled on DEV: not measured.
+
+**15.4 Variations.**
+* Five tiles (2 / 3 / 4 / 6 / 8 x) on rg12, rg13, rg11 real and rg12 simulated (`table_five_zooms.md`): bicycle rg12 real 205 / 191 (3 tiles
+  196 / 196), simulated 234 / 227 (the same), wheelchair simulated 228 / 83 (231 / 71), bicycle rg13, box and branch unchanged; false 'any'
+  events on these four packages: at switches 18.2 per minute against 14.7 with 3 tiles, labelled as a body 28.4 against 19.9. No gain, more false candidates.
+* Minimum height 0.15 m instead of 0.3 m (`table_min_height_015.md`; box, ladder, lying persons, branch): no thing gains a lasting distance;
+  box simulated gets one far first sight (217 m).
+
+**15.5 The ride** (no radar used; tiles re-run with the corrected horizon; `out/step15/table_ride.md`).
+
+| thing | hole, any label: whole | any: whole | any: whole + zoom | share of pictures with 'any' on it at 200-300 / 300-450 m, whole -> + zoom |
+|---|---|---|---|---|
+| near worker | 160 / 71 | 347 / 76 | 476 / 96 | 0.40 -> 0.73, 0.13 -> 0.31 |
+| far worker | 128 / 42 | 395 / 49 | 501 / 49 | 0.19 -> 0.47, 0.10 -> 0.25 |
+| tripod | 94 / never | 449 / never | 449 / never | 0.16 -> 0.30, 0.01 -> 0.05 (70-100 m: 0.00 -> 0.31) |
+
+* The lasting figures are low for every detector: a camera-only range from the foot row is often more than 10 % off on the ride (grade and
+  pitch), the two workers stand 25 m apart and hide each other, and the workers stand in front of the tripod (the bottom row of the picture).
+  Read the shares, not the lasting distance. In the system these things have radar ranges.
+* False confirmed 'any' candidates per minute (2.6 min): whole frame 0 not labelled as a body, 1.9 (1.2 s) labelled as a body; whole + zoom
+  0.8 (0.2 s) away from switches, 0.4 (0.5 s) at the switches, 8.1 (4.5 s) labelled as a body (mostly the workers at a wrong range; not
+  checked one by one). Strict holes: none in the whole frame, 0.8 (0.2 s) with the tiles. At the ride's switch places (motor cover included) the whole frame gives no confirmed strict hole or piece.
+* Clean band rows on the ride: whole frame 72 % at 150-200 m, 54 % at 200-300, 24 % at 300-450, 5 % at 450-700; tiles 67 / 55 / 26 / 7 %.
+  On the ride's plain single track the tiles do not carry the band farther than the whole frame.
+
+**15.6 HELD, read once** (`out/step15/table_held.md`; 8.1 minutes; no non-person thing exists there).
+
+| thing | pixels | any: whole | any: whole + zoom |
+|---|---|---|---|
+| lying person rg43 | real | 41 / 41 | 258 / 41 |
+| lying person rg43 | simulated | 778 / 64 | 778 / 67 |
+| walking person rg02a | real (from 447 m) | 444 / 282 | 444 / 344 |
+| walking person rg02a | simulated (from 898 m) | 374 / never | 831 / never |
+| walking person rg15 | real (from 226 m) | 222 / 222 | 222 / 222 |
+| walking person rg15 | simulated | 353 / 293 | 895 / 797 |
+
+False 'any' per minute: whole frame plain 0, switch 2.1 (3.2 s), body-labelled 1.0; whole + zoom plain 0.8 (0.7 s), switch 4.3 (5.5 s),
+body-labelled 3.2 (9.7 s). The same picture as DEV: more reach for upright persons, about twice the false candidates.
+
+**15.7 Time on the T4** (stored per picture in `meta.json`).
+* One batch of 3 tiles (384 x 384, fp16, forward + upsampling + argmax): 108 ms median, 111 ms p95 on the ride and 109 / 113 ms on x_rg54_A
+  while no other job used the card; 220-240 ms while two other agents' jobs shared it. Cutting the tiles: 0.4 ms. Five tiles: 205 ms at best.
+* The whole-frame pass is 274 ms (9.5). The tile pass needs only the picture and the previous picture's axis and horizon, so it is a branch
+  beside the whole-frame pass; on ONE T4 the two do not overlap (9.5), so it adds about 110 ms per picture. CPU part (band fits, components) in
+  this unoptimised Python: 0.14-0.4 s per picture on one core for the whole frame and 3 tiles.
+
+**15.8 Answer.**
+* The hypothesis as stated is not confirmed. Holes do not come much earlier in zoomed tiles. With the hole rule kept strict (not rail, not
+  ground) the lasting distance of the real things is unchanged or worse (bicycle rg12 91 -> 79 m, wheelchair 49 -> 61 m, bicycle rg13 41 m,
+  box, ladder, branch never). With any not-rail pixel counted, zoom adds first sights but 40-60 false holes per minute.
+  Cause seen in the pictures: in a tile the segmenter paints 'Rail Track' over low things (the wheelchair that leaves a hole in the whole frame
+  at 74 m is painted over in the 2 x tile of the same picture) and over the ballast between tracks; a zoomed tile is not a nearer picture.
+* What the tiles do give is the segmenter's own object labels earlier: the upright bicycle 91 -> 196 m lasting on real pixels (103 -> 227 m
+  simulated), walking persons 242 -> 328 m and 282 -> 344 m real (252 -> 725 m simulated) without any radar, single far pictures of the gate,
+  the ladder and the lying persons. Flat or low things (lying bicycle, box, branch, ladder, lying persons, wheelchair) do not gain a lasting
+  distance. This is the far crop's effect (9.2) made class-free and radar-free, not a hole effect.
+* Cost: false confirmed candidates rise from 0.6 / 2.3 per minute (plain / switch) to 4.3 / 6.2, plus 5.8 body-labelled ones (1.3 in the whole frame) that were not
+  checked; the headline's fixed point is 0.5 events per minute. As a direct alarm source the tiles cannot hold that point.
+
+**Not done.**
+* Step 5 (tile candidates inside the system on v16 + far crop; the workers' headline at the fixed false-alarm seconds; quickx): not run. The
+  candidate-level figures above say what it would start from; it needs a second stage (CLIP's name and an LLR for tile candidates, as for the
+  hole rows) before it can be read at the fixed point.
+* Level crossings (none labelled); the motor cover and check rails as their own lines (the ride's switch places gave 0.4 false 'any' per minute);
+  the body-labelled false candidates one by one; the synthetic scenes; rg05b / rg05c / rgs clips; a tile placed by the SAME picture's mask.
+* The ride's whole-frame masks are the stored own-pass masks; the external whole-frame masks were partly made in this step with the same pass.

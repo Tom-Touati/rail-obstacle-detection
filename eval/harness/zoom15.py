@@ -245,7 +245,7 @@ def scan(names, jobs=int(os.environ.get('Z15_JOBS', 4))):
 TOLD = lambda z, F: max(5.0, 0.10 * z, 3.0 * z * z / F)           # on the thing: within 5 m, 10 % or 3 picture rows of foot error (a camera-only range from the foot row; the assignment's 3 % needs the radar)
 FAR = lambda z, F: max(15.0, 0.20 * z, 5.0 * z * z / F)           # not on any thing: farther than this from every labelled thing and person
 DETS = [(v, k) for k in ('hole', 'strict', 'piece', 'any') for v in ('whole', 'zoom')]
-BOTH = [('both', 'strict'), ('both', 'piece'), ('both', 'any')]
+BOTH = [('both', 'hole'), ('both', 'strict'), ('both', 'piece'), ('both', 'any')]
 FBANDS = [(40, 100), (100, 200), (200, 400), (400, 700), (700, 1500)]
 
 
