@@ -16,8 +16,13 @@ class Txt:
         self.t = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'; self.NAMES = DT.NAMES; self.TEXT = DT.TEXT; self.nc = len(DT.NAMES)
         self.m = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14_reg4_dinotxt_tet1280d20h24l').to(self.dev).eval()
         sys.path.insert(0, os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'))
-        from dinov2.hub.dinotxt import get_tokenizer
-        tok = get_tokenizer().tokenize(DT.TEXT).to(self.dev)
+        from dinov2.hub.text.tokenizer import Tokenizer
+        vp = os.path.join(torch.hub.get_dir(), 'bpe_simple_vocab_16e6.txt.gz')              # the tokenizer's vocabulary: fetched once from the model's own address, then read from the hub folder
+        if not os.path.exists(vp):
+            import requests
+            r = requests.get('https://dl.fbaipublicfiles.com/dinov2/thirdparty/bpe_simple_vocab_16e6.txt.gz'); r.raise_for_status(); open(vp, 'wb').write(r.content)
+        import io
+        tok = Tokenizer(vocab_path=io.BytesIO(open(vp, 'rb').read())).tokenize(DT.TEXT).to(self.dev)
         with torch.no_grad(): T = self.m.encode_text(tok).float()
         self.Tc = torch.nn.functional.normalize(T, dim=-1); self.scale = float(self.m.logit_scale.exp())
         if self.dev == 'cuda': self.m = self.m.half()
