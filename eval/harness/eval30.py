@@ -836,15 +836,20 @@ def board_line(J):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('version'); ap.add_argument('--out'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--ride-only', action='store_true'); ap.add_argument('--no-latency', action='store_true'); ap.add_argument('--held', action='store_true')
-    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); ap.add_argument('--score-only', action='store_true', help='play nothing: score the rows that are in the store'); a = ap.parse_args(); t0 = time.time(); log = []; D = []
+    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); ap.add_argument('--score-only', action='store_true', help='play nothing: score the rows that are in the store'); ap.add_argument('--rows', help='score this folder of stored rows (E30_STORE/rows/<key>) as it is: nothing is played, the key is not recomputed'); a = ap.parse_args(); a.score_only = a.score_only or bool(a.rows); t0 = time.time(); log = []; D = []
     out = a.out or os.path.join(STORE, 'report', a.version + ('_HELD' if a.held else '')); os.makedirs(out, exist_ok=True); J = dict(version=a.version, made=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), held=a.held, machine=f"{os.cpu_count()} cores", log=log)
     ext = [] if (a.ride_only or a.csv) else [p for p in (HELD if a.held else EXT) if os.path.exists(os.path.join(DATA, 'packages', p + '.json'))]
     if a.csv:
         import ride_person_metric as M
         J['key'] = 'csv:' + hashlib.sha256(open(a.csv, 'rb').read()).hexdigest()[:12]; R = M.from_csv(a.csv, package('ride')); rowsof = lambda pn: R if pn == 'ride' else None; J['cached'] = True; J['seconds_play'] = 0.0; d = None
     else:
-        J['key'] = key = version_key(a.version); d = os.path.join(STORE, 'rows', key); want = ['ride', f'ride@{PREFIX}'] + ext; todo = [p for p in want if a.force or not os.path.exists(os.path.join(d, p + '.json'))]; J['cached'] = not todo
+        J['key'] = key = os.path.basename(a.rows.rstrip('/')) if a.rows else version_key(a.version); d = a.rows or os.path.join(STORE, 'rows', key); want = ['ride', f'ride@{PREFIX}'] + ext; todo = [p for p in want if a.force or not os.path.exists(os.path.join(d, p + '.json'))]; J['cached'] = not todo
         if a.score_only and todo: log.append('score only, not in the store: ' + ', '.join(todo)); todo = []
+        if a.rows:
+            try:
+                cur = version_key(a.version)
+                if cur != key: log.append(f"the code of the clone has changed since these rows were played (their key {key}, the clone's key now {cur}): section E reads the clone as it is now")
+            except Exception as e: log.append(f'the version key of the clone could not be computed: {e!r}')
         t = time.time(); run_jobs(a.version, d, todo, a.jobs, log); J['seconds_play'] = round(time.time() - t, 1); tp = os.path.join(d, 'timing.json')
         if todo: save(tp, (load(tp) if os.path.exists(tp) else []) + [dict(when=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), seconds=J['seconds_play'], packages=len(todo), pictures=sum(len(package(p.split('@')[0])['frames']) if '@' not in p else int(p.split('@')[1]) for p in todo), jobs=a.jobs, cores=os.cpu_count(), load_average=round(os.getloadavg()[0], 1))])
         J['play_runs'] = load(tp) if os.path.exists(tp) else []
