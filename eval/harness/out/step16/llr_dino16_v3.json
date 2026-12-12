@@ -1,0 +1,19 @@
+{
+ "note": "variants/dino16.py evidence term: LLR = w . (mean Z capped at 15, ln pictures seen capped at 100, k-NN share for a thing) + b; logistic fit, equal class weights; positives = track-pictures (every 3rd) at a labelled thing or person, negatives = on nothing (drives only); external DEV far packages of simx.py (real and simulated pixels), no ride, no HELD; k-NN share from a store without the own recording",
+ "model": "v3",
+ "w": [
+  0.0,
+  0.0265,
+  5.1918
+ ],
+ "b": -3.0114,
+ "n": [
+  183,
+  123
+ ],
+ "auc_leave_one_recording_out": 0.873,
+ "auc_without_knn": 0.545,
+ "auc_Z_alone": 0.487,
+ "auc_pictures_alone": 0.595,
+ "auc_knn_alone": 0.906
+}
