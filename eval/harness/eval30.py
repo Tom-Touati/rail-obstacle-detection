@@ -1,5 +1,5 @@
 """The 30-minute evaluation of one pipeline version: scores, an error analysis in plain language and a picture grid of the worst cases.
-    . <env file>; $PY eval30.py VERSION [--out DIR] [--jobs 4] [--ride-only] [--no-latency] [--held] [--csv results.csv]
+    . <env file>; $PY eval30.py VERSION [--out DIR] [--jobs 4] [--ride-only] [--no-latency] [--held] [--score-only] [--csv results.csv]
 VERSION is a variant of variants/ (v16, v29_s9og, ...). It plays the ride and a FIXED subset of the external far packages (EXT below; DEV
 recordings only; HELD only with --held), every picture in order, with the stored masks and the disk memo of variants/cache10.py, and writes
     DIR/eval30.json   every number
@@ -36,7 +36,8 @@ EXT = ['x_rg05a_A', 'x_rg05a_A~n', 'x_rg05a_B', 'x_rg05a_B~g', 'x_rg60_B', 'x_rg
        'x_rg54_A', 'x_rg54_A~n', 'x_rg55_A']                                                                                              # nothing on the track: clear / switch / parallel
 HELD = ['x_rg02a_B', 'x_rg02a_B~g', 'x_rg37_B', 'x_rg37_B~g', 'x_rg15_B', 'x_rgs34_B', 'x_rg43_A', 'x_rg43_A~n', 'x_rg47_A', 'x_rg47_A~n']
 HELD_SRC = {'rg02a', 'rg02b', 'rg02', 'rg15', 'rg37', 'rgs34', 'rgs31', 'rg43', 'rg47'}
-CROSS = {'rg46': (21, 38), 'rg48': (21, 26)}         # source pictures with a paved level crossing in view (by eye, step 16)
+CROSS = {'rg46': (17, 38), 'rg48': (17, 26), 'rg57a': (17, 21)}      # source pictures with a paved level crossing in view (by eye: step 16's 21-38 / 21-26, widened to 17 after looking at the core's false-alarm pictures: the paving is in view from source picture 17 in all three)
+UNLABELLED = {'rg12': (120, 10 ** 9)}                # source pictures in which a real thing stands on the track that the truth does not hold (rg12: the wheelchair again, source pictures 126-128, seen in the core's false-alarm pictures): not counted for false alarms
 PLACES = [('switch-2 echo', 1091.49, 'switch'), ('switch-1 echo', 932.86, 'switch'), ('motor cover', 1031.0, 'infrastructure'), ('road bridge', 895.0, 'infrastructure')]   # eval/labels/objects.json; cover: common.at_switch
 BANDS = [(0, 100), (100, 200), (200, 400), (400, 700), (700, 1e9)]
 GENERIC = {'unknown obstacle', 'obstacle', 'object', 'unknown', 'thing'}
@@ -388,8 +389,11 @@ def xscore(pn, R, thr, D):
     pk = package(pn); F = pk['frames']; N = min(len(F), len(R)); g = pk['geometry']; z0 = g['F_FOOT'] / (717.0 - g['V_H']); zt = lambda o, i: o['z'].get(str(i)); cond = '~' + pn.split('~')[1] if '~' in pn else ''
     zmin = [z0 if f.get('scale', 1.0) >= 0.9 else 1.15 * z0 / f['scale'] for f in F]; near = lambda r, zs, tol: any(z is not None and abs(r['range_m'] - z) <= tol(z) for z in zs)
     fa = collections.defaultdict(set); ev = collections.Counter(); last = {}; mins = collections.Counter(); wp = collections.Counter(); wlast = {}; infra = []; worst = None; odo = [f['odo'] for f in F]
+    un = UNLABELLED.get(pk['sim']['src']); skipped = 0
     for i in range(N):
-        f = F[i]; zn = xzone(pk, f); mins[zn] += 0.2 / 60; oz = [zt(o, i) for o in pk['objects']]; pz = [zt(o, i) for o in pk['objects'] if o['cls'] == 'person'] + list(f.get('people', [])); gz = [zt(e, i) for e in pk.get('echoes', [])]
+        f = F[i]
+        if un and un[0] <= f.get('src', -1) <= un[1]: skipped += 1; continue
+        zn = xzone(pk, f); mins[zn] += 0.2 / 60; oz = [zt(o, i) for o in pk['objects']]; pz = [zt(o, i) for o in pk['objects'] if o['cls'] == 'person'] + list(f.get('people', [])); gz = [zt(e, i) for e in pk.get('echoes', [])]
         for r in R[i]:
             if r['class'] in INFRA and near(r, oz, TOL): infra.append(i)
             if r['confidence'] < thr or r['range_m'] < zmin[i]: continue
@@ -420,7 +424,7 @@ def xscore(pn, R, thr, D):
                            wrong_names=dict(wn), lost200_frame=lost, class_changes=c.get('class_changes', 0), id_switches=c.get('id_switches', 0), duplicate_pictures=c.get('duplicate_pictures', 0), conf_drops=c.get('conf_drops', 0), conf_jumps=c.get('conf_jumps', 0),
                            largest_drop=c.get('largest_drop', 0.0), range_step_max_m=c.get('range_step_max_m', 0.0), defect_lines=[t for _, t in dd],
                            frame_100m=min(idx, key=lambda i: abs(zt(o, i) - 100.0)), frame_first=idx[0]))
-    P = dict(package=pn, cond=cond, src=pk['sim']['src'], minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
+    P = dict(package=pn, cond=cond, src=pk['sim']['src'], pictures_not_counted=skipped, minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
              worst_fa=worst, rows=sum(len(r) for r in R[:N]), max_rows=max((len(r) for r in R[:N]), default=0))
     return things, P
 
@@ -785,7 +789,8 @@ def report(J, path):
         for lab, s in X['summary'].items():
             p, o = s.get('persons'), s.get('objects'); g = lambda d, k: '-' if not d else f"{d[k]}/{d['n']}, {d[k + '_median_m']}"
             w(f"| {lab} | {g(p, 'detected')} | {g(p, 'classified')} | {g(o, 'detected')} | {'-' if not o else str(o['classified']) + '/' + str(o['n'])} | {(p or {}).get('wrong_named', 0) + (o or {}).get('wrong_named', 0)} | {(p or {}).get('lost_within_200m', 0) + (o or {}).get('lost_within_200m', 0)} | {s['infra_on_real']} |")
-        w('\nFalse alarms per minute by zone (events, seconds; wrong \'person\' events):\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
+        nc = {p['package']: p['pictures_not_counted'] for p in X['packages'] if p.get('pictures_not_counted')}
+        w("\nFalse alarms per minute by zone (events, seconds; wrong 'person' events). An alarm row counts as false when no labelled thing, bystander or simulated echo lies within max(15 m, 10 %) of it; rows nearer than a downscaled picture's lower edge are not counted" + (f"; pictures not counted because an unlabelled real thing stands on the track: {nc}" if nc else '') + '.\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
         for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
         w('\nPer thing (cleanliness of its rows: class changes, confidence jumps over 0.2, largest confidence drop, id switches, pictures with two rows on it):\n'); w('| package | thing | pixels | in view m | detected from (first alarm) | first row | classified from (first named) | names at alarm (pictures) | lost < 200 m | class changes, jumps, largest drop, id switches, duplicates |'); w('|---|---|---|---|---|---|---|---|---|---|')
         for t in X['things']: w(f"| {t['package']} | {t['cls']}{' lying' if t['lying'] and t['cls'] == 'person' else ''} | {t['pixels']} | {t['from_m']}-{t['to_m']} | {fm(t['detected_m'])} ({fm(t['first_alarm_m'])}) | {fm(t['first_row_m'])} | {fm(t['classified_m'])} ({fm(t['first_named_m'])}) | {t['names_at_alarm']} | {('at ' + str(t['lost200_frame'][1]) + ' m') if t['lost200_frame'] else ''} | {t['class_changes']}, {t['conf_jumps']}, {t['largest_drop']}, {t['id_switches']}, {t['duplicate_pictures']} |")
@@ -830,7 +835,7 @@ def board_line(J):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('version'); ap.add_argument('--out'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--ride-only', action='store_true'); ap.add_argument('--no-latency', action='store_true'); ap.add_argument('--held', action='store_true')
-    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); a = ap.parse_args(); t0 = time.time(); log = []; D = []
+    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); ap.add_argument('--score-only', action='store_true', help='play nothing: score the rows that are in the store'); a = ap.parse_args(); t0 = time.time(); log = []; D = []
     out = a.out or os.path.join(STORE, 'report', a.version + ('_HELD' if a.held else '')); os.makedirs(out, exist_ok=True); J = dict(version=a.version, made=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), held=a.held, machine=f"{os.cpu_count()} cores", log=log)
     ext = [] if (a.ride_only or a.csv) else [p for p in (HELD if a.held else EXT) if os.path.exists(os.path.join(DATA, 'packages', p + '.json'))]
     if a.csv:
@@ -838,6 +843,7 @@ def main():
         J['key'] = 'csv:' + hashlib.sha256(open(a.csv, 'rb').read()).hexdigest()[:12]; R = M.from_csv(a.csv, package('ride')); rowsof = lambda pn: R if pn == 'ride' else None; J['cached'] = True; J['seconds_play'] = 0.0; d = None
     else:
         J['key'] = key = version_key(a.version); d = os.path.join(STORE, 'rows', key); want = ['ride', f'ride@{PREFIX}'] + ext; todo = [p for p in want if a.force or not os.path.exists(os.path.join(d, p + '.json'))]; J['cached'] = not todo
+        if a.score_only and todo: log.append('score only, not in the store: ' + ', '.join(todo)); todo = []
         t = time.time(); run_jobs(a.version, d, todo, a.jobs, log); J['seconds_play'] = round(time.time() - t, 1); tp = os.path.join(d, 'timing.json')
         if todo: save(tp, (load(tp) if os.path.exists(tp) else []) + [dict(when=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), seconds=J['seconds_play'], packages=len(todo), pictures=sum(len(package(p.split('@')[0])['frames']) if '@' not in p else int(p.split('@')[1]) for p in todo), jobs=a.jobs, cores=os.cpu_count(), load_average=round(os.getloadavg()[0], 1))])
         J['play_runs'] = load(tp) if os.path.exists(tp) else []
@@ -865,7 +871,7 @@ def main():
         if not a.no_latency and not a.held:
             import shutil
             gpu = shutil.which('nvidia-smi') is not None
-            if gpu and (a.force or not os.path.exists(lp)):
+            if gpu and not a.score_only and (a.force or not os.path.exists(lp)):
                 r = subprocess.run([sys.executable, os.path.abspath(__file__), '--latency', a.version, d], capture_output=True, text=True)
                 if not os.path.exists(lp): J['latency'] = dict(error=(r.stderr.strip().splitlines() or ['?'])[-1][:300]); log.append('live latency failed: ' + J['latency']['error'])
             elif not gpu and not os.path.exists(lp): log.append('live latency not run: no GPU on this machine')
