@@ -16,7 +16,7 @@ class Variant(S9OG):
 
     def version(self):
         from variants import switch10 as S
-        return super().version() + '-' + '_'.join(str(x) for x in (int(self.sw10['foot']), int(self.sw10['switch']), S.NEAR, S.BEYOND, S.WIDE, S.GROW, S.KV, S.FRAC, S.OFF, S.ROW_TOL, S.MIN_BAND_PX))
+        return super().version() + '-' + '_'.join(str(x) for x in (int(self.sw10['foot']), int(self.sw10['switch']), S.NEAR, S.BEYOND, S.WIDE, S.GROW, S.KV, S.FRAC, S.OFF, S.ROW_TOL, S.MIN_BAND_PX, S.ROW_M, int(S.USE_ZOOM), S.PIECE_P))
 
     def load(self, seg='none'):
         super().load(seg)

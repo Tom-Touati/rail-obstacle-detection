@@ -9,11 +9,20 @@ import hashlib, os
 
 import numpy as np
 
-STAT = dict(far_hit=0, far_miss=0, clip_hit=0, clip_miss=0)
+STAT = dict(far_hit=0, far_miss=0, far_ref=0, clip_hit=0, clip_miss=0, clip_ref=0)
 
 
 def _path(d, kind, a):
     h = hashlib.sha1(np.ascontiguousarray(a).tobytes()).hexdigest(); return os.path.join(d, kind, h[:2], h + '.npy')
+
+
+def _ref(kind, a):
+    """SW_REF=<dir>: a read-only store of quick9.py (key = MD5 of the crop, float16) with the outputs of the reference machine (the T4): used first, so
+    that a run here says what the reference run says; only what it lacks comes from this machine's own network"""
+    d = os.environ.get('SW_REF')
+    if not d: return None
+    h = hashlib.md5(np.ascontiguousarray(a).tobytes()).hexdigest(); p = os.path.join(d, kind, h[:2], h + '.npy')
+    return np.load(p).astype(np.float32) if os.path.exists(p) else None
 
 
 def _save(p, x):
@@ -41,13 +50,15 @@ def install():
             for i, m in zip(todo, both(self, [bgr[i] for i in todo])): out[i] = m.astype(np.float32); _save(P[i], out[i])
         out = [o if o is not None else np.zeros((2,) + bgr[0].shape[:2], np.float32)[:, ::crop25.SC, ::crop25.SC] for o in out]
         self.rail10 = [o[1] for o in out]                      # the rail probability of each crop of this call, in the call's order (variants/switch10.py reads it)
-        return [o[0] for o in out]
+        ref = [_ref('crop', c) for c in bgr]; STAT['far_ref'] += sum(r is not None for r in ref)
+        return [o[0] if r is None else r for o, r in zip(out, ref)]
     crop25.CropNet.__call__ = far
     e0 = naming.Namer.encode
 
     def enc(self, crops):
         if n: return np.tile(np.eye(1, 512, dtype=np.float32), (len(crops), 1))
-        P = [_path(d, 'clip', c) for c in crops]; out = [np.load(p) if os.path.exists(p) else None for p in P]; todo = [i for i, o in enumerate(out) if o is None]
+        P = [_path(d, 'clip', c) for c in crops]; out = [_ref('clip', c) for c in crops]; STAT['clip_ref'] += sum(o is not None for o in out)
+        out = [o if o is not None else (np.load(p) if os.path.exists(p) else None) for o, p in zip(out, P)]; todo = [i for i, o in enumerate(out) if o is None]
         STAT['clip_hit'] += len(crops) - len(todo); STAT['clip_miss'] += len(todo)
         if todo:
             for i, e in zip(todo, e0(self, [crops[i] for i in todo])): out[i] = e; _save(P[i], e)

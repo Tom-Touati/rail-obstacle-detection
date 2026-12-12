@@ -1,0 +1,50 @@
+## scored segments, fixed point = events and seconds
+fixed point: v29_s8r at threshold 0.3: 0.50 false-alarm events per minute on the ride (1 at switches, 0 outside, 0.30 s per minute; 2.00 min)
+
+== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.50   0.30    not run                          1.00 not run
+v29_s9og        0.60                     466-467          466-467                     409-410          409-410         0.50   0.20    not run                          1.00 not run
+v29_s10f        0.60                     466-467          466-467                     409-410          409-410         0.50   0.20    not run                          1.00 not run
+v29_s10         0.30                     546-548          546-548                     482-484          482-484         0.50   0.20    not run                          1.50 not run
+
+== at the harness's own threshold 0.3
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.50   0.30    not run                          1.00 not run
+v29_s9og        0.30                     546-548          546-548                     482-484          482-484         2.00   0.70    not run                          3.00 not run
+v29_s10f        0.30                     546-548          546-548                     482-484          482-484         1.50   0.40    not run                          2.50 not run
+v29_s10         0.30                     546-548          546-548                     482-484          482-484         0.50   0.20    not run                          1.50 not run
+
+## scored segments, fixed point = seconds only
+== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.50   0.30    not run                          1.00 not run
+v29_s9og        0.44                     494-496          494-496                     452-453          452-453         1.00   0.30    not run                          1.50 not run
+v29_s10f        0.35                     535-536          535-536                     482-484          482-484         1.00   0.30    not run                          1.50 not run
+v29_s10         0.30                     546-548          546-548                     482-484          482-484         0.50   0.20    not run                          1.50 not run
+
+## every ride picture, events and seconds
+fixed point: v29_s8r at threshold 0.3: 0.39 false-alarm events per minute on the ride (1 at switches, 0 outside, 0.23 s per minute; 2.59 min)
+
+== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.39   0.23    not run                          0.77 not run
+v29_s9og        0.60                     466-467          466-467                     409-410          409-410         0.39   0.15    not run                          1.54 not run
+v29_s10f        0.60                     466-467          466-467                     409-410          409-410         0.39   0.15    not run                          1.54 not run
+v29_s10         0.35                     535-536          535-536                     482-484          482-484         0.39   0.15    not run                          1.54 not run
+
+== at the harness's own threshold 0.3
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.39   0.23    not run                          0.77 not run
+v29_s9og        0.30                     546-548          546-548                     482-484          482-484         1.93   1.23    not run                          3.47 not run
+v29_s10f        0.30                     546-548          546-548                     482-484          482-484         1.54   0.93    not run                          3.08 not run
+v29_s10         0.30                     546-548          546-548                     482-484          482-484         0.77   0.54    not run                          2.31 not run
+
+## every ride picture, seconds only
+== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss
+version          thr      classified person_near         detected       classified person_far         detected  ride FA/min  s/min DEV FA/min  s/min  wrong person/min ride   DEV
+v29_s8r         0.30                     432-434          435-437                     386-387          388-390         0.39   0.23    not run                          0.77 not run
+v29_s9og        0.44                     494-496          494-496                     452-453          452-453         0.77   0.23    not run                          1.93 not run
+v29_s10f        0.35                     535-536          535-536                     482-484          482-484         0.77   0.23    not run                          1.93 not run
+v29_s10         0.34                     535-536          535-536                     482-484          482-484         0.77   0.23    not run                          1.93 not run
+

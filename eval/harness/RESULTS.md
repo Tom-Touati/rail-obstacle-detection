@@ -577,3 +577,69 @@ What could not be tested: level crossings (none labelled on DEV); anything below
   * The cross-recording memory is weak on its own (the yards look alike only in parts); on the ride it marks nothing, because its level comes from another camera.
   * Nothing is marked below 40 px per metre yet. A second, finer strip scale for the far part was not run.
 * Not started: the layered model in track coordinates (ground and rails accumulated over pictures as the expected layer, residual layer, object layer persisting at one track position, the height cue from the smear of a standing thing), the two-pass coarse-to-fine segmenter, a masked predictor, RailSem19 as an extra bank, and any of these markers inside the system.
+
+# Step 10 (2026-12-12, branch exp/switch-class): a radar echo is a 'switch' when the rail mask shows one and no object stands in line
+
+The user's idea, built in `variants/switch10.py` on the adopted form v29_s9og (own whole-frame masks + far-crop second look); rows `v29_s10`
+(whole rule) and `v29_s10f` (only the foot-in-line test). The ride is development data: every number below was set or read on it.
+Not on a GPU: the runs were played on the CPU server from stored network outputs (`variants/cache10.py`, `step10_play.py`): the far crop's
+person map and the CLIP embeddings are the T4's own (the quick evaluator's store, by crop content), only the far crop's rail map was computed
+on the CPU. Played this way, v29_s9og gives the T4 run's figures exactly (546-548 / 482-484 m, 2.00 events and 0.70 s per minute).
+
+**Headline** (`out/step10_metric.txt`; workers classified 'person', lasting; m; fixed point = v29_s8r at 0.30):
+
+| | v29_s9og | v29_s10f (foot test only) | v29_s10 (+ 'switch' class) |
+|---|---|---|---|
+| scored segments, events and seconds fixed: threshold; near / far | 0.60; 466-467 / 409-410 | 0.60; 466-467 / 409-410 | **0.30; 546-548 / 482-484** |
+| scored segments, seconds only | 0.44; 494-496 / 452-453 | 0.35; 535-536 / 482-484 | **0.30; 546-548 / 482-484** |
+| every ride picture (also 400-439, which the harness does not score), events and seconds | 0.60; 466-467 / 409-410 | 0.60; 466-467 / 409-410 | 0.35; 535-536 / 482-484 |
+| every ride picture, seconds only | 0.44; 494-496 / 452-453 | 0.35; 535-536 / 482-484 | 0.34; 535-536 / 482-484 |
+| false alarms at 0.30, scored segments: events, s per minute | 2.00, 0.70 | 1.50, 0.40 | 0.50, 0.20 (the motor cover) |
+| wrong 'person' names per minute, scored segments | 3.0 | 2.5 | 1.5 |
+
+* The target is reached on the scored segments. With every picture counted, 5 alarm rows 'person' are left on the switch-2 echo (pictures
+  418-423, 398-406 m): the switch is first counted when the echo is 391 m away, and at that range the crop holds only faint person probability,
+  no piece to pair.
+* The foot test alone removes little (switch-2 'person' alarm rows 5 -> 2 in the scored segments, 14 -> 10 in all pictures). The class rule does the rest.
+
+**Switches on the ride** (`out/step10_table.txt`, picture `runs/harness/step10_switch_class.jpg`):
+
+| | v29_s9og | v29_s10 |
+|---|---|---|
+| false alarms at switches, scored segments: events, s per minute | 2.00, 0.70 | 0.50, 0.20 |
+| switch-2 echo (line 1091 m), all pictures | 'person' 14 rows, all alarms | 'switch' 27 rows, lasting from 391-398 m; 'person' 5 alarm rows before that; 16 'unknown obstacle' |
+| turnout echo (line 933 m) | 'barrier' 58 of 61 rows | 'switch' 61 of 61, from first sight (98 m) |
+| motor cover (hole rows, 1031 m) | 2 alarm rows 'barrier', 7 'infrastructure' | the same: hole rows are not touched |
+| rows named 'switch' on the workers or the tripod | 0 | 0 |
+
+* Without the zoomed crop's rail map (`SW_ZOOM=0`, all pictures): the switch-2 echo is never named 'switch' and the turnout echo only from 59 m;
+  the threshold at the fixed rate stays 0.60. The whole-frame mask alone recognises the ride's switch zones only from 54-140 m.
+* What the switch map really says: at the end of the ride 80 of the 86 cells between line 700 and 1130 m are 'switch' (the labelled zones cover
+  about 170 m of those 430 m), none between 75 and 720 m and one beyond 1130 m (1140 m). It marks the yard, not single switches. The near
+  worker (1142 m) stands inside the BEYOND window of the cells at 1130 / 1140 m and is kept only by the in-line object test.
+* Tried and dropped on the ride: rows up to 25 m long (`SW_ROWM=25`) name the switch-2 echo from first sight (454 m), but 42 rows of the near
+  worker become 'switch'; person pieces from probability 0.2 (`SW_PP=0.2`) lose the far worker at the fixed rate when every picture is counted (422-423 m).
+* Pairing of person pieces and echoes: nearest row failed (the picture jumps 3-8 rows; the workers' lowest row sits 3.4 rows below the formula,
+  p10 0.5, p90 7.0), so pieces and echoes are paired together with one row offset and their order kept. The switch-2 echo then owns a piece in 3
+  of about 300 pictures. OFF = 3.4 rows was measured on the two workers themselves.
+
+**Switch recogniser alone** (multi-crop + accumulation, whole-frame masks, `switch10_eval.py`, against `switch_labels.json`; recall / precision per picture):
+
+| | ride (DEV) | RailGoerl24 DEV | RailGoerl24 HELD (read once) |
+|---|---|---|---|
+| skeleton forks (step 4) | 1.00 / 0.45 | 0.85 / 0.37 | 0.67 / 0.45 |
+| widening to 1.5 track widths (step 4) | 0.16 / 1.00 | 0.89 / 0.60 | 0.40 / 0.59 |
+| step 10, whole-frame mask | 0.46 / 0.92 | 0.97 / 0.41 | 0.90 / 0.35 |
+
+* On RailGoerl24 it fires on plain and parallel track in most pictures (rg54, rg55, rg57a; HELD rg43, rg47, rg02a, rg37). Two attempts to fix
+  that on DEV (one-sided widening against the picture's own track width; rows at least 12 px wide) did not help and were dropped. RailGoerl24
+  has no radar, so the class rule itself cannot act there and v29_s10's rows equal v29_s9og's by construction (not run).
+* Ride zones first recognised (3 pictures in a row, whole-frame mask): 135, 54 and 140 m before their start.
+
+**Latency.** The switch map needs the rail mask, the odometer and the radar rows; it writes to cells on the line, so the previous picture's mask
+serves as well (not run with a lagged mask). Its zoom source and the pairing read the far crop's output, so they sit after the second look.
+Measured on the CPU server (Python, shared machine, 778 pictures): stage `switch10` (row analysis of the whole frame and of up to 4 crops,
+9 crops each, and the rule) median 17.6, p95 25.1 ms. The pairing is inside the far-crop call and was not timed apart. Nothing was timed on the T4.
+
+Not built or not run: the upright streak and the frog / point-gap pattern; scenes with pole or drum echoes (the ride has none); RailGoerl24
+and HELD rows of v29_s10; a GPU or inject.py run.

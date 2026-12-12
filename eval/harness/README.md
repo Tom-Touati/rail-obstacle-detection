@@ -87,3 +87,8 @@ Step 8 (fair re-test of the highlight and of the clear-track baseline; all switc
 * Variants `v29_s8*` (`naming=dict(..., hl=..., base=..., head=...)`); kept: `v29_s8r`, live entry `live/perception_s8.py`; server run: `SERVER=user@host SSH_KEY=path bash step8_run.sh`.
 * Studies of a marker without hole or radar: `rba8.py` (score from the Mask2Former outputs), `dino8.py` (DINOv2 patch anomaly on our band, `SCORE=un` for the segmenter's score), `dump8.py` (the crops that name the rows in the system).
 * `rect8.py` (rectified track strip: continuity along the rail and a memory of clear strips as the expected layer; detector table), `prompts8.py` + `variants/words8.py` (person variants and an infrastructure answer for CLIP's name; `v29_s8q`).
+
+Step 10 (branch exp/switch-class; the 'switch' class for radar echoes):
+* `variants/switch10.py` (in-line object test, switch map from the rail mask, the rule), rows `v29_s10`, `v29_s10f` (foot test only), `v29_s10m` (mask only), `v29_s10d` (logs only).
+* Without a GPU: `variants/cache10.py` + `SW_CACHE=dir [SW_REF=quick9 store] python step10_play.py VARIANT ride` (`SW_CHUNK=k/n` fills the far-crop store in n processes).
+* `step10_table.py VARIANT...` (switch figures of the ride), `switch10_eval.py DEV|HELD` (recogniser against `switch_labels.json`), `switch10_picture.py OUT.jpg`; `FIXBY=sec` in `ride_person_metric.py`.

@@ -4,11 +4,13 @@
     whole   a person-labelled piece of the whole-frame mask within CORR m of our track's centre whose lowest row is the echo's foot row
     far     the same in the zoomed far crop of the echo (v25's second look, 200-700 m)
     hole    a hole of the rail mask (railblob) whose foot is within max(5 m, 3 %) of the echo
-  A person piece is owned by ONE echo: the one whose foot row (+ OFF rows) is nearest to the piece's lowest row, and only within ROW_TOL rows
-  (or the rows of the range rule max(5 m, 3 %), if more). The picture jumps by a few rows between pictures, so single pictures can be wrong:
-  the rule below asks for 2 of the last 10.
-  The far crop's person term (confidence and class evidence) is given to an echo only when it owns a piece of its crop: two workers standing
-  50-75 m BEHIND a switch echo are in the echo's crop, but their feet are 4-7 rows above its foot row and nearer to their own echoes' rows.
+  A person piece is owned by ONE echo. Absolute rows cannot say which (the picture jumps by 3-8 rows; 50 m are 2 rows at 500 m), so all pieces of
+  a picture are paired with the echoes together: order along the track kept, one common row offset, row DIFFERENCES between pieces matched to
+  the differences between the echoes' foot rows (assign()). Single pictures can still be wrong: the rule below asks for 2 of the last 10.
+  The far crop's person term (confidence and class evidence) is taken from an echo whose crop shows person pieces (probability 0.5 or more) that
+  all belong to other echoes: two workers standing 50-75 m BEHIND a switch echo are in the echo's crop, but they pair with their own echoes.
+  Where the crop has only faint person probability and no piece (beyond about 450 m on the ride), nothing can be paired and the term is left
+  as it is.
   Not built: the upright streak of layer9.py as a third in-line cue.
 2 Switch seen in the rail mask, in track coordinates. Per picture row (a distance): OUR piece of rail mask (the run under our expected line) and
   the pieces beside it. A row votes 'switch' for a crop (W track widths across x L metres along, 3 x 3 crops) when inside the crop
@@ -19,7 +21,7 @@
   a cell counted in NEED pictures is a switch (a switch is fixed on the line and is seen again in every picture of the approach).
 3 Rule, radar rows only: an echo with a switch cell from NEAR m before it to BEYOND m beyond it with no in-line object in at least OBJ_N of its last OBJ_WIN pictures gets class
   'switch' and at most CAP confidence (below the alarm). An echo that had an in-line object in OBJ_KEEP pictures
-  and in half of its pictures stays an object. An echo with an in-line object keeps its class. Hole rows are never touched.
+  stays an object (near the train its foot leaves the picture). An echo with an in-line object keeps its class. Hole rows are never touched.
 Numbers: CELL / NEED / CAP are forks.py's; OFF and ROW_TOL were measured on the ride's own workers; WIDE, GROW, GAP_*, KV, NEAR, BEYOND, OBJ_* were set on the ride and RailGoerl24 DEV (development data)."""
 import os
 
@@ -32,9 +34,13 @@ WIDTHS, LENGTHS = (1, 2, 3), (20.0, 40.0, 80.0)
 WIDE, GROW, GAP_NEAR, GAP_GROW = float(os.environ.get('SW_WIDE', 1.35)), float(os.environ.get('SW_GROW', 0.5)), 1.0, 0.8
 KV, FRAC = int(os.environ.get('SW_KV', 6)), float(os.environ.get('SW_FRAC', 0.0))       # FRAC: share of the pictures that judged the cell
 CORR, OBJ_N, OBJ_WIN, OBJ_KEEP = 1.6, 2, 10, 5          # OBJ_KEEP: an echo that had an in-line object in this many pictures stays an object (near the train its foot leaves the picture)
-OFF, ROW_TOL = float(os.environ.get('SW_OFF', 3.4)), float(os.environ.get('SW_ROWTOL', 3.0))      # rows: lowest row of a person piece minus the formula foot row of its own echo, median and spread on the ride's workers 150-450 m (p10 0.5, p90 7.0)
+OFF, ROW_TOL = float(os.environ.get('SW_OFF', 3.4)), float(os.environ.get('SW_ROWTOL', 2.0))      # rows: lowest row of a person piece minus the formula foot row of its own echo, median and spread on the ride's workers 150-450 m (p10 0.5, p90 7.0)
+SIG_R, SIG_D, FREE, MAX_PIECES = 1.0, 3.0, 4.0, 6           # rows: how well two pieces of one picture keep their distance; how far the picture's offset strays from OFF; the price of a piece that is nobody's
+PIECE_P = float(os.environ.get('SW_PP', 0.5))             # person probability of the far crop's map from which a pixel belongs to a piece
+USE_ZOOM = os.environ.get('SW_ZOOM', '1') == '1'            # the far crop's rail map as a second source of the switch map
 USE_A, USE_B = os.environ.get('SW_A', '1') == '1', os.environ.get('SW_B', '1') == '1'       # study switches: each test alone
-MIN_BAND_PX = float(os.environ.get('SW_MINPX', 6.0))                        # rows where one track is narrower than this say nothing
+MIN_BAND_PX = float(os.environ.get('SW_MINPX', 6.0))
+ROW_M = float(os.environ.get('SW_ROWM', 15.0))            # a row that covers more than this many metres of track cannot place a switch on the line (398 m ahead in the ride's camera)                        # rows where one track is narrower than this say nothing
 
 
 def rows_of(m, ax, P, rows, f_px=None):
@@ -42,7 +48,7 @@ def rows_of(m, ax, P, rows, f_px=None):
     out = []; W = m.shape[1]; f = f_px or P.F_PX
     for v in rows:
         Z = float(ax.Z[v]); k = f / Z; wb = P.RAIL_BAND_W * k
-        if wb < MIN_BAND_PX: continue
+        if wb < MIN_BAND_PX or Z * Z / P.F_TIMES_H > ROW_M: continue
         d = np.diff(np.concatenate(([0], m[v].astype(np.int8), [0]))); s, e = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
         if not len(s): continue
         u = float(ax.u[v]); dist = np.maximum(0, np.maximum(s - u, u - e)); j = int(np.argmin(dist))
@@ -109,6 +115,25 @@ def pieces(mask):
     return [(float(cen[k][0]), int(cs[k, cv2.CC_STAT_TOP]), int(cs[k, cv2.CC_STAT_TOP] + cs[k, cv2.CC_STAT_HEIGHT] - 1), int(cs[k, cv2.CC_STAT_HEIGHT])) for k in range(1, n) if cs[k, cv2.CC_STAT_AREA] >= 2]
 
 
+def assign(K, E, fit):
+    """K = person pieces [u, top, lowest row, sources], lowest first; E = echoes (id, foot row, range), nearest first -> the echo id (or None) of each piece.
+    The pieces keep their ORDER along the track (a piece higher in the picture is never given a nearer echo), all pieces share ONE row offset d (the
+    picture's jump), and d should be near OFF: the cheapest such pairing in  sum((row - foot row - d)^2 / SIG_R^2) + (d - OFF)^2 / SIG_D^2 + FREE per
+    unpaired piece. A paired piece counts when it is within ROW_TOL rows after the offset."""
+    best = [None, 1e18]; n = len(K)
+
+    def go(i, lo, res, free, pick):
+        if i == n:
+            d = (sum(res) / SIG_R ** 2 + OFF / SIG_D ** 2) / (len(res) / SIG_R ** 2 + 1 / SIG_D ** 2) if res else OFF
+            c = sum((r - d) ** 2 for r in res) / SIG_R ** 2 + (d - OFF) ** 2 / SIG_D ** 2 + FREE * free
+            if c < best[1]: best[0], best[1] = [None if j is None or abs(K[a][2] - E[j][1] - d) > ROW_TOL else E[j][0] for a, j in enumerate(pick)], c
+            return
+        go(i + 1, lo, res, free + 1, pick + [None])
+        for j in range(lo, len(E)):
+            if fit(K[i], E[j]): go(i + 1, j, res + [K[i][2] - E[j][1]], free, pick + [j])
+    go(0, 0, [], 0, []); return best[0] or [None] * n
+
+
 def install(V, foot=True, switch=True):
     """V = a Composite variant with the far crop on. foot: the far crop's person term only for the echo that owns the piece; switch: the class rule"""
     import sys
@@ -129,27 +154,28 @@ def install(V, foot=True, switch=True):
                 T = [(o['tid'], view.row_of(o['z_cam']), o['z_cam']) for o in objs if o['confirmed'] and o['z_cam'] > 5]
                 if not T: return out
 
-                def owner(u, bot, top):
-                    """the echo whose foot row is nearest to this piece's lowest row (less OFF, where the feet of the ride's persons sit below the formula row),
-                    if within ROW_TOL rows or the range rule's rows, on our track and not taller than a person there"""
-                    tid, v, z = min(T, key=lambda t: abs(t[1] + OFF - bot))
-                    ok = abs(v + OFF - bot) <= max(ROW_TOL, P.F_FOOT * max(5.0, 0.03 * z) / (z * z)) and abs(u - view.centre_at(v)[0]) <= max(CORR * P.F_PX / z, 6.0) and bot - top + 1 <= 1.5 * 1.75 * P.F_PX / z + 2
-                    return tid if ok else None
-                hw = view.horizon_from_width(); D = dict(T=[(t, round(float(v), 2), round(float(z), 1)) for t, v, z in T], whole=[], far={}, vh=float(view.v_h), hw=hw); S['dbg'].append(D)
-                for u, top, bot, h in pieces(lut[view.labels]):                                   # whole-frame person pieces
-                    t = owner(u, bot, top); D['whole'].append((round(u, 1), top, bot, t))
-                    if t is not None: I.setdefault(t, set()).add('whole')
-                past = far.past[-1] if len(far.past) else None; rail = getattr(far.net, 'rail10', None)
-                if past is not None and out:
+                import crop25 as C
+                E = sorted(T, key=lambda t: -t[1]); cen = {t: view.centre_at(v)[0] for t, v, z in E}; past = far.past[-1] if len(far.past) and out else None
+                rail = getattr(far.net, 'rail10', None); Q = [(u, top, bot, 'whole') for u, top, bot, h in pieces(lut[view.labels])]
+                if past is not None:
                     for j, (tid, (f, m)) in enumerate(past['maps'].items()):
                         if tid not in out or m is None: continue
-                        own = False
-                        for x, top, bot, h in pieces(m >= 0.5):
-                            t = owner(f[0] + x - C.FX, f[1] + bot - C.FY, f[1] + top - C.FY); own = own or t == tid
-                            D['far'].setdefault(tid, []).append((round(f[0] + x - C.FX, 1), round(f[1] + top - C.FY, 1), round(f[1] + bot - C.FY, 1), t, round(float(out[tid]['term']), 2)))
-                        if own: I.setdefault(tid, set()).add('far')
-                        elif foot and out[tid]['term'] > 0: out[tid]['term'] = 0.0; out[tid]['not_in_line'] = True
+                        Q += [(f[0] + x - C.FX, f[1] + top - C.FY, f[1] + bot - C.FY, tid) for x, top, bot, h in pieces(m >= PIECE_P)]
                         if rail is not None and j < len(rail): S['zoom'].append((tid, f, rail[j], m))
+                fit = lambda q, t: abs(q[0] - cen[t[0]]) <= max(CORR * P.F_PX / t[2], 6.0) and q[2] - q[1] + 1 <= 1.5 * 1.75 * P.F_PX / t[2] + 2      # on our track at that echo, and not taller than a person there
+                Q = sorted((q for q in Q if any(fit(q, t) for t in E)), key=lambda q: -(q[2] - q[1])); K = []
+                for q in Q:                                                                       # the same person seen in the whole frame and in several crops is one piece
+                    k = next((k for k in K if abs(k[0] - q[0]) <= 3 and abs(k[2] - q[2]) <= 2), None)
+                    if k is None: K.append([q[0], q[1], q[2], {q[3]}])
+                    else: k[3].add(q[3])
+                K = sorted(K[:MAX_PIECES], key=lambda k: -k[2]); own = assign(K, E, fit)
+                D = dict(T=[(t, round(float(v), 2), round(float(z), 1)) for t, v, z in T], whole=[], far={}, vh=float(view.v_h)); S['dbg'].append(D)
+                for k, t in zip(K, own):
+                    D['whole'].append((round(float(k[0]), 1), round(float(k[1]), 1), round(float(k[2]), 1), t))
+                    if t is not None: I.setdefault(t, set()).update('whole' if x == 'whole' else 'far' for x in k[3])
+                for tid in out:
+                    D['far'][tid] = [(round(float(k[0]), 1), round(float(k[1]), 1), round(float(k[2]), 1), t, round(float(out[tid]['term']), 2)) for k, t in zip(K, own) if tid in k[3]]
+                    if foot and out[tid]['term'] > 0 and tid not in I and D['far'][tid]: out[tid]['term'] = 0.0; out[tid]['not_in_line'] = True      # its crop shows person pieces and all of them are someone else's
                 return out
         V.p.far = FootInLine()
 
@@ -162,7 +188,7 @@ def install(V, foot=True, switch=True):
         R = rows_of(m, ax, P, range(top, ax.H)); Vt = votes(R, P); seen = M.add('whole', R, Vt, odo); zs = set()
         try:
             import crop25 as C
-            for tid, fz, rail, _ in S['zoom']:
+            for tid, fz, rail, _ in (S['zoom'] if USE_ZOOM else []):
                 za = ZoomAxis(ax, fz, C.N, C.FX, C.FY); Rz = rows_of(rail >= 0.5, za, P, [y for y in range(C.N) if za.Z[y] < 1e8]); zs |= M.add('zoom', Rz, votes(Rz, P), odo)
         except ImportError: pass
         holes = [b['z_foot'] for b in getattr(p.blob, 'blobs', []) if 'tid' in b]; spd = p.ego.speed() if p.ego.ready() else 0.0
@@ -171,7 +197,7 @@ def install(V, foot=True, switch=True):
             tid = int(r['id'][1:]); z = r['range_m'] + spd * P.FRAME_LATENCY_MS / 1000.0; src = set(S['inline'].get(tid, ()))
             if any(abs(h - z) <= max(5.0, 0.03 * z) for h in holes): src.add('hole')
             H = S['hist'][tid] = (S['hist'].get(tid, []) + [bool(src)])[-OBJ_WIN:]; S['kept'][tid] = S['kept'].get(tid, 0) + bool(src)
-            S['seen'][tid] = S['seen'].get(tid, 0) + 1; obj = sum(H) >= OBJ_N or (S['kept'][tid] >= OBJ_KEEP and S['kept'][tid] >= 0.5 * S['seen'][tid]); c = M.at(now + r['range_m'])
+            S['seen'][tid] = S['seen'].get(tid, 0) + 1; obj = sum(H) >= OBJ_N or S['kept'][tid] >= OBJ_KEEP; c = M.at(now + r['range_m'])
             r['_sw'] = [None if c is None else c * CELL, sorted(src), bool(obj), r['class'], r['confidence']]
             if switch and c is not None and not obj: r['class'] = 'switch'; r['confidence'] = min(r['confidence'], CAP)
         S['log'].append((f['index'], odo, sorted(c * CELL for c in seen | zs if c in M.cells()), sorted(c * CELL for c in seen), sorted(c * CELL for c in zs)))

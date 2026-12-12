@@ -12,6 +12,7 @@ L = load(os.path.join(HERE, 'switch_labels.json')); SPLIT = sys.argv[1]
 
 
 def one(name):
+    R.VAR.masks = 'own' if name == 'ride' else None                  # the ride: the adopted form's own whole-frame masks; RailGoerl24: the package's stored whole-frame masks
     pk = pkg(name); R.play(name, 0, len(pk['frames']), 0); return name, [list(x[:3]) for x in R.VAR.sw10s['log']]
 
 
