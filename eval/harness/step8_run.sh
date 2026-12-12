@@ -6,7 +6,7 @@
 #   offline  clean negatives count on the step-7 set, the new calibration set (calib8_set.py, calib8_long.py), the offline evaluation
 #            (calib8_eval.py, bank = same and loo), the LLR tables and the score-normalisation table -> copied back into out/
 #   system   the given variants (default: all v29_s8*) on the real set, every picture; scored against v29_s7k. HELD is computed by the
-#            same run but is to be READ only for a variant that wins on DEV (step8_report.py prints DEV and RIDE; HELD only on request).
+#            same run but is to be READ only for a variant that wins on DEV (compare.py prints every split: read its HELD lines only for a DEV winner).
 set -e
 : "${SERVER:?set SERVER=user@host}"; : "${SSH_KEY:?set SSH_KEY=path of the private key}"
 what=${1:-all}; shift || true; here=$(cd "$(dirname "$0")" && pwd); S="ssh -i $SSH_KEY $SERVER"
@@ -27,7 +27,7 @@ if [ "$what" = system ] || [ "$what" = all ]; then
   V="$*"; [ -z "$V" ] && V=$(cd "$here"/variants && ls v29_s8*.py | sed 's/\.py$//' | tr '\n' ' ')
   $S "$ENV; echo \"step8 system runs $V started \$(date -u)\" >> ~/harness/STATUS
       for v in v29_s7k $V; do \$PY run.py --variant \$v --whole --jobs 4 2>&1 | grep 'sequences in\|Error\|Trace\|rror:'; done
-      \$PY score.py v29_s7k $V > \$D/score_system.txt 2>&1; \$PY step8_report.py v29_s7k $V > \$D/report_system.txt 2>&1; echo \"step8 system runs done \$(date -u)\" >> ~/harness/STATUS"
+      \$PY score.py v29_s7k $V > \$D/score_system.txt 2>&1; for v in $V; do echo \"== v29_s7k -> \$v\"; \$PY compare.py v29_s7k \$v; done > \$D/report_system.txt 2>&1; echo \"step8 system runs done \$(date -u)\" >> ~/harness/STATUS"
   mkdir -p "$here"/out/step8; scp -q -i "$SSH_KEY" "$SERVER":"harness/s8/score_system.txt harness/s8/report_system.txt" "$here"/out/step8/
   scp -q -i "$SSH_KEY" "$SERVER":"harness/repo/eval/harness/out/v29_s8*_real_scores.json harness/repo/eval/harness/table_real.csv" "$here"/out/ 2>/dev/null || true
 fi
