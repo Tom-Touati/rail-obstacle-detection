@@ -52,6 +52,8 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   OFF_M, FOOT_M, SIG_B, CB   1.5 m, 0.1 m, 3 rows, 4 (= K_OWN^2)   R: unmeasured radar / camera offset and radar noise (a third of the 5 m match tolerance); where a foot stands against
                                                             the rail plane and where its mask ends (sleeper, ballast shoulder, shoe, shadow), as rows at the range; how far the
                                                             horizon model's error wanders over a stretch (ride: stretch medians +-4 rows; external: not measured)
+  SURE, OPEN_LAT        0.8, 1.2 m                           R: the running offset b0 learns only from pictures whose assignment has this much of the probability; a camera-only track is
+                                                            opened only for a piece clearly inside the gauge (its lateral place is as coarse as its range)
   still: STILL, BAD     0.35 m per m, 3 pictures             R: a piece 0.9 m above the ground drifts 0.66 m per metre travelled, a thing fixed in the picture 1.0, a walker 0.17
   prob (v30c): the sums of v30a / v30b saturate, so a body shared by four echoes ended as full evidence on each. Here every sum is a running mean:
     ALPHA               0.1 per picture (2 s)                 R: a class is earned by about 1 s of pictures that are certainly this track's
@@ -80,8 +82,8 @@ import numpy as np
 DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -144,7 +146,11 @@ class Layer:
         self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
         if c_['dino']:
             from variants import dino16 as D
-            P = V.P; self.D = D; self.det = D.Detector(dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT)); self.dmem = {}
+            P = V.P; self.D = D; g_ = dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT); self.dmem = {}
+            if c_['dino_spec']:
+                from variants import dino18
+                self.det = dino18.Multi(g_, c_['dino_spec'])                              # agent D's strides (variants/dino18.py): step 16's term + the before-only term
+            else: self.det = D.Detector(g_)
             self.store = D.Store(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
 
     def new(self, s, var, odo):
@@ -216,8 +222,10 @@ class Layer:
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
                 q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None); d = frame.setdefault(T.id, {})
-                if q is not None and q[0] >= 0.05:
-                    d['body'] = cand[q[1]]['x']; d['pi'] = q[0]
+                if q is not None and q[0] >= 0.05:                                          # the track owns SOME body with the summed probability (which one may still be open)
+                    d['body'] = cand[q[1]]['x']; d['pi'] = q[0]; own = [(pp, cand[i]['x']) for (i, jj), pp in PI.items() if jj == j]
+                    d['dp'] = min(1.0, sum(pp * (1.0 if x['person'] and x['src'] == 'seg' else c['D_FAR'] if x['src'] == 'far' else c['D_SEG']) for pp, x in own))
+                    d['pp'] = min(1.0, sum(pp for pp, x in own if x['person'] and (x['src'] == 'far' or x.get('far') or x['h'] >= c['P_MIN_PX']))) - 0.5 * min(1.0, sum(pp for pp, x in own if not x['person']))
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
                 elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
             for i, a in enumerate(cand):                                                    # a body may open a camera-only track when it is probably nobody's, and, if it stands inside an echo's
@@ -243,7 +251,7 @@ class Layer:
         for i, a in enumerate(cand):
             if i in ui or a['cut']: continue
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
-            if a['kind'] == 'body' and x['h'] < c['MIN_OPEN_PX']: continue
+            if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT']): continue
             if a['kind'] == 'hole' and not x.get('steady'): continue
             sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
             if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
@@ -260,15 +268,17 @@ class Layer:
             flat = clear and s_px >= c['S_FLAT']
             if c['prob'] and (hit or clear or (inview and not cues['occluded'])):               # v30c: every sum is a running mean (ALPHA) of a per-picture score; a body counts with the probability that it is this track's
                 pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0
-                if b is not None: dp = pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
+                if b is not None: dp = d['dp'] if 'dp' in d else pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
                 if h is not None: dp = max(dp, c['D_HOLE'] if h.get('steady') else c['D_HOLE_T'])
                 if dn is not None and dn['hit']: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
                 if clear: dm = -c['D_NEG']
                 dd = dp if dp > 0 else dm; a_ = c['ALPHA']
-                T.cam += a_ * (c['CAM_MAX'] * dd - T.cam); T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl); T.was = T.was or T.cam >= c['WAS']
+                if inview or c['CAM_MAX'] * dd > T.cam: T.cam += a_ * (c['CAM_MAX'] * dd - T.cam)
+                T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl); T.was = T.was or T.cam >= c['WAS']
                 ps = 0.0
-                if b is not None: ps = pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
-                T.pl += a_ * (ps - T.pl); T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
+                if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
+                if inview or ps > T.pl: T.pl += a_ * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
+                T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
                 if dn is not None and dn['hit'] and dn['q'] is not None: T.q = dn['q']; T.qn = dn['n']
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
                 kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
@@ -397,7 +407,8 @@ class Layer:
         for i, j in g:
             got[(j, 'body')] = cand[i]; ui.add(i)
             if M[j][1] >= c['MIN_N']: self.dev.append((cand[i]['v'] - vis[j][1]) - M[j][0])
-        if len(g) >= 2: self.b0 += 0.2 * (beta - self.b0)
+        sure = sum(math.exp(-0.5 * (x[0] - best[0])) for x in alls if sorted(x[2]) == sorted(g)) / W
+        if len(g) >= 2 and sure >= c['SURE']: self.b0 += 0.2 * (beta - self.b0)
         else: beta = self.b0 if not g else beta
         pairs = []
         for i, a in enumerate(cand):
@@ -481,7 +492,11 @@ def install(V, **kw):
     V.needs_image = True
     if c['dino']:
         from variants import dino16 as D
-        V._dn = D.Dino(); V._dT = json.load(open(os.path.join(root, c['dino_table']), encoding='utf-8')); sp = os.environ.get('A30_STORE', os.path.join(root, c['dino_store'])); c['_store'] = sp if os.path.exists(sp) else None
+        if c['dino_spec']:
+            from variants import dino18
+            V._dn = dino18.Dino18()
+        else: V._dn = D.Dino()
+        V._dT = json.load(open(os.path.join(root, c['dino_table']), encoding='utf-8')); sp = os.environ.get('A30_STORE', os.path.join(root, c['dino_store'])); c['_store'] = sp if os.path.exists(sp) else None
         assert c['_store'], 'k-NN store missing: ' + sp
     if c['name'] and c['txt']:
         from variants import dtxt30
