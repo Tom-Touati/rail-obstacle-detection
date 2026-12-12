@@ -10,12 +10,13 @@ class Composite(V29):
     masks, track, forks, n9, naming = None, False, False, False, None      # naming = dict for variants/naming.Namer
     conf7 = None                                                                                          # step 7.5: dict(table=..., clear=, kappa=) for variants/conf7.py
     branch, option_a, veto, crossing = False, None, None, False                                          # option B (branch.py) / option A (option_a.py: its threshold)
+    far_hold, vest9 = 0.0, None                                                                           # step 9: idea C (order9 hold) and idea A (variants/vest9.py: dict(level=))
     far_excl = False                                                                                      # step 9: one crop person counts for one radar track, by a wider 'same person' test than v25's
     mask_lag, far_prev = 0, False                                                                         # step 9 (latency graph): everything that reads the mask gets the PREVIOUS picture's mask; the far crop is placed with the previous picture's view
     person9 = None                                                                                        # step 9: dict(level=, seg=, clip=) for variants/person9.py (fused person evidence)
 
     def extra_files(self):
-        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto), ('conf7', self.conf7), ('person9', self.person9)) if on]
+        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto), ('conf7', self.conf7), ('person9', self.person9), ('vest9', self.vest9)) if on]
         n8 = self.naming and (self.naming.get('hl') or self.naming.get('base'))                               # step 8 modules and tables are part of the cache key only when used
         f += [os.path.join(HERE, n + '.py') for n in ('highlight', 'region')] if n8 else []
         f += [os.path.join(HERE, 'order9.py')] if self.far_excl in ('median', 'oracle') else []
@@ -25,7 +26,7 @@ class Composite(V29):
 
     def version(self):
         import hashlib
-        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []) + ([self.mask_lag, self.far_prev] if self.mask_lag or self.far_prev else []) + (['far_excl' if self.far_excl is True else f'far_excl {self.far_excl}'] if self.far_excl else []))
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''] + ([sorted(self.person9.items())] if self.person9 else []) + ([self.mask_lag, self.far_prev] if self.mask_lag or self.far_prev else []) + (['far_excl' if self.far_excl is True else f'far_excl {self.far_excl}'] if self.far_excl else []) + ([self.far_hold] if self.far_hold else []) + ([sorted(self.vest9.items())] if self.vest9 else []))
         return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
@@ -48,6 +49,9 @@ class Composite(V29):
         if self.person9 is not None:
             from variants import person9
             person9.install(self, **self.person9)
+        if self.vest9 is not None:
+            from variants import vest9
+            vest9.install(self, **self.vest9)
         if self.mask_lag:                                                                  # outermost: every step below sees the older mask with the new picture
             f0 = self.frame
 
@@ -75,7 +79,7 @@ class Composite(V29):
             self.p.far = PrevView()
         if self.far_excl in ('median', 'oracle') and getattr(self.p, 'far', None) is not None:      # idea B: bodies handed to echoes by order (variants/order9.py)
             from variants import order9
-            order9.install(self, pk, self.far_excl)
+            order9.install(self, pk, self.far_excl, self.far_hold)
         elif self.far_excl and getattr(self.p, 'far', None) is not None:
             far2 = self.p.far
 

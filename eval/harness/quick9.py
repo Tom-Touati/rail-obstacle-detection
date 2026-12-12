@@ -8,7 +8,8 @@ computed twice:
 A variant that only changes rules or fusion then runs on one CPU core in about a minute; a crop nobody has seen yet is computed with the
 network (GPU if there is one, CPU otherwise) and kept. Rows go to the usual cache (data/cache/rows/<version>/ride/0_<n>_w0.json), so
 ride_person_metric.py, step9_table.py and ride_person_picture.py read them; if rows of the same version exist already (a full run), the
-quick rows are compared with them picture by picture and the number of identical pictures is printed (the check of the quick evaluator).
+quick rows are compared with them picture by picture and the number of identical pictures is printed (the check of the quick evaluator);
+QSAVE=1 overwrites them instead (for a switch that is read from the environment and is not part of the version).
 Output per variant (ride_person_metric.board): the workers' lasting classification distance (first hit, m) at thresholds matched on the ride's
 false-alarm SECONDS per minute at 0.5 x, 1 x and 2 x the fixed version's figure; the same matched on wrong-'person' seconds per minute
 (ride, + DEV if the DEV rows exist); false-alarm events and seconds per minute and wrong 'person' events at the harness threshold; alarm
@@ -51,7 +52,7 @@ def one(name):
     N = getattr(V, 'namer', None)
     if N is not None: enc = N.encode; ce = cached('clip', lambda xs: list(enc(xs))); N.encode = lambda crops: np.stack(ce(list(crops))) if len(crops) else np.zeros((0, N.T.shape[1]), np.float32)
     n = len(R.pkg('ride')['frames']); x = R.play('ride', 0, n, 0); p = os.path.join(CACHE, 'rows', V.version(), 'ride', f'0_{n}_w0.json'); same = None
-    if os.path.exists(p): old = load(p); same = sum(json.dumps(a[0], sort_keys=True) == json.dumps(b[0], sort_keys=True) for a, b in zip(old, x))
+    if os.path.exists(p) and not os.environ.get('QSAVE'): old = load(p); same = sum(json.dumps(a[0], sort_keys=True) == json.dumps(b[0], sort_keys=True) for a, b in zip(old, x))
     else: save(p, x)
     st = {k: f.stat for k, f in (('crop', getattr(getattr(V.p, 'far', None), 'net', None) and V.p.far.net.f), ('clip', N is not None and ce)) if f}
     print(json.dumps(dict(variant=name, seconds=round(time.time() - t0, 1), identical=same, pictures=n, cache=st)), flush=True)

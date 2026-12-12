@@ -116,9 +116,17 @@ def rate(F, minutes, th):
     return (ev['switch'] + ev['outside']) / minutes, 0.2 * len(sec) / minutes, ev['switch'], ev['outside'], 0.2 * len(mis)
 
 
+GAP = int(os.environ.get('GAP', '5'))      # pictures: the longest run of misses allowed after the first hit (5 = 1 s, the assignment's continuity gap); 0 = the old rule (90 % only)
+
+
 def lasting(flags, z):
-    """(first hit m, last miss m or None = from first sight) or (None, None)"""
-    f = np.array(flags, float); n = len(f); suf = np.cumsum(f[::-1])[::-1] / (n - np.arange(n)); ok = np.nonzero((f > 0) & (suf >= LAST))[0]
+    """(first hit m, last miss m or None = from first sight) or (None, None). A hit counts as the start when at least 90 % of ALL later pictures
+    hit AND (GAP > 0) no run of misses after it is longer than GAP pictures. The 90 % alone lets a far, intermittent stretch pass because the
+    many certain near pictures carry the share: found on the board's first leader (7 of 24 pictures named between 620 and 660 m)."""
+    f = np.array(flags, float); n = len(f); suf = np.cumsum(f[::-1])[::-1] / (n - np.arange(n)); run = np.zeros(n, int); r = 0; worst = np.zeros(n, int); w = 0
+    for i in range(n - 1, -1, -1):              # worst[i] = the longest run of misses at or after i
+        r = 0 if f[i] > 0 else r + 1; w = max(w, r); worst[i] = w
+    ok = np.nonzero((f > 0) & (suf >= LAST) & ((worst <= GAP) if GAP > 0 else True))[0]
     if not len(ok): return None, None
     h = int(ok[0]); return z[h], (z[h - 1] if h else None)
 

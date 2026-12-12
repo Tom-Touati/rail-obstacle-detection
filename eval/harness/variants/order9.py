@@ -13,23 +13,27 @@ Here, per picture:
            pictures because one picture's rows are off by more than the gap).
            mode 'oracle': echoes at the labelled switch places of the recording are out (what the order rule gives ONCE a switch class
            exists; uses the labels, so it is an upper bound, not a result).
+  hold     (idea C, simplest form) an eligible echo that had its body in at least `hold` of the recent pictures (running mean over about 1 s) keeps
+           the crop term in a picture where the body is missed
 Only the term of the crop changes (which echo gets it); thresholds and the table are far25.json's."""
 import collections
 
 import numpy as np
 
-REL, HIST, MIN_N, ABOVE = 0.3, 15, 5, 2.0
+import os
+REL, HIST, MIN_N, ABOVE = 0.3, 15, 5, float(os.environ.get('O9_ABOVE', '2.0'))
+FOOT = os.environ.get('O9_FOOT', 'median')
 
 
-def install(V, pk, mode='median'):
+def install(V, pk, mode='median', hold=0.0):
     import crop25 as C
-    far = V.p.far; hist = collections.defaultdict(lambda: collections.deque(maxlen=HIST)); sw = list(pk.get('switches', []))
+    far = V.p.far; hist = collections.defaultdict(lambda: collections.deque(maxlen=HIST)); sw = list(pk.get('switches', [])); ema = collections.defaultdict(float)
 
     class Order:
         def __getattr__(s_, k): return getattr(far, k)
 
         def __call__(s_, image, view, objs, odo, t_exp, persons):
-            out = far(image, view, objs, odo, t_exp, persons)
+            out = far(image, view, objs, odo, t_exp, persons); V._body = {}; V._elig = set(); V._out = set()      # for variants/vest9.py: which echo holds which body in this picture
             if not out or not far.past: return out
             T = far.T['stack' if C.STACK else 'single']; rec = far.past[-1]; ob = {o['tid']: o for o in objs}; peaks = []; hps = []
             for tid, e in out.items():
@@ -46,7 +50,7 @@ def install(V, pk, mode='median'):
                 c = next((c for c in bodies if abs(c['u'] - u) < max(w, 2.0)), None)
                 if c is None: bodies.append(dict(u=u, vs=[v], s=s))
                 else: c['vs'].append(v)
-            for c in bodies: c['v'] = float(np.median(c['vs']))
+            for c in bodies: c['v'] = float(np.median(c['vs'])) if FOOT == 'median' else float(c['vs'][0])      # 'best': the foot row of the best-scoring box (each echo's box is searched near its own row, so the median leans towards the echoes)
             bodies.sort(key=lambda c: -c['v']); ech = sorted(out, key=lambda t: ob[t]['z_cam']); elig = []
             for t in ech:
                 Z = ob[t]['z_cam']; row = view.row_of(Z); near = min(bodies, key=lambda c: abs(c['v'] - row)); hist[t].append(near['v'] - row)
@@ -54,11 +58,18 @@ def install(V, pk, mode='median'):
                 else: ok = not (len(hist[t]) >= MIN_N and float(np.median(hist[t])) < -ABOVE)
                 out[t]['term'] = 0.0
                 if ok: elig.append(t)
+                else: V._out.add(t)
             k = 0
             for c in bodies:
                 while k < len(elig):
                     t = elig[k]; Z = ob[t]['z_cam']; k += 1
                     if abs(c['v'] - view.row_of(Z)) <= 2 * view.row_tol(Z) + 2:
-                        j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t].update(term=T['term'][j], u=float(c['u']), v=float(c['v']), score=c['s']); break
+                        j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t].update(term=T['term'][j], u=float(c['u']), v=float(c['v']), score=c['s']); V._body[t] = (float(c['u']), float(c['v']), float(c['s'])); break
+            V._elig = set(elig)
+            if hold:                                                              # idea C in its simplest form: the answers of several pictures count together. An eligible echo that had its body in
+                for t in ech:                                                     # at least `hold` of the recent pictures (running mean, 1 s memory) keeps the crop term in a picture where the body is missed
+                    got = out[t]['term'] > 0; ema[t] = 0.8 * ema[t] + 0.2 * got
+                    if not got and t in elig and ema[t] >= hold:
+                        Z = ob[t]['z_cam']; j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t]['term'] = T['term'][j]
             return out
     V.p.far = Order()
