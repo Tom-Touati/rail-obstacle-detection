@@ -188,7 +188,7 @@ class Layer:
         got, ui, beta = self.associate(cand, vis, view, sh)
         if os.environ.get('A30_LOG'):
             with open(os.environ['A30_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, odo=round(odo_exp, 2), vh=round(float(view.v_h), 2), hw=view.horizon_from_width(), pitch=p.ego.pitch_at(t - P.FRAME_LATENCY_MS), tr=[[T.id, T.tid, round(float(r), 2), round(float(z), 1)] for T, r, sr, z in vis],
-                                                                                                  bod=[[round(b['v'], 2), b['src'], int(b['person']), round(b['h'], 1), round(b['u'], 1), int(bool(b.get('far')))] for b in bod], hol=[[round(h['_v'], 2), int(bool(h.get('steady')))] for h in holes])) + '\n')
+                                                                                                  bod=[[round(b['v'], 2), b['src'], int(b['person']), round(b['h'], 1), round(b['u'], 1), int(bool(b.get('far'))), round(b['w'], 1), next((vis[j][0].id for (j, kd), a in got.items() if a['x'] is b), None)] for b in bod], beta=beta, b0=round(self.b0, 2), sh=round(getattr(self, 'sh', sh), 2), hol=[[round(h['_v'], 2), int(bool(h.get('steady')))] for h in holes])) + '\n')
         frame = {}                                                                         # track id -> what the camera has on it in this picture
         for (j, kind), a in got.items():
             T = vis[j][0]; d = frame.setdefault(T.id, {}); d[kind] = a['x']

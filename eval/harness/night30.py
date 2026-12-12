@@ -65,11 +65,14 @@ def picture(out, name, pics):
     import cv2
     pk = package('ride'); R = load(os.path.join(X.OUT, name + '.json'))['rows']['ride']; F = pk['frames']; cal = load(os.path.join(REPO, 'solution_v26', 'calibration.json'))
     vh, uvp, ff, fpx = cal['vanishing_point_px']['v'], cal['vanishing_point_px']['u'], cal['f_times_h_four_foot_ballast']['value'], cal['f_px']['value']; tiles = []
-    col = {'person': (60, 60, 255), 'object': (0, 200, 255), 'infrastructure': (200, 160, 60)}
+    col = {'person': (60, 60, 255), 'object': (0, 200, 255), 'infrastructure': (200, 160, 60)}; LOG = [json.loads(l) for l in open(os.environ['A30_LOG'], encoding='utf-8')] if os.environ.get('A30_LOG') else None
     for i in pics:
         im = cv2.imread(F[i]['img']); rows = R[i]; far = max([r['range_m'] for r in rows], default=0) > 250
         x0, y0, k = (uvp - 160, vh - 60, 4.0) if far else (0, 0, 1.0)
         t = cv2.resize(im[int(y0):int(y0 + 720 / k), int(x0):int(x0 + 1280 / k)], (1280, 720), interpolation=cv2.INTER_CUBIC) if far else im.copy()
+        for b in (LOG[i]['bod'] if LOG else []):                                             # the picture's bodies (all30's log): box, and the id of the track that took it
+            x1, y1 = int((b[4] - b[6] / 2 - x0) * k), int((b[0] - b[3] - y0) * k); x2, y2 = int((b[4] + b[6] / 2 - x0) * k), int((b[0] - y0) * k); cc = (255, 0, 255) if b[2] else (255, 255, 0)
+            cv2.rectangle(t, (x1, y1), (x2, y2), cc, 1); cv2.putText(t, f"{b[1]}{'' if b[7] is None else '>' + b[7]}", (x1, y1 - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.5, cc, 1, cv2.LINE_AA)
         for n, r in enumerate(sorted(rows, key=lambda r: r['range_m'])):
             v = vh + ff / max(r['range_m'], 1.0); u = uvp + fpx * float(r.get('lateral_m') or 0.0) / max(r['range_m'], 1.0); c = col.get(r['class'], (0, 255, 0)); X_, Y_ = int((u - x0) * k), int((v - y0) * k)
             if 0 <= Y_ < 720: cv2.line(t, (X_ - 60, Y_), (X_ + 60, Y_), c, 2); cv2.putText(t, r['id'], (X_ + 66, Y_ + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.7, c, 2, cv2.LINE_AA)
