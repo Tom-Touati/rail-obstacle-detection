@@ -49,6 +49,7 @@ USE_BODY, BODY_Z = int(os.environ.get('SW_BODY', '0')), 450.0     # 1: always; 2
 USE_ZOOM = os.environ.get('SW_ZOOM', '1') == '1'            # the far crop's rail map as a second source of the switch map
 USE_A, USE_B = os.environ.get('SW_A', '1') == '1', os.environ.get('SW_B', '1') == '1'       # study switches: each test alone
 MIN_BAND_PX = float(os.environ.get('SW_MINPX', 6.0))
+STRICT = os.environ.get('SW_STRICT') == '1'                # step 11: 'object in line' = a piece of ANY non-background label (whole frame and zoomed crop), not only a person piece: a thing lying on a switch must keep its echo
 ROW_M = float(os.environ.get('SW_ROWM', 20.0))            # a row that covers more than this many metres of track cannot place a switch on the line (460 m ahead in the ride's camera; 15 in the first step-10 table)                        # rows where one track is narrower than this say nothing
 
 
@@ -120,7 +121,7 @@ class ZoomAxis:
 
 def key(sw10):
     """every setting of this file, for the cache key of a variant"""
-    return '_'.join(str(x) for x in (int(sw10['foot']), int(sw10['switch']), NEAR, BEYOND, WIDE, GROW, KV, FRAC, OFF, ROW_TOL, MIN_BAND_PX, ROW_M, int(USE_ZOOM), PIECE_P, int(USE_CELLS), int(USE_ECHO), E_WIDE, E_GROW, E_NEED, E_SHARE, int(USE_BODY), OBJ_WIN) + ((OFF_M,) if OFF_M else ()))
+    return '_'.join(str(x) for x in (int(sw10['foot']), int(sw10['switch']), NEAR, BEYOND, WIDE, GROW, KV, FRAC, OFF, ROW_TOL, MIN_BAND_PX, ROW_M, int(USE_ZOOM), PIECE_P, int(USE_CELLS), int(USE_ECHO), E_WIDE, E_GROW, E_NEED, E_SHARE, int(USE_BODY), OBJ_WIN) + ((OFF_M,) if OFF_M else ()) + (('strict',) if STRICT else ()))
 
 
 def pieces(mask):
@@ -161,7 +162,7 @@ def install(V, foot=True, switch=True):
         far = getattr(V.p, 'far', None)
         if far is None: return
         import crop25 as C
-        lut = ~sys.modules['camera']._bg_lut if os.environ.get('SW_ANY') == '1' else sys.modules['camera']._person_lut; P = V.P      # SW_ANY=1 (step 11): pieces of ANY non-background label, not only person
+        lut = ~sys.modules['camera']._bg_lut if (os.environ.get('SW_ANY') == '1' or STRICT) else sys.modules['camera']._person_lut; P = V.P      # SW_ANY=1 (step 11): pieces of ANY non-background label, not only person
         FPX[0] = float(P.F_PX)
 
         class FootInLine:
@@ -180,6 +181,8 @@ def install(V, foot=True, switch=True):
                         if tid not in out or m is None: continue
                         Q += [(f[0] + x - C.FX, f[1] + top - C.FY, f[1] + bot - C.FY, tid) for x, top, bot, h in pieces(m >= PIECE_P)]
                         if rail is not None and j < len(rail): S['zoom'].append((tid, f, rail[j], m))
+                        ob_ = getattr(far.net, 'obj10', None)
+                        if STRICT and ob_ is not None and j < len(ob_) and ob_[j] is not None: Q += [(f[0] + x - C.FX, f[1] + top - C.FY, f[1] + bot - C.FY, tid) for x, top, bot, h in pieces(ob_[j] >= PIECE_P)]      # any-object pieces of the zoomed crop
                 fit = lambda q, t: abs(q[0] - cen[t[0]]) <= max(CORR * P.F_PX / t[2], 6.0) and q[2] - q[1] + 1 <= 1.5 * 1.75 * P.F_PX / t[2] + 2      # on our track at that echo, and not taller than a person there
                 Q = sorted((q for q in Q if any(fit(q, t) for t in E)), key=lambda q: -(q[2] - q[1])); K = []
                 for q in Q:                                                                       # the same person seen in the whole frame and in several crops is one piece

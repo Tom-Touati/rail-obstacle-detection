@@ -53,7 +53,7 @@ def install_live():
     import crop25
 
     def call(self, bgr):
-        m = both(self, bgr); self.rail10 = [x[1] for x in m]; return m[:, 0]
+        m = both(self, bgr); self.rail10 = [x[1] for x in m]; self.obj10 = [x[2] for x in m]; self.per10 = [x[0] for x in m]; return m[:, 0]
     crop25.CropNet.__call__ = call
 
 
@@ -71,6 +71,7 @@ def install():
         if todo and mine:
             for i, m in zip(todo, both(self, [bgr[i] for i in todo])): out[i] = m.astype(np.float32); _save(P[i], m.astype(np.float16))
         out = [o if o is not None else np.zeros((3,) + bgr[0].shape[:2], np.float32)[:, ::crop25.SC, ::crop25.SC] for o in out]
+        self.obj10 = [o[2] if o.shape[0] >= 3 else None for o in out]; self.per10 = [o[0] for o in out]      # step 11: the any-object map and the person map of each crop of this call
         self.rail10 = [o[1] for o in out]                      # the rail probability of each crop of this call, in the call's order (variants/switch10.py reads it)
         ref = [_ref('crop', c) for c in bgr]; STAT['far_ref'] += sum(r is not None for r in ref)
         if ANY: return [o[2] for o in out]                      # SW_ANY=1: every rule that reads the far crop's person map reads the any-object map instead

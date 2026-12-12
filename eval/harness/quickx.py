@@ -86,7 +86,7 @@ def score(pn, R, thr):
         first = next((round(zz) for c, zz in zip(cl, z) if c), None)
         out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=o['cls'], kind=o['kind'], pixels=px.pop() if len(px) == 1 else 'mixed', first_m=round(z[0]), last_m=round(z[-1]), classified_m=M.lasting(cl, z)[0], detected_m=d, lost200=lost, first_named_m=first, share=sh,
                         wrong_person=wp, wrong_switch=ws, fa_s=round(0.2 * len(fa), 1), switch_on_real=sor, minutes=round(N * 0.2 / 60, 2), zones={k: round(v, 2) for k, v in zones.items()}))
-    if not out: out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=None, kind='none', pixels='', first_m=None, last_m=None, classified_m=None, detected_m=None, lost200=False, wrong_person=wp, wrong_switch=ws, fa_s=round(0.2 * len(fa), 1), switch_on_real=sor,
+    if not out: out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=None, kind='none', pixels='', first_m=None, last_m=None, classified_m=None, detected_m=None, lost200=False, first_named_m=None, share={}, wrong_person=wp, wrong_switch=ws, fa_s=round(0.2 * len(fa), 1), switch_on_real=sor,
                              minutes=round(N * 0.2 / 60, 2), zones={k: round(v, 2) for k, v in zones.items()}))
     return out
 

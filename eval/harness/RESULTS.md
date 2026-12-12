@@ -917,3 +917,88 @@ Not done: a foot offset measured on RailGoerl24's person boxes; a frog-angle est
 * Not simulated: a second person behind the first, the ride's yard, a switch echo in front of a walker (a walk's camera stands still).
 * Thresholds: each version is read at its threshold at the ride's fixed false-alarm rate (0.24 for v16, 0.44 for the plain far crop, 0.30 else).
 * Synthetic scenes (drums, poles, barriers pasted into the ride) were NOT run: their stored masks share the ride's file names in this store.
+
+## 11.6 Transfer of the ladder (external DEV; tables `out/step11/ladder_DEV.md`, `ladder_DEV_noradar.md`; picture `runs/harness/step14_transfer.jpg`)
+
+DEV here = 5 person sequences (walks 05a, 05c, 60 and the standing clip 29 downscaled to start at 898 m; walk 05a at real size from 447 m), each
+also with the extra echo (~g), a bicycle and a wheelchair + bicycle lying on a switch (drives 13, 12 at half size), and drive 54 at real size
+(clear, switch, parallel track; one labelled switch echo). 11.1 min with radar. Lasting distance as on the ride; 'named' = mean share of the pictures
+of a range band in which the person carries the name at the threshold (the lasting rule is one number and breaks on a single gap: the dark-clothed
+walker of 05a is swallowed by the rail label for 3 s at 300-330 m in every version).
+
+| rung | persons: median lasting m; classified | named at 550-700 / 450-550 / 300-450 m | with the extra echo (~g) | wrong 'person' per min, plain / ~g | things (3) | 'switch' on a real thing |
+|---|---|---|---|---|---|---|
+| v16 | 243; 4 of 5 | 0.00 / 0.20 / 0.36 | the same | 0 / 0 | never alarmed | 0 |
+| v29_s9o | 243; 4 of 5 | 0.00 / 0.20 / 0.36 | the same | 0 / 0.73 | from 63-70 m, named | 0 |
+| + far crop (v29_s9og) | 262; 5 of 5 | 0.65 / 0.72 / 0.81 | 0.55 / 0.69 / 0.79 | 0 / 0.59 | 63-70 m | 0 |
+| + order rule | 260; 5 of 5 | 0.21 / 0.51 / 0.64 | 0.15 / 0.37 / 0.62 | 0.63 / 1.46 | 63-70 m | 0 |
+| + hold | 260; 5 of 5 | 0.21 / 0.51 / 0.64 | 0.16 / 0.38 / 0.64 | 0.63 / 1.32 | 63-70 m | 0 |
+| + switch class (v29_s10bh) | 260; 5 of 5 | 0.21 / 0.51 / 0.64 | 0.16 / 0.38 / 0.64 | 0.54 / 0.88 | 63-70 m | **247 rows** |
+
+* The far crop is what carries over: it names far persons in most pictures where v16 names none, with no false name. The ride alone did not show it
+  (444 / 409 m), because there the switch-2 echo takes the body in 5 alarm pictures and the threshold has to rise to 0.44.
+* The order rule does harm outside. Its test 'the nearest body sits more than 2 rows above my row over 15 pictures: not mine' rules out the true echo
+  wherever the other camera's horizon is 3-4 rows off (measured: the body's foot sits 3-4 rows above the echo's row on walks 05 and 60, 1 row on
+  the ride). With that test off (v29_s11n) the same rule gives 0.66 / 0.82 / 0.90 on plain radar but 0.00 / 0.30 / 0.57 with the extra echo.
+* The hold changes nothing outside. The switch class names the radar echo of the bicycle (147 rows) and of the wheelchair / bicycle (100) 'switch';
+  105 and 56 of these rows are beyond 150 m, where the camera shows nothing of a flat thing. The things still alarm from 63-70 m by their hole
+  rows. The labelled switch echo of drive 54 is named 'switch' only under 100 m (33 rows) and 'person' in 36 alarm rows at 300-600 m.
+* No rung alarms the bicycle or the wheelchair beyond 70 m. Without radar every version classifies 2 of 5 persons, from 105-130 m.
+* The real-size and the downscaled copy of the same walk agree (237 and 243 m; named 0.58 and 0.89 at 300-450 m with the far crop).
+* No person or thing lost within 200 m; no 'switch' on a person.
+
+## 11.7 What was built from that (ride and DEV used together; HELD read once at the end)
+
+**The honest baseline: far crop alone** (v29_s9og). Ride 393 / 444 / 444 and 344 / 409 / 427 m at 0.5 x / 1 x / 2 x (threshold 0.44 at 1 x; 2.0 false-alarm
+events and 0.70 s per min at 0.30). What limits it on the ride: the switch-2 echo is named 'person' (5 alarm rows, 3 events). Outside: the table above.
+
+**Ownership in metres** (`variants/order11.py`, v29_s11q). Which echo owns a body is decided through the camera of the recording: the body's foot
+row gives a range by that camera's calibration; its uncertainty is the recording's own horizon shake (robust SD of the picture-to-picture change of
+its horizon; where the horizon is not re-estimated per picture, the calibration's 3.7 px) plus 1 row for the foot in a 96 px map; over 15 pictures
+the shake averages out (1.25 sigma / sqrt(n)). An echo owns a body only if the body's 2-sigma range interval contains the echo's range; bodies go to
+echoes by likelihood, one each; an echo with no body in its interval gets none. No 'above my row' test, no row count.
+* Settings tried, on the ride and DEV together (5): default; shake never below the calibration's 3.7 px; foot uncertainty 0.5 / 1.5 rows; both.
+  Kept: the default (the first one run). Ride 598 / 453; DEV 0.65 / 0.82 / 0.82 plain and 0.69 / 0.82 / 0.82 with the extra echo.
+  Foot uncertainty 0.5: ride 474 / 448, DEV 0.45 / 0.63 / 0.80. 1.5: ride 598 / 448, DEV 0.66 / 0.82 / 0.83. 3.7 px and 0.5 together: ride 598 / 448, DEV 0.45 / 0.63 / 0.80.
+* **Weak point, plainly:** on the ride the horizon is modelled from the pitch and changes by 0.16 rows between pictures, so the interval there is
+  +-2.1 rows; with the calibration's measured 3.7 px instead, the switch-2 echo falls inside the interval and the ride drops to 467 / 448 (12 alarm
+  rows 'person' on it). The ride figure rests on trusting the modelled horizon.
+* Hold on top: nothing on the ride (598 / 453 with and without) and nothing on DEV (0.65 / 0.82 / 0.82 both). Dropped.
+* The foot offset: body foot minus echo row is +1.0 row on the ride and -1 to -4 rows on DEV (other horizons): no common offset; BIAS = 0.
+
+**Switch class with a strict object test** (v29_s11s: a piece of ANY non-background label at the echo, whole frame or zoomed crop, keeps the echo).
+'switch' on the bicycle stays 147 rows and on the wheelchair / bicycle 100: beyond 150 m no label of any kind marks a flat thing. On the ride the
+strict test gives 649 / 453, the far worker's gain is gone. **The switch class is dropped**: no version of it passes the check, and nothing is
+left of its ride gain when it is made careful.
+
+**Bodies of any kind, class-free name** (v29_s11a = v29_s11q with bodies from the any-object map of the crop, 1 - background labels, level 0.25;
+the name stays 'unknown obstacle' unless the whole-frame person label is on the echo or the person map lies under the body in 40 % of the recent
+pictures). Ownership, hold and (earlier, `SW_ANY=1` on v29_s10bh: 536 / 564 m) the switch class run unchanged on such bodies.
+* Ride: workers named 'person' from 445 / 427 m (level 0.5: 489 / 392); wrong 'person' 3.5 per min (cause not looked into).
+* DEV: persons named 0.52 / 0.73 / 0.71 (person map: 0.65 / 0.82 / 0.82); bicycle and wheelchair still only from 63-70 m: a thing lying flat makes no
+  any-object body at 100-400 m. So the any-object body costs persons and gains nothing for the things that were available. Not kept.
+
+## 11.8 HELD, read once (walks 02a, 37, 15 and the standing clip 34 downscaled to 898 m, each also ~g; drive 43 with a lying person; 7.3 min; `out/step11/ladder_HELD.md`)
+
+| | v16 | far crop alone (v29_s9og) | ownership in metres (v29_s11q) | any-object, class-free (v29_s11a) |
+|---|---|---|---|---|
+| persons: median lasting classification m (4 of 4 in every column) | 371 | 409 | 403 | 387 |
+| named at 550-700 / 450-550 / 300-450 m, plain radar | 0.00 / 0.17 / 0.50 | 0.74 / 0.81 / 0.74 | 0.58 / 0.79 / 0.67 | 0.45 / 0.66 / 0.69 |
+| the same with the extra echo | 0.00 / 0.17 / 0.50 | 0.60 / 0.79 / 0.72 | 0.64 / 0.80 / 0.72 | 0.47 / 0.70 / 0.75 |
+| classified beyond 550 m | 0 of 4 | 1 of 4 | 1 of 4 | 0 of 4 |
+| wrong 'person' per min, plain / ~g | 0.14 / 0 | 0.41 / 0.74 | 0.41 / 0.92 | 0.41 / 0.92 |
+| false-alarm s per min, plain | 0.19 | 0.47 | 0.47 | 0.47 |
+| lying person (drive 43) alarmed from | never | 57 m | 57 m | 57 m |
+| lost within 200 m; 'switch' on a person or thing | 0; 0 | 0; 0 | 0; 0 | 0; 0 |
+
+* The far crop's gain holds on HELD (0.00 -> 0.74 at 550-700 m); wrong 'person' events rise from 0.14 to 0.41 per min and false-alarm seconds from
+  0.19 to 0.47 against v16 (the v29 family's hole rows, not the crop: v29_s9o was not read on HELD).
+* Ownership in metres does not beat the plain far crop on HELD: on plain radar it is lower (0.58 against 0.74; walk 37: 0.65 -> 0.21), with the
+  extra echo slightly higher (0.64 against 0.60), wrong 'person' a little higher with the extra echo. Its ride gain (+154 / +44 m over the plain far
+  crop) is not confirmed outside.
+
+## 11.9 Not run
+The band-mask leave-one-out; Z_MAX 840 and Z_MIN below 200 m (new crops); 26 of the 38 built packages (walk 02b, 05b, the real-size 'A' copies but
+05a, tripod-free things: box, ladder, branch, gate, lying persons of 46 / 48, clear drives 55, 47): the T4 was shared by three agents; the synthetic
+scenes; a switch echo in front of an external person; v29_s9o, the order rule, hold and switch class on HELD (dropped on DEV, HELD not spent on
+them); a clean timing of any version; evaluate.py (never read or run).

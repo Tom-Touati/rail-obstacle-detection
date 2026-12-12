@@ -20,6 +20,7 @@ class Composite(V29):
         n8 = self.naming and (self.naming.get('hl') or self.naming.get('base'))                               # step 8 modules and tables are part of the cache key only when used
         f += [os.path.join(HERE, n + '.py') for n in ('highlight', 'region')] if n8 else []
         f += [os.path.join(HERE, 'order9.py')] if self.far_excl in ('median', 'oracle') else []
+        f += [os.path.join(HERE, 'order11.py')] if self.far_excl == 'metres' else []
         f += [os.path.join(os.path.dirname(HERE), self.naming['hl']['norm'])] if n8 and (self.naming.get('hl') or {}).get('norm') else []
         f += [os.path.join(os.path.dirname(HERE), self.naming['head'])] if self.naming and self.naming.get('head') else []
         return f + ([os.path.join(os.path.dirname(HERE), 'segmenters.py')] if self.masks else [])
@@ -80,6 +81,9 @@ class Composite(V29):
         if self.far_excl in ('median', 'oracle') and getattr(self.p, 'far', None) is not None:      # idea B: bodies handed to echoes by order (variants/order9.py)
             from variants import order9
             order9.install(self, pk, self.far_excl, self.far_hold)
+        elif self.far_excl == 'metres' and getattr(self.p, 'far', None) is not None:      # step 11: ownership in metres through the recording's own camera (variants/order11.py)
+            from variants import order11
+            order11.install(self, pk, self.far_hold)
         elif self.far_excl and getattr(self.p, 'far', None) is not None:
             far2 = self.p.far
 
