@@ -1,0 +1,33 @@
+
+== DEV, threshold 0.44: per thing, lasting detection m (first alarm m) [share of its pictures alarmed]; then lasting classification; one column per version
+| package | thing | pixels | from m | v29_s9og: detected | v29_s17n: detected | v29_s17k: detected | v29_s9og: classified (names) | v29_s17n: classified (names) | v29_s17k: classified (names) | rows that carry the alarm in the last version |
+|---|---|---|---|---|---|---|---|---|---|---|
+| x_rg11_A~n | branch | real | 151 | never (never) [0.00] | never (never) [0.00] | never (never) [0.00] | never (never) {} | never (never) {} | never (never) {} | {} |
+| x_rg11_A~n | box | real | 209 | 46 (58) [0.05] | 46 (58) [0.05] | 51 (103) [0.25] | 46 (58) {'box': 5} | never (never) {'unknown obstacle': 5} | never (never) {'infrastructure': 20, 'unknown obstacle': 5} | {'dino': 17, 'core': 8} |
+| x_rg11_B~n | branch | simulated | 303 | never (never) [0.00] | never (never) [0.00] | never (never) [0.00] | never (never) {} | never (never) {} | never (never) {} | {} |
+| x_rg11_B~n | box | simulated | 419 | 100 (100) [0.15] | 100 (100) [0.15] | 110 (110) [0.18] | 69 (100) {'box': 21, 'unknown obstacle': 13} | never (never) {'unknown obstacle': 16, 'infrastructure': 18} | never (never) {'unknown obstacle': 22, 'infrastructure': 18} | {'dino': 6, 'core': 34} |
+| x_rg12_A~n | wheelchair | real | 126 | 56 (88) [0.29] | 56 (88) [0.29] | 56 (88) [0.29] | 56 (88) {'wheelchair': 15} | 56 (88) {'wheelchair': 15} | 56 (88) {'wheelchair': 15} | {'core': 15} |
+| x_rg12_A~n | bicycle | real | 209 | 57 (57) [0.10] | 57 (57) [0.10] | 57 (57) [0.10] | 57 (57) {'bicycle': 9, 'wheelchair': 1} | 57 (57) {'bicycle': 10} | 57 (57) {'bicycle': 10} | {'core': 10} |
+| x_rg12_B~n | wheelchair | simulated | 254 | 70 (70) [0.12] | 70 (70) [0.12] | 70 (70) [0.12] | 70 (70) {'wheelchair': 15} | 70 (70) {'wheelchair': 15} | 70 (70) {'wheelchair': 15} | {'core': 15} |
+| x_rg12_B~n | bicycle | simulated | 420 | 63 (63) [0.06] | 63 (63) [0.06] | 63 (63) [0.06] | 63 (63) {'bicycle': 13} | 63 (63) {'bicycle': 13} | 63 (63) {'bicycle': 13} | {'core': 13} |
+| x_rg13_A~n | bicycle | real | 210 | 58 (58) [0.11] | 58 (58) [0.11] | 69 (69) [0.17] | 58 (58) {'bicycle': 11} | 58 (58) {'bicycle': 11} | 69 (69) {'bicycle': 17} | {'dino': 6, 'core': 11} |
+| x_rg13_B~n | bicycle | simulated | 421 | 70 (70) [0.07] | 70 (70) [0.07] | 97 (97) [0.14] | 70 (70) {'bicycle': 15} | 70 (70) {'bicycle': 15} | 97 (97) {'bicycle': 31} | {'dino': 16, 'core': 15} |
+| x_rg14_A~n | ladder | real | 228 | 63 (63) [0.13] | 63 (63) [0.13] | 63 (63) [0.13] | never (never) {'unknown obstacle': 14} | never (never) {'gate': 9, 'unknown obstacle': 5} | never (never) {'gate': 9, 'unknown obstacle': 5} | {'core': 14} |
+| x_rg14_B~n | ladder | simulated | 457 | 82 (82) [0.10] | 82 (82) [0.10] | 82 (82) [0.10] | never (never) {'unknown obstacle': 21, 'barrier': 3} | never (never) {'unknown obstacle': 1, 'gate': 21, 'tripod': 2} | never (never) {'unknown obstacle': 1, 'gate': 21, 'tripod': 2} | {'core': 24} |
+| x_rg57a_A~n | gate | real | 2036 | 118 (118) [0.04] | 118 (118) [0.04] | 118 (118) [0.04] | never (never) {'unknown obstacle': 46} | 118 (118) {'gate': 46} | 118 (118) {'gate': 46} | {'core': 46} |
+| x_rg46_A~n | person lying | real | 386 | 45 (45) [0.02] | 45 (45) [0.02] | 56 (78) [0.05] | 45 (45) {'person': 4} | 45 (45) {'person': 4} | 56 (78) {'person': 11} | {'dino': 7, 'core': 4} |
+| x_rg46_B~n | person lying | simulated | 773 | 79 (79) [0.04] | 79 (79) [0.04] | 79 (96) [0.05] | 72 (79) {'person': 15, 'unknown obstacle': 3} | 79 (79) {'person': 18} | 79 (96) {'person': 21} | {'dino': 3, 'core': 18} |
+| x_rg48_A~n | person lying | real | 489 | 85 (85) [0.10] | 85 (85) [0.10] | 88 (88) [0.11] | 66 (66) {'unknown obstacle': 11, 'person': 15} | 85 (85) {'person': 26} | 85 (85) {'unknown obstacle': 2, 'person': 26} | {'dino': 2, 'core': 26} |
+| x_rg48_B~n | person lying | simulated | 979 | 83 (102) [0.04] | 83 (102) [0.04] | 83 (160) [0.11] | 71 (71) {'unknown obstacle': 9, 'person': 14} | 83 (102) {'person': 23} | 83 (160) {'person': 58} | {'dino': 35, 'core': 23} |
+false-alarm seconds per minute (simulated radar), nothing nearer than a downscaled picture's edge counted; by kind of track (minutes): v29_s9og / v29_s17n / v29_s17k [of which rows of the new sources]
+   = drives   (  0.0 min)  0.00 / 0.00 / 0.00
+false-alarm seconds per minute (no radar (~n)), nothing nearer than a downscaled picture's edge counted; by kind of track (minutes): v29_s9og / v29_s17n / v29_s17k [of which rows of the new sources]
+   crossing   (  1.0 min)  0.00 [0.00] / 0.00 [0.00] / 0.00 [0.00]
+   parallel   (  1.6 min)  0.00 [0.00] / 0.00 [0.00] / 0.00 [0.00]
+   plain      (  3.8 min)  0.05 [0.00] / 0.05 [0.00] / 0.05 [0.00]
+   switch     ( 11.5 min)  0.92 [0.00] / 0.92 [0.00] / 1.70 [0.82]
+   walk       (  7.8 min)  0.77 [0.00] / 0.00 [0.00] / 0.00 [0.00]
+   = drives   ( 17.8 min)  0.61 / 0.61 / 1.11
+   v29_s9og: persons or things lost within 200 m after their first lasting detection: 0 of 23
+   v29_s17n: persons or things lost within 200 m after their first lasting detection: 0 of 17
+   v29_s17k: persons or things lost within 200 m after their first lasting detection: 0 of 17

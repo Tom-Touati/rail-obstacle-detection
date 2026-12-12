@@ -1285,3 +1285,117 @@ tracks, every third picture = one sample per 0.6 s; `dinotxt16.py roll`, `out/st
   facebookresearch/dinov2 (code and weights Apache-2.0; backbone 1.13 GB, vision head 101 MB, text encoder 2.0 GB; its BPE vocabulary has its own
   licence file). The DINOv3 dino.txt is given out only through Meta's e-mailed download links (not on Hugging Face): not fetched. Talk2DINO
   (lorebianchi98/Talk2DINO, Apache-2.0, needs the authors' model code): held, not run.
+
+**16.10 How to rebuild, and what lies where on the GPU server** (folder `~/harness_dino`; read-only for others; no address or key is written here)
+* Environment: `. ~/harness_dino/env.sh` (it sources step 11's `~/harness_sw/env.sh` and sets `HARNESS_DATA=~/harness_dino/data`, `SW_CACHE=~/harness_dino/nn`,
+  `SW_CACHE_RO=~/harness_sw/nn`, `X11_OUT=~/harness_dino/x11`, `D16=~/harness_dino/out`, python `$PY`, and changes into `~/harness_dino/repo/eval/harness`).
+  To reuse the stores read-only from another folder: keep `HARNESS_DATA=~/harness_dino/data`, set `SW_CACHE=<own folder>` and
+  `SW_CACHE_RO=~/harness_dino/nn`, `X11_OUT=<own folder>`; for dino.txt add `TORCH_HOME=~/harness_dino/dinotxt PYTHONPATH=~/harness_dino/pylib`; for
+  DINOv3 `D16_V3=~/harness_dino/dinov3_vits16` (the default).
+* `~/harness_dino/data`: `packages/` (the far packages of 11.5 with their paths pointing into this folder, the ride, and the lists of the real set
+  for the ride metric), `simx/` (their pictures, 5 GB), `masks/own/` (whole-frame masks of all of them and of the ride).
+* `~/harness_dino/out` (DINOv2) and `~/harness_dino/out_v3` (DINOv3): `a_<package>.npz` anomaly maps and the axis used, `tr_<package>.json` tracks,
+  `emb_<model>_<split>.npz` region embeddings, `names_*.json`, `dinotxt_*.json`, `tiles_DEV.json`. `~/harness_dino/nn`: far-crop and CLIP memo.
+  `~/harness_dino/x11`: ride runs (`<variant>.json`) and `x/<variant>/<package>.json` rows of the quickx runs; `old/` = superseded forms.
+* Weights left in place: `~/harness_dino/dinov3_vits16` (DINOv3 ViT-S/16, a copy), `~/harness_dino/dinotxt` (torch.hub folder of dino.txt, 3.3 GB),
+  `~/harness_dino/pylib` (ftfy for its tokenizer). DINOv2-small and CLIP come from the shared `~/harness/hf`.
+* Rebuild the k-NN store and the evidence fit (GPU for `feat` and `emb`, about 15 minutes in all; DEV = the 21 DEV far packages, list in `~/harness_dino/dev.txt`):
+```
+. ~/harness_dino/env.sh
+$PY dino16.py feat $D16 $(cat ~/harness_dino/dev.txt)                 # DINOv2 maps; D16_MODEL=v3 ... ~/harness_dino/out_v3 for DINOv3
+$PY dino16.py table $D16                                               # tracks -> tr_*.json (D16_MODEL=v3 ... out_v3)
+$PY dino16.py emb $D16                                                 # DINOv2 embeddings of DINOv2's tracks and of the label boxes
+$PY dino16.py store $D16 out/step16/store_v2.npz; $PY dino16.py llr $D16 out/step16/llr_dino16.json
+D16_MODEL=v3 $PY dino16.py emb ~/harness_dino/out_v3; D16_MODEL=v3 $PY dino16.py emb $D16      # DINOv3 embeddings of both detectors' tracks
+$PY dino16.py store $D16 out/step16/store_v3.npz model=v3 from=$HOME/harness_dino/out_v3,$HOME/harness_dino/out
+D16_MODEL=v3 $PY dino16.py llr ~/harness_dino/out_v3 out/step16/llr_dino16_v3.json model=v3 store=out/step16/store_v3.npz
+```
+* **What the store holds: external data only.** `dino16.py store` keeps an entry only if its source is not the ride (`r['src'] != 'ride'`), and it is
+  called with the DEV split, so both committed stores hold regions of RailGoerl24 DEV recordings (own pixels and half-size copies) and nothing
+  of the ride or of HELD. That holds today for `store_v2.npz` and `store_v3.npz`. The evidence fits use the same DEV packages. The ride's
+  regions are embedded too (`emb_*_DEV.npz` contains them, for the ride tables), but they are never written into a store. In a run the entries
+  of the recording being played are left out as well (`Store(leave=...)`).
+
+**16.11 Time on the T4 and the dependency graph** (`dino16.py timing`; median / p95 ms per picture)
+* Measured alone on the T4 during the `feat` passes: strip warp 0.8-1.2 ms; DINO + continuity DINOv2 9.1 / 9.3 ms, DINOv3 13.0-14.2 / 13.4-16.9 ms.
+* Measured per stage while one other job of mine used the GPU and all four cores (so these are upper figures, NOT a free T4): axis from the
+  previous picture's mask 18-31 / 20-37 ms (a Python loop over the rows, on the CPU; it uses the previous mask, so it can run before the picture
+  arrives); strip warp 1.0-1.4; DINO + continuity 10.5 / 11.1 (DINOv2), 19 / 22 (DINOv3); level, regions, tracks 5-6 / 6-7; ellipse + k-NN 0-1.4 / 4;
+  CLIP on the two crops of a named track 0 / 3-13 (0.5-2 crops per picture at p95); whole branch 35 / 50 (DINOv2), 47-57 / 54-66 (DINOv3).
+  dino.txt: 22-34 ms per 224 px crop (batch 1, fp16; p95 37-43), 868 M parameters.
+* Graph: [previous picture's rail mask -> axis] and [this picture + calibration] -> strip -> DINO -> anomaly -> level / regions / tracks -> rows;
+  per confirmed track: region -> k-NN share (same features, no further network) and ellipse -> two crops -> CLIP (or dino.txt) -> name.
+  The branch needs nothing of this picture's segmenter pass, radar or holes, so it runs beside the segmenter (the core's 190 ms); only the
+  merge with the core's rows (which row is at the track's place) waits for the core. Not measured: the branch inside a live inject.py run.
+
+**16.12 Not run or not finished in step 16**
+* A live inject.py run with the branch; the robustness suite; a larger DINOv3 backbone; the tiles inside the system; the patch-level text map
+  of dino.txt as a detector; the 'memory' column of rect8 with the new level; a second, finer strip scale for the far part (nothing is confirmed
+  beyond 300 m); the ablation of the first wired form with DINOv3 on all packages (real-pixel drives only); DINOv2's final form on the person
+  packages and on HELD; frogs / points / check rails / motor covers counted apart (not labelled); evaluate.py (never read or run).
+* Known weak points: the labels of the RailGoerl24 things are by eye on the track centre (ellipse IoU and the foot constants rest on them); the
+  'on the thing' gate of the detector table is 15 % of the range, the system rows use the assignment's max(5 m, 3 %); the k-NN store has one
+  recording per object class, so its class names for things are untested outside that recording; DINOv3's false tracks rise on HELD drives.
+
+# Step 17 (2026-12-13, branch exp/dino-detector; HALF DONE): dino.txt as the namer in the system
+
+Decided after 16.8: dino.txt may not hold a row and is not an evidence term; it only gives the class WORD. Rows: `variants/v29_s17n.py` = the core
+v29_s9og with dino.txt naming every non-person row in place of CLIP's word (`variants/dinotxt17.py`: plain crop, mean of the last 6 pictures' text
+scores per row; a class if the log-odds things against backgrounds are positive and the best prompt is a class; a background answer gives the word
+'infrastructure' to a camera row and 'unknown obstacle' to a radar row; confidence and alarm untouched); `variants/v29_s17k.py` = the same on
+v29_s16 (the DINOv3 strip candidates with the k-NN evidence; their rows are named from the patches inside the ring). Run with
+`TORCH_HOME=~/harness_dino/dinotxt PYTHONPATH=~/harness_dino/pylib`.
+
+**17.1 Ride** (every picture; `out/step16/ride_names17.txt`)
+* Workers' headline, thresholds and false alarms are the core's for both rows: 393 / 444 / 444 and 344 / 409 / 422 at 0.79 / 0.44 / 0.35; false alarms
+  1.93 events and 1.23 s per minute at 0.30. Wrong 'person' events 3.47 -> 3.86 per minute (one more; not looked at). v29_s17k's rows equal
+  v29_s17n's in all 778 pictures (DINOv3 confirms nothing on the ride).
+* Class words, core -> v29_s17n: the tripod's rows 'unknown obstacle' 738 -> 'tripod' 79 (all 79 are alarm rows), 'barrier' 17, 'pole' 1, unknown 640;
+  the motor cover's 2 'barrier' alarm rows and 7 'infrastructure' rows -> 9 'infrastructure' (the 2 still alarm: the word changes, not the alarm);
+  the turnout echo at 933 m: 'barrier' 42 -> 39 rows (dino.txt's own answer on that crop; below the alarm in both); the echo at 1091 m: 'unknown
+  obstacle' 79 -> 79; the workers' radar rows before they are classified: unknown 240 / 293 -> 240 / 291 (+ 'gate' 1, 'barrier' 1). Alarm rows named
+  'barrier' on the whole ride: 2 -> 0.
+
+**17.2 External DEV, with the simulated radar** (21 packages, threshold 0.44; `out/step16/sys17_radar.txt`; lasting classification m, core -> v29_s17n -> v29_s17k)
+* Better: lying person rg48 66 -> 85 -> 88 (half size 71 -> 83 -> 102); lying person rg46 half size 72 -> 79 -> 79; gate rg57a never -> 118 -> 118 ('gate' in
+  46 alarm pictures); bicycle rg13 half size 70 -> 70 -> 90; the 'wheelchair' picture on the rg12 bicycle is gone.
+* Worse: **box rg11 46 -> never -> never** (CLIP's 5 'box' pictures become 'unknown obstacle'; on the half-size box 69 -> never, with 18 alarm
+  pictures called 'infrastructure'); ladder rg14 is called 'gate' in 9 (real) and 21 (half size) alarm pictures where CLIP said 'unknown obstacle'
+  (never right in any version); walking person rg60 488 -> 481 (one picture).
+* Unchanged: the other five walking / standing persons, wheelchair 56, bicycle rg12 57, bicycle rg13 real 58, branch never.
+* Detection and false alarms: v29_s17n = the core (0.61 s per minute on drives); v29_s17k = v29_s16 (box 46 (58) -> 51 (103) m etc.; 1.11 s per minute, all
+  of the difference at switches). Nothing lost within 200 m (0 of 23 in the three versions).
+
+**17.3 The name in two steps** (the coordinator's refinement; OFFLINE on the strip detector's tracks, not in the system; `dinotxt16.py two`, `out/step16/two_DEV.txt`)
+Step 1 'a thing or not' = the k-NN share (DINOv3 features, own recording left out) >= 0.5; step 2a a thing: dino.txt among the 14 thing prompts only
+(patches inside the ring); step 2b not a thing: dino.txt among infrastructure names only (rail switch points, switch blade, switch frog, switch
+motor, point machine, check rail, level crossing paving, clear railway track) -> 'infrastructure: <name>'.
+
+| region (track-pictures) | one softmax, ring patches / whole crop | two steps |
+|---|---|---|
+| ladder at a switch (26) | 81 / 35 % right | **96 %** |
+| lying / walking person (200) | 60 / 72 % | **92 %** |
+| box at a switch (46) | 0 / 0 % | 15 % (else 'rock', 'ladder', 'person') |
+| branch at a switch (39) | 10 / 0 % | 13 % (else 'ladder') |
+| bicycle at a switch (63) | 65 / 56 % | 65 % |
+| gate (6) | 50 / 100 % | 83 % |
+| wheelchair (10; the region lies beside it) | 40 / 100 % | 40 % |
+| false regions in switch zones (232): given a THING name | 10 / 13 % | **41 %** ('ladder' 57, 'wheelchair' 20; the rest 'infrastructure: clear railway track' 76, 'rail switch points' 51) |
+| false regions elsewhere (406) | 5 / 27 % | 3 % ('infrastructure: clear railway track' 236, 'rail switch points' 126, 'a check rail' 24) |
+| ride: false regions in switch zones (14) / elsewhere (41) | 0 / 0 % | 64 % / 71 % ('person' 7 and 27: most of these regions lie on the standing workers) |
+| ride: motor cover (2) | 0 / 0 % | 1 'person', 1 'infrastructure: a check rail' |
+
+* Two steps name the real things at switches better (the true 'rail switch points' answer no longer competes), but every false region the k-NN
+  calls a thing then gets a thing name: 41 % at DEV switches against 10-13 %. The name is then only as good as step 1.
+* The scene answer ('a railway switch' against 'a plain railway track', whole crop) says 'switch' for 98-100 % of the regions in switch zones,
+  but also for 63-70 % on plain track and 100 % on the ride: as worded it is not a usable 'at a switch' flag.
+
+* Without radar (things and clear drives only, 15 packages; `out/step16/sys17_n.txt`), lasting classification m, core -> v29_s17n -> v29_s17k: lying
+  person rg48 66 -> 85 -> 85 (half size 71 -> 83 -> 83, first name 102 -> 102 -> 160), rg46 45 -> 45 -> 56 (half size 72 -> 79 -> 79); gate never -> 118 -> 118;
+  bicycle rg13 58 -> 58 -> 69 (half size 70 -> 70 -> 97); box 46 -> never -> never (18-20 alarm pictures called 'infrastructure'); nothing lost within 200 m.
+  The walking / standing persons without radar were not played for these two rows.
+
+**17.4 Not done** (the time box ended): HELD for step 17, the two-step name inside the system, v29_s17m (crop + dino.txt only), enlarged far crops for dino.txt, the latency
+with dino.txt in the loop (measured apart: 22-34 ms per 224 px crop on a shared T4, batch 1, fp16), the live inject.py run, the two step-17
+pictures, the tiles inside the system. dino.txt in four processes beside the other networks filled the T4's memory once (one study run failed
+and was repeated): its 868 M parameters need fp16 and one process.

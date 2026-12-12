@@ -5,6 +5,7 @@ TORCH_HOME=<own folder>; nothing is trained. Study only (not in the system). Nev
     TORCH_HOME=dir python dinotxt16.py run OUT [split=DEV]     (GPU) the regions of dino16.py names (OUT/names_<split>.json: confirmed tracks of the strip
                                                               detector) and, for the ride, crops at the labelled places -> OUT/dinotxt_<split>.json
     python dinotxt16.py table OUT [split=DEV]                 one table with CLIP plain, CLIP ring and the DINO k-NN namer (dino16.py knn)
+    python dinotxt16.py two OUT [split=DEV]                   the name in two steps (k-NN: a thing or not; dino.txt inside that half) against the one softmax
     python dinotxt16.py roll OUT [split=DEV]                  the log-odds 'thing against background' smoothed per track: does it rank things above switch parts?
     TORCH_HOME=dir python dinotxt16.py picture OUT OUT.jpg pn:picture:track ...
   crop     the 224 px crop CLIP gets (today's box around the region's foot), plain
@@ -26,6 +27,8 @@ from variants.veto import SWITCH, CROSS
 
 BG = list(BACK) + list(SWITCH) + list(CROSS) + ['clear railway track', 'track furniture', 'a railway switch part']
 TEXT = [f'a photo of a {CLASSES[n]} on a railway track' for n in CLASSES] + [f'a photo of {b}' for b in BG]; NAMES = list(CLASSES)
+INFRA = ['rail switch points', 'a switch blade', 'a switch frog', 'a switch motor', 'a point machine', 'a check rail', 'level crossing paving', 'clear railway track']      # step 2b of the two-step name: what a region that is NOT a thing is called
+SCENE = ['a railway switch', 'a plain railway track']                                                                              # the scene answer, reported beside the name ('at a switch')
 
 
 class DinoTxt:
@@ -34,9 +37,10 @@ class DinoTxt:
         self.t = torch; self.m = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14_reg4_dinotxt_tet1280d20h24l').cuda().eval()
         sys.path.insert(0, os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'))
         from dinov2.hub.dinotxt import get_tokenizer
-        tok = get_tokenizer().tokenize(TEXT).cuda()
+        tok = get_tokenizer().tokenize(TEXT + [f'a photo of {b}' for b in INFRA + SCENE]).cuda()
         with torch.no_grad(), torch.autocast('cuda', dtype=torch.float16): T = self.m.encode_text(tok).float()
-        h = T.shape[1] // 2; self.Tc = torch.nn.functional.normalize(T, dim=-1); self.Tp = torch.nn.functional.normalize(T[:, h:], dim=-1)      # first half: class token, second half: patches
+        h = T.shape[1] // 2; n = len(TEXT); self.Xc = torch.nn.functional.normalize(T[n:], dim=-1); self.Xp = torch.nn.functional.normalize(T[n:, h:], dim=-1); T = T[:n]      # INFRA + SCENE prompts apart: the one-step answer keeps its prompt set
+        self.Tc = torch.nn.functional.normalize(T, dim=-1); self.Tp = torch.nn.functional.normalize(T[:, h:], dim=-1)      # first half: class token, second half: patches
         self.scale = float(self.m.logit_scale.exp())                # the model's own temperature: log-odds 'a thing against background' = logsumexp over the class prompts - logsumexp over the background prompts
         self.mean = torch.tensor([0.485, 0.456, 0.406], device='cuda').view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device='cuda').view(1, 3, 1, 1)
 
@@ -46,7 +50,7 @@ class DinoTxt:
         with t.no_grad(), t.autocast('cuda', dtype=t.float16):
             c, p = self.m.get_visual_class_and_patch_tokens(x); c = c.float(); p = p.float()
         F = t.nn.functional; e = F.normalize(t.cat([c, p.mean(1)], -1), dim=-1); sc = e @ self.Tc.T; mk = t.from_numpy(np.stack(masks).reshape(len(crops), -1)).cuda().float()
-        r = F.normalize((p * mk[..., None]).sum(1) / mk.sum(1, keepdim=True).clamp(min=1), dim=-1); sr = r @ self.Tp.T
+        r = F.normalize((p * mk[..., None]).sum(1) / mk.sum(1, keepdim=True).clamp(min=1), dim=-1); sr = r @ self.Tp.T; self.extra = ((e @ self.Xc.T).cpu().numpy(), (r @ self.Xp.T).cpu().numpy())      # scores of the INFRA + SCENE prompts: whole crop, region
         return sc.argmax(1).cpu().numpy(), sr.argmax(1).cpu().numpy(), sc.cpu().numpy(), sr.cpu().numpy(), (F.normalize(p, dim=-1) @ self.Tp.T).cpu().numpy()
 
 
@@ -70,7 +74,7 @@ def run(od, split):
         if key not in img: img.clear(); im = cv2.imread(TRK[r['pn']][1][r['i']]['img']); img[key] = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im
         bx = D.crop_box(t['el'], t['s']); c = HL.cut(img[key], bx); t0 = time.perf_counter(); kc, kr, sc, sr, _ = M([c], [ell_mask(bx, t['el'])]); M.t.cuda.synchronize(); ms.append(1e3 * (time.perf_counter() - t0))
         lo = lambda v: float(np.logaddexp.reduce(M.scale * v[:len(NAMES)]) - np.logaddexp.reduce(M.scale * v[len(NAMES):]))
-        out.append(dict(pn=r['pn'], i=r['i'], id=r['id'], dt_crop=name(int(kc[0])), dt_region=name(int(kr[0])), top_crop=TEXT[int(kc[0])], top_region=TEXT[int(kr[0])], lo_crop=lo(sc[0]), lo_region=lo(sr[0])))
+        out.append(dict(pn=r['pn'], i=r['i'], id=r['id'], dt_crop=name(int(kc[0])), dt_region=name(int(kr[0])), top_crop=TEXT[int(kc[0])], top_region=TEXT[int(kr[0])], lo_crop=lo(sc[0]), lo_region=lo(sr[0]), sc=[round(float(x), 4) for x in sc[0]], sr=[round(float(x), 4) for x in sr[0]], xc=[round(float(x), 4) for x in M.extra[0][0]], xr=[round(float(x), 4) for x in M.extra[1][0]]))
     far = []
     if split == 'DEV':                                             # the ride's labelled places as the far crop would show them: plain crops at the truth, every 5th picture
         from variants.naming import Namer
@@ -144,6 +148,28 @@ def roll(od, split):
             print(f"   {key[3:]:6s} {nm:20s}: {auc(P, N):.3f} | {auc(PO, N) if PO else float('nan'):.3f}; {auc(P, NS) if NS else float('nan'):.3f}; n {len(P)} / {len(N)} / {len(NS)}; median thing {np.median(P):+.2f}, false {np.median(N):+.2f}" + (f", the ride's switch regions and motor cover {np.median(RS):+.2f} (n {len(RS)}; share above the things' median: {100 * np.mean(np.array(RS) > np.median(P)):.0f} %)" if RS else ''))
 
 
+def two(od, split):
+    """the name in two steps against the one softmax, on the strip detector's tracks: (1) thing or not = the k-NN 'a thing' share (DINOv3 features,
+    store without the own recording) >= 0.5; (2a) a thing: dino.txt chooses among the THING prompts only, patches inside the ring; (2b) not a thing:
+    dino.txt chooses among the INFRA prompts only -> 'infrastructure: <that>'. Beside it the scene answer of the whole crop ('at a switch')."""
+    Q = load(os.path.join(od, f'dinotxt_{split}.json')); DT = {(r['pn'], r['i'], r['id']): r for r in Q['recs']}; C = [r for r in load(os.path.join(od, f'names_{split}.json')) if (r['pn'], r['i'], r['id']) in DT]
+    K = {(r['pn'], r['i'], r['id']): r for t in (['DEV', 'ride'] if split == 'DEV' else [split]) for r in D16.knn(od, 'v3', t) if r['kind'] == 'track'}; nc = len(NAMES); G = collections.OrderedDict()
+    for r in C:
+        d = DT[(r['pn'], r['i'], r['id'])]; k = K.get((r['pn'], r['i'], r['id']))
+        if k is None or 'sr' not in d: continue
+        thing = k['thing'] >= 0.5; t2 = NAMES[int(np.argmax(d['sr'][:nc]))] if thing else 'infrastructure: ' + INFRA[int(np.argmax(d['xr'][:len(INFRA)]))]; sw = d['xc'][len(INFRA)] > d['xc'][len(INFRA) + 1]
+        if r['on'] and r['on'] not in ('motor_cover', 'bystander') and r['pn'] != 'ride': g = f"{r['cls']}{' (lying or walking, tracks only)' if r['cls'] == 'person' else ''}, {'at a switch' if 'switch' in r['zone'] else 'plain track'} (label)"
+        elif r['on'] == 'motor_cover': g = 'ride: motor cover'
+        elif not r['near'] and not r.get('sim'): g = ('ride: ' if r['pn'] == 'ride' else '') + ('false region in a switch zone' if 'switch' in r['zone'] else 'false region elsewhere')
+        else: continue
+        G.setdefault(g, []).append((r['cls'], d['dt_region'], d['dt_crop'], t2, thing, sw))
+    print(f'== {split}: the name of a track-picture, one softmax over things + backgrounds (ring patches | whole crop) against two steps (k-NN thing share, then dino.txt inside that half); for things: right class %; scene answer = share called "a railway switch"')
+    for g, v in sorted(G.items()):
+        c0 = v[0][0]; head = f'   {g:58s} n {len(v):4d}: '
+        if c0: print(head + f"one step {100 * np.mean([a == c for c, a, _, _, _, _ in v]):3.0f} | {100 * np.mean([b == c for c, _, b, _, _, _ in v]):3.0f} %, two steps {100 * np.mean([t == c for c, _, _, t, _, _ in v]):3.0f} % (k-NN says a thing in {100 * np.mean([x[4] for x in v]):.0f} %; two-step answers {dict(collections.Counter(x[3] for x in v).most_common(3))}); scene 'switch' {100 * np.mean([x[5] for x in v]):.0f} %")
+        else: print(head + f"given a thing name: one step {100 * np.mean([x[1] is not None for x in v]):3.0f} | {100 * np.mean([x[2] is not None for x in v]):3.0f} %, two steps {100 * np.mean([x[4] for x in v]):3.0f} %; two-step answers {dict(collections.Counter(x[3] for x in v).most_common(4))}; scene 'switch' {100 * np.mean([x[5] for x in v]):.0f} %")
+
+
 def env(v, decay=0.1):
     """upper envelope: a running maximum that falls back towards the new value by `decay` of the gap per sample"""
     out = []; e = None
@@ -180,4 +206,5 @@ if __name__ == '__main__':
     if cmd == 'run': run(od, kw.get('split', 'DEV'))
     elif cmd == 'table': table(od, kw.get('split', 'DEV'))
     elif cmd == 'roll': roll(od, kw.get('split', 'DEV'))
+    elif cmd == 'two': two(od, kw.get('split', 'DEV'))
     elif cmd == 'picture': picture(od, rest[0], rest[1:])
