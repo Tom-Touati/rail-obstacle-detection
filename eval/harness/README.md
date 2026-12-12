@@ -88,7 +88,14 @@ Step 8 (fair re-test of the highlight and of the clear-track baseline; all switc
 * Studies of a marker without hole or radar: `rba8.py` (score from the Mask2Former outputs), `dino8.py` (DINOv2 patch anomaly on our band, `SCORE=un` for the segmenter's score), `dump8.py` (the crops that name the rows in the system).
 * `rect8.py` (rectified track strip: continuity along the rail and a memory of clear strips as the expected layer; detector table), `prompts8.py` + `variants/words8.py` (person variants and an infrastructure answer for CLIP's name; `v29_s8q`).
 
+Step 9 (the workers' classification distance; second look; track layer study):
+* Headline metric: `ride_person_metric.py VARIANT... [NAME=ride.csv]` (lasting rule with `GAP`, fixed false-alarm point, curve, `VARIANT@L`), `ride_person_cues.py` (where each cue first says 'person'), `step9_table.py` (headline, switches, DEV in one line per version), `ride_person_picture.py OUT.jpg "640,600,..." VARIANT...`.
+* Quick evaluator: `quick9.py VARIANT...` (the ride only, from stored masks and the content cache `data/cache/quick9` of far-crop outputs and CLIP embeddings; `QJOBS`, `QFORCE=1` to play again, `QSAVE=1` to overwrite rows). Fill the cache once on the GPU with a variant that uses the far crop and CLIP, then copy it.
+* Variants `v29_s9*`: `masks='own'` (the solution's whole-frame masks in `data/masks/own`), `env V25_CROP=1` (far crop, segmented live), `far_excl='median' | 'oracle'` + `far_hold` (`variants/order9.py`), `person9` (`variants/person9.py`), `vest9` (`variants/vest9.py`), `mask_lag`, `far_prev`. Kept candidate: `v29_s9ogbh`.
+* `bench9.py` (what one T4 overlaps), `latency.py` (now also for `masks='own'`), `layer9.py OUT PACKAGE[:START]...`, `--table`, `--picture` (track layer study).
+
 Step 10 (branch exp/switch-class; the 'switch' class for radar echoes):
 * `variants/switch10.py` (in-line object test, switch map from the rail mask, the rule), rows `v29_s10`, `v29_s10f` (foot test only), `v29_s10m` (mask only), `v29_s10d` (logs only).
 * Without a GPU: `variants/cache10.py` + `SW_CACHE=dir [SW_REF=quick9 store] python step10_play.py VARIANT ride` (`SW_CHUNK=k/n` fills the far-crop store in n processes).
 * `step10_table.py VARIANT...` (switch figures of the ride), `switch10_eval.py DEV|HELD` (recogniser against `switch_labels.json`), `switch10_picture.py OUT.jpg`; `FIXBY=sec` in `ride_person_metric.py`.
+* Second round: `step10_board.py VARIANT...` (strict lasting rule, 0.5 x / 1 x / 2 x; `ALL=1` every picture), rows `v29_s10b`, `v29_s10bh` (candidate + switch class), `v29_s10bs`, `v29_s10bha`; settings by environment (`SW_ROWM`, `SW_OBJWIN`, `SW_ECHO`, `SW_BODY`, `SW_ZOOM`); `switch10_picture.py OUT.jpg BASE=v29_s9ogbh NEW=v29_s10bh`.

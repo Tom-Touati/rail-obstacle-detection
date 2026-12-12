@@ -13,5 +13,5 @@ if __name__ == '__main__':
         t = time.time(); n = len(R.pkg(name)['frames'])
         if os.environ.get('SW_CHUNK'): R.play(name, 0, n, 0)
         else: R.burst(name, 0, n, 0)
-        if os.environ.get('SW_DBG') and getattr(R.VAR, 'sw10s', None): save(os.environ['SW_DBG'], dict(dbg=R.VAR.sw10s['dbg'], log=R.VAR.sw10s['log']))
+        if os.environ.get('SW_DBG') and getattr(R.VAR, 'sw10s', None): save(os.environ['SW_DBG'], dict(dbg=R.VAR.sw10s['dbg'], log=R.VAR.sw10s['log'], elog=R.VAR.sw10s['elog']))
         print(name, R.VAR.version(), n, 'pictures', round(time.time() - t), 's', cache10.STAT, flush=True)

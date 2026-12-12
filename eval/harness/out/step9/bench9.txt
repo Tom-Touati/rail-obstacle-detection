@@ -1,0 +1,9 @@
+frame 704 x 1280: 233 ms median, 235 p95
+crops 1 x 384 x 384: 59 ms median, 59 p95
+crops 2 x 384 x 384: 73 ms median, 74 p95
+crops 4 x 384 x 384: 132 ms median, 132 p95
+frame, then 1 crop(s): 293 ms median, 296 p95
+frame and 1 crop(s) in two threads at once: 276 ms median, 277 p95
+frame, then 2 crop(s): 308 ms median, 310 p95
+frame and 2 crop(s) in two threads at once: 304 ms median, 306 p95
+one batched call (2 x 704 x 1280, the crops pasted into the second canvas): 426 ms median, 428 p95

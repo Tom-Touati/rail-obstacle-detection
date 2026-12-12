@@ -1,0 +1,33 @@
+scored segments; fixed point v29_s8r at 0.3: 0.30 s per minute
+
+| version | 0.5 x: thr, near / far | 1 x: thr, near / far | 2 x: thr, near / far | FA at 0.30: events, s /min | wrong person /min | near worker solid (90 % per 40 m) from | switch on workers / tripod | switch-2 echo | turnout echo |
+|---|---|---|---|---|---|---|---|---|---|
+| v29_s8r | 0.79, 390-392 / 371-372 | 0.30, 432-434 / 386-387 | 0.30, 432-434 / 386-387 | 0.50, 0.30 | 1.00 | 400 m | 0 | no row | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9og | 0.79, 393-395 / 344-346 | 0.44, 444-445 / 409-410 | 0.32, 444-445 / 427-428 | 2.00, 0.70 | 3.00 | 400 m | 0 | 0 of 40 rows 'switch'; alarm rows {'person': 5} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogb | 0.79, 434-435 / 420-422 | 0.30, 551-553 / 453-455 | 0.30, 551-553 / 453-455 | 0.50, 0.20 | 1.00 | 440 m | 0 | 0 of 34 rows 'switch'; no alarm row | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbh | 0.79, 434-435 / 420-422 | 0.30, 649-651 / 453-455 | 0.30, 649-651 / 453-455 | 0.50, 0.20 | 1.00 | 520 m | 0 | 0 of 34 rows 'switch'; no alarm row | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbs | 0.79, 434-435 / 420-422 | 0.67, 461-462 / 448-450 | 0.65, 469-471 / 448-450 | 1.00, 1.30 | 1.50 | 400 m | 0 | 0 of 34 rows 'switch'; alarm rows {'person': 11} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbha | 0.79, 434-435 / 420-422 | 0.67, 459-461 / 448-450 | 0.66, 462-464 / 448-450 | 1.50, 2.80 | 2.00 | 400 m | 0 | 0 of 34 rows 'switch'; alarm rows {'unknown obstacle': 1, 'person': 25} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s10f | 0.79, 393-395 / 344-346 | 0.35, 439-440 / 422-423 | 0.30, 444-445 / 427-428 | 1.50, 0.40 | 2.50 | 440 m | 0 | 0 of 32 rows 'switch'; alarm rows {'person': 2} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s10 | 0.79, 393-395 / 344-346 | 0.30, 444-445 / 427-428 | 0.30, 444-445 / 427-428 | 0.50, 0.20 | 1.50 | 440 m | 0 | 31 of 32 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10b | 0.79, 434-435 / 420-422 | 0.30, 551-553 / 563-564 | 0.30, 551-553 / 563-564 | 0.50, 0.20 | 1.00 | 440 m | 0 | 28 of 30 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bh | 0.79, 434-435 / 420-422 | 0.30, 649-651 / 576-578 | 0.30, 649-651 / 576-578 | 0.50, 0.20 | 1.00 | 520 m | 0 | 28 of 30 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bs | 0.79, 434-435 / 420-422 | 0.58, 469-471 / 546-548 | 0.30, 649-651 / 576-578 | 1.00, 0.40 | 1.50 | 400 m | 0 | 28 of 30 rows 'switch', lasting from 452-454 m; alarm rows {'person': 2} | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bha | 0.79, 434-435 / 420-422 | 0.30, 649-651 / 576-578 | 0.30, 649-651 / 576-578 | 0.50, 0.20 | 1.00 | 560 m | 0 | 28 of 30 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+
+every ride picture; fixed point v29_s8r at 0.3: 0.23 s per minute
+
+| version | 0.5 x: thr, near / far | 1 x: thr, near / far | 2 x: thr, near / far | FA at 0.30: events, s /min | wrong person /min | near worker solid (90 % per 40 m) from | switch on workers / tripod | switch-2 echo | turnout echo |
+|---|---|---|---|---|---|---|---|---|---|
+| v29_s8r | 0.79, 390-392 / 371-372 | 0.30, 432-434 / 386-387 | 0.30, 432-434 / 386-387 | 0.39, 0.23 | 0.77 | 400 m | 0 | no row | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9og | 0.79, 393-395 / 344-346 | 0.44, 444-445 / 409-410 | 0.35, 444-445 / 422-423 | 1.93, 1.23 | 3.47 | 400 m | 0 | 0 of 60 rows 'switch'; alarm rows {'person': 14} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogb | 0.79, 434-435 / 420-422 | 0.36, 551-553 / 453-455 | 0.35, 551-553 / 453-455 | 0.77, 1.47 | 1.16 | 440 m | 0 | 0 of 69 rows 'switch'; alarm rows {'person': 17} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbh | 0.79, 434-435 / 420-422 | 0.36, 649-651 / 453-455 | 0.35, 649-651 / 453-455 | 0.77, 1.47 | 1.16 | 520 m | 0 | 0 of 69 rows 'switch'; alarm rows {'person': 17} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbs | 0.79, 434-435 / 420-422 | 0.76, 444-445 / 423-425 | 0.73, 461-462 / 423-425 | 0.77, 3.70 | 1.16 | 360 m | 0 | 0 of 69 rows 'switch'; alarm rows {'person': 46} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s9ogbha | 0.79, 434-435 / 420-422 | 0.72, 459-461 / 448-450 | 0.71, 459-461 / 448-450 | 1.16, 4.86 | 1.54 | 400 m | 0 | 0 of 69 rows 'switch'; alarm rows {'unknown obstacle': 1, 'person': 60} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s10f | 0.79, 393-395 / 344-346 | 0.35, 439-440 / 422-423 | 0.35, 439-440 / 422-423 | 1.54, 0.93 | 3.08 | 440 m | 0 | 0 of 48 rows 'switch'; alarm rows {'person': 10} | 0 of 61 rows 'switch'; no alarm row |
+| v29_s10 | 0.79, 393-395 / 344-346 | 0.30, 444-445 / 427-428 | 0.30, 444-445 / 427-428 | 0.39, 0.15 | 1.93 | 440 m | 0 | 47 of 48 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10b | 0.79, 434-435 / 420-422 | 0.30, 551-553 / 563-564 | 0.30, 551-553 / 563-564 | 0.39, 0.15 | 0.77 | 440 m | 0 | 45 of 47 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bh | 0.79, 434-435 / 420-422 | 0.30, 649-651 / 576-578 | 0.30, 649-651 / 576-578 | 0.39, 0.15 | 0.77 | 520 m | 0 | 45 of 47 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bs | 0.79, 434-435 / 420-422 | 0.58, 469-471 / 546-548 | 0.30, 649-651 / 576-578 | 0.77, 0.31 | 1.16 | 400 m | 0 | 45 of 47 rows 'switch', lasting from 452-454 m; alarm rows {'person': 2} | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |
+| v29_s10bha | 0.79, 434-435 / 420-422 | 0.30, 649-651 / 576-578 | 0.30, 649-651 / 576-578 | 0.39, 0.15 | 0.77 | 560 m | 0 | 45 of 47 rows 'switch', lasting from 452-454 m; no alarm row | 61 of 61 rows 'switch', lasting from 98 (first sight) m; no alarm row |

@@ -1,0 +1,32 @@
+## scored segments
+
+== v29_s9ogbh: false alarms at 0.3: 0.50 events and 0.20 s per minute (1 events at switches, 0 outside; 2.00 min)
+   alarm rows on nothing: b5: 2 rows, pictures 628-629
+   echo r2 at line 1091 m, 34 rows from 455 to 323 m: names {'unknown obstacle': 34}; alarm rows 0; 'switch' first at None m, lasting from never m
+   echo r4 at line 933 m, 61 rows from 98 to 0 m: names {'barrier': 59, 'unknown obstacle': 2}; alarm rows 0; 'switch' first at None m, lasting from never m
+   rows named 'switch' on real objects: 0
+   motor cover rows (class, alarm): {('barrier', True): 2, ('infrastructure', False): 7}
+
+== v29_s10bh: false alarms at 0.3: 0.50 events and 0.20 s per minute (1 events at switches, 0 outside; 2.00 min)
+   alarm rows on nothing: b5: 2 rows, pictures 628-629
+   echo r2 at line 1091 m, 30 rows from 455 to 323 m: names {'unknown obstacle': 2, 'switch': 28}; alarm rows 0; 'switch' first at 452 m, lasting from 452-454 m
+   echo r4 at line 933 m, 61 rows from 98 to 0 m: names {'switch': 61}; alarm rows 0; 'switch' first at 98 m, lasting from 98 (first sight) m
+   rows named 'switch' on real objects: 0
+   motor cover rows (class, alarm): {('barrier', True): 2, ('infrastructure', False): 7}
+
+## every ride picture
+
+== v29_s9ogbh: false alarms at 0.3: 0.77 events and 1.47 s per minute (2 events at switches, 0 outside; 2.59 min)
+   alarm rows on nothing: r2: 17 rows, pictures 418-434
+   alarm rows on nothing: b5: 2 rows, pictures 628-629
+   echo r2 at line 1091 m, 69 rows from 455 to 323 m: names {'unknown obstacle': 52, 'person': 17}; alarm rows {'person': 17}; 'switch' first at None m, lasting from never m
+   echo r4 at line 933 m, 61 rows from 98 to 0 m: names {'barrier': 59, 'unknown obstacle': 2}; alarm rows 0; 'switch' first at None m, lasting from never m
+   rows named 'switch' on real objects: 0
+   motor cover rows (class, alarm): {('barrier', True): 2, ('infrastructure', False): 7}
+
+== v29_s10bh: false alarms at 0.3: 0.39 events and 0.15 s per minute (1 events at switches, 0 outside; 2.59 min)
+   alarm rows on nothing: b5: 2 rows, pictures 628-629
+   echo r2 at line 1091 m, 47 rows from 455 to 323 m: names {'unknown obstacle': 2, 'switch': 45}; alarm rows 0; 'switch' first at 452 m, lasting from 452-454 m
+   echo r4 at line 933 m, 61 rows from 98 to 0 m: names {'switch': 61}; alarm rows 0; 'switch' first at 98 m, lasting from 98 (first sight) m
+   rows named 'switch' on real objects: 0
+   motor cover rows (class, alarm): {('barrier', True): 2, ('infrastructure', False): 7}

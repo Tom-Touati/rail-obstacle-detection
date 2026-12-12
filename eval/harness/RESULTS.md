@@ -578,6 +578,77 @@ What could not be tested: level crossings (none labelled on DEV); anything below
   * Nothing is marked below 40 px per metre yet. A second, finer strip scale for the far part was not run.
 * Not started: the layered model in track coordinates (ground and rails accumulated over pictures as the expected layer, residual layer, object layer persisting at one track position, the height cue from the smear of a standing thing), the two-pass coarse-to-fine segmenter, a masked predictor, RailSem19 as an extra bank, and any of these markers inside the system.
 
+# Step 9 (2026-12-12): the workers' classification distance, the second look, bodies handed to echoes by order; track layer study
+
+**9.0 Headline metric** (`ride_person_metric.py`, `step9_table.py`, quick form `quick9.py`). From how far is each of the ride's two workers lastingly classified 'person', at a fixed false-alarm rate.
+* Lasting = at least 90 % of all later pictures AND no run of misses longer than 1 s after the start. The 90 % alone passed an intermittent far stretch (7 of 24 pictures named at 620-660 m), because the certain near pictures carry the share.
+* Fixed point = v29_s8r at 0.30: 0.30 false-alarm seconds per minute on the ride's scored 2.00 min (0.50 events per minute = ONE event). Every version is read at its lowest threshold that stays at or under it; on the board also at 0.5x and 2x.
+* Matching checked per picture: one radar row per worker, 0.2-0.9 m from the worker, no row credited twice.
+* The ride is development data (two workers, one ride): a target metric, not a held-out proof.
+* `quick9.py` plays the ride only, from stored masks and cached far-crop outputs and CLIP embeddings (by crop content): 30-70 s per variant on one CPU core. Checked: v16, v29_s8r, v29_s9og equal the full-run figures; 778 / 778 pictures identical rows for two variants on the GPU server.
+
+Full harness runs (thr = threshold at the fixed point, events-matched; m, first hit - last miss):
+
+| version | thr | near classified | far classified | ride switch FA ev, s per switch minute | motor cover alarm rows | 'barrier' rows (alarms) | DEV FA s, ev /min | yard things found / named of 6 | wrong 'person' /min ride, DEV | DEV named right | tripod from |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v16 (submitted) | 0.24 | 437-439 | 427-428 | not in the harness | | | | | 0.00, 0.24 | | |
+| v25 (existing ride csv) | 0.35 | 440-442 | 422-423 | not in the harness | | | | | | | |
+| v29_s8r (band pass) | 0.30 | 432-434 | 386-387 | 0.90, 0.54 | 3 | 63 (3) | 0.10, 0.24 | 3 / 3 | 1.00, 0.24 | 8/13 | 331 m |
+| v29_s9o: own whole-frame masks | 0.30 | 437-439 | 427-428 | 0.90, 0.36 | 2 | 59 (2) | 0.07, 0.24 | 3 / 2 | 0.00, 0.24 | 7/13 | 351 m |
+| v29_s9og: + far-crop second look (adopted by the user) | 0.60 | 444-445 | 395-396 | 3.60, 1.26 | 2 | 59 (2) | 0.07, 0.24 | 3 / 2 | 1.00, 0.24 | 7/13 | 351 m |
+| v29_s9ogb: + bodies handed to echoes by order (idea B) | 0.30 | 551-553 | 453-455 | 0.90, 0.36 | 2 | 59 (2) | 0.07, 0.24 | 3 / 2 | 1.00, 0.24 | 7/13 | 351 m |
+| **v29_s9ogbh: + hold** | 0.30 | **649-651** | **453-455** | 0.90, 0.36 | 2 | 59 (2) | 0.07, 0.24 | 3 / 2 | 1.00, 0.24 | 7/13 | 351 m |
+
+Matched on false-alarm seconds, near / far at 0.5x, 1x, 2x: v16 437 / 437 / 437 and 427 / 427 / 427; v25 440 / 440 / 444 and 410 / 422 / 427; v29_s8r 390 / 432 / 432 and 371 / 386 / 386; v29_s9o 393 / 437 / 437 and 344 / 427 / 427; v29_s9og 393 / 444 / 444 and 344 / 409 / 427; v29_s9ogb 434 / 551 / 551 and 420 / 453 / 453; v29_s9ogbh 434 / 649 / 649 and 420 / 453 / 453. Files: `out/step9/`.
+
+**9.1 What limited the distance** (`ride_person_cues.py`).
+* The threshold never moved classification: 'person' came only from the segmenter's label, 14 rows high or more.
+* The band pass labels the workers later than the solution's own whole-frame pass: 14 rows from 376 / 401 m against 403 / 412 m; any person pixel from 437 / 462 m against 479 / 504 m. Swapping the masks (v29_s9o) gives the 41 m on the far worker back. Cost: 276 ms against 190 ms on the T4, the box rg11 loses its name (8/13 -> 7/13), rg60's person 8 m later, switch false-alarm seconds 0.54 -> 0.36. 246 pictures of the clear DEV recordings rg54 / rg55 have no own-pass mask and use the band mask.
+* CLIP names nothing on the workers' radar rows between 385 and 600 m (person-prompt ensemble 0.42-0.51).
+
+**9.2 The second look** (v25's far crop: the same Mask2Former on 4x enlarged 384 x 384 crops of the corridor of each radar track 200-700 m ahead; in the harness the crops are segmented live, `variants/compose.py`).
+* It finds the workers' body far out, but at the fixed rate it is no gain by itself (444 / 395 m): its names are intermittent (12-16 of 24 pictures per 40 m between 420 and 540 m) and it names the radar echo of switch 2 'person' (5 alarm pictures, 3 events).
+* Cause, from a log of the crop's answers: all four echoes ahead (switch 2, both workers, tripod) find the SAME body with scores 0.5-0.9. v25 gives it to the echo whose expected row fits best. The echoes' rows are 3-7 apart, one picture's horizon is off by up to 5 rows (the same for all echoes of the picture), so the switch echo 50 m in front of the workers wins in some pictures, and the far worker only by chance. A wider same-person test (v29_s9ogx) changes nothing.
+
+**9.3 Bodies handed to echoes by order** (idea B of `runs/harness/IDEAS.md`; `variants/order9.py`, CPU, under 1 ms).
+* Up to 3 bodies per crop map; bodies sorted by foot row, echoes by range; the k-th body goes to the k-th eligible echo. An echo is out while the body nearest to its row lies more than 2 rows above it in the median of the last 15 pictures (evidence that starts beyond an echo is not its own). Causal, no labels; the crop's threshold and table are v25's.
+* Hold (v29_s9ogbh): an eligible echo that had its body in 40 % of the recent pictures (running mean, about 1 s) keeps the crop term in a missed picture.
+* Result: the switch-2 echo's false 'person' rows are gone; near worker 551 m, with hold 649 m; far worker 453 m. The near worker's names are still patchy between 540 and 660 m (10 / 24, 15 / 23, 17 / 24 pictures per 40 m) and solid from 540 m. The far worker gains nothing over the order rule alone: the two workers are mostly one body in the crop map.
+* Upper bound with the labelled switch echoes out (v29_s9ogbo, uses the labels): 684 / 576 m. A working switch class is worth about 120 m on the far worker.
+* DEV and HELD cannot change (no radar there): DEV as v29_s9o; HELD read once for v29_s9ogbh: persons 4/5, median 206-213 m, as v29_s8r. No real person lost within 200 m.
+* Still wrong: the tripod is named 'person' from 354 m by the whole-frame label (1.0 wrong name per minute, as v29_s8r from 334 m); the motor cover keeps 2 alarm rows.
+
+**9.4 Tried and not kept.**
+* One sum per echo over pictures (crop soft score + vest cue, name earned at 2.0 and kept to 0.5; v29_s9ogbs): 461 / 448 m. Until the switch echo's 2-row gap can be measured it is the nearest eligible echo, takes the body, and a sum keeps what it took (34 false pictures; 11 with a reset when the echo is ruled out).
+* Vest route alone (idea A, `variants/vest9.py`, v29_s9oa): the crude colour score of IDEAS.md separates (workers' z 5.2 at 600-700 m, 7-11 under 400 m; the tripod's place 1.4-3), a sized vest-over-legs template did not (2.0-2.5 against 1.4-2.0). As a route of its own the switch-2 echo collects it: 397 / 373 m.
+* Person evidence fused from any segmenter person pixels of a consistent height (`variants/person9.py`): on the band pass the far worker 386 -> 420 m, near unchanged; on the own masks the workers' pixels are credited to the switch-2 echo (397 / 387 m). CLIP's person prompts as a further term: no gain.
+* Everything on the previous picture's mask (v29_s9ogl): 439 / 428 m at 1x; far crop placed by the previous picture's view (v29_s9ogv): 397 / 373 m. Both measured on v29_s9og, not on the order rule.
+* Not run: ideas F, N, P, G, D, E, I-K; O and M belong to the switch branch.
+
+**9.5 Time on the T4** (`latency.py`, live networks, one process, ride pictures 330-530 with 4 echoes in the crop's range; `bench9.py`).
+
+| step | needs | median / p95 ms |
+|---|---|---|
+| whole-frame segmenter | the picture | 274 / 288 |
+| evidence at the radar rows (view, cues) | this picture's mask, radar | 30 / 38 |
+| far-crop second look (4 echoes) | the picture, radar, the view (this picture's as run) | 134 / 137 |
+| holes | this picture's mask | 21 / 24 |
+| CLIP naming | the rows (hole rows need the holes) | 15 / 26 |
+| order rule, confidence, rest | all of the above | 3 / 3 |
+
+* Summed on the single T4, as measured: 482 median, 499 p95 (v29_s8r: 263 / 274).
+* Critical path as run (the crop is placed by this picture's view): segmenter -> view -> far crop -> fusion = about 441 ms; segmenter -> evidence -> holes -> naming -> fusion = 343 ms.
+* With the crop placed by the previous picture's view it runs beside the segmenter and the path is 343 ms; measured cost on v29_s9og 444 / 409 -> 397 / 373 m. With every mask-reading step on the previous picture's mask the path is one network pass (274 ms + fusion); measured on v29_s9og 439 / 428 m. Neither was measured on top of the order rule.
+* One T4 overlaps almost nothing: whole-frame pass 233 ms and one crop 59 ms forward only; one after the other 293 ms, started together in two threads 276 ms; with two crops 308 against 304 ms; one batched call with the crops in a frame-sized second canvas 426 ms.
+
+**9.6 Track layer study** (`layer9.py`, CPU, causal, axis from the previous picture's mask; picture `runs/harness/step9_layers.jpg`). Not in the system.
+* Ground strip in track coordinates (0.1 m x 0.04 m cells, up to where one picture row covers 1.5 m of track: 128 m on the ride, 58 m on RailGoerl24), expected = median of up to 5 earlier pictures from other places, pitch and lateral registration, residual, object layer as a running mean per place. RailGoerl24 things are read from a run that starts at their first picture: several are placed while the train watches, which a memory would mark trivially.
+* Residual against the expectation, steady regions at the thing / pictures inside the strip at 40-80 and 80+ px per metre: motor cover 0/38, 0/20 (flat, as wanted); far worker 0/46, 31/57; near worker 0/43, 0/24; tripod 9/60; every RailGoerl24 thing 0 (rg48 2/7). A flat thing is part of the expectation from its first sight, so the layer cannot mark box, ladder or lying persons; rect8's continuity does.
+* Height test (does the stretch beyond a foot place match the earlier picture as ground or as a thing standing at the foot; heights 0.4 / 1.0 / 1.8 m): strict level, exact ground: tripod 28/60, far worker 8/46 and 38/57, near worker 8/24, wheelchair 4/8, motor cover 6/20 (wrong), false regions per 100 pictures at switches 2.9 / 15.7. With a shift-tolerant ground the workers are marked near (57/57, 20/24, height 1.8 m) and the tripod is lost (1/60). Files `out/step9/table_pk*.txt`.
+* A standing thing does smear into a streak from its foot (plain for the workers in the picture), but a uniform streak that runs past the strip's end changes little between pictures.
+* Time: warp 1 ms, expected 109 ms, height test 64 ms per picture on one core, unoptimised.
+* Not done: DINOv2 features per cell, switch-rail fitting, finer far scales, two-pass segmenter, a bank of clear strips.
+
 # Step 10 (2026-12-12, branch exp/switch-class): a radar echo is a 'switch' when the rail mask shows one and no object stands in line
 
 The user's idea, built in `variants/switch10.py` on the adopted form v29_s9og (own whole-frame masks + far-crop second look); rows `v29_s10`
@@ -643,3 +714,69 @@ Measured on the CPU server (Python, shared machine, 778 pictures): stage `switch
 
 Not built or not run: the upright streak and the frog / point-gap pattern; scenes with pole or drum echoes (the ride has none); RailGoerl24
 and HELD rows of v29_s10; a GPU or inject.py run.
+
+## Step 10, second round: strict lasting rule, and the switch class on the step-9 candidate
+
+The tables above were read with the old lasting rule (90 % of the later pictures only) and with ROW_M = 15 m, OBJ_WIN = 10. From here on:
+the strict rule of step 9 (90 % AND no miss run over 1 s; thresholds matched on false-alarm seconds at 0.5 x / 1 x / 2 x, `step10_board.py`,
+`out/step10_board.txt`), feat/eval-harness merged, and the defaults ROW_M = 20 m, OBJ_WIN = 20 pictures (set on the ride, see the sweep).
+Combined rows: `v29_s10b`, `v29_s10bh`, `v29_s10bs`, `v29_s10bha` = the step-9 rows v29_s9ogb / bh / bs / bha + `switch10.py`; the far crop's
+bodies stay with the order rule (`order9.py`), and an echo that the switch rule explained is out of that rule's eligible echoes from the next
+picture on (one added line in `order9.py`). Played on the CPU server from the T4's stored outputs, as before. The ride is development data.
+
+**Strict rule, 1 x column (threshold; near / far worker, m). Scored segments | every ride picture:**
+
+| version | scored segments | every picture | false alarms at 0.30, all pictures (events, s per min) | switch-2 echo, all pictures | 'switch' on workers / tripod |
+|---|---|---|---|---|---|
+| v29_s8r (fixed point) | 0.30; 432-434 / 386-387 | 0.30; 432-434 / 386-387 | 0.39, 0.23 | no row | 0 |
+| v29_s9og (adopted) | 0.44; 444-445 / 409-410 | 0.44; 444-445 / 409-410 | 1.93, 1.23 | 14 'person' alarm rows | 0 |
+| v29_s9ogbh (candidate: order + hold) | 0.30; 649-651 / 453-455 | 0.36; 649-651 / 453-455 | 0.77, 1.47 | 17 'person' alarm rows | 0 |
+| v29_s9ogbs (one sum + vest) | 0.67; 461-462 / 448-450 | 0.76; 444-445 / 423-425 | 0.77, 3.70 | 46 'person' alarm rows | 0 |
+| v29_s9ogbha (hold + vest) | 0.67; 459-461 / 448-450 | 0.72; 459-461 / 448-450 | 1.16, 4.86 | 60 'person' alarm rows | 0 |
+| v29_s10f (foot test only, on s9og) | 0.35; 439-440 / 422-423 | 0.35; 439-440 / 422-423 | 1.54, 0.93 | 10 'person' alarm rows | 0 |
+| v29_s10 (switch class on s9og) | 0.30; 444-445 / 427-428 | 0.30; 444-445 / 427-428 | 0.39, 0.15 | 'switch' 47 of 48 rows, from 452-454 m | 0 |
+| v29_s10b (on order rule) | 0.30; 551-553 / 563-564 | 0.30; 551-553 / 563-564 | 0.39, 0.15 | 'switch' 45 of 47, from 452-454 m | 0 |
+| **v29_s10bh (on the candidate)** | **0.30; 649-651 / 576-578** | **0.30; 649-651 / 576-578** | 0.39, 0.15 | 'switch' 45 of 47, from 452-454 m | 0 |
+| v29_s10bs (one sum + vest) | 0.58; 469-471 / 546-548 | 0.58; 469-471 / 546-548 | 0.77, 0.31 | 'switch' 45 of 47; 2 'person' alarm rows | 0 |
+| v29_s10bha (hold + vest) | 0.30; 649-651 / 576-578 | 0.30; 649-651 / 576-578 | 0.39, 0.15 | 'switch' 45 of 47, from 452-454 m | 0 |
+
+* The 0.5 x column is the same for all rows with the far crop (0.79; 434-435 / 420-422, s9og-based rows 393-395 / 344-346): the motor
+  cover's alarm row at 0.78 sets it. At 2 x: v29_s10bs 649-651 / 576-578 at 0.30.
+* v29_s10bh: the far worker goes from 453-455 to 576-578 m, the bound the oracle run gave (labelled switch echoes out); the near worker
+  stays 649-651 m (bound 684). The remaining false alarm is the motor cover (2 rows). Wrong 'person' names 1.0 per minute in the scored
+  segments (as the candidate), 0.77 in all pictures (candidate 1.16).
+* Near worker, share of pictures classified per 40 m at the 1 x threshold: every 40 m holds 90 % up to 520 m for v29_s9ogbh and
+  v29_s10bh (520-560 m: 21 of 24; 560-600: 14 of 23), up to 560 m for v29_s10bha. Solid beyond 540 m is reached only by v29_s10bha, and
+  that row is good only at ROW_M = 20 (see below), so it is not kept.
+* Far worker per 40 m, v29_s9ogbh -> v29_s10bh (first trial with these settings): 440-480 m 6 -> 21 of 24, 480-520 m 2 -> 19, 520-560 m 17 -> 18, 560-600 m 5 -> 5.
+* The retried ideas: one sum per echo with hysteresis + vest (bs) no longer collects on the switch echo once it is explained (46 -> 2 alarm
+  rows), but its threshold at the fixed rate is still 0.58; hold + vest (bha) equals bh in distance and adds the 520-560 m stretch.
+
+**How early the switch-2 echo is explained, and what it costs** (v29_s10bh; all pictures unless said; rows named 'switch' on workers / tripod must be 0):
+
+| ROW_M (m), OBJ_WIN | far worker (1 x) | switch-2 named 'switch' lasting from | its 'person' alarm rows | 'switch' on workers / tripod (scored / all) | near worker |
+|---|---|---|---|---|---|
+| 15, 10 (first round) | 469-470 | 395-396 m | 7 | 0 / 0 | 649-651 |
+| 18, 10 | 475-477 | 401-403 m | 3 | 0 / 0 | 649-651 |
+| 19, 10 | 479-480 | 405-406 m | 1 | near worker 1 / 3 | 649-651, solid only to 400 m |
+| 20, 10 | 576-578 | 452-454 m | 0 | near worker 1 / 3 (pictures 436-440, 420-427 m) | 649-651, solid only to 400 m |
+| 19, 20 | 479-480 | 405-406 m | 1 | 0 / 0 | 649-651 |
+| **20, 20** (and 20, 30) | **576-578** | 452-454 m | 0 | **0 / 0** | 649-651 |
+| 22, 20 | 576-578 | 330-331 m (patchy before) | 0 | 0 / 0 | 649-651 |
+| 25, 20 | 576-578 | first sight | 0 | near worker 13 / 38, far worker 1 | 444-445 |
+
+* The window is narrow: 20-22 m works, 19 m does not reach the far worker's gain, 25 m puts 'switch' on the near worker. v29_s10bha is
+  good only at 20 m (at 15, 18, 19 and 22 m its threshold at the fixed rate is 0.50-0.71). One ride, two workers: this is a fit, not a proof.
+* Tried for an earlier explanation from the echo's own crop, both without effect: `SW_ECHO=1` (plain before the echo, widening beyond it)
+  never fires, because around the switch-2 echo our piece of the zoomed rail map is 1.5-1.7 track widths wide on BOTH sides at every range;
+  `SW_ECHO=2` (wide around the echo and not cut beyond it) changes no row.
+* Tried to protect the workers with the order rule's own body (`SW_BODY=1`, or only under 450 m, `SW_BODY=2`): the switch-2 echo collects
+  bodies before it is explained and then counts as an object; it is named 'switch' only from 344 m and the gain is gone. Dropped.
+* The switch map still marks the yard: 80 of the 86 cells between line 700 and 1130 m, and 1130, 1140 and 1145 m around the near worker
+  (1142 m), who is kept only by the in-line object test (now 2 pictures of the last 20).
+* Recogniser alone with ROW_M = 20: ride 0.46 / 0.92, RailGoerl24 DEV 0.97 / 0.41 (unchanged); HELD was not read again.
+* Stage `switch10` on the CPU server: median 18.5, p95 27.3 ms. Pictures: `runs/harness/step10_combined.jpg` (timeline of both workers and
+  the switch-2 echo for v29_s9ogbh and v29_s10bh, then the echo tiles), `runs/harness/step10_switch_class.jpg` (first round).
+
+Not run: RailGoerl24 and HELD rows of the combined rows (no radar there; the switch rule and the order rule's hook cannot act), a GPU or
+inject.py run, the pole / drum scenes.

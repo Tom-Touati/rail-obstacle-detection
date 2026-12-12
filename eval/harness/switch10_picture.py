@@ -3,7 +3,7 @@ Per tile row: picture around the echo's foot (yellow line = the echo's foot row,
 the echo that owns each) | whole-frame rail mask (green; blue = edges of OUR piece; magenta bar = rows voting 'switch'; orange squares = the switch cells counted so far; white lines = the 3 crop
 widths; brackets on the right = the 3 crop lengths) | the zoomed far crop's rail (green) and person (red) maps, same marks | the decision before
 (BASE rows from the cache) and after (NEW, played here with the memo of variants/cache10.py). The ride is development data."""
-import sys
+import os, sys
 
 import cv2
 import numpy as np
@@ -14,12 +14,34 @@ from variants import base, cache10, switch10 as W
 import ride_person_metric as M
 
 T = 300                                                  # tile side
-WANT = {'r2': (650, 520, 404, 355, 324, 247), 'r4': (95, 60, 30), 'b': (40,)}
+WANT = {k: tuple(float(x) for x in v.split(',')) for k, v in (a.split(':') for a in os.environ.get('WANT', 'r2:650,520,404,355,324,247 r4:95,60,30 b:40').split())}
 
 
 def put(img, s, y, c=(255, 255, 255), x=6, sc=0.42, edge=True):
     if edge: cv2.putText(img, s, (x, y), 0, sc, (0, 0, 0), 3, cv2.LINE_AA)
     cv2.putText(img, s, (x, y), 0, sc, c, 1, cv2.LINE_AA)
+
+
+def timeline(ride, runs, width, a=240, b=560):
+    """one strip per run and lane: pictures a..b; near worker, far worker (green = classified 'person' at the alarm level, grey = a row, black = none),
+    switch-2 echo (red = 'person' alarm, orange = 'switch', grey = another name, black = no row)"""
+    px = max(1, (width - 230) // (b - a + 1)); lanes = []; objs = {o['name']: o for o in ride['objects']}
+    for name, R in runs:
+        for lane in ('person_near', 'person_far', 'switch 2'):
+            im = np.full((16, width, 3), 25, np.uint8); put(im, f'{name}: {lane.replace("person_", "worker ")}', 12, x=4, sc=0.38, edge=False)
+            for i in range(a, b + 1):
+                f = ride['frames'][i]; c = (0, 0, 0)
+                if lane == 'switch 2':
+                    r = next((r for r in R[i] if r['id'][0] == 'r' and abs(f['odo'] + r['range_m'] - 1091.5) <= 8), None)
+                    if r is not None: c = (0, 0, 255) if r['class'] == 'person' and r['confidence'] >= CFG['alarm'] else (0, 140, 255) if r['class'] == 'switch' else (110, 110, 110)
+                else:
+                    o = objs[lane]; z = dist(ride, o, f); rr = on(o, z, R[i], 0.0); m = max(rr, key=lambda x: x['confidence']) if rr else None
+                    if m is not None: c = (0, 200, 0) if m['class'] == 'person' and m['confidence'] >= CFG['alarm'] else (0, 140, 255) if m['class'] == 'switch' else (110, 110, 110)
+                im[2:15, 226 + (i - a) * px:226 + (i - a + 1) * px] = c
+            lanes.append(im)
+    ax = np.full((18, width, 3), 25, np.uint8)
+    for i in range(a, b + 1, 40): put(ax, f"{objs['person_near']['s'] - ride['frames'][i]['odo']:.0f} m", 13, x=226 + (i - a) * px, sc=0.36, edge=False)
+    put(ax, 'near worker at', 13, x=4, sc=0.38, edge=False); return np.vstack(lanes + [ax])
 
 
 def title(img, s):
@@ -67,7 +89,7 @@ if __name__ == '__main__':
             grab[f['index']] = dict(img=f['image'].copy(), rail=f['rail'].copy(), lab=f['labels'].copy(), u=ax.u.copy(), Z=ax.Z.copy(), vh=float(ax.v_h), ax=ax, rows=[dict(r) for r in rows], zoom=list(S['zoom']), dbg=S['dbg'][-1] if S['dbg'] else None,
                                     cells={c: max(S['map'].n[k].get(c, 0) for k in S['map'].n) for c in S['map'].cells()}, spd=V.p.ego.speed(), last=S['map'].last.get('whole'))
         return rows, ms
-    V.frame = frame; R.play('ride', 0, n, 0); P = V.P; lut = sys.modules['camera']._person_lut; tiles = []
+    V.frame = frame; played = [o[0] for o in R.play('ride', 0, n, 0)]; P = V.P; lut = sys.modules['camera']._person_lut; tiles = []
     import crop25 as C
     for i in sorted(want, key=lambda i: (want[i][0][0] == 'b', want[i][0], i)):
         for rid in want[i]:
@@ -115,4 +137,5 @@ if __name__ == '__main__':
     head = np.full((46, tiles[0].shape[1], 3), 25, np.uint8)
     put(head, f'Step 10, ride (development data): radar echoes at switches. {BASE} -> {NEW}.  yellow = the echo\'s foot row; cyan = other echoes\' foot rows; red = person pieces (-> owner);', 16, sc=0.45, edge=False)
     put(head, 'green = rail mask; blue dots = edges of our piece; magenta bar = rows voting switch now; orange squares = switch cells counted so far; white lines = crop widths 1x 2x 3x; grey brackets = crop lengths 20 / 40 / 80 m', 36, sc=0.45, edge=False)
-    cv2.imwrite(out, np.vstack([head] + tiles), [cv2.IMWRITE_JPEG_QUALITY, 88]); print(out, len(tiles), 'tiles', cache10.STAT)
+    strip = timeline(pk, [(BASE, B), (NEW, played)], tiles[0].shape[1])
+    cv2.imwrite(out, np.vstack([head, strip] + tiles), [cv2.IMWRITE_JPEG_QUALITY, 88]); print(out, len(tiles), 'tiles', cache10.STAT)
