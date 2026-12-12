@@ -370,3 +370,168 @@ Detection and false alarms are unchanged for both. The memory crops add 2 crops 
 * Not found: lying persons (rg43, rg46), the gate where the rail ends (rg57a), standing persons at 400 m.
 * The ride's persons are confirmed 1-3 m later than with v29_s6x (beyond 380 m).
 * Not run: a calibration-set check of level crossings (none labelled); averaging below 8 px judged on real crops (only 1 crop).
+
+# Step 8 (2026-12-12): fair re-test of the highlight and of the clear-track baseline
+
+A review found steps 7.2 and 7.4 unfair: one fixed ring in every crop, a memory taken from anywhere on the line, a residual named without background prompts, and "clear" negatives that were partly off the track. Everything below is new code behind switches that are off by default. v29_s7k re-run with the new code gives identical rows (44 run files, 0 differ).
+
+**8.1 Clean negatives** (`calib8_clean.py`, `calib8_set.py`, `variants/region.py`).
+* The rail mask is one filled band per track. A negative is kept only if the mask shows one track-wide run centred on the crop's point at its foot row and at four rows around it (at a switch: at least 0.35 band widths of mask on each side).
+* Applied to the step-7 set, the check drops almost everything: DEV clear 945 of 946, parallel 128 of 131, switch 300 of 308; HELD clear 212 of 212, switch 196 of 209 (`runs/harness/step8_1_old_negatives_dropped.jpg`).
+  * The old centre line looked for a gap between two rails, which a filled band does not have, so it sat off the band.
+  * A 2.8 m crop with its foot on the ground reaches the horizon (the camera is 2.3-2.8 m up). It therefore shows everything standing farther along the track, and many "clear" crops showed the walking person.
+* The new set has 4,253 crops. Our track's centre is the middle of the mask's band, and no labelled person or object may lie inside the widest crop.
+  * DEV negatives: 457 clear, 133 parallel, 502 switch, 273 branch (the diverging rail's band found in the mask; replaces the fixed 2 m offset). HELD: 76 clear, 104 switch, 49 branch.
+  * DEV positives: 637 on our band (620 persons, 17 objects), 144 beside it. HELD: 283 on our band, all persons.
+  * There is no clean negative below 12 px per metre: the mask does not reach that far on RailGoerl24.
+  * A lying person's scale is now its length / 1.75 (it was its height, which made the crop far too tight).
+* LLR tables refitted on this set (`calib8_llr.py`, `out/llr_clean8.json`), against `out/llr_plain_v2.json`:
+
+| px per metre | 8-12 | 12-20 | 20-40 | 40-80 | 80+ |
+|---|---|---|---|---|---|
+| AUC of CLIP's object score, old -> clean | 0.89 -> no negatives | 0.72 -> 0.80 | 0.89 -> 0.94 | 0.91 -> 0.94 | 0.89 -> 0.96 |
+| object-score LLR cells, old | -2.5 ... +2.5 | -0.9 ... +1.5 | -2.2 ... +2.5 | -2.0 ... +1.9 | -0.7 ... +1.0 |
+| object-score LLR cells, clean | 0 (weight off) | -1.9 ... +2.0 | -2.5 ... +2.5 | -1.9 ... +1.9 | -2.4 ... +2.5 |
+| AUC of the unusual score, old -> clean | 0.76 -> no negatives | 0.68 -> 1.0 (7 positives: shrunk to +-0.3) | 0.72 -> 0.92 | 1.0 (7) -> 0.97 | none -> 0.94 |
+
+* In the system (v29_s8n = v29_s7k with these tables):
+  * RIDE: the tripod is found from **331 m** (was 93 m; `runs/harness/step8_1_clean_tables_tripod.png`). Persons 432-434 / 386-387 m (were 429-430 / 385-386). False alarms unchanged: 0 outside switches, 0.54 s and 0.90 alarms per minute at switches.
+  * The cause: the old 8-12 px per metre table, fitted against tree and person crops, pushed far radar rows down by up to 2.5 log-odds.
+  * Alarm rows called 'unknown obstacle' on the ride: 85 -> 188, all on real things. Confidence gap on the ride 0.35 -> 0.44: 250 rows say 22 % and all are right (too modest).
+  * DEV: detection and names unchanged (7 of 13), no person lost, confidence gap 0.35 -> 0.33. HELD unchanged (no radar and no non-person object there).
+  * Unchanged: the motor cover's 3 alarm rows 'barrier', the 63 turnout-echo rows 'barrier' below the alarm.
+  * **Kept as the new base.**
+
+**8.2 Highlight directed by the rail mask** (`variants/highlight.py`, `calib8_eval.py`; crops in `runs/harness/step8_crops_views.jpg`, chart `step8_offline_views.png`).
+* The region comes from the mask: the hole's rows and columns for a hole row, the band's stretch at that distance for a radar row. Offline: the labelled box cut to our band for positives, the band's stretch for negatives.
+* Offline, DEV, share named right, persons at 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per metre (n = 138 / 96 / 218 / 49 / 120), non-person objects at 40-80 / 80+ (n = 5 / 12):
+
+| crop | persons | objects | switch + branch crops named |
+|---|---|---|---|
+| plain (today) | 36 / 42 / 87 / 82 / 91 | 60 / 50 | 4 / 2 / 6 / 3 |
+| thin ring fitted to the region, today's crop | **72 / 76 / 95 / 94 / 92** | **80 / 75** | 5 / 2 / 7 / 5 |
+| the same ring on the band's stretch (control: what the system can draw without knowing the thing) | 43 / 38 / 86 / 90 / 89 | 40 / 33 | 5 / 2 / 7 / 5 |
+| ring, 2 x context | 78 / 74 / 89 / 80 / 80 | 60 / 33 | 2 / 3 / 6 / 12 |
+| 2 x context, plain | 62 / 50 / 70 / 51 / 82 | 60 / 25 | 2 / 3 / 4 / 3 |
+| class-token attention on the region, 2 x context | 68 / 52 / 78 / 73 / 93 | 60 / 25 | 4 / 2 / 0 / 5 |
+| blur outside band + region, 2 x | 27 / 35 / 60 / 59 / 91 | 60 / 17 | 9 / 1 / 3 / 3 |
+| narrow band crop | 12 / 18 / 73 / 82 / 87 | 60 / 33 | 6 / 3 / 9 / 4 |
+| long along the track 2 x (letterboxed) | 67 / 56 / 78 / 55 / 77 | 60 / 25 | 7 / 2 / 5 / 3 |
+| long 2 x, straightened, attention on the region | 75 / 58 / 81 / 55 / 90 | 60 / 25 | 13 / 3 / 0 / 3 |
+| long 3 x, attention | 80 / 61 / 78 / 49 / 83 | 20 / 17 | 1 / 2 / 2 / 6 |
+| three tiles along the track (2 : 1 : 1) | 20 / 39 / 87 / 69 / 91 | 60 / 25 | 1 / 1 / 3 / 0 |
+
+* Names on clear track are 0-1 % for every view.
+* The ring's gain is an upper bound: it is drawn from the labelled box. The control row (ring on the band's stretch) is no better than plain.
+* More context helps the far bins (8-20 px per metre) and hurts from 20 px per metre on. The long crop mostly adds sky above and ballast below: in the picture the track ends at the horizon.
+* Normalised scores (each prompt's mean over clear crops of the size bin subtracted, as in the red-circle paper) lower the right names in every view (plain: 0 / 16 / 44 / 39 / 74) and are not used.
+* HELD offline (persons only) was printed for the main views before a DEV winner was fixed. It shows the same order; nothing was chosen on it.
+
+In the system, against v29_s8n. Where a ring can come from (`hole8.py`): a hole row exists on DEV objects only from 40 px per metre on (box rg11 in 61 % of the pictures at 40-80 and 100 % at 80+, wheelchair 70 / 100 %, bicycle rg12 81 / 100 %) and never on the branch rg11, bicycle rg13, ladder rg14 or gate rg57a. Persons get their row from the segmenter's person label and CLIP is not run on them. On the ride CLIP only sees radar rows, which have no hole.
+
+| row | change | DEV right class | RIDE | decision |
+|---|---|---|---|---|
+| v29_s8e | ring on every row: from the hole's extent, or on the band's stretch for a radar row; own LLR tables | 8/13: box rg11 named 'box' at 43-47 m | tripod 331 -> **113 m**, person_far 1 m later | dropped: the ring on the empty stretch of a far radar row lowers CLIP's evidence |
+| v29_s8p | v29_s8e + region proposal for radar rows (the least-rail pixels of the stretch) | 8/13 | tripod 113 m | dropped (same loss) |
+| v29_s8r | ring only to NAME rows that have a hole; confidence from the plain crop | **8/13** (box rg11 named, 12 rows; bicycle rg12 rows named 86 -> 89) | tripod 331 m kept; person_far 386-387 -> 385-386 m (one picture); false alarms unchanged | **kept** |
+| v29_s8m | class-token attention on the region, 2 x context | wheelchair 82-87 -> 76-82 m, lying person rg48 53-60 -> 41-47 m | tripod 240 m | dropped |
+| v29_s8b | blur outside band + region, 2 x | 6/13 | tripod 144 m | dropped |
+| v29_s8l | long 2 x, straightened, attention on the region | 6/13 (lying person rg48 no longer named) | tripod 113 m | dropped |
+
+* v29_s8r on HELD (read only for this winner): unchanged, persons 4/5, median 206-213 m, lying person rg43 not found, confidence gap 0.40.
+* The crops that name the rows in v29_s8r: `runs/harness/step8_2_ring_from_hole.jpg`. The ring sits on the box and on the motor cover. On the wheelchair and bicycle of rg12 the hole's extent is rough (ring partly beside the thing); their names are kept.
+* v29_s8r's confidences differ from v29_s8n's in a few far rows (person_far one picture later at 386 m): the step-8 code path refreshes the unusual score only when a row is re-embedded (every third picture).
+
+**8.3 Baseline to ignore** (`calib8_eval.py`, bank = clear crops of the size bin from the same recording's other pictures, or from the other recordings).
+* A same-frame reference "just before / just beyond" cannot be built with today's crop: a crop with its foot on the ground reaches the horizon, so a nearer reference on a straight track always shows the thing itself. A farther one is free only for low things (factor above 2.67 / (2.27 - height)). `region.refs` takes the nearest farther crop that shows nothing of the region; the thing's own crop is then compared at that reference's pixel size.
+* Offline, DEV, AUC against the clean negatives (persons at 20-40 / 40-80 / 80+ px per metre; objects at 40-80 / 80+ with n = 2-12):
+
+| score | persons | objects |
+|---|---|---|
+| CLIP object score o | 0.94 / 0.95 / 0.99 | 0.80 / 0.69 |
+| unusual, median of the bank (step 7.4) | 0.92 / 0.99 / 0.99 | 0.69 / 0.86 |
+| unusual, nearest neighbour in the bank | **0.97 / 0.99 / 0.99** | 0.73 / 0.84 |
+| the same, bank from the other recordings (12-20 px per metre: 0.87 against 0.61 for the median) | 0.93 / 1.00 / 0.99 | 0.84 / 0.88 |
+| same-frame farther reference | 0.78 / 0.92 / 0.96 | 0.78 / 0.66 |
+| o + nearest neighbour | 0.99 / 0.99 / 1.00 | 0.69 / 0.86 |
+| logit difference T.crop - mean(T.refs), background kept | 0.89 / 0.94 / 0.96 | 0.75 / 0.62 |
+| nearest-patch residual on CLIP patch tokens, same crop's band as reference | 0.74 / 0.73 / 0.70 | 0.21 / 0.22 |
+| the same + bank patches | 0.99 / 1.00 / 0.99 | 0.43 / 0.58 |
+
+* Naming from the logit difference: names on switch crops fall (2 % against 2-6 %), but right names fall from 91 to 41 % (20-40 px per metre).
+* In the system: nearest-neighbour bank (v29_s8u, bank crops only where the mask shows our whole track, branch crops from the mask): rows as v29_s8n, no gain and no loss. Logit difference (v29_s8d): no 'barrier' name is left on the ride, but the tripod is not found at all, and compare.py showed a HELD person named 8 m later. Both dropped.
+* Band scan for things without a hole (`scan8.py`: 12 crop sizes along our band in every picture, causal bank): the nearest-neighbour score does not separate them. AUC unusual / object score: bicycle rg13 0.57 / 0.61 (never named), ladder rg14 0.23 / 0.42, box rg11 0.27 / 0.86; the branch rg11 is never at a scan place. In rg12's yard 28 % of clear scan crops get an object name. The 0.92-0.99 above is for persons on plain track.
+
+**8.4 Other models.**
+* No new weights were downloaded. Alpha-CLIP (Google Drive, research-only licence) and DINOv2 need a download that the user has not approved in person; `highlight.ENCODERS` is the place to register a mask-input model.
+* RbA-style score on the Mask2Former outputs we already compute (`rba8.py`, same model, band path; per row of our band the 90th percentile across the band):
+  * RbA proper (minus the sum of tanh of the pixel-class logits) does not see the things: row AUC 0.12-0.70 (wheelchair 0.84).
+  * 1 - the largest class probability does: row AUC bicycle rg13 0.75-0.93, bicycle rg12 0.90-0.97, box 0.62-0.88, ladder rg14 0.83-0.89, branch rg11 0.83, gate rg57a 0.59-0.75.
+  * As a detector (3 rows in a run above the level that 99.5 % of the other recordings' clear rows stay under) it is not enough: bicycle rg13 found in 7 of 100 pictures, box 4 of 32, ladder, branch and gate never; false blobs 0.6-57 per 100 pictures on clear track (rg46 57, rg48 42, rg57a 25).
+  * Example maps: `runs/harness/step8_7_rba_rg13.jpg`. The bicycle of rg13 lies against the left rail, mostly outside our band.
+
+**8.5 Small trained head** (`head8.py`, artefact `out/head8.json`).
+* Logistic regression on the frozen CLIP ViT-B/16 embedding of the plain crop, thing against nothing. Data: the DEV crops of `calib8_set.py` (RailGoerl24 DEV recordings only: positives on our band, clean negatives); never HELD, never the ride. C = 0.5, class-balanced, standardised features, LBFGS (no seed). No pasted scenes were used.
+* Leave one recording out, DEV, AUC against switch + branch crops: objects 40-80 px per metre 0.76 -> 0.85 (n = 5), 80+ 0.69 -> 0.90 (n = 12); persons 1.00 (persons and negatives come from different kinds of recordings, so this number says little).
+* In the system (its score replaces o, LLR table from the leave-one-out scores):
+  * v29_s8h: tripod 331 -> 383 m, but switch false alarms on the ride 0.90 -> 1.80 per minute (0.54 -> 0.72 s per minute). Dropped.
+  * v29_s8g (+ a name only when the head says 'thing', + CLIP may lower camera-only hole rows): no 'barrier' name left on the ride, but wheelchair and bicycle rg12 lose their names (5/13) and the same false alarm. Dropped.
+  * v29_s8c (CLIP may lower camera-only hole rows, clean tables, no head): the box rg11 is no longer found, the motor cover still alarms. Dropped.
+
+**8.6 Motor cover and confidence checks.**
+* Fork-zone furniture rule (v29_s8f: a low camera-only hole inside a fork zone of the skeleton detector is held below the alarm even when CLIP names it; veto mode `clipmf`): the motor cover's alarms are gone (ride switch false alarms 0.90 -> 0 per minute), but the box on rail rg11 is lost completely (67 m -> never: rg11 is a switch yard) and rg48's lying-person hole rows turn into 'infrastructure'. Dropped. With v29_s8r's naming (v29_s8rf): the same.
+* The 250 right rows at 22 % on the ride are not CLIP's doing. Of the 1,152 non-person ride rows below 30 %, 92 % have CLIP evidence exactly 0 and equal v29's own radar confidence (median 0.209, v26's floor for a young radar track). CLIP lowers 61 rows: the turnout echo at 91-98 m, 0.16 -> 0.06-0.08.
+
+**8.7 Marker from a contiguous unexpected area of our band** (the user's idea; `dino8.py`, picture `runs/harness/step8_dino_marker.jpg`: picture with label box | anomaly map | fitted ellipses).
+* DINOv2 ViT-S/14 (`facebook/dinov2-small`, Hugging Face, Apache-2.0, 88 MB, no training), fp16, on the strip from 14 rows above the horizon to the bottom edge at native resolution: 31-37 ms per picture on the T4 for RailGoerl24's strip (about 600 rows), 19 ms for the ride's (350 rows).
+* Anomaly of a band patch = 1 - the largest cosine to (a) a causal bank of earlier band patches of the same size and (b) the picture's own band patches at least 3 patch rows away. Region = connected band patches above a level, at least 2 patches, at the same place on the line in 2 of the previous 3 pictures; its box gives the ellipse. Level = what 99.5 % of the other recordings' clear band patches stay under, per size bin.
+* Not built: the "candidate area inpainted by its surroundings" comparison.
+* The labelled places of the RailGoerl24 objects are by eye and assume the track's centre. The pictures show the box against the right rail, both bicycles against or outside the left rail, the ladder about a metre beyond its label. A region therefore counts as on the thing when it lies at the thing's distance within 1.5 m along the line, anywhere across the band; the IoU with the label box is small for that reason and is not a fair measure here.
+* Pictures with a steady region on the thing / pictures in view:
+
+| thing | 20-40 px per metre | 40-80 | 80+ | the system today |
+|---|---|---|---|---|
+| box rg11 | - | 3/20 | 8/9 | hole row from 40 px per metre |
+| wheelchair rg12 | - | 0/3 | 5/8 | hole row |
+| bicycle rg12 | 0/17 | 0/53 | 2/7 | hole row |
+| bicycle rg13 | 0/15 | 0/32 | 3/6 | never |
+| ladder rg14 | - | 0/6 | 4/8 | never |
+| gate rg57a | 0/2 | 0/4 | 3/3 | never |
+| branch rg11 | - | - | 0/4 | never |
+| ride tripod | 3/88 | 11/60 | - | radar |
+| ride motor cover | 0/83 | 0/38 | 8/40 | hole row (false alarm) |
+
+* False steady regions per 100 pictures at 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per metre: plain track 1.9 / 1.9 / 0.9 / 2.2 / 4.3; parallel tracks 0 / 0 / 0 / 0.4 / 18.8; switches 0 / 0 / 0 / 1.5 / 8.4. No level crossing is labelled on DEV.
+* With a looser level (98 %): box 17/20 at 40-80, gate 4/4, tripod 27/60, motor cover 21/40; false regions 37-77 per 100 pictures at 80+.
+* Reading: the marker appears only from 80 px per metre (under 58 m of our lens; one patch is 14 picture pixels, so a 0.5 m thing is under 3 patches before that). It reaches three things the system never finds (ladder, gate, bicycle rg13) in about half of their near pictures, and it also marks the motor cover. Its false regions at that size (4-19 per 100 pictures) are too many to alarm on alone: it is a candidate source that still needs CLIP's name and its own LLR.
+* The same marker from the segmenter's own outputs (1 - the largest class probability per patch, no extra model; `SCORE=un python dino8.py`): box 0/20 and 6/9, wheelchair 5/8, bicycle rg12 2/7, ladder 4/8 at 80+ px per metre; bicycle rg13, gate and branch never; tripod 3/88; the motor cover is never marked (0/40). False regions per 100 pictures at 80+: plain 0.2, switches 8.1, parallel 29.4. It is cheaper and quieter on plain track than DINOv2, but misses the gate and the rg13 bicycle.
+* Not done: the marker inside the system (candidate rows, CLIP naming with the fitted ring, its LLR, HELD). With DINOv2 the picture would cost 19-37 ms more; v29_s8r's on_frame is already above 200 ms because of the segmenter.
+* Not started: the user's follow-up direction (a rectified track strip, "expected" from the rail's continuity along the track and from a memory of clear strips including switches, a masked predictor). The numbers above are the baseline it has to beat: nothing is marked before 80 px per metre, and 4-19 false regions per 100 near pictures. At 8 px per metre the gauge is about 12 picture pixels and a DINOv2 patch is 14, so a strip would have to be upsampled several times to say anything there.
+* Not done: naming radar rows 'person'. 'person' is already one of CLIP's prompts for those rows; at 228-240 m (20 px per metre) the frame-averaged probability stays under 0.5, so they read 'unknown obstacle'. A lower bar for the person prompt alone was not tested.
+
+**8.8 Kept: v29_s8r** (= v29_s7k + LLR tables refitted on negatives that are on the track + rows with a hole named from a crop with a thin red ellipse fitted to the hole).
+
+| | v29_s7k | v29_s8r |
+|---|---|---|
+| DEV right class | 7/13 | **8/13** (box rg11) |
+| DEV detection, false alarms | | unchanged, no person lost |
+| DEV confidence gap | 0.35 | 0.33 |
+| HELD (persons 4/5, median 206-213 m, false alarms 0) | | unchanged |
+| RIDE tripod found from | 93 m | **331 m** |
+| RIDE persons | 429-430 / 385-386 m | 432-434 / 385-386 m |
+| RIDE false alarms (outside; switch) | 0; 0.54 s and 0.90 per min | unchanged |
+| RIDE confidence gap | 0.35 | 0.44 (more right rows at v26's 21 % radar floor) |
+
+Targets of the step:
+* Not reached: the motor cover's 3 alarm rows and the turnout echo's 63 'barrier' rows below the alarm (every row that removes them loses a real object or a name: v29_s8f, v29_s8g, v29_s8d).
+* Not reached: bicycle rg13, ladder rg14, branch rg11, gate rg57a. They leave no hole and have no radar; the band scan and RbA do not separate them; the DINOv2 marker sees ladder, gate and the rg13 bicycle only under 58 m and is not in the system.
+* Reached in part: one more right name for a non-person object (box rg11), the tripod 238 m earlier, no new false alarm.
+
+**Live run on the T4** (inject.py, full ride, real segmenter and CLIP, no cache; `live/perception_s8.py`; files in `runs/harness/live_s8/` of the main folder):
+* 2,021 rows, 0 rejected, SHA-256 3352ced7...
+* Identical to the harness rows of v29_s8r in all 778 pictures.
+* on_frame: median 255, **p95 280**, max 944 ms (the first picture). v29_s7k: p95 285 ms.
+* Per stage, p95 / median (side file, first picture left out): segmenter 192 / 191, evidence 27 / 26, blobs 47 / 22, naming (CLIP, ring crops, memory crops, confidence) 23 / 14, rest 3 / 2 ms.
+* Names on the ride: 'unknown obstacle' 1,274 rows (187 alarms), 'barrier' 63 rows (3 alarms: the motor cover), 'infrastructure' 6, persons 678.
+
+What could not be tested: level crossings (none labelled on DEV); anything below 12 px per metre against clean negatives (the rail mask does not reach there on RailGoerl24); Alpha-CLIP (not downloaded: Google Drive pickles under a research-only licence); HELD non-person objects (there are none on our band).

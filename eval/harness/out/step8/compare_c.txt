@@ -1,0 +1,10 @@
+== v29_s7k -> v29_s8r
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 330.8-332.5 gain
+DEV
+  identify rg11_box_on_rail: None-42.8 -> 42.8-47.4 gain
+standing (found share): no change
+DEV identified: 7/13 -> 8/13
+HELD
+RIDE persons_median_m: 407-408 -> 408-410

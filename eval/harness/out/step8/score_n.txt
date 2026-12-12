@@ -1,0 +1,130 @@
+
+== v29_s7k (v29_s7k-5031fb72d0bd-b84bc362, whole packages, 227.5 s)
+sequence             split           class    light        zone      seen from  detected (m)           right class (m)
+rg05a_person         DEV             person   day          straight        414  139-148                139-148
+rg05b_person         DEV             person   day          straight        419  126-137                126-137
+rg05c_person         DEV             person   day          straight        458  182-191                182-191
+rg60_person          DEV             person   day          straight        472  244-253                244-253
+rg02a_person         HELD            person   day          straight        419  206-213                206-213
+rg02b_person         HELD            person   day          straight        405  215-222                215-222
+rg15_person          HELD            person   dusk         switch          195  122-130                122-130
+rg37_person          HELD            person   day          straight        660  222-232                222-232
+rg11_branch          DEV             branch   day          switch          152  not down to 42         class not in its words
+rg11_box_on_rail     DEV             box      day          switch          189  67-67                  class not in its words
+rg12_wheelchair      DEV             wheelchair dusk         switch          117  82-87                  82-87
+rg12_bicycle         DEV             bicycle  dusk         switch          200  104-104                104-104
+rg13_bicycle         DEV             bicycle  dusk         switch          211  not down to 42         class not in its words
+rg14_ladder          DEV             ladder   dusk         switch          201  not down to 46         class not in its words
+rg46_person_lying    DEV             person   day          straight        335  not down to 43         not down to 43
+rg48_person_lying    DEV             person   day          straight        371  53-60                  53-60
+rg57a_gate           DEV             gate     day          curve           398  not down to 46         class not in its words
+rg43_person_lying    HELD            person   day          curve           365  not down to 42         not down to 42
+ride_person_near     RIDE            person   day          switch         1012  429-430                429-430
+ride_person_far      RIDE            person   day          switch         1012  385-386                384-385
+ride_tripod          RIDE            tripod   day          switch          925  93-93                  class not in its words
+  standing, NSZ10_1                      DEV     55 m: found  11 %, named  11 % of 9 bursts
+  standing, NSZ10_2                      DEV     54 m: found 100 %, named 100 % of 9 bursts
+  standing, NSZ10_4                      DEV     54 m: found  27 %, named  27 % of 11 bursts
+  standing, NSZ2_10_1_RentnerMitKrueke   DEV     54 m: found   0 %, named   0 % of 1 bursts
+  standing, NSZ2_10_3                    DEV     51 m: found  78 %, named  78 % of 9 bursts
+  standing, NSZ2_10_4                    DEV     53 m: found  69 %, named  69 % of 13 bursts
+  standing, NSZ2_40_2                    DEV    184 m: found  74 %, named  74 % of 27 bursts
+  standing, NSZ2_40_3                    DEV    185 m: found  36 %, named  36 % of 36 bursts
+  standing, NSZ2_80_1                    DEV    318 m: found   0 %, named   0 % of 29 bursts
+  standing, NSZ2_80_2                    DEV    327 m: found   0 %, named   0 % of 83 bursts
+  standing, NSZ40_2                      DEV    214 m: found  71 %, named  71 % of 34 bursts
+  standing, NSZ40_3                      DEV    210 m: found  24 %, named  24 % of 21 bursts
+  standing, NSZ80_2                      DEV    386 m: found   0 %, named   0 % of 29 bursts
+  standing, NSZ80_3                      DEV    403 m: found   0 %, named   0 % of 16 bursts
+  standing, NSZ10_3                      HELD    54 m: found  47 %, named  47 % of 15 bursts
+  standing, NSZ2_10_2                    HELD    53 m: found  25 %, named  25 % of 8 bursts
+  standing, NSZ2_40_1                    HELD   187 m: found  20 %, named  20 % of 25 bursts
+  standing, NSZ2_40_4                    HELD   185 m: found  50 %, named  50 % of 16 bursts
+  standing, NSZ40_1                      HELD   210 m: found   0 %, named   0 % of 13 bursts
+  standing, NSZ80_1                      HELD   402 m: found   0 %, named   0 % of 16 bursts
+  standing, NSZ_10und40-Kinder           HELD    54 m: found   8 %, named   8 % of 53 bursts
+  standing, NSZ_10und40und80-Kinder      HELD   114 m: found   0 %, named   0 % of 70 bursts
+  standing, NSZ_10und40und80-Kleinkind   HELD   193 m: found   0 %, named   0 % of 97 bursts
+  standing, NSZ_80-Kinder                HELD   963 m: found   0 %, named   0 % of 2 bursts
+ride (report only): outside 0.00 s and 0.00 alarms per min (2.0 min); switch 0.54 s, 0.90 alarms per min (1.1 min); misplaced 0.0 s
+confidence, DEV: gap 0.35 over 364 rows; 29 % said, 100 % right (n 12); 60 % said, 100 % right (n 221); 77 % said, 100 % right (n 131)
+confidence, HELD: gap 0.40 over 153 rows; 29 % said, 0 % right (n 6); 60 % said, 100 % right (n 147)
+confidence, RIDE: gap 0.35 over 460 rows; 21 % said, 100 % right (n 124); 40 % said, 100 % right (n 56); 57 % said, 100 % right (n 54); 77 % said, 100 % right (n 10); 97 % said, 100 % right (n 216)
+
+== v29_s8n (v29_s8n-5031fb72d0bd-dda71ea4, whole packages, 228.1 s)
+sequence             split           class    light        zone      seen from  detected (m)           right class (m)
+rg05a_person         DEV             person   day          straight        414  139-148                139-148
+rg05b_person         DEV             person   day          straight        419  126-137                126-137
+rg05c_person         DEV             person   day          straight        458  182-191                182-191
+rg60_person          DEV             person   day          straight        472  244-253                244-253
+rg02a_person         HELD            person   day          straight        419  206-213                206-213
+rg02b_person         HELD            person   day          straight        405  215-222                215-222
+rg15_person          HELD            person   dusk         switch          195  122-130                122-130
+rg37_person          HELD            person   day          straight        660  222-232                222-232
+rg11_branch          DEV             branch   day          switch          152  not down to 42         class not in its words
+rg11_box_on_rail     DEV             box      day          switch          189  67-67                  class not in its words
+rg12_wheelchair      DEV             wheelchair dusk         switch          117  82-87                  82-87
+rg12_bicycle         DEV             bicycle  dusk         switch          200  104-104                104-104
+rg13_bicycle         DEV             bicycle  dusk         switch          211  not down to 42         class not in its words
+rg14_ladder          DEV             ladder   dusk         switch          201  not down to 46         class not in its words
+rg46_person_lying    DEV             person   day          straight        335  not down to 43         not down to 43
+rg48_person_lying    DEV             person   day          straight        371  53-60                  53-60
+rg57a_gate           DEV             gate     day          curve           398  not down to 46         class not in its words
+rg43_person_lying    HELD            person   day          curve           365  not down to 42         not down to 42
+ride_person_near     RIDE            person   day          switch         1012  432-434                429-430
+ride_person_far      RIDE            person   day          switch         1012  386-387                384-385
+ride_tripod          RIDE            tripod   day          switch          925  331-332                class not in its words
+  standing, NSZ10_1                      DEV     55 m: found  11 %, named  11 % of 9 bursts
+  standing, NSZ10_2                      DEV     54 m: found 100 %, named 100 % of 9 bursts
+  standing, NSZ10_4                      DEV     54 m: found  27 %, named  27 % of 11 bursts
+  standing, NSZ2_10_1_RentnerMitKrueke   DEV     54 m: found   0 %, named   0 % of 1 bursts
+  standing, NSZ2_10_3                    DEV     51 m: found  78 %, named  78 % of 9 bursts
+  standing, NSZ2_10_4                    DEV     53 m: found  69 %, named  69 % of 13 bursts
+  standing, NSZ2_40_2                    DEV    184 m: found  74 %, named  74 % of 27 bursts
+  standing, NSZ2_40_3                    DEV    185 m: found  36 %, named  36 % of 36 bursts
+  standing, NSZ2_80_1                    DEV    318 m: found   0 %, named   0 % of 29 bursts
+  standing, NSZ2_80_2                    DEV    327 m: found   0 %, named   0 % of 83 bursts
+  standing, NSZ40_2                      DEV    214 m: found  71 %, named  71 % of 34 bursts
+  standing, NSZ40_3                      DEV    210 m: found  24 %, named  24 % of 21 bursts
+  standing, NSZ80_2                      DEV    386 m: found   0 %, named   0 % of 29 bursts
+  standing, NSZ80_3                      DEV    403 m: found   0 %, named   0 % of 16 bursts
+  standing, NSZ10_3                      HELD    54 m: found  47 %, named  47 % of 15 bursts
+  standing, NSZ2_10_2                    HELD    53 m: found  25 %, named  25 % of 8 bursts
+  standing, NSZ2_40_1                    HELD   187 m: found  20 %, named  20 % of 25 bursts
+  standing, NSZ2_40_4                    HELD   185 m: found  50 %, named  50 % of 16 bursts
+  standing, NSZ40_1                      HELD   210 m: found   0 %, named   0 % of 13 bursts
+  standing, NSZ80_1                      HELD   402 m: found   0 %, named   0 % of 16 bursts
+  standing, NSZ_10und40-Kinder           HELD    54 m: found   8 %, named   8 % of 53 bursts
+  standing, NSZ_10und40und80-Kinder      HELD   114 m: found   0 %, named   0 % of 70 bursts
+  standing, NSZ_10und40und80-Kleinkind   HELD   193 m: found   0 %, named   0 % of 97 bursts
+  standing, NSZ_80-Kinder                HELD   963 m: found   0 %, named   0 % of 2 bursts
+ride (report only): outside 0.00 s and 0.00 alarms per min (2.0 min); switch 0.54 s, 0.90 alarms per min (1.1 min); misplaced 0.0 s
+confidence, DEV: gap 0.33 over 364 rows; 29 % said, 100 % right (n 12); 60 % said, 100 % right (n 221); 82 % said, 100 % right (n 131)
+confidence, HELD: gap 0.40 over 153 rows; 29 % said, 0 % right (n 6); 60 % said, 100 % right (n 147)
+confidence, RIDE: gap 0.44 over 664 rows; 22 % said, 100 % right (n 250); 38 % said, 100 % right (n 119); 57 % said, 100 % right (n 39); 77 % said, 100 % right (n 12); 98 % said, 100 % right (n 244)
+
+v29_s7k: detection distance per type (m of our lens, without the ride)
+  person   139-148; 126-137; 182-191; 244-253; 206-213; 215-222; 122-130 (dusk); 222-232; not down to 43; 53-60; not down to 42
+  branch   not down to 42
+  box      67-67
+  wheelchair 82-87 (dusk)
+  bicycle  104-104 (dusk); not down to 42 (dusk)
+  ladder   not down to 46 (dusk)
+  gate     not down to 46
+
+v29_s8n: detection distance per type (m of our lens, without the ride)
+  person   139-148; 126-137; 182-191; 244-253; 206-213; 215-222; 122-130 (dusk); 222-232; not down to 43; 53-60; not down to 42
+  branch   not down to 42
+  box      67-67
+  wheelchair 82-87 (dusk)
+  bicycle  104-104 (dusk); not down to 42 (dusk)
+  ladder   not down to 46 (dusk)
+  gate     not down to 46
+{'variant': 'v29_s7k', 'version': '5031fb72d0bd', 'split': 'all', 'sequences': 18, 'detected': 12, 'persons_detected': '9/11', 'persons_median_m': '139-148', 'objects_detected': '3/7', 'objects_median_m': '0', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 16.2, 'identified': '11/18', 'persons_identified': '9/11', 'persons_identified_median_m': '139-148', 'minutes': 11.53, 'false_alarm_s_per_min': 0.07, 'false_alarms_per_min': 0.17, 'switch_minutes': 1.43, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.356, 'confidence_rows': 517, 'standing_found_50m': 0.41, 'standing_found_200m': 0.31, 'standing_found_400m': 0.0, 'named_right': 0.937, 'named_wrong': 0.0}
+{'variant': 'v29_s7k', 'version': '5031fb72d0bd', 'split': 'DEV', 'sequences': 13, 'detected': 8, 'persons_detected': '5/6', 'persons_median_m': '133-142', 'objects_detected': '3/7', 'objects_median_m': '0', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 15.4, 'identified': '7/13', 'persons_identified': '5/6', 'persons_identified_median_m': '133-142', 'minutes': 8.29, 'false_alarm_s_per_min': 0.1, 'false_alarms_per_min': 0.24, 'switch_minutes': 1.27, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.349, 'confidence_rows': 364, 'standing_found_50m': 0.47, 'standing_found_200m': 0.51, 'standing_found_400m': 0.0, 'named_right': 0.906, 'named_wrong': 0.0}
+{'variant': 'v29_s7k', 'version': '5031fb72d0bd', 'split': 'HELD', 'sequences': 5, 'detected': 4, 'persons_detected': '4/5', 'persons_median_m': '206-213', 'objects_detected': '0/0', 'objects_median_m': '', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 23.9, 'identified': '4/5', 'persons_identified': '4/5', 'persons_identified_median_m': '206-213', 'minutes': 3.23, 'false_alarm_s_per_min': 0.0, 'false_alarms_per_min': 0.0, 'switch_minutes': 0.16, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.396, 'confidence_rows': 153, 'standing_found_50m': 0.27, 'standing_found_200m': 0.14, 'standing_found_400m': 0.0, 'named_right': 1.0, 'named_wrong': 0.0}
+{'variant': 'v29_s7k', 'version': '5031fb72d0bd', 'split': 'RIDE', 'sequences': 3, 'detected': 3, 'persons_detected': '2/2', 'persons_median_m': '407-408', 'objects_detected': '1/1', 'objects_median_m': '93-93', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 47.2, 'identified': '2/3', 'persons_identified': '2/2', 'persons_identified_median_m': '406-408', 'minutes': 2.0, 'false_alarm_s_per_min': 0.0, 'false_alarms_per_min': 0.0, 'switch_minutes': 1.11, 'switch_false_alarm_s_per_min': 0.54, 'switch_false_alarms_per_min': 0.9, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.353, 'confidence_rows': 460, 'standing_found_50m': '', 'standing_found_200m': '', 'standing_found_400m': '', 'named_right': 0.831, 'named_wrong': 0.0}
+{'variant': 'v29_s8n', 'version': '5031fb72d0bd', 'split': 'all', 'sequences': 18, 'detected': 12, 'persons_detected': '9/11', 'persons_median_m': '139-148', 'objects_detected': '3/7', 'objects_median_m': '0', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 16.2, 'identified': '11/18', 'persons_identified': '9/11', 'persons_identified_median_m': '139-148', 'minutes': 11.53, 'false_alarm_s_per_min': 0.07, 'false_alarms_per_min': 0.17, 'switch_minutes': 1.43, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.343, 'confidence_rows': 517, 'standing_found_50m': 0.41, 'standing_found_200m': 0.31, 'standing_found_400m': 0.0, 'named_right': 0.937, 'named_wrong': 0.0}
+{'variant': 'v29_s8n', 'version': '5031fb72d0bd', 'split': 'DEV', 'sequences': 13, 'detected': 8, 'persons_detected': '5/6', 'persons_median_m': '133-142', 'objects_detected': '3/7', 'objects_median_m': '0', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 15.4, 'identified': '7/13', 'persons_identified': '5/6', 'persons_identified_median_m': '133-142', 'minutes': 8.29, 'false_alarm_s_per_min': 0.1, 'false_alarms_per_min': 0.24, 'switch_minutes': 1.27, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.331, 'confidence_rows': 364, 'standing_found_50m': 0.47, 'standing_found_200m': 0.51, 'standing_found_400m': 0.0, 'named_right': 0.906, 'named_wrong': 0.0}
+{'variant': 'v29_s8n', 'version': '5031fb72d0bd', 'split': 'HELD', 'sequences': 5, 'detected': 4, 'persons_detected': '4/5', 'persons_median_m': '206-213', 'objects_detected': '0/0', 'objects_median_m': '', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 23.9, 'identified': '4/5', 'persons_identified': '4/5', 'persons_identified_median_m': '206-213', 'minutes': 3.23, 'false_alarm_s_per_min': 0.0, 'false_alarms_per_min': 0.0, 'switch_minutes': 0.16, 'switch_false_alarm_s_per_min': 0.0, 'switch_false_alarms_per_min': 0.0, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.396, 'confidence_rows': 153, 'standing_found_50m': 0.27, 'standing_found_200m': 0.14, 'standing_found_400m': 0.0, 'named_right': 1.0, 'named_wrong': 0.0}
+{'variant': 'v29_s8n', 'version': '5031fb72d0bd', 'split': 'RIDE', 'sequences': 3, 'detected': 3, 'persons_detected': '2/2', 'persons_median_m': '409-410', 'objects_detected': '1/1', 'objects_median_m': '331-332', 'found_then_lost': 0, 'persons_warning_s_at_31kmh': 47.5, 'identified': '2/3', 'persons_identified': '2/2', 'persons_identified_median_m': '406-408', 'minutes': 2.0, 'false_alarm_s_per_min': 0.0, 'false_alarms_per_min': 0.0, 'switch_minutes': 1.11, 'switch_false_alarm_s_per_min': 0.54, 'switch_false_alarms_per_min': 0.9, 'misplaced_s_per_min': 0.0, 'confidence_gap': 0.444, 'confidence_rows': 664, 'standing_found_50m': '', 'standing_found_200m': '', 'standing_found_400m': '', 'named_right': 0.667, 'named_wrong': 0.062}

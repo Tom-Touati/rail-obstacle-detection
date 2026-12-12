@@ -7,7 +7,7 @@
   TRACK     step 6: per object the summed log-probabilities; a name only if it leads by MARGIN over the runner-up and its
             mean probability is at least TAU, otherwise 'unknown obstacle'; a row is never dropped
 Text: 'a photo of a {} on a railway track' for the 14 classes, plus background prompts. Text and image embeddings are cached."""
-import collections, hashlib, json, os, time
+import collections, hashlib, json, os, sys, time
 
 import cv2
 import numpy as np
@@ -43,7 +43,7 @@ def styled(c, k, s, style):
 
 class Namer:
     def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=(), every=1, fast=False, narrow_forks=False,
-                 style='plain', min_px=8, early_tau=0.8, cmem=None, u_thr=None, mem_n=40, side_n=3):
+                 style='plain', min_px=8, early_tau=0.8, cmem=None, u_thr=None, mem_n=40, side_n=3, hl=None, base=None, head=None, gate=None):
         import torch
         from transformers import CLIPModel, CLIPProcessor
         torch.set_num_threads(int(os.environ.get('NAMER_THREADS', '1'))); self.t = torch
@@ -60,6 +60,20 @@ class Namer:
         self.style, self.min_px, self.early_tau, self.cmem, self.u_thr = style, min_px, early_tau, cmem, u_thr or {}
         self.cm = {b: collections.deque(maxlen=mem_n) for b in range(len(BINS))}; self.sm = {b: collections.deque(maxlen=side_n) for b in range(len(BINS))}
         self.ncls = len(CLASSES)
+        # step 8 (both off by default; with either on, name_many8 runs instead of name_many):
+        #   hl   = dict(kind='plain' | 'ell' | 'dim' | 'blur' | 'both' | 'mar' | 'mab' | 'bandc' | 'long' | 'rect', ctx=1 | 2 | 3, focus=None | 'ell' | 'blur' | 'mar'
+        #               (long / rect only), norm=table of calib8_eval.py (norm8.json) or None, view=its name in that table, prop=True: region proposal
+        #               for rows without a hole (region.region_dip), holes_only=True: rows without a hole keep the plain crop, name_only=True: the plain
+        #               crop still gives the confidence, the directed crop only the name of rows with a hole): the crop directed by the rail mask
+        #   base = dict(mode='u' | 'diff', k=3): the clear-track bank (last mem_n clean crops per size bin, kept with cmem) used by nearest neighbour:
+        #               u = 1 - max cosine to the bank; 'diff' also names from T.crop - mean(T.refs), refs = the k nearest bank crops + the branch rail's crops
+        self.hl, self.base, self.geo, self.band8, self.norm8 = hl, base, {}, None, None; self.src8 = collections.Counter(); self.src_of = {}
+        self.gate = gate                                         # step 8.5: a name is shown only when the object score o (the head's, if on) is at least this
+        self.head = None                                         # step 8.5: head=file of head8.py (logistic head on the frozen embedding); its score replaces the zero-shot object score o
+        if head: h = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), head), encoding='utf-8')); self.head = tuple(np.array(h[k], np.float32) for k in ('w', 'mu', 'sd')) + (float(h['b']),)
+        if hl and hl.get('norm'):
+            t = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), hl['norm']), encoding='utf-8')); assert t['names'] == self.names, 'norm table made with other prompts'
+            self.norm8 = {int(b): np.array(m, np.float32) for b, m in t['views'][hl['view']].items()}
 
     def box(self, u, v, z, f_px):
         h = f_px * 2.0 / max(z, 1.0); side = max(24.0, 1.4 * h); return u - side / 2, v - 0.5 * h - side / 2, side
@@ -124,9 +138,70 @@ class Namer:
         cm = (lambda x: x / np.linalg.norm(x))(np.median(np.stack(m), 0)) if len(m) >= 5 else None
         return cm, ((lambda x: x / np.linalg.norm(x))(np.mean(np.stack(sm), 0)) if len(sm) >= 1 else None)
 
+    def view8(self, img, box, size, region, band, st=None):
+        """step 8: the crop of one thing as the hl switch says -> (224 px crop, 14 x 14 patch mask or None)"""
+        from variants import highlight as HL
+        h = self.hl or dict(kind='plain', ctx=1); kind, c = h['kind'], h.get('ctx', 1)
+        if kind in ('long', 'rect'):
+            a, vb, reg, bd = HL.long_view(img, box, c, band, region, rect=kind == 'rect'); fo = h.get('focus')
+            return (HL.draw(a, vb, reg, bd, fo)[0] if fo in ('ell', 'blur') else a), (HL.fg_region(vb, reg) if fo == 'mar' else None)
+        if kind == 'bandc': return self.cut(img, HL.band_box(box[0] + box[2] / 2, box[1] + box[2] / 2 + size, size)), None
+        bx = HL.ctx_box(box, c); a = self.cut(img, bx)
+        if st is not None and self.avg and size < 40:             # small things: the last 3 crops aligned and averaged, as in name_many, before anything is drawn
+            st['crops'] = (st['crops'] + [a])[-3:]; a = self.stack(st['crops']) if len(st['crops']) > 1 else a
+        if kind in ('mar', 'mab'): return a, (HL.fg_region(bx, region) if kind == 'mar' else HL.fg_band(bx, region, band))
+        return HL.draw(a, bx, region, band, kind)[0], None
+
+    def name_many8(self, items, extra=()):
+        """step 8 twin of name_many (same bookkeeping): crops by view8, optional normalised scores, nearest-neighbour bank, logit difference"""
+        from variants import highlight as HL
+        from variants import region as RG
+        todo, crops, fgs, out, second, crops2 = [], [], [], [], [], []; reg_of = lambda box, size: RG.region_band(box[0] + box[2] / 2, box[1] + box[2] / 2 + size, size)
+        for rid, img, key, box, size in items:
+            st = self.mem.setdefault(rid, dict(e=None, w=0.0, lp=np.zeros(len(self.names)), n=0, crops=[], seen=0, p=None)); st['seen'] += 1
+            if st['e'] is not None and (st['seen'] + hash(rid)) % self.every: continue
+            region, band = self.geo.get(rid, (reg_of(box, size), self.band8)); hole = self.src_of.get(rid) == 'hole'; h = self.hl or {}
+            if h.get('name_only'):                                  # the plain crop decides the confidence (as without hl); the directed crop only names, and only rows with a hole
+                hl0, self.hl = self.hl, None; c, fg = self.view8(img, box, size, region, band, st); self.hl = hl0
+                if hole: c2, _ = self.view8(img, box, size, region, band); second.append((st, size, len(todo)))
+            elif h.get('holes_only') and not hole: hl0, self.hl = self.hl, None; c, fg = self.view8(img, box, size, region, band, st); self.hl = hl0
+            else: c, fg = self.view8(img, box, size, region, band, st)
+            todo.append((st, size)); crops.append(c); fgs.append(fg)
+            if h.get('name_only') and hole: crops2.append(c2)
+            if os.environ.get('S8_DUMP'): cv2.imwrite(os.path.join(os.environ['S8_DUMP'], f'{key}_{rid}.jpg'), c2 if h.get('name_only') and hole else c)   # dump8.py: the crop that names the row
+        for kind, img, box, size in extra:                         # memory crops: plain whenever rows without a hole are plain
+            hl0 = self.hl; self.hl = None if (hl0 or {}).get('name_only') or (hl0 or {}).get('holes_only') else hl0
+            c, fg = self.view8(img, box, size, reg_of(box, size), self.band8); self.hl = hl0; crops.append(c); fgs.append(fg)
+        if crops and any(f is not None for f in fgs): E = HL.clip_full(self, crops, [np.stack([f if f is not None else np.ones((14, 14), bool) for f in fgs])])[1][0]
+        else: E = self.encode(crops) if crops else []
+        for (kind, img, box, size), e in zip(extra, E[len(todo):]): (self.cm if kind == 'clear' else self.sm)[sbin(size)].append(e)
+        isbg = np.arange(len(self.names)) >= self.ncls; E2 = self.encode(crops2) if crops2 else []
+        for (st, size), e in zip(todo, E[:len(todo)]):
+            w = max(size, 1.0) if self.avg else 1.0; st['e'] = e * w if (st['e'] is None or not self.avg) else st['e'] + e * w; st['w'] += w
+            a = st['e'] / np.linalg.norm(st['e']); b = sbin(size); L = 100 * self.T @ a; st['u'] = None; bank = self.cm[b]
+            if self.norm8 is not None: L = L - self.norm8[b]
+            if self.base and len(bank) >= 5:
+                B = np.stack(bank); c = B @ a; st['u'] = 1.0 - float(c.max())
+                if self.base.get('mode') == 'diff':
+                    refs = [B[j] for j in np.argsort(-c)[:self.base.get('k', 3)]] + list(self.sm[b]); L = L - 100 * self.T @ np.mean(refs, 0)
+            elif self.cmem and not self.base:
+                m, _ = self.memory(b)
+                if m is not None: st['u'] = 1.0 - float(a @ m)
+            p = np.exp(L - L.max()); st['p'] = p / p.sum(); st['lp'] += np.log(st['p'] + 1e-9); st['n'] += 1; st['size'] = size
+            st['o'] = float(np.log(st['p'][~isbg].sum() + 1e-9) - np.log(st['p'][isbg].sum() + 1e-9))
+            if self.head is not None: w_, mu_, sd_, b_ = self.head; st['o'] = float(w_ @ ((a - mu_) / sd_) + b_)
+        for (st, size, _), e in zip(second, E2):                 # name_only: the directed crop's own running mean gives the class probabilities
+            w = max(size, 1.0) if self.avg else 1.0; st['e2'] = e * w if (st.get('e2') is None or not self.avg) else st['e2'] + e * w
+            L = 100 * self.T @ (st['e2'] / np.linalg.norm(st['e2'])); p = np.exp(L - L.max()); st['p'] = p / p.sum()
+        for rid, img, key, box, size in items:
+            st = self.mem[rid]; p = st['p']; st['size'] = size; k = int(np.argmax(p))
+            out.append(self.names[k] if p[k] >= self.tau and not self.names[k].startswith('_') and (size >= 8 or p[k] >= self.early_tau) and (self.gate is None or st['o'] >= self.gate) else None)
+        return out
+
     def name_many(self, items, extra=()):
         """fast path: items = [(rid, img, key, box, size_px)] of one picture -> [class or None]; one batched model call.
         extra = [(kind 'clear' | 'side', img, box, size)]: memory crops of the same picture, in the same call"""
+        if self.hl or self.base or self.head: return self.name_many8(items, extra)
         todo, crops, out = [], [], []
         for rid, img, key, box, size in items:
             st = self.mem.setdefault(rid, dict(e=None, w=0.0, lp=np.zeros(len(self.names)), n=0, crops=[], seen=0, p=None)); st['seen'] += 1
@@ -172,7 +247,11 @@ def attach(V, **kw):
         rows, ms = frame0(f); t = time.perf_counter(); p = V.p; P = V.P; img = f['image']; ax = getattr(getattr(p, 'blob', None), 'ax', None)
         vh = ax.v_h if ax is not None else P.V_H; spd = p.ego.speed() if p.ego.ready() else 0.0
         if V.namer.fast:
-            items, rr = [], []
+            items, rr = [], []; N8 = V.namer.hl or V.namer.base
+            if N8 and ax is not None:                                                    # step 8: our band per row (the expected line of the rail mask) and each row's region
+                from variants import region as RG
+                k_ = P.F_PX / ax.Z; ok_ = np.arange(ax.H) > vh + 2; V.namer.band8 = (np.arange(ax.H), np.where(ok_, ax.u - 0.5 * P.RAIL_BAND_W * k_, np.nan), np.where(ok_, ax.u + 0.5 * P.RAIL_BAND_W * k_, np.nan)); V.namer.geo = {}
+                holes = {f"b{b['tid']}": b for b in getattr(p.blob, 'blobs', []) if 'tid' in b and b.get('reg')}
             for r in rows:
                 r.pop('_fork', None)
                 if r['class'] == 'person': continue
@@ -186,10 +265,22 @@ def attach(V, **kw):
                     if any(c * FK.CELL - FK.NEAR <= s_ <= c * FK.CELL + FK.CELL + FK.NEAR for c, n in V.fork_cells.items() if n >= FK.NEED):
                         sd = max(24.0, 1.3 * P.RAIL_BAND_W * P.F_PX / max(z, 1.0)); box = (u - sd / 2, v - 0.8 * sd, sd)
                 items.append((r['id'], img, f.get('key'), box, P.F_PX / max(z, 1.0))); rr.append(r)
+                if N8 and ax is not None:
+                    hb = holes.get(r['id']); s8 = P.F_PX / max(z, 1.0)
+                    if hb is not None: reg8, src8 = RG.region_hole(hb, ax, P, sys.modules['railblob'].LAT), 'hole'
+                    elif (V.namer.hl or {}).get('prop') and f.get('rail') is not None:
+                        reg8, hit8 = RG.region_dip(f['rail'], u, v, s8); src8 = 'proposal' if hit8 else 'band'
+                    else: reg8, src8 = RG.region_band(u, v, s8), 'band'
+                    V.namer.geo[r['id']] = (reg8, V.namer.band8); V.namer.src_of[r['id']] = src8; V.namer.src8[(src8, sbin(s8))] += 1          # where the highlight came from, per size bin (reported)
             extra = []
             if V.namer.cmem and ax is not None:                                          # step 7.4: one clear-track crop and one side crop per picture, size bins in turn
                 V._mi = getattr(V, '_mi', -1) + 1; b = V._mi % len(S_MEM); s_ = S_MEM[b]; z = P.F_PX / s_; v = vh + P.F_FOOT / z
-                if v < ax.H - 2 and not any(abs(r['range_m'] - z) < max(15.0, 0.1 * z) for r in rows):
+                if v < ax.H - 2 and not any(abs(r['range_m'] - z) < max(15.0, 0.1 * z) for r in rows) and V.namer.base and f.get('rail') is not None:
+                    u = float(ax.u[int(v)]); m_ = f['rail'] >= 128                         # step 8: a bank crop only where the mask shows our whole track; the side crop is the branch rail found in the mask
+                    if RG.gauge_ok(m_, u, v, float(s_)): extra.append(('clear', img, V.namer.box(u, v, z, P.F_PX), float(s_)))
+                    ub = RG.branch_at(m_, u, v, float(s_))
+                    if ub is not None and abs(ub - u) >= 0.5 * P.RAIL_BAND_W * s_: extra.append(('side', img, V.namer.box(ub, v, z, P.F_PX), float(s_)))
+                elif not V.namer.base and v < ax.H - 2 and not any(abs(r['range_m'] - z) < max(15.0, 0.1 * z) for r in rows):
                     u = float(ax.u[int(v)]); extra.append(('clear', img, V.namer.box(u, v, z, P.F_PX), float(s_)))
                     sg = 1 if (V._mi // len(S_MEM)) % 2 else -1; extra.append(('side', img, V.namer.box(u + sg * 2.0 * s_, v, z, P.F_PX), float(s_)))
             for r, c in zip(rr, V.namer.name_many(items, extra)):

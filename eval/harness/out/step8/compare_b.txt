@@ -1,0 +1,82 @@
+== v29_s7k -> v29_s8e
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 112.6-113.5 gain
+DEV
+  identify rg11_box_on_rail: None-42.8 -> 42.8-47.4 gain
+standing (found share): no change
+DEV identified: 7/13 -> 8/13
+HELD
+RIDE persons_median_m: 407-408 -> 408-410
+== v29_s7k -> v29_s8p
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 112.6-113.5 gain
+DEV
+  identify rg11_box_on_rail: None-42.8 -> 42.8-47.4 gain
+standing (found share): no change
+DEV identified: 7/13 -> 8/13
+HELD
+RIDE persons_median_m: 407-408 -> 408-410
+== v29_s7k -> v29_s8u
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_person_far: 385.1-386.2 -> 386.2-387.4 gain
+  detect ride_tripod: 92.7-92.8 -> 330.8-332.5 gain
+standing (found share): no change
+DEV
+HELD
+RIDE persons_median_m: 407-408 -> 409-410
+== v29_s7k -> v29_s8h
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_person_far: 385.1-386.2 -> 386.2-387.4 gain
+  detect ride_tripod: 92.7-92.8 -> 383.2-384.7 gain
+standing (found share): no change
+DEV
+HELD
+RIDE persons_median_m: 407-408 -> 409-410 switch_false_alarms_per_min: 0.9 -> 1.8 switch_false_alarm_s_per_min: 0.54 -> 0.72
+== v29_s7k -> v29_s8g
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_person_far: 385.1-386.2 -> 386.2-387.4 gain
+  detect ride_tripod: 92.7-92.8 -> 383.2-384.7 gain
+DEV
+  identify rg12_wheelchair: 82.1-87.2 -> None-43.3 loss
+  identify rg12_bicycle: 104.5-104.5 -> None-45.4 loss
+standing (found share): no change
+DEV identified: 7/13 -> 5/13
+HELD
+RIDE persons_median_m: 407-408 -> 409-410 switch_false_alarms_per_min: 0.9 -> 1.8 switch_false_alarm_s_per_min: 0.54 -> 0.72
+== v29_s7k -> v29_s8c
+DEV
+  detect rg11_box_on_rail: 67.3-67.3 -> None-42.8 loss
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_person_far: 385.1-386.2 -> 386.2-387.4 gain
+  detect ride_tripod: 92.7-92.8 -> 330.8-332.5 gain
+standing (found share): no change
+DEV objects_detected: 3/7 -> 2/7
+HELD
+RIDE persons_median_m: 407-408 -> 409-410
+== v29_s7k -> v29_s8l
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 112.6-113.5 gain
+DEV
+  identify rg48_person_lying: 53.0-59.7 -> None-41.3 loss
+standing (found share): no change
+DEV identified: 7/13 -> 6/13
+HELD
+RIDE persons_median_m: 407-408 -> 408-410
+== v29_s7k -> v29_s8m
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 303.9-305.5 gain
+DEV
+  identify rg12_wheelchair: 82.1-87.2 -> 76.5-82.1 loss
+  identify rg48_person_lying: 53.0-59.7 -> 41.3-46.9 loss
+standing (found share): no change
+DEV
+HELD
+RIDE persons_median_m: 407-408 -> 408-410

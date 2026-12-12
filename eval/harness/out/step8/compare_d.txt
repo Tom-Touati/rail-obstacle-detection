@@ -1,0 +1,21 @@
+== v29_s7k -> v29_s8f
+DEV
+  detect rg11_box_on_rail: 67.3-67.3 -> None-42.8 loss
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_person_far: 385.1-386.2 -> 386.2-387.4 gain
+  detect ride_tripod: 92.7-92.8 -> 330.8-332.5 gain
+standing (found share): no change
+DEV objects_detected: 3/7 -> 2/7
+HELD
+RIDE persons_median_m: 407-408 -> 409-410 switch_false_alarms_per_min: 0.9 -> 0.0 switch_false_alarm_s_per_min: 0.54 -> 0.0
+== v29_s7k -> v29_s8rf
+DEV
+  detect rg11_box_on_rail: 67.3-67.3 -> None-42.8 loss
+RIDE
+  detect ride_person_near: 428.6-430.3 -> 431.9-433.6 gain
+  detect ride_tripod: 92.7-92.8 -> 330.8-332.5 gain
+standing (found share): no change
+DEV objects_detected: 3/7 -> 2/7
+HELD
+RIDE persons_median_m: 407-408 -> 408-410 switch_false_alarms_per_min: 0.9 -> 0.0 switch_false_alarm_s_per_min: 0.54 -> 0.0

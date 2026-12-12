@@ -75,3 +75,14 @@ Step 7 (calibration set, highlight styles, clear-track subtraction, new confiden
 * `calib_eval.py OUT [DEV|HELD]` (`MEM=same|loo`): styles, unusual score, residual naming on the cached crops.
 * `calib_llr.py OUT plain out/llr_plain.json`: size-binned LLR tables and the class-confidence reliability.
 * Variants `v29_s7*` (styles and early averaging in `variants/naming.py`, memory `cmem=`, confidence `variants/conf7.py`). Live entry `live/perception_s7.py` (`S7_VARIANT`, side file `LIVE_SIDE` with class confidence and milliseconds per stage).
+
+Step 8 (fair re-test of the highlight and of the clear-track baseline; all switches default off, v29_s7k's rows unchanged):
+* Geometry from the rail mask: `variants/region.py` (our band, gauge check, regions, branch rail, references); crops and CLIP passes:
+  `variants/highlight.py` (ring, dim / blur, context, long / straightened crops, tiles, masked class-token attention, encoder registry
+  for a mask-input model). Unit test on ride frames: `python test_region.py RIDE_DIR MASK_DIR OUT.jpg` (no model).
+* `calib8_clean.py DIR` (how many step-7 negatives are off the track), `calib8_set.py DIR` + `calib8_long.py DIR` (the clean set, T4),
+  `calib8_eval.py DIR` (`BANK=same|loo`), `calib8_llr.py DIR OUT.json [VIEW] [U]` (LLR tables), `calib8_picture.py DIR OUT.png`.
+* `scan8.py` (band scan with the nearest-neighbour bank), `head8.py` (logistic head on frozen embeddings, leave one recording out),
+  `hole8.py VARIANT` (how often a thing has a hole row, by size), `names8.py PACKAGE VARIANT...` (row names).
+* Variants `v29_s8*` (`naming=dict(..., hl=..., base=..., head=...)`); kept: `v29_s8r`, live entry `live/perception_s8.py`; server run: `SERVER=user@host SSH_KEY=path bash step8_run.sh`.
+* Studies of a marker without hole or radar: `rba8.py` (score from the Mask2Former outputs), `dino8.py` (DINOv2 patch anomaly on our band, `SCORE=un` for the segmenter's score), `dump8.py` (the crops that name the rows in the system).

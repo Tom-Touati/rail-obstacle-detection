@@ -1,0 +1,1198 @@
+{
+"version": "v29_s8d-0b036a82e6eb-02d7947c",
+"warm": -1,
+"sequences": [
+{
+"id": "rg05a_person",
+"package": "rg05a",
+"object": "rg05a_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "walk",
+"visible": [
+[
+13,
+58
+]
+],
+"visible_m": [
+86.4,
+8.2
+],
+"blocked": [],
+"detect": [
+147.9,
+139.2,
+414.0,
+41.7
+],
+"identify": [
+147.9,
+139.2,
+414.0,
+41.7
+],
+"lost": null
+},
+{
+"id": "rg05b_person",
+"package": "rg05b",
+"object": "rg05b_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "walk",
+"visible": [
+[
+3,
+42
+]
+],
+"visible_m": [
+88.4,
+8.3
+],
+"blocked": [],
+"detect": [
+136.7,
+126.5,
+419.4,
+42.4
+],
+"identify": [
+136.7,
+126.5,
+419.4,
+42.4
+],
+"lost": null
+},
+{
+"id": "rg05c_person",
+"package": "rg05c",
+"object": "rg05c_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "walk",
+"visible": [
+[
+37,
+86
+]
+],
+"visible_m": [
+95.1,
+9.4
+],
+"blocked": [],
+"detect": [
+190.7,
+182.0,
+458.0,
+48.1
+],
+"identify": [
+190.7,
+182.0,
+458.0,
+48.1
+],
+"lost": null
+},
+{
+"id": "rg60_person",
+"package": "rg60",
+"object": "rg60_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "walk",
+"visible": [
+[
+1,
+55
+]
+],
+"visible_m": [
+97.6,
+8.1
+],
+"blocked": [],
+"detect": [
+252.9,
+244.3,
+472.4,
+41.4
+],
+"identify": [
+252.9,
+244.3,
+472.4,
+41.4
+],
+"lost": null
+},
+{
+"id": "rg02a_person",
+"package": "rg02a",
+"object": "rg02a_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "HELD",
+"source": "walk",
+"visible": [
+[
+8,
+60
+]
+],
+"visible_m": [
+86.7,
+8.9
+],
+"blocked": [],
+"detect": [
+213.2,
+205.5,
+419.3,
+45.2
+],
+"identify": [
+213.2,
+205.5,
+419.3,
+45.2
+],
+"lost": null
+},
+{
+"id": "rg02b_person",
+"package": "rg02b",
+"object": "rg02b_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "HELD",
+"source": "walk",
+"visible": [
+[
+21,
+71
+]
+],
+"visible_m": [
+83.8,
+9.3
+],
+"blocked": [],
+"detect": [
+222.3,
+214.7,
+404.7,
+47.2
+],
+"identify": [
+222.3,
+214.7,
+404.7,
+47.2
+],
+"lost": null
+},
+{
+"id": "rg15_person",
+"package": "rg15",
+"object": "rg15_person",
+"class": "person",
+"light": "dusk",
+"zone": "switch",
+"split": "HELD",
+"source": "walk",
+"visible": [
+[
+21,
+42
+]
+],
+"visible_m": [
+43.1,
+9.4
+],
+"blocked": [],
+"detect": [
+130.0,
+121.9,
+195.3,
+48.0
+],
+"identify": [
+121.9,
+113.7,
+195.3,
+48.0
+],
+"lost": null
+},
+{
+"id": "rg37_person",
+"package": "rg37",
+"object": "rg37_person",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "HELD",
+"source": "walk",
+"visible": [
+[
+3,
+50
+]
+],
+"visible_m": [
+135.2,
+43.5
+],
+"blocked": [],
+"detect": [
+232.0,
+221.8,
+659.5,
+221.8
+],
+"identify": [
+232.0,
+221.8,
+659.5,
+221.8
+],
+"lost": null
+},
+{
+"id": "rg11_branch",
+"package": "rg11",
+"object": "rg11_branch",
+"class": "branch",
+"light": "day",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+25
+]
+],
+"visible_m": [
+29.9,
+8.2
+],
+"blocked": [],
+"detect": [
+41.8,
+null,
+152.4,
+41.6
+],
+"identify": [
+41.8,
+null,
+152.4,
+41.6
+],
+"lost": null
+},
+{
+"id": "rg11_box_on_rail",
+"package": "rg11",
+"object": "rg11_box_on_rail",
+"class": "box",
+"light": "day",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+8,
+53
+]
+],
+"visible_m": [
+39.4,
+8.4
+],
+"blocked": [],
+"detect": [
+67.3,
+67.3,
+188.6,
+43.0
+],
+"identify": [
+42.8,
+null,
+188.6,
+43.0
+],
+"lost": null
+},
+{
+"id": "rg12_wheelchair",
+"package": "rg12",
+"object": "rg12_wheelchair",
+"class": "wheelchair",
+"light": "dusk",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+16
+]
+],
+"visible_m": [
+24.8,
+8.5
+],
+"blocked": [],
+"detect": [
+87.2,
+82.1,
+116.6,
+43.2
+],
+"identify": [
+87.2,
+82.1,
+116.6,
+43.2
+],
+"lost": null
+},
+{
+"id": "rg12_bicycle",
+"package": "rg12",
+"object": "rg12_bicycle",
+"class": "bicycle",
+"light": "dusk",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+73
+]
+],
+"visible_m": [
+41.2,
+8.9
+],
+"blocked": [],
+"detect": [
+104.5,
+104.5,
+200.2,
+45.4
+],
+"identify": [
+104.5,
+104.5,
+200.2,
+45.4
+],
+"lost": null
+},
+{
+"id": "rg13_bicycle",
+"package": "rg13",
+"object": "rg13_bicycle",
+"class": "bicycle",
+"light": "dusk",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+59
+]
+],
+"visible_m": [
+41.4,
+8.2
+],
+"blocked": [],
+"detect": [
+41.8,
+null,
+211.1,
+41.7
+],
+"identify": [
+41.8,
+null,
+211.1,
+41.7
+],
+"lost": null
+},
+{
+"id": "rg14_ladder",
+"package": "rg14",
+"object": "rg14_ladder",
+"class": "ladder",
+"light": "dusk",
+"zone": "switch",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+25
+]
+],
+"visible_m": [
+43.7,
+8.9
+],
+"blocked": [],
+"detect": [
+45.4,
+null,
+201.1,
+45.6
+],
+"identify": [
+45.4,
+null,
+201.1,
+45.6
+],
+"lost": null
+},
+{
+"id": "rg46_person_lying",
+"package": "rg46",
+"object": "rg46_person_lying",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+0,
+44
+]
+],
+"visible_m": [
+73.6,
+8.4
+],
+"blocked": [],
+"detect": [
+42.8,
+null,
+335.2,
+43.1
+],
+"identify": [
+42.8,
+null,
+335.2,
+43.1
+],
+"lost": null
+},
+{
+"id": "rg48_person_lying",
+"package": "rg48",
+"object": "rg48_person_lying",
+"class": "person",
+"light": "day",
+"zone": "straight",
+"split": "DEV",
+"source": "drive",
+"visible": [
+[
+6,
+38
+]
+],
+"visible_m": [
+81.1,
+8.1
+],
+"blocked": [],
+"detect": [
+59.7,
+53.0,
+371.4,
+41.5
+],
+"identify": [
+59.7,
+53.0,
+371.4,
+41.5
+],
+"lost": null
+},
+{
+"id": "rg57a_gate",
+"package": "rg57a",
+"object": "rg57a_gate",
+"class": "gate",
+"light": "day",
+"zone": "curve",
+"split": "DEV",
+"source": "drive",
+"first": 110,
+"visible": [
+[
+110,
+137
+]
+],
+"visible_m": [
+87.6,
+9.1
+],
+"blocked": [],
+"detect": [
+46.4,
+null,
+398.2,
+46.4
+],
+"identify": [
+46.4,
+null,
+398.2,
+46.4
+],
+"lost": null
+},
+{
+"id": "rg43_person_lying",
+"package": "rg43",
+"object": "rg43_person_lying",
+"class": "person",
+"light": "day",
+"zone": "curve",
+"split": "HELD",
+"source": "drive",
+"visible": [
+[
+25,
+58
+]
+],
+"visible_m": [
+79.4,
+8.3
+],
+"blocked": [],
+"detect": [
+42.3,
+null,
+365.1,
+42.4
+],
+"identify": [
+42.3,
+null,
+365.1,
+42.4
+],
+"lost": null
+},
+{
+"id": "ride_person_near",
+"package": "ride",
+"object": "person_near",
+"class": "person",
+"light": "day",
+"zone": "switch",
+"split": "RIDE",
+"source": "ride",
+"visible": [
+[
+85,
+714
+]
+],
+"visible_m": [
+1017.0,
+40.3
+],
+"blocked": [],
+"detect": [
+433.6,
+431.9,
+1012.1,
+40.3
+],
+"identify": [
+430.3,
+428.6,
+1012.1,
+40.3
+],
+"lost": null
+},
+{
+"id": "ride_person_far",
+"package": "ride",
+"object": "person_far",
+"class": "person",
+"light": "day",
+"zone": "switch",
+"split": "RIDE",
+"source": "ride",
+"visible": [
+[
+100,
+748
+]
+],
+"visible_m": [
+1017.0,
+40.3
+],
+"blocked": [],
+"detect": [
+387.4,
+386.2,
+1012.0,
+40.3
+],
+"identify": [
+385.1,
+384.1,
+1012.0,
+40.3
+],
+"lost": null
+},
+{
+"id": "ride_tripod",
+"package": "ride",
+"object": "tripod",
+"class": "tripod",
+"light": "day",
+"zone": "switch",
+"split": "RIDE",
+"source": "ride",
+"visible": [
+[
+184,
+777
+]
+],
+"visible_m": [
+930.4,
+92.5
+],
+"blocked": [],
+"detect": [
+92.5,
+null,
+925.3,
+92.5
+],
+"identify": [
+92.5,
+null,
+925.3,
+92.5
+],
+"lost": [
+248.3,
+128.2
+]
+}
+],
+"false_alarms": {
+"DEV": {
+"min": 8.293333333333335,
+"sw_min": 1.2733333333333356,
+"outside": [
+0.8,
+2
+],
+"switch": [
+0,
+0
+],
+"misplaced": [
+0,
+0
+]
+},
+"HELD": {
+"min": 3.2333333333333343,
+"sw_min": 0.1566666666666665,
+"outside": [
+0,
+0
+],
+"switch": [
+0,
+0
+],
+"misplaced": [
+0,
+0
+]
+},
+"RIDE": {
+"min": 2.0033333333333334,
+"sw_min": 1.1099999999999985,
+"outside": [
+0,
+0
+],
+"switch": [
+0.6000000000000001,
+1
+],
+"misplaced": [
+0,
+0
+]
+}
+},
+"calibration": {
+"DEV": {
+"n": 393,
+"gap": 0.33371246819338424,
+"bins": [
+{
+"bin": [
+0.15,
+0.3
+],
+"n": 13,
+"stated": 0.29,
+"right": 1.0
+},
+{
+"bin": [
+0.5,
+0.7
+],
+"n": 221,
+"stated": 0.6,
+"right": 1.0
+},
+{
+"bin": [
+0.7,
+0.9
+],
+"n": 159,
+"stated": 0.789188679245283,
+"right": 1.0
+}
+]
+},
+"HELD": {
+"n": 153,
+"gap": 0.395686274509804,
+"bins": [
+{
+"bin": [
+0.15,
+0.3
+],
+"n": 6,
+"stated": 0.29,
+"right": 0.0
+},
+{
+"bin": [
+0.5,
+0.7
+],
+"n": 147,
+"stated": 0.6,
+"right": 1.0
+}
+]
+},
+"RIDE": {
+"n": 580,
+"gap": 0.4742758620689656,
+"bins": [
+{
+"bin": [
+0.15,
+0.3
+],
+"n": 248,
+"stated": 0.21491935483870966,
+"right": 1.0
+},
+{
+"bin": [
+0.3,
+0.5
+],
+"n": 96,
+"stated": 0.3837395833333333,
+"right": 1.0
+},
+{
+"bin": [
+0.5,
+0.7
+],
+"n": 33,
+"stated": 0.5742727272727273,
+"right": 1.0
+},
+{
+"bin": [
+0.7,
+0.9
+],
+"n": 11,
+"stated": 0.7727272727272727,
+"right": 1.0
+},
+{
+"bin": [
+0.9,
+1.01
+],
+"n": 192,
+"stated": 0.9756770833333333,
+"right": 1.0
+}
+]
+}
+},
+"static": [
+{
+"id": "rgs17",
+"package": "rgs17",
+"object": "rgs17_person",
+"scenario": "NSZ10_1",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 9,
+"eq_m": 55,
+"found": 0.11,
+"named": 0.11
+},
+{
+"id": "rgs18",
+"package": "rgs18",
+"object": "rgs18_person",
+"scenario": "NSZ10_2",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 9,
+"eq_m": 54,
+"found": 1.0,
+"named": 1.0
+},
+{
+"id": "rgs20",
+"package": "rgs20",
+"object": "rgs20_person",
+"scenario": "NSZ10_4",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 11,
+"eq_m": 54,
+"found": 0.27,
+"named": 0.27
+},
+{
+"id": "rgs21",
+"package": "rgs21",
+"object": "rgs21_person",
+"scenario": "NSZ2_10_1_RentnerMitKrueke",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 1,
+"eq_m": 54,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs23",
+"package": "rgs23",
+"object": "rgs23_person",
+"scenario": "NSZ2_10_3",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 9,
+"eq_m": 51,
+"found": 0.78,
+"named": 0.78
+},
+{
+"id": "rgs24",
+"package": "rgs24",
+"object": "rgs24_person",
+"scenario": "NSZ2_10_4",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 13,
+"eq_m": 53,
+"found": 0.69,
+"named": 0.69
+},
+{
+"id": "rgs26",
+"package": "rgs26",
+"object": "rgs26_person",
+"scenario": "NSZ2_40_2",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 27,
+"eq_m": 184,
+"found": 0.74,
+"named": 0.74
+},
+{
+"id": "rgs27",
+"package": "rgs27",
+"object": "rgs27_person",
+"scenario": "NSZ2_40_3",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 36,
+"eq_m": 185,
+"found": 0.36,
+"named": 0.36
+},
+{
+"id": "rgs29",
+"package": "rgs29",
+"object": "rgs29_person",
+"scenario": "NSZ2_80_1",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 29,
+"eq_m": 318,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs30",
+"package": "rgs30",
+"object": "rgs30_person",
+"scenario": "NSZ2_80_2",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 83,
+"eq_m": 327,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs32",
+"package": "rgs32",
+"object": "rgs32_person",
+"scenario": "NSZ40_2",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 34,
+"eq_m": 214,
+"found": 0.71,
+"named": 0.71
+},
+{
+"id": "rgs33",
+"package": "rgs33",
+"object": "rgs33_person",
+"scenario": "NSZ40_3",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 21,
+"eq_m": 210,
+"found": 0.24,
+"named": 0.24
+},
+{
+"id": "rgs35",
+"package": "rgs35",
+"object": "rgs35_person",
+"scenario": "NSZ80_2",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 29,
+"eq_m": 386,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs36",
+"package": "rgs36",
+"object": "rgs36_person",
+"scenario": "NSZ80_3",
+"split": "DEV",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 16,
+"eq_m": 403,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs19",
+"package": "rgs19",
+"object": "rgs19_person",
+"scenario": "NSZ10_3",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 15,
+"eq_m": 54,
+"found": 0.47,
+"named": 0.47
+},
+{
+"id": "rgs22",
+"package": "rgs22",
+"object": "rgs22_person",
+"scenario": "NSZ2_10_2",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 8,
+"eq_m": 53,
+"found": 0.25,
+"named": 0.25
+},
+{
+"id": "rgs25",
+"package": "rgs25",
+"object": "rgs25_person",
+"scenario": "NSZ2_40_1",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 25,
+"eq_m": 187,
+"found": 0.2,
+"named": 0.2
+},
+{
+"id": "rgs28",
+"package": "rgs28",
+"object": "rgs28_person",
+"scenario": "NSZ2_40_4",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 16,
+"eq_m": 185,
+"found": 0.5,
+"named": 0.5
+},
+{
+"id": "rgs31",
+"package": "rgs31",
+"object": "rgs31_person",
+"scenario": "NSZ40_1",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 13,
+"eq_m": 210,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs34",
+"package": "rgs34",
+"object": "rgs34_person",
+"scenario": "NSZ80_1",
+"split": "HELD",
+"children": false,
+"geometry": "band + 15 rows",
+"bursts": 16,
+"eq_m": 402,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs38",
+"package": "rgs38",
+"object": "rgs38_person",
+"scenario": "NSZ_10und40-Kinder",
+"split": "HELD",
+"children": true,
+"geometry": "from boxes",
+"bursts": 53,
+"eq_m": 54,
+"found": 0.08,
+"named": 0.08
+},
+{
+"id": "rgs39",
+"package": "rgs39",
+"object": "rgs39_person",
+"scenario": "NSZ_10und40und80-Kinder",
+"split": "HELD",
+"children": true,
+"geometry": "from boxes",
+"bursts": 70,
+"eq_m": 114,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs40",
+"package": "rgs40",
+"object": "rgs40_person",
+"scenario": "NSZ_10und40und80-Kleinkind",
+"split": "HELD",
+"children": true,
+"geometry": "from boxes",
+"bursts": 97,
+"eq_m": 193,
+"found": 0.0,
+"named": 0.0
+},
+{
+"id": "rgs41",
+"package": "rgs41",
+"object": "rgs41_person",
+"scenario": "NSZ_80-Kinder",
+"split": "HELD",
+"children": true,
+"geometry": "from boxes",
+"bursts": 2,
+"eq_m": 963,
+"found": 0.0,
+"named": 0.0
+}
+]
+}

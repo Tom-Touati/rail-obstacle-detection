@@ -13,6 +13,10 @@ class Composite(V29):
 
     def extra_files(self):
         f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto), ('conf7', self.conf7)) if on]
+        n8 = self.naming and (self.naming.get('hl') or self.naming.get('base'))                               # step 8 modules and tables are part of the cache key only when used
+        f += [os.path.join(HERE, n + '.py') for n in ('highlight', 'region')] if n8 else []
+        f += [os.path.join(os.path.dirname(HERE), self.naming['hl']['norm'])] if n8 and (self.naming.get('hl') or {}).get('norm') else []
+        f += [os.path.join(os.path.dirname(HERE), self.naming['head'])] if self.naming and self.naming.get('head') else []
         return f + ([os.path.join(os.path.dirname(HERE), 'segmenters.py')] if self.masks else [])
 
     def version(self):

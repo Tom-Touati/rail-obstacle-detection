@@ -3,7 +3,8 @@ H1 = real persons and objects (RailGoerl24 DEV); H0 = clear track, parallel trac
 Per size bin: 5 cells at the quantiles of H0+H1, LLR = log((n1 + 1) / (N1 + 5)) - log((n0 + 1) / (N0 + 5)), clipped to +-2.5, then shrunk
 by min(1, min(N0, N1) / 50) and set to 0 when the bin's AUC is within 0.5 +- 0.05: where CLIP cannot separate, its weight goes to about zero.
 Also: the class-confidence reliability of the named crops (stated p of the best class against right), per split.
-    python calib_llr.py DIR STYLE OUT.json"""
+    python calib_llr.py DIR STYLE OUT.json [KEEP.json [OLD_TABLE.json]]
+KEEP = indices of calib_meta.json to use (step 8.1, calib8_clean.py: negatives that are on the track); OLD_TABLE: print what changes against it."""
 import json, os, sys
 
 import numpy as np
@@ -12,7 +13,9 @@ import calib_eval as C
 
 if __name__ == '__main__':
     D, style, out = sys.argv[1:4]; M = json.load(open(os.path.join(D, 'calib_meta.json'), encoding='utf-8')); Z = np.load(os.path.join(D, 'calib_emb.npz'))
-    names = list(Z['names']); T = Z['T']; E = Z[style].astype(np.float32); _, S = C.evaluate(M, E, T, names, 'DEV')
+    names = list(Z['names']); T = Z['T']; E = Z[style].astype(np.float32)
+    if len(sys.argv) > 4: keep = json.load(open(sys.argv[4], encoding='utf-8')); M = [M[i] for i in keep]; E = E[keep]
+    _, S = C.evaluate(M, E, T, names, 'DEV')
     tab = dict(style=style, bins=[list(b) for b in [(4, 8), (8, 12), (12, 20), (20, 40), (40, 80), (80, 1e9)]], o={}, u={}, note=__doc__.split('\n')[0])
     for feat in ('o', 'u'):
         x = S[feat]
@@ -39,4 +42,10 @@ if __name__ == '__main__':
         if w.any(): R2.append(dict(stated=f'{lo:.2f}-{hi:.2f}', n=int(w.sum()), mean_stated=round(float(q[w].mean()), 3), right=round(float(ok[w].mean()), 3)))
     tab['class_reliability_HELD_after_curve'] = dict(bins=R2, gap=round(float(sum(b['n'] * abs(b['mean_stated'] - b['right']) for b in R2) / max(1, sum(b['n'] for b in R2))), 3),
                                                      gap_before=round(float(sum(b['n'] * abs(b['mean_p'] - b['right']) for b in rel['HELD'] if b['n']) / max(1, sum(b['n'] for b in rel['HELD']))), 3))
-    json.dump(tab, open(out, 'w', encoding='utf-8'), indent=1); print(json.dumps(tab, indent=None)[:3000])
+    json.dump(tab, open(out, 'w', encoding='utf-8'), indent=1)
+    if len(sys.argv) > 5:
+        old = json.load(open(sys.argv[5], encoding='utf-8'))
+        for feat in ('o', 'u'):
+            for b in range(6):
+                a, n = old[feat][str(b)], tab[feat][b]; print(f"{feat} bin {b}: n0 {a['n0']} -> {n['n0']}, AUC {a['auc']} -> {n['auc']}, LLR {a['llr']} -> {n['llr']}, edges {a['edges']} -> {n['edges']}")
+    else: print(json.dumps(tab, indent=None)[:3000])
