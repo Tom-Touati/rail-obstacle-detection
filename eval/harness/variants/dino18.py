@@ -100,7 +100,10 @@ class Level:
         self.zh.append((odo, Z)); self.zh = self.zh[-max(D.AVG - 1, 1):]; return acc / n[:, None]
 
 
-class Multi(D.Detector):
+_install = D.install; _Base = D.Detector                                                                   # step 16's detector class (install() below replaces the module's name)
+
+
+class Multi(_Base):
     def __init__(self, g, spec):
         super().__init__(g); self.comb, self.terms, self.opt = parse(spec); self.lev = [Level(self, float(self.opt.get('lev', 0))) for _ in self.terms]; self.masks = {}; self.mem = CellMemory() if any(t[0] == 'm' for t in self.terms) else None
         self.grow = float(self.opt.get('grow', 0))
@@ -130,8 +133,12 @@ class Multi(D.Detector):
     def step_feats(self, F, odo):
         """one picture: the strip's unit patch embeddings (rows, 15, d) float32 + odometer -> step 16's track records"""
         keep = D.blobs, D.ZT; D.blobs = self.blobs; D.ZT = self.zt
-        try: return self.step(self.anomalies(F, odo), odo)
+        try: return _Base.step(self, self.anomalies(F, odo), odo)
         finally: D.blobs, D.ZT = keep
+
+    def step(self, A, odo):
+        """as step 16's Detector.step, but fed with the strip's patch embeddings (rows, 15, d) instead of one anomaly map"""
+        return self.step_feats(A, odo) if isinstance(A, np.ndarray) and A.ndim == 3 else _Base.step(self, A, odo)
 
     def blobs(self, hot, Z):
         if self.comb != 'any': return self.blobs1(hot, Z)
@@ -154,3 +161,32 @@ class Multi(D.Detector):
             if abs((j0 + w / 2 - D.NC / 2) * D.PM) > D.CLEAR_M: continue
             ii, jj = np.nonzero(lab == k); out.append(dict(i0=int(i0), i1=int(i0 + h), j0=int(j0), j1=int(j0 + w), n=int(area), zmax=float(Z[ii, jj].max()), zmean=float(Z[ii, jj].mean()), cells=np.stack([ii, jj], 1)))
         return out
+
+
+# ---------------------------------------------------------------- in a running variant
+DEFAULT = 'any:c2-8+b2-8@5'            # step 16's term first, then the before-only term at its own level 5: on DEV the false tracks of the ride stay at 0 (RESULTS.md 18.2)
+SENSITIVE = 'any:c2-8+b2-8'            # both at Z 3: more of everything (tripod from 103 m, 2.7 false tracks per minute on the ride): only behind a second stage
+
+
+class Dino18(D.Dino):
+    """strip -> its unit patch embeddings (rows, 15, d) as numpy; .F keeps the tensor for the store"""
+    def __call__(self, st): self.F = self.feats(st); return self.F.cpu().numpy()
+
+
+class Store18:
+    """the k-NN store of dino18.py store (fields X, y, classes, n_things, src, pn, pix, kind) or step 16's file (X, y, src): k nearest by cosine,
+    similarity-weighted votes -> (class, its share, share of the votes for ANY thing class); .last = dict(votes per class, best not-a-thing class)"""
+    def __init__(self, path, leave=None, k=10):
+        z = np.load(path, allow_pickle=True); keep = np.array([q != leave for q in z['src']]); self.X = z['X'].astype(np.float32)[keep]; self.y = z['y'][keep]; self.k = k
+        self.classes = [str(c) for c in z['classes']] if 'classes' in z else list(D.KCLS); self.nt = int(z['n_things']) if 'n_things' in z else len(D.KCLS) - 2; self.last = None
+
+    def __call__(self, v):
+        v = v / max(float(np.linalg.norm(v)), 1e-9); c = self.X @ v; o = np.argsort(-c)[:self.k]; w = np.zeros(len(self.classes)); np.add.at(w, self.y[o], np.maximum(c[o], 0)); k = int(w.argmax()); t = max(float(w.sum()), 1e-9)
+        self.last = dict(votes=w / t, infra=self.classes[self.nt + int(w[self.nt:].argmax())]); return self.classes[k], float(w[k] / t), float(w[:self.nt].sum() / t)
+
+
+def install(V, table, spec=DEFAULT, **kw):
+    """step 16's parallel branch (variants/dino16.install, same arguments and the same rows) with the detector of `spec` and Store18.
+    It replaces dino16's Dino / Detector / Store names for this process (a process plays one variant)."""
+    import functools
+    D.Dino = Dino18; D.Detector = functools.partial(Multi, spec=spec); D.Store = Store18; _install(V, table, **kw)
