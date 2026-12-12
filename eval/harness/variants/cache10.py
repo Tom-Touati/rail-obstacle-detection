@@ -1,0 +1,55 @@
+"""Step 10 helper: a disk memo for the two network calls of a harness run, so that a run without a GPU can be repeated in minutes.
+    SW_CACHE=<dir>     far-crop person and rail-track maps (crop25.CropNet; one forward pass gives both) and CLIP embeddings (naming.Namer.encode) are stored per input crop
+                       (key = SHA-1 of the crop's bytes) and read back when the same crop comes again. Pure memoisation: no result changes.
+    SW_CHUNK=k/n       precompute mode: of every n blocks of 20 far-crop calls only block k is computed (the others return zeros and are not
+                       stored) and CLIP returns zeros, so n processes can fill the far-crop store side by side. Rows of such a run are thrown away.
+The far crop's place depends only on the radar tracks and the picture's rail axis, not on what an earlier crop showed, so the store filled this
+way holds exactly the crops of the real run (the real run prints its number of misses)."""
+import hashlib, os
+
+import numpy as np
+
+STAT = dict(far_hit=0, far_miss=0, clip_hit=0, clip_miss=0)
+
+
+def _path(d, kind, a):
+    h = hashlib.sha1(np.ascontiguousarray(a).tobytes()).hexdigest(); return os.path.join(d, kind, h[:2], h + '.npy')
+
+
+def _save(p, x):
+    os.makedirs(os.path.dirname(p), exist_ok=True); t = f'{p}.{os.getpid()}.tmp.npy'; np.save(t, x); os.replace(t, p)
+
+
+def install():
+    d = os.environ.get('SW_CACHE')
+    if not d: return
+    ch = os.environ.get('SW_CHUNK'); k, n = (int(x) for x in ch.split('/')) if ch else (0, 0); calls = [0]
+    import crop25
+    from variants import naming
+    def both(self, bgr):
+        """crop25.CropNet.__call__, returning the rail-track probability of the same forward pass beside the person probability -> (n, 2, 96, 96)"""
+        t = self.t; x = t.from_numpy(np.stack(bgr)[:, :, :, ::-1].copy()).to(self.dev).permute(0, 3, 1, 2).float() / 255; x = (x - self.mean) / self.std
+        with t.no_grad():
+            o = self.m(pixel_values=x.half() if self.dev == 'cuda' else x); c = o.class_queries_logits.float().softmax(-1)[..., :-1]
+            s = t.einsum('bqc,bqhw->bchw', c, o.masks_queries_logits.float().sigmoid()); s = s / s.sum(1, keepdim=True).clamp(min=1e-6)
+            return t.stack([t.einsum('bchw,c->bhw', s, self.p[:s.shape[1]]), s[:, 12]], 1).cpu().numpy()
+
+    def far(self, bgr):
+        P = [_path(d, 'far', c) for c in bgr]; out = [np.load(p) if os.path.exists(p) else None for p in P]; todo = [i for i, o in enumerate(out) if o is None]
+        mine = not n or (calls[0] // 20) % n == k; calls[0] += 1; STAT['far_hit'] += len(bgr) - len(todo); STAT['far_miss'] += len(todo)
+        if todo and mine:
+            for i, m in zip(todo, both(self, [bgr[i] for i in todo])): out[i] = m.astype(np.float32); _save(P[i], out[i])
+        out = [o if o is not None else np.zeros((2,) + bgr[0].shape[:2], np.float32)[:, ::crop25.SC, ::crop25.SC] for o in out]
+        self.rail10 = [o[1] for o in out]                      # the rail probability of each crop of this call, in the call's order (variants/switch10.py reads it)
+        return [o[0] for o in out]
+    crop25.CropNet.__call__ = far
+    e0 = naming.Namer.encode
+
+    def enc(self, crops):
+        if n: return np.tile(np.eye(1, 512, dtype=np.float32), (len(crops), 1))
+        P = [_path(d, 'clip', c) for c in crops]; out = [np.load(p) if os.path.exists(p) else None for p in P]; todo = [i for i, o in enumerate(out) if o is None]
+        STAT['clip_hit'] += len(crops) - len(todo); STAT['clip_miss'] += len(todo)
+        if todo:
+            for i, e in zip(todo, e0(self, [crops[i] for i in todo])): out[i] = e; _save(P[i], e)
+        return np.stack(out)
+    naming.Namer.encode = enc

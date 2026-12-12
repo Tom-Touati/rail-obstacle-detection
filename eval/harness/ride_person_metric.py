@@ -23,7 +23,7 @@ import numpy as np
 from common import *
 from score import near_real
 
-TH = [round(0.02 + 0.01 * k, 2) for k in range(97)]; FIX = os.environ.get('FIX', 'v29_s8r'); LAST = 0.9
+TH = [round(0.02 + 0.01 * k, 2) for k in range(97)]; FIX = os.environ.get('FIX', 'v29_s8r'); LAST = 0.9; FIXBY = os.environ.get('FIXBY', 'both')        # FIXBY=sec (step 10): the fixed point is the seconds per minute alone
 
 
 def whole(v, pn, n):
@@ -150,7 +150,7 @@ if __name__ == '__main__':
     line = lambda n, th, x: f"{n:14s} {th:5.2f}  " + '  '.join(f"{txt(x[2][w][0]):>26s} {txt(x[2][w][1]):>16s}" for w in W) + f"  {x[0][0]:11.2f} {x[0][1]:6.2f} " + (f"{x[1][0]:10.2f} {x[1][1]:6.2f}" if x[1] else f"{'not run':>10s} {'':6s}") + f"  {x[3][0]:21.2f} " + (f"{x[3][1]:5.2f}" if x[3][1] is not None else 'not run')
     print('\n== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss'); print(head)
     for n, v in V.items():
-        bad = [t for t in TH if (lambda r: r[0] > r0[0] + 1e-9 or r[1] > r0[1] + 1e-9)(rate(v['ride_F'], v['ride_min'], t))]; th = next((t for t in TH if not bad or t > bad[-1]), None)
+        bad = [t for t in TH if (lambda r: (FIXBY != 'sec' and r[0] > r0[0] + 1e-9) or r[1] > r0[1] + 1e-9)(rate(v['ride_F'], v['ride_min'], t))]; th = next((t for t in TH if not bad or t > bad[-1]), None)
         print(line(n, th, at(v, th)) if th is not None else f'{n}: no threshold reaches the fixed rate')
     print(f"\n== at the harness's own threshold {CFG['alarm']}"); print(head)
     for n, v in V.items(): print(line(n, CFG['alarm'], at(v, CFG['alarm'])))
