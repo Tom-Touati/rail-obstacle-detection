@@ -49,9 +49,19 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   REPORT_MIN, END_S     0.10, 3 s                            R: rows under 0.10 are not written
   CAP_CAM               0.85                                 R: a camera-only row never reaches the confidence radar + camera can
   own: K_OWN, HIST, MIN_N   2 sigmas, 15, 5 pictures          variants/order11.py's (reasoned there; its BIAS / LOC were chosen on the ride and external DEV together)
-  OFF_M, SIG_B, CB      1.5 m, 3 rows, 4 (= K_OWN^2)         R: unmeasured radar / camera offset and radar noise (a third of the 5 m match tolerance); how far the
+  OFF_M, FOOT_M, SIG_B, CB   1.5 m, 0.1 m, 3 rows, 4 (= K_OWN^2)   R: unmeasured radar / camera offset and radar noise (a third of the 5 m match tolerance); where a foot stands against
+                                                            the rail plane and where its mask ends (sleeper, ballast shoulder, shoe, shadow), as rows at the range; how far the
                                                             horizon model's error wanders over a stretch (ride: stretch medians +-4 rows; external: not measured)
   still: STILL, BAD     0.35 m per m, 3 pictures             R: a piece 0.9 m above the ground drifts 0.66 m per metre travelled, a thing fixed in the picture 1.0, a walker 0.17
+  prob (v30c): the sums of v30a / v30b saturate, so a body shared by four echoes ended as full evidence on each. Here every sum is a running mean:
+    ALPHA               0.1 per picture (2 s)                 R: a class is earned by about 1 s of pictures that are certainly this track's
+    D_*                 person piece 1.0, far-crop peak 0.8, other piece 0.8, steady hole 0.7 (0.35 before it is steady), DINO region = its LLR / 2.5, clear look -0.25   R
+                        (camera evidence = CAM_MAX x the running mean, so the bounds CAM_MIN / CAM_MAX above are kept)
+    pi                  probability that the body is this track's: the one-to-one assignments of every common row offset, weighted by exp(-cost / 2)
+    PP_ON, PP_OFF       0.5, 0.2                              R: 'person' when the track owned a person body with probability one half over the last 2 s; kept until 0.2
+    S_FLAT              90 px per m                           X: external flat things (box, lying bicycle, ladder, lying person) are lastingly found from 46-70 m of our lens (RESULTS 16.6):
+                        only a clear look at that size says that nothing lies on the place; 'infrastructure' needs such looks (running mean 0.5)
+    WAS                 1.0                                   R: a track that ever had this much object evidence is never called 'infrastructure' (an object on a switch stays an object)
 """
 import collections, json, math, os, time
 
@@ -61,7 +71,7 @@ DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIO
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3)
+           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=1.0)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -73,7 +83,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False
 
 
 def seg_bodies(view, P, c_):
@@ -185,7 +195,7 @@ class Layer:
             z = T.s - odo_exp
             if z <= 1.0: continue
             vis.append((T, view.row_of(z), (T.var ** 0.5) * FF / (z * z), z))
-        got, ui, beta = self.associate(cand, vis, view, sh)
+        got, ui, beta, PI = self.associate(cand, vis, view, sh)
         if os.environ.get('A30_LOG'):
             with open(os.environ['A30_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, odo=round(odo_exp, 2), vh=round(float(view.v_h), 2), hw=view.horizon_from_width(), pitch=p.ego.pitch_at(t - P.FRAME_LATENCY_MS), tr=[[T.id, T.tid, round(float(r), 2), round(float(z), 1)] for T, r, sr, z in vis],
                                                                                                   bod=[[round(b['v'], 2), b['src'], int(b['person']), round(b['h'], 1), round(b['u'], 1), int(bool(b.get('far'))), round(b['w'], 1), next((vis[j][0].id for (j, kd), a in got.items() if a['x'] is b), None)] for b in bod], beta=beta, b0=round(self.b0, 2), sh=round(getattr(self, 'sh', sh), 2), hol=[[round(h['_v'], 2), int(bool(h.get('steady')))] for h in holes])) + '\n')
@@ -193,6 +203,17 @@ class Layer:
         for (j, kind), a in got.items():
             T = vis[j][0]; d = frame.setdefault(T.id, {}); d[kind] = a['x']
             if kind == 'body' and a['x'].get('hole') is not None: d['hole'] = a['x']['hole']
+        if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
+            for j, (T, r, sr, z) in enumerate(vis):
+                q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None); d = frame.setdefault(T.id, {})
+                if q is not None and q[0] >= 0.05:
+                    d['body'] = cand[q[1]]['x']; d['pi'] = q[0]
+                    if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
+                else: d.pop('body', None)
+            for i, a in enumerate(cand):
+                if a['kind'] == 'body' and not a['cut']:
+                    if 1.0 - sum(pp for (ii, jj), pp in PI.items() if ii == i) >= 0.5: ui.discard(i)
+                    else: ui.add(i)
         # 4 the strip detector's regions, in metres
         dets = self.dino(f, view, odo_exp) if self.det is not None else []
         for d in dets:
@@ -221,7 +242,22 @@ class Layer:
             if dn is not None and dn['hit']: e += c['E_DINO'] * dn['llr']; hit = True; T.seen['dino'] = k; T.knn = dn['knn']
             clear = inview and not hit and s_px >= c['S_NEG'] and z <= cues['reach_m'] and not cues['occluded'] and cues['gap'] is not None and cues['gap'] < 0.3
             if clear: e += c['E_NEG']
-            if hit or clear or (inview and not cues['occluded']):                                 # the place is in the picture: the sums forget; below the picture or hidden they are held
+            flat = clear and s_px >= c['S_FLAT']
+            if c['prob'] and (hit or clear or (inview and not cues['occluded'])):               # v30c: every sum is a running mean (ALPHA) of a per-picture score; a body counts with the probability that it is this track's
+                pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0
+                if b is not None: dp = pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
+                if h is not None: dp = max(dp, c['D_HOLE'] if h.get('steady') else c['D_HOLE_T'])
+                if dn is not None and dn['hit']: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
+                if clear: dm = -c['D_NEG']
+                dd = dp if dp > 0 else dm; a_ = c['ALPHA']
+                T.cam += a_ * (c['CAM_MAX'] * dd - T.cam); T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl); T.was = T.was or T.cam >= c['WAS']
+                ps = 0.0
+                if b is not None: ps = pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
+                T.pl += a_ * (ps - T.pl)
+                wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
+                kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
+                T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
+            elif hit or clear or (inview and not cues['occluded']):                               # the place is in the picture: the sums forget; below the picture or hidden they are held
                 T.cam = min(c['CAM_MAX'], max(c['CAM_MIN'], c['FORGET'] * T.cam + e)); T.pos = c['FORGET'] * T.pos + max(e, 0.0)
                 ps = 0.0
                 if b is not None: ps = c['P_STEP'] if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else c['P_NOT'] if not b['person'] else 0.0
@@ -229,10 +265,11 @@ class Layer:
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
                 kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
                 T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
-            if hit: T.last = k
+            if hit and (not c['prob'] or b is None or d.get('pi', 1.0) >= 0.3 or h is not None or dn is not None): T.last = k
             T.hits.append(hit)
             if b is not None: T.lat = b['lat'] if T.lat is None else T.lat + 0.3 * (b['lat'] - T.lat)
             elif h is not None and T.lat is None: T.lat = h['lat']
+            if c['prob'] and b is not None and d.get('pi', 1.0) < 0.5: b = None                 # a body that is probably another track's does not move this one
             if T.tid is None and (b is not None or h is not None or dn is not None):          # a camera-only place: Kalman on the foot-row ranges (a still thing)
                 if b is not None or h is not None:
                     a = b if b is not None else h; v = a['v'] if b is not None else a['_v']; zz = FF / max(v - beta - view.v_h, 0.5); r = (((sh * sh + (b['sig'] if b is not None else c['LOC_HOLE']) ** 2) ** 0.5) * zz * zz / FF) ** 2; m = odo_exp + zz
@@ -247,8 +284,12 @@ class Layer:
                 rec = list(T.hits)[-c['WIN']:]; tol = max(3.0, 0.15 * max(z, 1.0)); st = list(T.hits)[-c['STAND']:]
                 if T.bad == 0 and ((sum(rec) >= c['HITS'] and odo - T.odo0 >= c['MOVE'] * tol) or (len(st) >= c['STAND'] and all(st) and odo - T.odo0 < 0.3)): T.conf = True
             # classes, with hysteresis
-            T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
-            T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
+            if c['prob']:
+                T.person = T.pl >= c['PP_ON'] or (T.person and T.pl >= c['PP_OFF'])
+                T.infra = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0))
+            else:
+                T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
+                T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
             T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
         return self.publish(odo, view, frame)
 
@@ -279,18 +320,18 @@ class Layer:
                 key = (j, cand[i]['kind'])
                 if i in ui or key in got: continue
                 ui.add(i); got[key] = cand[i]
-            return got, ui, 0.0
+            return got, ui, 0.0, {}
         d_ = np.array(self.dev); sh = max(0.5, 1.4826 * float(np.median(np.abs(d_ - np.median(d_))))) if len(d_) >= 10 else sh0; self.sh = sh
         bodies = [(i, a) for i, a in enumerate(cand) if a['kind'] == 'body' and not a['cut']]; info = []; so = {}
         for j, (T, r, sr, z) in enumerate(vis):
-            so[j] = (sr * sr + (c['OFF_M'] * FF / (z * z)) ** 2) ** 0.5; ok = [(abs(a['v'] - r), a) for i, a in bodies if lat_ok(T, a)]
+            so[j] = (sr * sr + (c['OFF_M'] * FF / (z * z)) ** 2 + (c['FOOT_M'] * self.V.P.F_PX / z) ** 2) ** 0.5; ok = [(abs(a['v'] - r), a) for i, a in bodies if lat_ok(T, a)]
             if not ok: continue
             d, nb = min(ok, key=lambda x: x[0])
             if d > 3 * (sh0 * sh0 + nb['sig'] ** 2 + so[j] ** 2) ** 0.5: continue
             T.res.append((self.k, nb['v'] - r)); h = [x[1] for x in T.res if self.k - x[0] < c['HIST']]; n = len(h)
             m = float(np.median(h)) if n >= c['MIN_N'] else nb['v'] - r; sig = (1.25 * sh / n ** 0.5 + nb['sig']) if n >= c['MIN_N'] else (sh * sh + nb['sig'] ** 2) ** 0.5
             info.append((j, m, (sig * sig + so[j] ** 2) ** 0.5, nb['v'], n))
-        best = (c['CB'] * len(bodies), self.b0, [])
+        best = (c['CB'] * len(bodies), self.b0, []); alls = [best]
         for beta in sorted(np.arange(-8.0, 8.01, 0.5) + self.b0, key=lambda x: abs(x - self.b0)):
             P_ = []
             for j, m, sig, vnb, _ in info:
@@ -303,8 +344,11 @@ class Layer:
                 if i in a_ or j in b_: continue
                 a_.add(i); b_.add(j); cost += e * e; g.append((i, j))
             cost += c['CB'] * (len(bodies) - len(a_))
+            alls.append((cost, float(beta), g))
             if cost < best[0] - 1e-9: best = (cost, float(beta), g)
-        _, beta, g = best; M = {j: (m, n) for j, m, _, _, n in info}
+        _, beta, g = best; M = {j: (m, n) for j, m, _, _, n in info}; PI = {}; W = sum(math.exp(-0.5 * (x[0] - best[0])) for x in alls)
+        for cost, _, gg in alls:                                                            # the probability that body i is track j's: the assignments of all offsets, weighted by their likelihood
+            for ij in gg: PI[ij] = PI.get(ij, 0.0) + math.exp(-0.5 * (cost - best[0])) / W
         for i, j in g:
             got[(j, 'body')] = cand[i]; ui.add(i)
             if M[j][1] >= c['MIN_N']: self.dev.append((cand[i]['v'] - vis[j][1]) - M[j][0])
@@ -324,7 +368,7 @@ class Layer:
             key = (j, cand[i]['kind'])
             if i in ui or key in got: continue
             ui.add(i); got[key] = cand[i]
-        return got, ui, beta
+        return got, ui, beta, PI
 
     def still(self, T):
         """a thing on the ground keeps its place on the line while the train moves: the camera's range measurements of a camera-only track, first third
@@ -350,7 +394,7 @@ class Layer:
                     continue
             keep.append(T)
             if getattr(T, 'dead', False) or not T.conf or pr < c['REPORT_MIN'] or T.sp - odo <= 0: continue
-            cam_on = T.pos >= c['POS_SRC'] or T.infra; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
+            cam_on = T.pos >= (c['PP_SRC'] if c['prob'] else c['POS_SRC']) or T.infra; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
             row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
             row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn,
