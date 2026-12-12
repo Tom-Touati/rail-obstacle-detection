@@ -780,3 +780,114 @@ picture on (one added line in `order9.py`). Played on the CPU server from the T4
 
 Not run: RailGoerl24 and HELD rows of the combined rows (no radar there; the switch rule and the order rule's hook cannot act), a GPU or
 inject.py run, the pole / drum scenes.
+
+# Step 11 (2026-12-12, branch exp/switch-class): where v29_s10bh's gain comes from, and a transfer check
+
+Two new rules from the user: nothing may be fitted to this one ride video (a cue from the colour of clothing is banned), and nothing may be
+tailored to persons. So every part is taken apart here, every number is swept, and every gain is then looked for on other recordings (11.5).
+Tools: `explain11.py` (ladder, leave-one-out, sweeps; plays the ride from stored network outputs, 60-120 s per run on one core),
+`explain11_picture.py`, `simx.py` + `quickx.py` (transfer check). Files: `out/step11/`. The ride is development data: two workers, one ride.
+**No kept part reads the colour of clothing**: `vest9` is off in v29_s10bh (and was never part of it); the segmenter and CLIP see the picture as it
+is; the only colour drawn is the red ring that step 8 paints around a hole for CLIP's second crop.
+
+## 11.1 Ladder and leave-one-out (workers classified 'person', lasting rule; near / far worker, m, at 0.5 x / 1 x / 2 x the fixed false-alarm seconds)
+
+| rung | near | far | thresholds | FA events, s per min at 0.30 | wrong 'person' per min | alarm rows on nothing at switches |
+|---|---|---|---|---|---|---|
+| v16 (submitted) | 437 / 437 / 437 | 427 / 427 / 427 | 0.27 / 0.24 / 0.22 | 0.00, 0.00 | 0.00 | none |
+| v29_s8r (band pass; the fixed point) | 393 / 432 / 432 | 371 / 386 / 386 | 0.76 / 0.30 / 0.30 | 0.50, 0.30 | 1.00 | motor cover 3 |
+| own whole-frame masks (v29_s9o) | 393 / 437 / 437 | 344 / 427 / 427 | 0.79 / 0.30 / 0.30 | 0.50, 0.20 | 0.00 | motor cover 2 |
+| + far crop (v29_s9og) | 393 / 444 / 444 | 344 / 409 / 427 | 0.79 / 0.44 / 0.32 | 2.00, 0.70 | 3.00 | motor cover 2, switch-2 echo 5 |
+| + order rule (v29_s9ogb) | 434 / 551 / 551 | 420 / 453 / 453 | 0.79 / 0.30 / 0.30 | 0.50, 0.20 | 1.00 | motor cover 2 |
+| + hold (v29_s9ogbh) | 434 / 649 / 649 | 420 / 453 / 453 | 0.79 / 0.30 / 0.30 | 0.50, 0.20 | 1.00 | motor cover 2 |
+| + switch class (v29_s10bh) | 434 / 649 / 649 | 420 / 576 / 576 | 0.79 / 0.30 / 0.30 | 0.50, 0.20 | 1.00 | motor cover 2 |
+
+Leave one part out of v29_s10bh (1 x; 0.5 x and 2 x as v29_s10bh unless given):
+
+| removed | near / far at 1 x | what it shows |
+|---|---|---|
+| far crop | 437 / 427 | everything beyond 440 m comes from the far crop; order, hold and the zoomed switch map have nothing to act on without it |
+| order rule (the hold lives in it and goes too) | 444 / 427 | the switch class alone, on v25's 'best row' hand-out, gains nothing |
+| hold | 551 / 563 | the hold is worth 98 m on the near worker and 13 m on the far one |
+| switch class | 649 / 453 | the switch class is worth 123 m on the far worker, nothing on the near one |
+| the zoomed crop's rail map as a source of the switch map | 649 / 453 | the whole-frame mask alone never explains the switch-2 echo in time |
+| own masks (band masks instead) | not run | needs 1300 far crops at other places; no GPU time was left for it |
+
+Parts inherited from v29_s8r, each removed alone from v29_s10bh:
+
+| removed | near / far at 0.5 x / 1 x / 2 x | for the workers |
+|---|---|---|
+| ring around a hole for CLIP's name | 434 / 649 / 649, 420 / 576 / 576 | nothing |
+| clean confidence tables (step 7's table instead) | 467 / 649 / 649, 472 / 576 / 576 | nothing at 1 x; 0.5 x 33-52 m better with the OLD table (the motor cover's row is less confident, threshold 0.61 not 0.79) |
+| two-part confidence | 467 / 649 / 649, 472 / 576 / 576 | the same as the line above |
+| switch / crossing veto on low holes | 434 / 434 / 444, 420 / 420 / 425 | needed: without it the motor cover alarms in 9 pictures and sets the threshold to 0.79 at 1 x |
+| rail tracking (step 3) | 649 / 649 / 649, 576 / 576 / 576, no false alarm at all | the motor-cover alarm comes from the tracked rail: without it the ride is better at every rate. It was kept for RailGoerl24 things (step 3), not for the ride |
+| CLIP altogether (naming, veto, confidence) | 398 / 398 / 398, 388 / 388 / 388 | worse only through the veto; CLIP names no worker in any picture |
+
+Picture `runs/harness/step11_explain.jpg`: per rung and worker, which part supplies the name in each picture. Beyond 440 m every 'person' comes from a
+far-crop body (the hold fills single pictures); from 440 m inwards the whole-frame label (14 rows) and the memory of it take over; CLIP never.
+The order rule turns the far crop's patchy names (12-16 of 24 pictures per 40 m) into a run; the switch class fills the far worker's 453-576 m.
+
+## 11.2 The parts: what they do, what they read, what is person-only, what is from this ride
+
+| part | in plain words | reads | only for persons? | from this ride? |
+|---|---|---|---|---|
+| own masks | the segmenter's whole-frame pass instead of the cheaper band pass | picture | no (all labels) | no |
+| far crop (v25) | the same segmenter on a 4 x enlarged cut-out at each radar echo 200-700 m ahead; a person-shaped box of person probability near the echo's foot row adds confidence and person evidence | picture, radar range, rail axis, horizon | **yes**: the person probability map, a box 0.35 x 0.9 of 1.7 m, the table of person crops | table from v25's far set (outside recordings + pasted persons + ride background), not from the workers |
+| order rule | bodies found in the crops are sorted by foot row, echoes by range, and handed out in order; an echo whose nearest body sits above its row over 15 pictures gets none | far crop maps, radar ranges, foot-row formula | **yes** as built (bodies = person boxes); the hand-out itself is class-free | REL, HIST, MIN_N, ABOVE set on the ride |
+| hold | an echo that had its body in 40 % of the last second keeps the term in a picture where the body is missed | the order rule's result | no (holds whatever the term is) | 0.4 set on the ride |
+| switch class | rail-mask rows that widen or leave are counted per 5 m of line; an echo at such a place with no object standing in line is 'switch' (no alarm) and takes no body | rail mask (whole frame + zoomed crop), odometer, radar, person pieces, holes | half: the 'object in line' test knows person pieces (not taller than 1.5 x 1.75 m) and holes; holes are class-free | ROW_M, OBJ_WIN set on the ride; OFF, ROW_TOL measured on the workers; the rest on the ride + RailGoerl24 DEV |
+
+Person-only numbers elsewhere in the chain: `MIN_PERSON_PX_FOR_ID` = 14 rows (v16), person evidence bar 2.0 (v16), body height 1.7 m (`HK`).
+
+## 11.3 Every number, swept (default v29_s10bh = 649 / 576 m at 1 x; 'holds' = both workers at least as far and no 'switch' on a worker or the tripod)
+
+Marks: **P** principled (follows from geometry, the assignment or another part), **D** tuned on outside DEV data, **R** tuned on the ride.
+Full table with every value: `out/step11/sweep_report.md` (164 runs). Numbers not listed there were not swept (v16's radar and camera terms).
+
+| part | number | default | mark | holds over (tried range) | outside it |
+|---|---|---|---|---|---|
+| far crop | Z_MAX | 700 m | P | 700 (490-700; 840 not run: new crops) | 560: 536 / 479; 490: 477 / 465 |
+| far crop | Z_MIN | 200 m | P | 140-260 | - |
+| far crop | score threshold | 0.0029 | D | 0.0021-0.0038 (0.0021: 671 / 580) | 0.0088: 541 / 538; 0.029: 556 / 502 |
+| far crop | term | table x 1 | D | 0.8-1.3 (0.8: 646 / 573) | x 0.7: 499 / 492 |
+| far crop | body box height HK | 1.7 m | P, person-only | 0.7-1.0 x (1.19 m: 677 / 635; 1.36 m: 677 / 576) | 2.04 m: 551 / 448; 2.21 m: 509 / 430 |
+| far crop | label trusted from | 14 rows | R (v16) | 14-18 | 10-11: 646 / 571 |
+| order | REL | 0.3 | R | 0.2-0.3 (0.2: 666 / 576) | 0.36: 617 / 576; 0.4: 575 / 571 |
+| order | PEAKS | 3 | P | 2-4 | 1: 551 / 427 |
+| order | CLUSTER | 0.35 | D (v25) | 0.25-0.46 | - |
+| order | HIST | 15 pictures | R | 10-15 (10: 659 / 576) | 18: 647 / 571; 20: 647 / 563 |
+| order | MIN_N | 5 pictures | R | 3-7 | - |
+| order | ABOVE | 2 rows | R | 1.4-2.4 (1.4: 657 / 637) | 1.0: 607 / 643; 3.0: 647 / 526 |
+| order | GATE_K | 2 | P | 1.4-2.6 | - |
+| hold | far_hold | 0.4 | R | 0.1-0.52 (0.1-0.2: 667 / 576, wrong 'person' 1.5-3.0 per min) | 0.6: 649 / 573; 0.7: 551 / 563 |
+| hold | EMA | 0.8 | P | 0.7-0.9 | - |
+| switch | ROW_M | 20 m | **R** | **20-22** | 5-14: 649 / 453; 16-19: 649 / 475-479; 23-30: 444 / 576-489 with 'switch' on the near worker |
+| switch | NEAR | 15 m | R + D | 15-19.5 | 10.5-12: 649 / 459 |
+| switch | CELL | 5 m | D (step 4) | 5-6 | 3.5, 4, 6.5: 649 / 479 |
+| switch | NEED | 3 pictures | D (step 4) | 2-3 | 4: 649 / 479 |
+| switch | WIDE | 1.35 widths | R + D | 0.95-1.35 | 1.62: 649 / 475; 1.76: 649 / 453 |
+| switch | PIECE_P | 0.5 | P | 0.35-0.5 | 0.6: 'switch' on a worker; 0.65: 410 / 576 |
+| switch | OFF | 3.4 rows | **R (the workers)** | 0-4.4 | 5.1: 'switch' on a worker; 6: 397 / 576 |
+| switch | OBJ_WIN, OBJ_N, OBJ_KEEP, ROW_TOL, SIG_R, SIG_D, FREE, CORR, BEYOND, GROW, GAP_NEAR, GAP_GROW, KV, MIN_BAND_PX | see file | R / R + D | the whole tried range (+-20-30 %) | - |
+
+Reading:
+* The far worker's 123 m from the switch class stand on a narrow setting: ROW_M 20-22 m, NEAR at least 15 m, CELL 5-6 m, NEED at most 3, WIDE at most
+  1.35. Five numbers each lose most of it within +-30 %. Everything else is flat.
+* The near worker's 649 m are robust to every number of the order rule and the hold within +-20 %, but they need the far crop's table as it is
+  (term x 0.7 or a 3 x higher threshold lose 100-150 m) and a body box of at most 1.7 m: with a 2.0 m box 98-128 m are lost. A smaller box is
+  better on the ride (677 / 635 at 1.19 m). The box is the one place where the size of a person decides.
+* Some numbers would be better elsewhere on the ride (ABOVE 1.4: far 637; threshold x 0.7: 671 / 580; hold 0.1-0.2: near 667). They were not
+  changed: that would be fitting the ride once more.
+
+## 11.4 Ride-fitted numbers replaced by principled ones, and the cost
+
+| number | ride-fitted | principled | ride result | cost |
+|---|---|---|---|---|
+| OFF, the foot-row offset of a person piece | 3.4 rows, measured on the two workers 150-450 m | 0: the calibration's own foot row (F for the ballast between the rails is already in the formula) | 649 / 576 | none: adopted as `v29_s11p` |
+| ROW_M, the longest row that may place a switch | 20 m, from the ride sweep | from turnout geometry: a wedge of our rail piece between 1.35 and 2 track widths is 10 m long for a 190 m 1:9 turnout, 17 m for 500 m 1:12, 26 m for 1200 m 1:18.5; two rows must fall into it: at most 5, 8 and 13 m | 649 / 453 for 5, 8, 10, 13 m | the whole 123 m of the far worker |
+| both | | OFF 0 and ROW_M 13 m | 649 / 453 | the same |
+
+So the switch class as built explains the ride's switch-2 echo in time only with rows longer than turnout geometry allows (at 460 m one row is 20 m of
+track): with honest rows it is first explained at about 400 m and the far worker stays at 453 m. Its far-worker gain is a fit to this ride.
+Not done: a foot offset measured on RailGoerl24's person boxes; a frog-angle estimate per switch.

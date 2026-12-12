@@ -40,6 +40,7 @@ WIDE, GROW, GAP_NEAR, GAP_GROW = float(os.environ.get('SW_WIDE', 1.35)), float(o
 KV, FRAC = int(os.environ.get('SW_KV', 6)), float(os.environ.get('SW_FRAC', 0.0))       # FRAC: share of the pictures that judged the cell
 CORR, OBJ_N, OBJ_WIN, OBJ_KEEP = 1.6, 2, int(os.environ.get('SW_OBJWIN', 20)), 5          # OBJ_KEEP: an echo that had an in-line object in this many pictures stays an object (near the train its foot leaves the picture)
 OFF, ROW_TOL = float(os.environ.get('SW_OFF', 3.4)), float(os.environ.get('SW_ROWTOL', 2.0))      # rows: lowest row of a person piece minus the formula foot row of its own echo, median and spread on the ride's workers 150-450 m (p10 0.5, p90 7.0)
+OFF_M = float(os.environ.get('SW_OFFM', 0.0))               # step 11: a part of the offset that shrinks with range, in metres of height on the picture plane at the echo (rows = F_PX * OFF_M / Z); 0 = the constant OFF alone
 SIG_R, SIG_D, FREE, MAX_PIECES = 1.0, 3.0, 4.0, 6           # rows: how well two pieces of one picture keep their distance; how far the picture's offset strays from OFF; the price of a piece that is nobody's
 PIECE_P = float(os.environ.get('SW_PP', 0.5))             # person probability of the far crop's map from which a pixel belongs to a piece
 USE_CELLS, USE_ECHO = os.environ.get('SW_CELLS', '1') == '1', int(os.environ.get('SW_ECHO', '0'))      # the two ways an echo is 'at a switch': a counted cell near it; its own crop shows our rail piece widening beyond it
@@ -119,7 +120,7 @@ class ZoomAxis:
 
 def key(sw10):
     """every setting of this file, for the cache key of a variant"""
-    return '_'.join(str(x) for x in (int(sw10['foot']), int(sw10['switch']), NEAR, BEYOND, WIDE, GROW, KV, FRAC, OFF, ROW_TOL, MIN_BAND_PX, ROW_M, int(USE_ZOOM), PIECE_P, int(USE_CELLS), int(USE_ECHO), E_WIDE, E_GROW, E_NEED, E_SHARE, int(USE_BODY), OBJ_WIN))
+    return '_'.join(str(x) for x in (int(sw10['foot']), int(sw10['switch']), NEAR, BEYOND, WIDE, GROW, KV, FRAC, OFF, ROW_TOL, MIN_BAND_PX, ROW_M, int(USE_ZOOM), PIECE_P, int(USE_CELLS), int(USE_ECHO), E_WIDE, E_GROW, E_NEED, E_SHARE, int(USE_BODY), OBJ_WIN) + ((OFF_M,) if OFF_M else ()))
 
 
 def pieces(mask):
@@ -128,22 +129,25 @@ def pieces(mask):
     return [(float(cen[k][0]), int(cs[k, cv2.CC_STAT_TOP]), int(cs[k, cv2.CC_STAT_TOP] + cs[k, cv2.CC_STAT_HEIGHT] - 1), int(cs[k, cv2.CC_STAT_HEIGHT])) for k in range(1, n) if cs[k, cv2.CC_STAT_AREA] >= 2]
 
 
+FPX = [4655.0]                                            # the focal length of the recording being played (set in install's start)
+
+
 def assign(K, E, fit):
     """K = person pieces [u, top, lowest row, sources], lowest first; E = echoes (id, foot row, range), nearest first -> the echo id (or None) of each piece.
     The pieces keep their ORDER along the track (a piece higher in the picture is never given a nearer echo), all pieces share ONE row offset d (the
     picture's jump), and d should be near OFF: the cheapest such pairing in  sum((row - foot row - d)^2 / SIG_R^2) + (d - OFF)^2 / SIG_D^2 + FREE per
     unpaired piece. A paired piece counts when it is within ROW_TOL rows after the offset."""
-    best = [None, 1e18]; n = len(K)
+    best = [None, 1e18]; n = len(K); X = [OFF_M * FPX[0] / max(e[2], 1.0) for e in E]          # the range-dependent part of each echo's offset (0 by default)
 
     def go(i, lo, res, free, pick):
         if i == n:
             d = (sum(res) / SIG_R ** 2 + OFF / SIG_D ** 2) / (len(res) / SIG_R ** 2 + 1 / SIG_D ** 2) if res else OFF
             c = sum((r - d) ** 2 for r in res) / SIG_R ** 2 + (d - OFF) ** 2 / SIG_D ** 2 + FREE * free
-            if c < best[1]: best[0], best[1] = [None if j is None or abs(K[a][2] - E[j][1] - d) > ROW_TOL else E[j][0] for a, j in enumerate(pick)], c
+            if c < best[1]: best[0], best[1] = [None if j is None or abs(K[a][2] - E[j][1] - X[j] - d) > ROW_TOL else E[j][0] for a, j in enumerate(pick)], c
             return
         go(i + 1, lo, res, free + 1, pick + [None])
         for j in range(lo, len(E)):
-            if fit(K[i], E[j]): go(i + 1, j, res + [K[i][2] - E[j][1]], free, pick + [j])
+            if fit(K[i], E[j]): go(i + 1, j, res + [K[i][2] - E[j][1] - X[j]], free, pick + [j])
     go(0, 0, [], 0, []); return best[0] or [None] * n
 
 
@@ -157,7 +161,8 @@ def install(V, foot=True, switch=True):
         far = getattr(V.p, 'far', None)
         if far is None: return
         import crop25 as C
-        lut = sys.modules['camera']._person_lut; P = V.P
+        lut = ~sys.modules['camera']._bg_lut if os.environ.get('SW_ANY') == '1' else sys.modules['camera']._person_lut; P = V.P      # SW_ANY=1 (step 11): pieces of ANY non-background label, not only person
+        FPX[0] = float(P.F_PX)
 
         class FootInLine:
             def __getattr__(s_, k): return getattr(far, k)

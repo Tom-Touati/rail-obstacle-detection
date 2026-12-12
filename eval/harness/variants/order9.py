@@ -22,6 +22,7 @@ import numpy as np
 
 import os
 REL, HIST, MIN_N, ABOVE = 0.3, 15, 5, float(os.environ.get('O9_ABOVE', '2.0'))
+PEAKS, GATE_K, EMA, CLUSTER = 3, 2.0, 0.8, 0.35      # step 11: the numbers that were written into the code below, named so that explain11.py can sweep them (values unchanged)
 FOOT = os.environ.get('O9_FOOT', 'median')
 
 
@@ -39,13 +40,13 @@ def install(V, pk, mode='median', hold=0.0):
             for tid, e in out.items():
                 if tid not in rec['maps'] or rec['maps'][tid][1] is None: continue
                 f, m = rec['maps'][tid]; Z = ob[tid]['z_cam']; hp = C.HK / Z; hps.append(hp); b = C.boxmean(m, hp).copy(); tu = C.P.CORRIDOR_HALF_M * C.P.F_PX / Z; x = np.arange(C.N)
-                b[:, np.abs(x - C.FX) > tu + 1] = 0; b[np.abs(np.arange(C.N) - C.FY) > 2 * view.row_tol(Z) + 2] = 0; top = None
-                for _ in range(3):
+                b[:, np.abs(x - C.FX) > tu + 1] = 0; b[np.abs(np.arange(C.N) - C.FY) > GATE_K * view.row_tol(Z) + 2] = 0; top = None
+                for _ in range(PEAKS):
                     y_, x_ = np.unravel_index(int(np.argmax(b)), b.shape); s = float(b[y_, x_])
                     if s <= T['threshold'] or (top is not None and s < REL * top): break
                     top = s if top is None else top; peaks.append((f[0] + x_ - C.FX, f[1] + y_ - C.FY, s)); b[:, max(0, int(x_ - 0.5 * hp) - 1):int(x_ + 0.5 * hp) + 2] = 0
             if not peaks: return out
-            w = 0.35 * float(np.mean(hps)); bodies = []
+            w = CLUSTER * float(np.mean(hps)); bodies = []
             for u, v, s in sorted(peaks, key=lambda p: -p[2]):                    # peaks of several echoes at one column: one body (foot row = their median)
                 c = next((c for c in bodies if abs(c['u'] - u) < max(w, 2.0)), None)
                 if c is None: bodies.append(dict(u=u, vs=[v], s=s))
@@ -64,13 +65,13 @@ def install(V, pk, mode='median', hold=0.0):
             for c in bodies:
                 while k < len(elig):
                     t = elig[k]; Z = ob[t]['z_cam']; k += 1
-                    if abs(c['v'] - view.row_of(Z)) <= 2 * view.row_tol(Z) + 2:
+                    if abs(c['v'] - view.row_of(Z)) <= GATE_K * view.row_tol(Z) + 2:
                         j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t].update(term=T['term'][j], u=float(c['u']), v=float(c['v']), score=c['s']); V._body[t] = (float(c['u']), float(c['v']), float(c['s'])); break
             V._elig = set(elig)
             if hold:                                                              # idea C in its simplest form: the answers of several pictures count together. An eligible echo that had its body in
                 for t in ech:                                                     # at least `hold` of the recent pictures (running mean, 1 s memory) keeps the crop term in a picture where the body is missed
-                    got = out[t]['term'] > 0; ema[t] = 0.8 * ema[t] + 0.2 * got
+                    got = out[t]['term'] > 0; ema[t] = EMA * ema[t] + (1 - EMA) * got
                     if not got and t in elig and ema[t] >= hold:
-                        Z = ob[t]['z_cam']; j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t]['term'] = T['term'][j]
+                        Z = ob[t]['z_cam']; j = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); out[t]['term'] = T['term'][j]; out[t]['held'] = True
             return out
     V.p.far = Order()

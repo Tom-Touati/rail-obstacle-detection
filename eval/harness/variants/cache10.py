@@ -9,6 +9,7 @@ import hashlib, os
 
 import numpy as np
 
+ANY = os.environ.get('SW_ANY') == '1'
 STAT = dict(far_hit=0, far_miss=0, far_ref=0, clip_hit=0, clip_miss=0, clip_ref=0)
 
 
@@ -23,6 +24,12 @@ def _ref(kind, a):
     if not d: return None
     h = hashlib.md5(np.ascontiguousarray(a).tobytes()).hexdigest(); p = os.path.join(d, kind, h[:2], h + '.npy')
     return np.load(p).astype(np.float32) if os.path.exists(p) else None
+
+
+def _get(p, d):
+    """the stored array: from SW_CACHE, else from the read-only second store SW_CACHE_RO (same layout: another agent's or machine's store)"""
+    ro = os.environ.get('SW_CACHE_RO'); q = os.path.join(ro, os.path.relpath(p, d)) if ro else None
+    return np.load(p).astype(np.float32) if os.path.exists(p) else np.load(q).astype(np.float32) if q and os.path.exists(q) else None
 
 
 def _save(p, x):
@@ -41,16 +48,21 @@ def install():
         with t.no_grad():
             o = self.m(pixel_values=x.half() if self.dev == 'cuda' else x); c = o.class_queries_logits.float().softmax(-1)[..., :-1]
             s = t.einsum('bqc,bqhw->bchw', c, o.masks_queries_logits.float().sigmoid()); s = s / s.sum(1, keepdim=True).clamp(min=1e-6)
-            return t.stack([t.einsum('bchw,c->bhw', s, self.p[:s.shape[1]]), s[:, 12]], 1).cpu().numpy()
+            import camera
+            bg = t.tensor(camera._bg_lut[:s.shape[1]].astype(np.float32)).to(self.dev)          # step 11: third map = anything that is not background (the solution's BACKGROUND labels: ground, rail, vegetation, sky, buildings ...)
+            return t.stack([t.einsum('bchw,c->bhw', s, self.p[:s.shape[1]]), s[:, 12], 1 - t.einsum('bchw,c->bhw', s, bg)], 1).cpu().numpy()
 
     def far(self, bgr):
-        P = [_path(d, 'far', c) for c in bgr]; out = [np.load(p) if os.path.exists(p) else None for p in P]; todo = [i for i, o in enumerate(out) if o is None]
+        P = [_path(d, 'far', c) for c in bgr]; out = [_get(p, d) for p in P]
+        if ANY: out = [o if o is not None and o.shape[0] >= 3 else None for o in out]                        # an older store holds two maps only
+        todo = [i for i, o in enumerate(out) if o is None]
         mine = not n or (calls[0] // 20) % n == k; calls[0] += 1; STAT['far_hit'] += len(bgr) - len(todo); STAT['far_miss'] += len(todo)
         if todo and mine:
-            for i, m in zip(todo, both(self, [bgr[i] for i in todo])): out[i] = m.astype(np.float32); _save(P[i], out[i])
-        out = [o if o is not None else np.zeros((2,) + bgr[0].shape[:2], np.float32)[:, ::crop25.SC, ::crop25.SC] for o in out]
+            for i, m in zip(todo, both(self, [bgr[i] for i in todo])): out[i] = m.astype(np.float32); _save(P[i], m.astype(np.float16))
+        out = [o if o is not None else np.zeros((3,) + bgr[0].shape[:2], np.float32)[:, ::crop25.SC, ::crop25.SC] for o in out]
         self.rail10 = [o[1] for o in out]                      # the rail probability of each crop of this call, in the call's order (variants/switch10.py reads it)
         ref = [_ref('crop', c) for c in bgr]; STAT['far_ref'] += sum(r is not None for r in ref)
+        if ANY: return [o[2] for o in out]                      # SW_ANY=1: every rule that reads the far crop's person map reads the any-object map instead
         return [o[0] if r is None else r for o, r in zip(out, ref)]
     crop25.CropNet.__call__ = far
     e0 = naming.Namer.encode
@@ -58,7 +70,7 @@ def install():
     def enc(self, crops):
         if n: return np.tile(np.eye(1, 512, dtype=np.float32), (len(crops), 1))
         P = [_path(d, 'clip', c) for c in crops]; out = [_ref('clip', c) for c in crops]; STAT['clip_ref'] += sum(o is not None for o in out)
-        out = [o if o is not None else (np.load(p) if os.path.exists(p) else None) for o, p in zip(out, P)]; todo = [i for i, o in enumerate(out) if o is None]
+        out = [o if o is not None else _get(p, d) for o, p in zip(out, P)]; todo = [i for i, o in enumerate(out) if o is None]
         STAT['clip_hit'] += len(crops) - len(todo); STAT['clip_miss'] += len(todo)
         if todo:
             for i, e in zip(todo, e0(self, [crops[i] for i in todo])): out[i] = e; _save(P[i], e)

@@ -1,0 +1,2 @@
+{"note": "By eye (one labeller, 2026-12-12, sheets with a distance scale): [source picture, distance of the place where the rails join or part, metres of the source camera, about +-10 m]. Used only by simx.py to place the simulated switch echo and to sort false alarms. rg47 was not looked at (no echo). rg15's switch (about 80 m, behind the walker) gets no echo: the camera of a walk stands still, so a fixed echo would not come nearer.",
+ "rg54": [[90, 35.0]], "rg11": [[20, 35.0]], "rg13": [[100, 13.5]], "rg43": [[0, 10.0]]}
