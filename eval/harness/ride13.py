@@ -124,8 +124,7 @@ def score(D, LAB):
                         p = r['pieces'][k]; x['h'] = p['h']; x['w'] = p['w']
                         if k < len(r['masks']): x['iou'] = iou_box(unpack(r['masks'][k]), own)
                         if k == 0 and 'gc' in r: x['iou_gc'] = iou_box(unpack(r['gc']), own); x['h_gc'] = r['gc_shape']['h']
-                        for key in ('sam', 'sam_h'):
-                            if key in r and k == 0: x['iou_sam' if key == 'sam' else 'h_sam'] = iou_box(unpack(r['sam']), own) if key == 'sam' else r['sam_h']
+                        if k == 0 and 'sam' in r and unpack(r['sam']).any(): x['iou_sam'] = iou_box(unpack(r['sam']), own); x['h_sam'] = r['sam_h']
             else: x['false'] = len(r['pieces']); x['false1'] = len(r['pieces1'])
             out.append(x)
     return out
@@ -152,7 +151,7 @@ def table(od, labf, name='ride13'):
             X = [x for x in S if x['id'] == eid and a <= x['z'] < b and x['lab'] and 'zo1' in x]
             if not X: continue
             g = lambda k: [x[k] for x in X if k in x]; sh = lambda k: f"{100 * np.mean([x.get(k, False) for x in X]):.0f}"
-            out.append(f"| {ROLE[eid]} | {a}-{b} | {len(X)} | {md(g('zo1'))} -> {md(g('zoa'))} | {md(g('zbg1'))} -> {md(g('zbga'))} | {md(g('zk1'))} -> {md(g('zka'))} | {100 * np.mean([x['zo1'] > x['zbg1'] for x in X]):.0f} -> {100 * np.mean([x['zoa'] > x['zbga'] for x in X]):.0f} % | {sh('own_any1')} -> {sh('own_any')} %; {sh('own_best')} % | {md(g('iou'))} / {md(g('iou_gc'))}" + (f" / {md(g('iou_sam'))}" if any('iou_sam' in x for x in S) else '') + f" | {md(g('h'))} (GrabCut {md(g('h_gc'))}) |")
+            out.append(f"| {ROLE[eid]} | {a}-{b} | {len(X)} | {md(g('zo1'))} -> {md(g('zoa'))} | {md(g('zbg1'))} -> {md(g('zbga'))} | {md(g('zk1'))} -> {md(g('zka'))} | {100 * np.mean([x['zo1'] > x['zbg1'] for x in X]):.0f} -> {100 * np.mean([x['zoa'] > x['zbga'] for x in X]):.0f} % | {sh('own_any1')} -> {sh('own_any')} %; {sh('own_best')} % | {md(g('iou'))} / {md(g('iou_gc'))}" + (f" / {md(g('iou_sam'))}" if any('iou_sam' in x for x in S) else '') + f" | {md(g('h'))} (GrabCut {md(g('h_gc'))}" + (f", SAM {md(g('h_sam'))}" if any('h_sam' in x for x in S) else '') + ") |")
     out.append('\nWhere nothing stands at the echo (the switch-2 echo; three virtual places on plain track) and the control zones beside the track: standing pieces per picture that are on no labelled worker (pictures 215-453: the workers beyond are told apart by their labels; other pictures: every piece).\n')
     out.append('| place | range m | pictures | with >= 1 false standing piece, accumulated (single picture) | false pieces per picture | pieces per picture in the two control zones | zone peak z, 1 -> acc |'); out.append('|---|---|---|---|---|---|---|')
     for name_, ids in (('switch-2 echo', ('r2',)), ('tripod echo (tripod hidden)', ('r0',)), ('clear track (virtual)', ('v500', 'v700', 'v850'))):

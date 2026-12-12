@@ -1,6 +1,7 @@
 """Step 13: the general classifier on what contrast13.py segments, the promptable segmenter, and the DINOv2 contrast channel (GPU).
     python cls13.py run FRAMES_DIR ECHO.json LABELS.json OUT_DIR [first last]   ride13.run with the networks hooked in -> OUT_DIR/cls13.pkl (+ ride13 records)
-    python cls13.py table OUT_DIR                                               tables per range bin
+    python cls13.py table OUT_DIR LABELS.json                                   tables per range bin
+    python cls13.py dino FRAMES_DIR ECHO.json OUT_DIR [first last]              the contrast with a DINOv2 patch-feature channel added (no classifier)
 Environment: A13_B16 / A13_L14 = Alpha-CLIP checkpoints (official release, research-only licence); SAM13=1 adds SAM (facebook/sam-vit-base, Apache-2.0,
 official Meta weights from Hugging Face) prompted with the contrast peak and the piece's box on the enlarged crop; DINO13=1 adds a DINOv2 ViT-S/14
 patch-feature channel to the contrast (1 - the larger cosine to the patches D m to the left and to the right, on the crop enlarged UPD times).
@@ -21,7 +22,7 @@ import numpy as np
 import contrast13 as C
 import ride13 as R13
 
-SD = 2.8; TAU = 0.5
+SD = 2.8; TAU = 0.5; LEAN = bool(os.environ.get('B13_LEAN'))      # LEAN: single-picture views only, and only for the workers' and switch-2 echoes on labelled pictures and the tripod echo after picture 460
 
 
 def view(img, cx, cy, sd):
@@ -97,12 +98,15 @@ def run(fd, ef, labf, od, a=0, b=10 ** 9):
 
     def hook(i, e, o, r, P):
         V = {}; AL = {}; L = LAB.get(str(i)); own = L and L.get(R13.ROLE.get(e['id']))
+        if LEAN and not ((e['id'] in ('r1', 'r2', 'r3') and L is not None) or (e['id'] == 'r0' and i > 460)):
+            if (i, e['id']) in KEEP: r['keep'] = dict(o, views={}, alphas={})
+            return           # the classifier only where it is scored
         def add(name, img, cx, cy, sd, alpha=None, rbox=None):
             c, M = view(img, cx, cy, sd)
             if rbox is not None: c = ring(c, M, rbox)
             V[name] = c
             if alpha is not None: AL[name] = np.ones((224, 224), np.float32) if isinstance(alpha, str) else warp_mask(alpha, M)
-        for sfx, img in (('', o['crop']), ('_m', o['mean'])):
+        for sfx, img in ((('', o['crop']),) if LEAN else (('', o['crop']), ('_m', o['mean']))):
             m_ = sfx == '_m'; add('sys' + sfx, img, C.col(0.0), C.row(0.9), SD); add('sys_a' + sfx, img, C.col(0.0), C.row(0.9), SD, 'one')
             if P:
                 p = P[0]; bx = p['box']; cx, cy = 0.5 * (bx[0] + bx[2]), 0.5 * (bx[1] + bx[3]); bm = np.zeros((C.H, C.W), bool); bm[bx[1]:bx[3], bx[0]:bx[2]] = True
@@ -148,23 +152,32 @@ def table(od, labf, name='ride13'):
     for v in views:
         cells = []
         for b in bins:
-            ks = X[b]; P = [K['P'][k].get(v) for k in ks]; nm = [p is not None and int(p.argmax()) == ip and float(p[ip]) >= TAU for p in P]; pp = [float(p[ip]) for p in P if p is not None]
+            ks = [k for k in X[b] if k in K['P']]; P = [K['P'][k].get(v) for k in ks]; nm = [p is not None and int(p.argmax()) == ip and float(p[ip]) >= TAU for p in P]; pp = [float(p[ip]) for p in P if p is not None]
             on = [n for n, k in zip(nm, ks) if S[k].get('own_best', False)] if not v.startswith(('sys', 'lab', 'fc')) else None
             cells.append(f"{100 * np.mean(nm):.0f} % / {np.median(pp) if pp else float('nan'):.2f} [{len(pp)}]" + (f" ({100 * np.mean(on):.0f} %)" if on else ''))
         out.append(f'| {v} | ' + ' | '.join(cells) + ' |')
     out.append("\nWhere no person stands at the echo: share of pictures in which the view names ANY class (p >= 0.5) / names 'person'. Switch-2 echo, clear virtual places, and for the tripod echo the pictures before 400 m (tripod hidden; the piece is usually a worker 55-80 m nearer).\n")
     grp = (('switch-2 echo, piece not on a worker', lambda x: x['id'] == 'r2' and not x.get('best_on', False)), ('switch-2 echo, piece on a worker beyond it', lambda x: x['id'] == 'r2' and x.get('best_on', False)), ('clear track (virtual)', lambda x: x['id'][0] == 'v' and not x.get('best_on', False)), ('tripod echo 400+ m', lambda x: x['id'] == 'r0' and x['z'] >= 400), ('tripod echo 150-400 m', lambda x: x['id'] == 'r0' and x['z'] < 400))
-    out.append('| view | ' + ' | '.join(g[0] for g in grp) + ' |'); out.append('|---|' + '---|' * len(grp)); out.append('| pictures | ' + ' | '.join(str(sum(f(x) for x in S.values())) for _, f in grp) + ' |')
+    out.append('| view | ' + ' | '.join(g[0] for g in grp) + ' |'); out.append('|---|' + '---|' * len(grp)); out.append('| pictures | ' + ' | '.join(str(sum(f(x) and k in K['P'] for k, x in S.items())) for _, f in grp) + ' |')
     for v in views:
         if v.startswith('lab'): continue
         cells = []
         for _, f in grp:
-            P = [K['P'][k].get(v) for k, x in S.items() if f(x)]; n = len(P)
+            P = [K['P'][k].get(v) for k, x in S.items() if f(x) and k in K['P']]; n = len(P)
             cells.append(f"{100 * np.mean([p is not None and (not isbg[int(p.argmax())]) and float(p.max()) >= TAU for p in P]):.0f} / {100 * np.mean([p is not None and int(p.argmax()) == ip and float(p[ip]) >= TAU for p in P]):.0f} %" if n else '-')
         out.append(f'| {v} | ' + ' | '.join(cells) + ' |')
     s = '\n'.join(out); print(s); open(os.path.join(od, name + '_cls_table.md'), 'w', encoding='utf-8').write(s + '\n')
 
 
+def run_dino(fd, ef, od, a=0, b=10 ** 9):
+    """the contrast alone with the DINOv2 channel added (no classifier): -> OUT_DIR/ride13_dino.pkl, read with `ride13.py table OUT_DIR LABELS ride13_dino`"""
+    import torch
+    from transformers import AutoModel
+    N = Nets.__new__(Nets); N.t = torch; N.ms = {}; N.dino = AutoModel.from_pretrained('facebook/dinov2-small').cuda().half().eval(); C.EXTRA = N.dino_res; os.environ['B13_OUT'] = 'ride13_dino'
+    R13.run(fd, ef, od, a, b); print('DINOv2 ms per echo and picture, median / p95:', round(float(np.median(N.ms['dino'])), 1), round(float(np.percentile(N.ms['dino'], 95)), 1))
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'run': run(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], *[int(x) for x in sys.argv[6:8]])
+    if sys.argv[1] == 'dino': run_dino(sys.argv[2], sys.argv[3], sys.argv[4], *[int(x) for x in sys.argv[5:7]])
+    elif sys.argv[1] == 'run': run(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], *[int(x) for x in sys.argv[6:8]])
     else: table(sys.argv[2], sys.argv[3], *sys.argv[4:5])

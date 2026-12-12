@@ -60,7 +60,7 @@ def alpha(rd, labf, path):
     cols = [('sys', 'plain CLIP, system place'), ('lab_pc', 'plain, on the label'), ('lab_ring', 'ring on the label'), ('lab_a', 'Alpha-CLIP, label box'), ('lab_a_2', 'Alpha-CLIP, label, 2 x'), ('fc_ring', 'ring, far-crop piece'), ('fc_a', 'Alpha-CLIP, far-crop piece'), ('fc_a_2', 'Alpha-CLIP, far-crop, 2 x'), ('a_thr', 'Alpha-CLIP, contrast piece'), ('a_sam', 'Alpha-CLIP, SAM mask')]
     for i in sorted(D):
         for eid, r in D[i].items():
-            if 'keep' not in r or eid not in ('r3', 'r1'): continue
+            if 'keep' not in r or eid not in ('r3', 'r1') or (i, eid) not in K['P']: continue
             k = r['keep']; P = K['P'][(i, eid)]; t = []
             for v, lab in cols:
                 c = k['views'].get(v)

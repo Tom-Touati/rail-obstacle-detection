@@ -780,3 +780,156 @@ picture on (one added line in `order9.py`). Played on the CPU server from the T4
 
 Not run: RailGoerl24 and HELD rows of the combined rows (no radar there; the switch rule and the order rule's hook cannot act), a GPU or
 inject.py run, the pole / drum scenes.
+
+# Step 13 (2026-12-12, branch exp/bg-contrast): class-agnostic "something stands at the echo": Alpha-CLIP and contrast against the expected background
+
+Two directions, both built so that nothing in them is special to persons. Code: `alpha13.py`, `contrast13.py`, `ride13.py`, `cls13.py`,
+`external13.py`, `cue13.py`, `picture13.py`, `variants/bg13.py`. No training. The ride is development data. `evaluate.py` was never opened.
+Summary first: **neither direction moves the headline.** Alpha-CLIP separates "thing" from "clear track" better than CLIP but names worse than
+the red ring, and on the workers it says nothing new beyond 500 m. The contrast map as built (simplest forms) does not single the workers out
+of the far scene before about 450 m and marks 4-5 "standing pieces" per picture on clear track, on the ride and on RailGoerl24 alike.
+
+**13.1 Alpha-CLIP on the clean calibration set** (`alpha13.py`, tables `out/step13/alpha13_table.md`).
+* Model: authors' code (github.com/SunzeY/AlphaCLIP, Apache-2.0) and their released checkpoints `clip_b16_grit20m_fultune_2xe.pth`
+  (SHA-256 6ff9e3c5...) and `clip_l14_grit20m_fultune_2xe.pth` from the Google Drive links of the repo's model-zoo.md. **The checkpoints are
+  "intended and licensed for research use only" (data CC BY-NC 4.0): a study tool, not a part of a product.** The text encoder is OpenAI CLIP's:
+  our stored text embeddings match to cosine 1.0000 (B/16).
+* Input: the step-8 crop + an alpha map of the region (the label gives a box, so the alpha is a box). Same prompts and scores as step 8.
+  DEV, persons on our band at 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per metre (n = 138 / 96 / 218 / 49 / 120): named right %, and in brackets
+  the AUC of the object score against the clean negatives (none at 8-12); non-person objects at 40-80 / 80+ (n = 5 / 12):
+
+| crop | persons named right (AUC) | objects named right (AUC) | switch + branch crops named |
+|---|---|---|---|
+| plain CLIP B/16 (today) | 36 / 42 (0.80) / 87 (0.94) / 82 (0.95) / 91 (0.99) | 60 (0.80) / 50 (0.69) | 4 / 2 / 6 / 3 |
+| red ring on the labelled region (upper bound) | **72 / 76** (0.85) / **95** (0.97) / **94** (0.96) / 92 (0.98) | **80** (0.98) / **75** (0.79) | 5 / 2 / 7 / 5 |
+| Alpha-CLIP B/16, alpha = labelled region (upper bound) | 27 / 20 (0.84) / 69 (0.97) / 49 (0.97) / 89 (1.00) | 0 (0.98) / 50 (0.88) | 1 / 0 / 1 / 1 |
+| Alpha-CLIP B/16, alpha = band stretch (what a radar row can draw) | 7 / 14 (0.79) / 61 (0.91) / 47 (0.94) / 85 (0.99) | 0 (0.64) / 17 (0.66) | 1 / 0 / 1 / 1 |
+| Alpha-CLIP B/16, alpha all ones | 18 / 30 (0.80) / 76 (0.96) / 53 (0.96) / 84 (1.00) | 0 (0.71) / 25 (0.60) | 7 / 0 / 0 / 0 |
+| Alpha-CLIP B/16, 2 x context, labelled region | 71 / 49 (**1.00**) / 73 (**0.98**) / 45 (0.96) / 83 (0.99) | 20 (**1.00**) / 17 (**0.96**) | 1 / 0 / 0 / 1 |
+| Alpha-CLIP B/16, 2 x context, band stretch | 37 / 35 (0.96) / 63 (0.94) / 45 (0.91) / 84 (0.99) | 20 (0.90) / 25 (0.78) | 1 / 0 / 0 / 1 |
+| Alpha-CLIP L/14, labelled region | 43 / 53 (0.94) / 86 (0.98) / 63 (0.98) / 91 (1.00) | 40 (0.72) / 42 (0.76) | 0 / 2 / 0 / 0 |
+| Alpha-CLIP L/14, 2 x context, labelled region | 78 / 62 (0.98) / 86 (0.98) / 63 (0.98) / 88 (0.99) | 20 (0.98) / 8 (0.83) | 2 / 3 / 1 / 1 |
+
+* Reading: as a NAMER Alpha-CLIP is below the ring at every size except 8-12 px per metre with 2 x context (71-78 % against 72 %), and it
+  loses the non-person objects (box, wheelchair, ladder: 0-50 % against 75-80 %). As a DETECTOR (thing against clean track) its object score
+  is the best measured so far: AUC 0.96-1.00 with 2 x context and the region known, 0.90-0.96 with only the band stretch, against 0.80-0.95
+  for plain CLIP. It names fewer switch crops (0-1 % against 2-7 %).
+* HELD (RailGoerl24 persons, OSDaR23 poles and persons beside the band) was printed in the same pass, before anything was chosen; it shows the
+  same order (persons, tight crop: plain 35 / 75 / 98 / 100 / 100, ring 62 / 90 / 99 / 100 / 100, Alpha-CLIP B/16 15 / 36 / 93 / 100 / 100;
+  2 x context 62 / 74 / 95 / 100 / 95 with AUC 1.00). OSDaR23 poles are named by nothing (0-33 %).
+* T4 (shared with two other jobs): one batch of 4 crops 37 ms for B/16, 86 ms for L/14. L/14 was removed again for disk space and was not
+  run on the ride.
+
+**13.2 The contrast chain on external data** (method: 13.3) (`external13.py`, `out/step13/external13_table.md`; the step-8 calibration samples of RailGoerl24 and
+OSDaR23, at most 100 per cell). SINGLE PICTURE only (no accumulation, no tracker: the samples are single places). **The radar is simulated**:
+the echo is put at the label's foot point (or at the clean negative's point) at the sample's own pixels per metre and then moved by a fixed
+pseudo-random offset of up to +-1.5 m sideways and +-0.4 m in height. No constant was set on these data. Per 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per metre:
+
+| | DEV | HELD |
+|---|---|---|
+| persons on our band: thing z above the zone's clutter | 53 / 44 / 27 / 31 / 47 % | 94 / 58 / 25 / 57 / 66 % |
+| persons: the best standing piece sits on the person | 61 / 61 / 47 / 33 / 37 % | 50 / 71 / 41 / 18 / 32 % |
+| persons: IoU of that piece with the label box, threshold piece / GrabCut | 0.4 / 0.4; 0.4 / 0.3; 0.7 / 0.5; 0.3 / 0.3; 0.6 / 0.3 | 0.5 / 0.5; 0.5 / 0.4; 0.6 / 0.4; 0.2 / 0.2; 0.4 / 0.2 |
+| non-person objects (box, wheelchair, ladder, branch; 40-80 / 80+, n = 5 / 12): best piece on the thing | 0 / 0 % (any piece 20 / 0 %) | none in HELD |
+| OSDaR23 poles (12-20 ... 80+): best piece on the pole | | 56 / 9 / 9 / 5 % |
+| clear track: pictures with a "standing piece" (pieces per picture) | - / 100 (3.9) / 93 (3.2) / 83 (2.3) / 86 % (2.2) | - / - / 42 (0.8) / 65 % (1.0) / - |
+| switch: the same | - / 100 (4.1) / 98 (2.8) / 89 (2.2) / 91 % (2.4) | 44 (0.4) / 60 (1.0) / 93 (1.9) / 90 (2.2) / 83 % (1.5) |
+| persons named right: plain CLIP at the (shifted) system place | 38 / 39 / 64 / 51 / 77 % | 32 / 71 / 82 / 89 / 84 % |
+| persons named right: ring on the label (upper bound) | 75 / 74 / 94 / 88 / 86 % | 68 / 91 / 99 / 100 / 98 % |
+| persons named right: Alpha-CLIP on the label box, tight / 2 x | 23 / 24 / 70 / 47 / 68; 59 / 33 / 71 / 47 / 63 % | 18 / 45 / 90 / 96 / 91; 50 / 61 / 90 / 96 / 89 % |
+| persons named right: plain CLIP centred on the contrast piece (of all; of those whose piece is on the person) | 43 (59) / 27 (41) / 41 (72) / 10 (19) / 40 (92) % | 38 (76) / 65 (92) / 43 (98) / 25 (100) / 36 (100) % |
+| persons named right: Alpha-CLIP, alpha = contrast piece, 2 x | 31 (48) / 23 (37) / 38 (70) / 14 (0) / 30 (78) % | 24 (47) / 51 (69) / 38 (93) / 14 (60) / 30 (86) % |
+| clear / switch crops named anything: plain at the system place; Alpha-CLIP on the piece, 2 x | 0-1 / 1-7 %; 0-5 / 2-4 % | 0-2 / 0-10 %; 0-4 / 0-6 % |
+
+* The contrast map transfers as it behaves on the ride: it finds *a* narrow thing nearly everywhere (rails, sleepers, posts, shadows), so a
+  standing piece is reported on 83-100 % of clear DEV pictures; on the thing itself it sits in a third to two thirds of the pictures, and on
+  none of the low or wide objects (box 0.35 m, ladder 0.15 m, branch; the lateral top-hat and the height band are made for upright narrow
+  things). It is not a usable region source.
+* When the piece does sit on a person, a crop centred on it is named as well as the label-centred crop at 20+ px per metre (72-100 %),
+  i.e. the placement is what matters, not the mask: plain CLIP on the piece is equal to or better than Alpha-CLIP with the piece as alpha.
+* The label rows repeat 13.1 with a shifted place: knowing the region is worth 30-40 points at 8-20 px per metre (ring), and Alpha-CLIP
+  does not replace the ring.
+
+**13.3 Contrast against the expected background at the radar echoes of the ride** (`contrast13.py`, `ride13.py`, `cls13.py`; tables
+`out/step13/ride13_table.md`, `ride13_dino_table.md`; picture `runs/harness/step13_contrast.jpg`).
+* What was built (needs only the picture and the radar row's range and rough place; no mask of the picture):
+  * every echo resampled to one metric grid (24 px per metre, 16 m x 5.5 m; 4.6 x enlarged at 900 m), so a thing has its true size;
+  * shake taken out by phase correlation of the far scene, each echo followed by a tracker on its own running mean crop (kept within 2 m of
+    the system's place); "temporal background" = the registered mean of the last 15 pictures (a static thing is in it, as expected);
+  * expected background = each row continued sideways at three metric scales (lateral top-hat: 0.45 / 0.7 / 1.0 m);
+  * contrast = |observed - expected| in L, a, b (colour-opponent), gradient magnitude, optionally DINOv2 ViT-S/14 patch features of the 4 x
+    enlarged crop, each as a z-score against the same rows beside the search zone (local variability), accumulated over 15 registered pictures;
+  * segmentation = connected pixels with z >= 3 whose foot lies within 1 m of the radar's foot row and whose height is 0.3-2.5 m, refined by
+    GrabCut and by SAM ViT-B (official `facebook/sam-vit-base`, prompt = contrast peak + the piece's box, crop enlarged 6 x).
+* First round, dropped after looking at it: one 2.2 m hole at the echo filled by row interpolation, Telea inpainting and the track's cross
+  profile continued along rays to the vanishing point. Two facts from the pictures killed it: the system's far track centre is 1-2.5 m beside
+  the workers and their feet up to 0.75 m (9 rows at 400 m) above the foot row the range gives, so the zone must be +-3.5 m wide; and the
+  workers do not stand on plain track but on the frog of switch 2 in front of trees, masts and a fence.
+* Labels for scoring: by-eye boxes of both workers on pictures 215-453 (near worker 800-399 m), `labels13.json`, +-0.15 m. No method reads them.
+* Workers: z at the labelled worker, one picture -> accumulated, against the largest z elsewhere in the search zone (medians):
+
+| range of the echo | near worker z, 1 -> acc | far worker z, 1 -> acc | clutter in the zone, 1 -> acc | worker above the clutter (pictures), near | best standing piece on the worker, near / far | IoU with the label box: piece / GrabCut / SAM | piece height (label 1.6-1.8 m) |
+|---|---|---|---|---|---|---|---|
+| 700-800 m | 3.6 -> 5.9 | 3.4 -> 4.8 | 7.0 -> 7.9 | 2 % | 37 / 68 % | 0.3 / 0.4 / 0.3 | 1.0 (SAM 1.9) |
+| 600-700 m | 3.6 -> 6.4 | 3.3 -> 4.7 | 8.9 -> 10.4 | 0 % | 83 / 0 % | 0.3 / 0.3 / 0.4 | 1.2 (SAM 1.7) |
+| 500-600 m | 4.4 -> 7.1 | 3.5 -> 4.7 | 8.7 -> 9.4 | 5 % | 23 / 0 % | 0.4 / 0.4 / 0.3 | 1.2 (SAM 1.8) |
+| 450-500 m | 5.8 -> 9.5 | 4.2 -> 4.9 | 8.1 -> 10.0 | 38 % | 0 / 0 % | 0.3 / - / - | 1.1 |
+| 400-450 m | 7.3 -> 12.2 | 4.9 -> 8.3 | 7.1 -> 10.5 | 100 % | 0 / 0 % (the piece merges with the rails and fails the height band) | - | - |
+
+* Where nothing stands: the switch-2 echo has 4-7 "standing pieces" per picture that are on no worker, in 100 % of its pictures at every
+  range; three virtual places on plain track (line 500 / 700 / 850 m, seen from 150-700 m) 3.9-5.7 per picture, 97-100 % of the pictures;
+  the control zones beside the track 1.5-5 per picture.
+* Lasting segmentation of a worker (step-9 rule): never, for either worker, with or without accumulation.
+* Accumulation does what it should to the thing (near worker z x 1.6-1.7), but the clutter is not noise: it is rails, sleepers, the switch's
+  bars, trunks and masts, which are just as steady, so it rises too.
+* DINOv2 channel added: the same figures within 0.2 z (worker 3.6 -> 5.9, clutter 7.2 -> 8.1 at 700-800 m): at 0.15 m per patch on a
+  4.6 x enlarged crop the features of a 4 px wide body equal their neighbours'.
+* SAM prompted by the contrast piece returns a body-sized mask when the piece is on a worker (height 1.7-1.9 m against 1.0-1.2 m for the
+  thresholded piece; IoU with the label box 0.3-0.4, the box being +-0.15 m itself) and a blob of ground or fence otherwise.
+* Reading: "the row continues sideways" is too weak a model of the far scene. The workers are separated only from about 450 m, where the
+  system has classified them for 130-200 m already. On RailGoerl24 the behaviour is the same (13.2), so this is not a property of the ride.
+
+**13.4 The general classifier on the workers, and the headline** (`cls13.py`, `cue13.py`, `variants/bg13.py`, `variants/v29_s13a.py`;
+`out/step13/ride13_cls_table.md`; picture `runs/harness/step13_alphaclip.jpg`). 'person' is one of the 14 class prompts; share of the
+workers' echo pictures named 'person' / median p(person), labelled pictures, by range of the echo:
+
+| crop and region | 700-850 m | 600-700 m | 500-600 m | 450-500 m | 385-450 m |
+|---|---|---|---|---|---|
+| plain CLIP at the system's place (today) | 0 % / 0.06 | 0 / 0.07 | 0 / 0.07 | 0 / 0.09 | 0 / 0.05 |
+| label box (UPPER BOUND): plain, 2 x | 0 / 0.07 | 0 / 0.06 | 0 / 0.06 | 0 / 0.04 | 0 / 0.04 |
+| label box: red ring, 2 x | 7 / 0.28 | 4 / 0.32 | 16 / 0.32 | 7 / 0.29 | 4 / 0.20 |
+| label box: Alpha-CLIP B/16, tight; 2 x | 0 / 0.03; 0 / 0.08 | 0 / 0.04; 0 / 0.08 | 0 / 0.04; 6 / 0.10 | 0 / 0.17; 19 / 0.37 | 2 / 0.30; 28 / 0.40 |
+| far crop's piece (the system's own region; exists from 700 m): ring 2 x | - | 1 / 0.28 | 10 / 0.33 | 10 / 0.28 | 2 / 0.25 |
+| far crop's piece: Alpha-CLIP 2 x | - | 0 / 0.06 | 3 / 0.14 | 3 / 0.24 | 30 / 0.42 |
+| contrast piece (13.3): Alpha-CLIP, alpha = piece; = its SAM mask | 0 / 0.04; 0 / 0.05 | 0 / 0.05; 0 / 0.04 | 0 / 0.14; 1 / 0.14 | 3 / 0.19; 5 / 0.22 | 4 / 0.26; 40 / 0.45 |
+
+* Even with the region known, no CLIP form names the workers before 500 m (16-18 px tall at 450-500 m); the best figure anywhere beyond
+  450 m is 19 %. Alpha-CLIP overtakes the ring only under 500 m. This agrees with 13.1 / 13.2: at 8-12 px per metre RailGoerl24's persons
+  are named in 59-75 % with the region known, but they stand free on plain ballast, not in front of trees.
+* Wrong names: Alpha-CLIP on the far crop's piece names the switch-2 echo 'person' in 14 % of the pictures where its piece is on no worker.
+  The tripod echo (150-400 m; the workers stand 55-80 m in front of it) is named 'tripod' in 0-5 % by every view, mostly 'barrier' (plain)
+  or 'person' (ring, Alpha-CLIP on the piece, which is a worker).
+* In the system (v29_s13a = v29_s10bh + a forgetting sum of the classifier's named pictures per echo and class; a radar row beyond 150 m
+  takes the leading class at sum 2; CPU play from the T4's stored outputs; strict rule, 1 x column):
+
+| version | scored segments: thr; near / far | every picture | false alarms at 0.30 (events, s per min) |
+|---|---|---|---|
+| v29_s10bh | 0.30; 649-651 / 576-578 | 0.30; 649-651 / 576-578 | 0.50, 0.20 |
+| + cue: Alpha-CLIP 2 x on the far crop's piece | 0.30; 649-651 / 576-578 | 0.30; 649-651 / 576-578 | 0.50, 0.20 |
+| + cue: Alpha-CLIP 2 x on the label box (UPPER BOUND, uses the labels) | 0.30; 649-651 / 576-578 | 0.30; 649-651 / 576-578 | 0.50, 0.20 |
+
+  **The headline does not move**, not even with the labelled region: the cue only starts naming where the segmenter's label already holds.
+
+**13.5 Time, graph, what was not run.**
+* T4, shared with two other jobs at 100 % load, unoptimised Python, so upper figures: contrast chain per echo and picture 34 ms on one free
+  CPU core (stabiliser 0.7 ms per picture, pieces 6 ms), GrabCut 75 ms; DINOv2 channel 67 ms median; SAM ViT-B prompt 1.5 s median (not real
+  time as called); Alpha-CLIP B/16 37 ms per 4 crops alone (158 ms per call of about 10 crops in the shared run), L/14 86 ms per 4 crops.
+* The chain needs the picture, the radar range and a rough track centre (the previous picture's would do), so it would sit beside the
+  whole-frame segmenter. It is not in the system: it has no gain to carry.
+* Not run: a learned inpainter (LaMa) as the expected background; SAM 2 / MobileSAM / EfficientSAM (SAM ViT-B was run; the limit is the
+  prompt, not the mask); Alpha-CLIP L/14 on the ride (calibration set only, then removed); accumulation on external data (single picture
+  only, radar place simulated); OSDaR23 sequences; the synthetic scenes with pole / drum / tripod pastes; any downscaled near sequence (no
+  simulated size was used at all); a run of the transfer table of the switch branch (not available in this clone); a GPU or inject.py run of
+  v29_s13a; DEV / HELD rows of v29_s13a (no radar there, so the cue cannot act).
+* Honest limits: the worker labels are by eye from 9 key pictures; HELD of the calibration set was printed together with DEV (nothing was
+  chosen on it); all constants of 13.3 were set by looking at the ride's far crops and then run unchanged on RailGoerl24 / OSDaR23.
