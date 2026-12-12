@@ -61,7 +61,11 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
     PP_ON, PP_OFF       0.5, 0.2                              R: 'person' when the track owned a person body with probability one half over the last 2 s; kept until 0.2
     S_FLAT              90 px per m                           X: external flat things (box, lying bicycle, ladder, lying person) are lastingly found from 46-70 m of our lens (RESULTS 16.6):
                         only a clear look at that size says that nothing lies on the place; 'infrastructure' needs such looks (running mean 0.5)
-    WAS                 1.0                                   R: a track that ever had this much object evidence is never called 'infrastructure' (an object on a switch stays an object)
+    split               the horizon shake is common to a picture's bodies, so it widens the prior of the common offset (SIG_B^2 + (1.25 shake / sqrt(n))^2), not each
+                        pair's interval; a pair keeps its localisation (averaged over its pictures), the foot height FOOT_M and the offset OFF_M
+    imap: I_CELL, I_WEDGE, I_GROW, I_MINPX, I_NEAR, I_BEYOND, I_SPAN   5 m, 1.35 track widths, 0.5 m, 6 px, 15 m, 60 m: variants/switch10.py's and forks.py's figures (set there on the
+                        ride and RailGoerl24 DEV; NEAR / BEYOND are a turnout's length); 40 m: the middle of switch10's crop lengths (R)
+    WAS                 0.5                                   R: a track that ever had this much object evidence is never called 'infrastructure' (an object on a switch stays an object)
 """
 import collections, json, math, os, time
 
@@ -71,7 +75,7 @@ DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIO
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=1.0)
+           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -83,7 +87,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.ik = 0.0
 
 
 def seg_bodies(view, P, c_):
@@ -131,7 +135,7 @@ def far_bodies(far, view, objs, P, c_, sh):
 
 class Layer:
     def __init__(self, V, c_, pk):
-        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50)
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set()
         if c_['dino']:
             from variants import dino16 as D
             P = V.P; self.D = D; self.det = D.Detector(dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT)); self.dmem = {}
@@ -209,11 +213,15 @@ class Layer:
                 if q is not None and q[0] >= 0.05:
                     d['body'] = cand[q[1]]['x']; d['pi'] = q[0]
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
-                else: d.pop('body', None)
-            for i, a in enumerate(cand):
-                if a['kind'] == 'body' and not a['cut']:
-                    if 1.0 - sum(pp for (ii, jj), pp in PI.items() if ii == i) >= 0.5: ui.discard(i)
+                elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
+            for i, a in enumerate(cand):                                                    # a body may open a camera-only track when it is probably nobody's, and, if it stands inside an echo's
+                if a['kind'] == 'body' and not a['cut']:                                    # range interval, only when every such echo already has a body of its own (more bodies than echoes)
+                    free = 1.0 - sum(pp for (ii, jj), pp in PI.items() if ii == i) >= 0.5
+                    if free and i in getattr(self, 'near_echo', ()):
+                        free = all(any(pp >= 0.5 and ii != i for (ii, jj), pp in PI.items() if jj == j) for j in self.echo_j if abs(a['v'] - vis[j][1]) <= 3 * (sh * sh + a['sig'] ** 2) ** 0.5 + 3 * vis[j][2])
+                    if free: ui.discard(i)
                     else: ui.add(i)
+        if c['imap']: self.infra_map(view, odo_exp)
         # 4 the strip detector's regions, in metres
         dets = self.dino(f, view, odo_exp) if self.det is not None else []
         for d in dets:
@@ -256,7 +264,10 @@ class Layer:
                 T.pl += a_ * (ps - T.pl)
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
                 kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
-                T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
+                if c['imap']:
+                    T.ik = c['FORGET_I'] * T.ik + (c['I_KNN'] if kf else 0.0); cells = range(int((T.s - c['I_NEAR']) // c['I_CELL']), int((T.s + c['I_BEYOND']) // c['I_CELL']) + 1)
+                    T.il = min(c['I_MAX'], c['I_STEP'] * max((self.IW.get(q, 0) for q in cells), default=0) + T.ik)
+                else: T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
             elif hit or clear or (inview and not cues['occluded']):                               # the place is in the picture: the sums forget; below the picture or hidden they are held
                 T.cam = min(c['CAM_MAX'], max(c['CAM_MIN'], c['FORGET'] * T.cam + e)); T.pos = c['FORGET'] * T.pos + max(e, 0.0)
                 ps = 0.0
@@ -321,17 +332,21 @@ class Layer:
                 if i in ui or key in got: continue
                 ui.add(i); got[key] = cand[i]
             return got, ui, 0.0, {}
-        d_ = np.array(self.dev); sh = max(0.5, 1.4826 * float(np.median(np.abs(d_ - np.median(d_))))) if len(d_) >= 10 else sh0; self.sh = sh
-        bodies = [(i, a) for i, a in enumerate(cand) if a['kind'] == 'body' and not a['cut']]; info = []; so = {}
+        self.near_echo = set(); self.echo_j = set(); d_ = np.array(self.dev); sh = max(0.5, 1.4826 * float(np.median(np.abs(d_ - np.median(d_))))) if len(d_) >= 10 else sh0; self.sh = sh
+        bodies = [(i, a) for i, a in enumerate(cand) if a['kind'] == 'body' and not a['cut']]; info = []; so = {}; com = []
         for j, (T, r, sr, z) in enumerate(vis):
             so[j] = (sr * sr + (c['OFF_M'] * FF / (z * z)) ** 2 + (c['FOOT_M'] * self.V.P.F_PX / z) ** 2) ** 0.5; ok = [(abs(a['v'] - r), a) for i, a in bodies if lat_ok(T, a)]
             if not ok: continue
             d, nb = min(ok, key=lambda x: x[0])
-            if d > 3 * (sh0 * sh0 + nb['sig'] ** 2 + so[j] ** 2) ** 0.5: continue
+            wide = 3 * (sh0 * sh0 + nb['sig'] ** 2 + so[j] ** 2) ** 0.5
+            if T.tid is not None: self.near_echo.update(i for i, a in bodies if abs(a['v'] - r) <= wide); self.echo_j.add(j)
+            if d > wide: continue
             T.res.append((self.k, nb['v'] - r)); h = [x[1] for x in T.res if self.k - x[0] < c['HIST']]; n = len(h)
-            m = float(np.median(h)) if n >= c['MIN_N'] else nb['v'] - r; sig = (1.25 * sh / n ** 0.5 + nb['sig']) if n >= c['MIN_N'] else (sh * sh + nb['sig'] ** 2) ** 0.5
+            m = float(np.median(h)) if n >= c['MIN_N'] else nb['v'] - r
+            if c['split']: sig = nb['sig'] / (n ** 0.5 if n >= c['MIN_N'] else 1.0); com.append(1.25 * sh / n ** 0.5 if n >= c['MIN_N'] else sh)      # the shake is common to the picture's bodies: it belongs to the offset, not to each pair
+            else: sig = (1.25 * sh / n ** 0.5 + nb['sig']) if n >= c['MIN_N'] else (sh * sh + nb['sig'] ** 2) ** 0.5
             info.append((j, m, (sig * sig + so[j] ** 2) ** 0.5, nb['v'], n))
-        best = (c['CB'] * len(bodies), self.b0, []); alls = [best]
+        best = (c['CB'] * len(bodies), self.b0, []); alls = [best]; sb2 = c['SIG_B'] ** 2 + (min(com) ** 2 if com else 0.0)
         for beta in sorted(np.arange(-8.0, 8.01, 0.5) + self.b0, key=lambda x: abs(x - self.b0)):
             P_ = []
             for j, m, sig, vnb, _ in info:
@@ -339,7 +354,7 @@ class Layer:
                     if not lat_ok(vis[j][0], a): continue
                     d = m + (a['v'] - vnb) - beta
                     if abs(d) <= c['K_OWN'] * sig: P_.append((abs(d) / sig, i, j))
-            a_ = set(); b_ = set(); cost = (beta - self.b0) ** 2 / c['SIG_B'] ** 2; g = []
+            a_ = set(); b_ = set(); cost = (beta - self.b0) ** 2 / sb2; g = []
             for e, i, j in sorted(P_):
                 if i in a_ or j in b_: continue
                 a_.add(i); b_.add(j); cost += e * e; g.append((i, j))
@@ -359,8 +374,8 @@ class Layer:
             if a['kind'] == 'body' and not a['cut']: continue
             for j, (T, r, sr, z) in enumerate(vis):
                 if not lat_ok(T, a): continue
-                if a['cut']:
-                    if r >= view.H - 2: pairs.append((0.0, i, j))
+                if a['cut']:                                                              # a piece cut by the picture's lower edge has no foot row: only for a track that is below the edge and stood in that column
+                    if r >= view.H - 2 and T.lat is not None and abs(a['lat'] - T.lat) <= 1.0: pairs.append((0.0, i, j))
                     continue
                 e = abs(a['v'] - r - beta) / (sh * sh + a['sig'] ** 2 + so[j] ** 2) ** 0.5
                 if e <= c['GATE']: pairs.append((e, i, j))
@@ -369,6 +384,23 @@ class Layer:
             if i in ui or key in got: continue
             ui.add(i); got[key] = cand[i]
         return got, ui, beta, PI
+
+    def infra_map(self, view, odo):
+        """infrastructure seen in the rail mask, kept on the LINE (cells of I_CELL m): our own piece of rail mask is at least I_WEDGE x one track wide in the cell
+        and at least I_GROW m narrower somewhere within I_SPAN m (a wedge: a rail pair joining or leaving; a parallel track keeps its width). A cell counts
+        the pictures in which it was seen so. Read by a track from I_NEAR m before its place to I_BEYOND m beyond it (a turnout's echo is its blade end;
+        the rails part beyond it)."""
+        c = self.c; P = self.V.P; w = view.width; ok = np.isfinite(w) & (w >= c['I_MINPX']); rows = np.nonzero(ok)[0]; rows = rows[rows > view.v_h + 2]
+        if len(rows) < 10: return
+        dv = rows - view.v_h; z = P.F_TIMES_H / dv; wm = w[rows] * z / P.F_PX; cell = ((odo + z) // c['I_CELL']).astype(int); W = {}
+        for q, x in zip(cell, wm): W.setdefault(int(q), []).append(float(x))
+        W = {q: float(np.median(x)) for q, x in W.items()}; qs = sorted(W)
+        if len(qs) > 1:                                                                    # a far row covers several cells: the cells between two rows take the nearer row's width
+            for a, b in zip(qs, qs[1:]):
+                for q in range(a + 1, b): W[q] = W[a]
+        n = int(c['I_SPAN'] // c['I_CELL']); lim = c['I_WEDGE'] * P.RAIL_BAND_W
+        for q, x in W.items():
+            if x >= lim and min(W.get(q + k, x) for k in range(-n, n + 1)) <= x - c['I_GROW']: self.IW[q] = self.IW.get(q, 0) + 1
 
     def still(self, T):
         """a thing on the ground keeps its place on the line while the train moves: the camera's range measurements of a camera-only track, first third
