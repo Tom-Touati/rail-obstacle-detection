@@ -255,3 +255,118 @@ adds distance or naming; the cost is reported.
   * on_frame median 250, p95 283, max 785 ms.
   * Identical in all 778 pictures to the harness's run.
   * Names other than person / obstacle: turnout-1 echo 'barrier' (60 rows, below the alarm); motor cover 'barrier' 3 alarm rows, 'infrastructure' 6 rows held below the alarm.
+
+# Step 7 (2026-12-12): calibration set, highlighted crops, clear-track subtraction, new confidence
+
+**7.1 Calibration set** (`calib_set.py`, `out/calib_meta.json`; embeddings on the server only):
+* 5,850 real crops. Each is the crop the system would cut: a square of side max(24, 2.8 s) around the foot point, s = pixels per metre at the object's distance.
+* Size bins of s: 4-8, 8-12, 12-20, 20-40, 40-80, 80+ px per metre. For our lens that is 582-1164, 388-582, 233-388, 116-233, 58-116 and under 58 m; a person is 1.75 s tall.
+* Positives: 781 DEV and 833 HELD. These are RailGoerl24 persons (walks and standing clips), OSDaR23 persons and bicycles (all OSDaR23 is HELD), and 31 RailGoerl24 objects. 1,573 of the positives are persons.
+* Negatives (RailGoerl24 frames labelled in `switch_labels.json`):
+  * clear track: 946 DEV, 212 HELD;
+  * parallel track: 131 DEV;
+  * switch centre: 308 DEV, 209 HELD;
+  * switch side (2 m beside our track): 616 DEV, 418 HELD.
+* Also: 373 OSDaR23 poles beside the track (HELD), and 1,023 unlabelled clear crops, used only for the same-recording memory.
+* Our track's centre is followed up the band segmenter's rail mask. Frames with a person or object within max(8 m, 20 %) are left out.
+* Not built: level crossings (no labelled frames). There are no positives below 8 px per metre (1 crop), so 7.3 has nothing to be judged on offline.
+* Split: by recording, as in `real.json`.
+
+**7.2 Highlighting the object for CLIP.** On DEV crops (`calib_eval.py`, `out/calib_eval_DEV_same.json`), share named right / clear-track crops given an object name:
+
+| style | 8-12 px/m | 12-20 | 20-40 | 40-80 |
+|---|---|---|---|---|
+| plain (today) | 39 % / 2 % | 42 / 8 | 91 / 6 | 79 / 0 |
+| ellipse | 58 / 13 | 48 / 15 | 95 / 4 | 89 / 0 |
+| blur outside | 11 / 0 | 18 / 4 | 68 / 8 | 65 / 2 |
+| both | 38 / 8 | 33 / 10 | 83 / 6 | 71 / 1 |
+
+In the system (DEV, against v29_s6x's 7/13 right, 0 % wrong):
+
+| row | change | DEV right class | wrong names | decision |
+|---|---|---|---|---|
+| v29_s7e | ellipse | 5/13: bicycle rg12 no longer named (was 104 m), lying person rg48 no longer named (53-60 m), wheelchair 82-87 -> 76-82 m | 10 % | dropped |
+| v29_s7b | ellipse + blur | 4/13 | 10 % | dropped |
+
+* Detection, false alarms, HELD and RIDE are unchanged for both.
+* The ellipse makes CLIP name more of everything, real objects and empty track alike. In the system, the frame averaging then settles on wrong names.
+* No latency was measured, since both were dropped. Example crops: `runs/harness/step7_styles.jpg`.
+
+**7.3 Early averaging** (v29_s7f): the running mean of CLIP embeddings now starts at 4 px per metre instead of 8. A name below 8 px is shown only at p >= 0.8.
+* Rows are identical to v29_s6x on every split: no row on the real set gets a name earlier.
+* It cannot be judged offline: there is 1 real positive crop below 8 px per metre.
+* Kept as a switch only (`min_px`); it is not in the kept configuration.
+
+**7.4 Clear-track subtraction.** Offline, on DEV crops (`runs/harness/step7_subtraction.png`):
+
+| px per metre | 8-12 | 12-20 | 20-40 |
+|---|---|---|---|
+| AUC, CLIP object score (object vs clear / parallel / switch crops) | 0.89 | 0.72 | 0.89 |
+| AUC, unusual score, same-recording memory (what the system keeps) | 0.76 | 0.68 | 0.72 |
+| AUC, unusual score, memory from other recordings | 0.86 | 0.75 | 0.88 |
+| named right, raw crop (positives that have a same-recording memory) | 36 % | 38 % | 96 % |
+| named right, residual | 23 % | 13 % | 62 % |
+| named right, residual named only when unusual > 90 % of negatives | 2 % | 1 % | 12 % |
+
+* The other-recordings memory looks better mostly because positives and negatives come from different recordings, so it partly tells recordings apart.
+* Taking out the side-rail direction (switch_side memory) does not lower the switch crops' false names: 6-14 %, about as often as the raw crops.
+
+In the system (memory = one crop per picture at our track's centre, size bins in turn, median of the last 40; side memory = mean of the last 3 crops 2 m beside):
+
+| row | change | DEV right class | RIDE | decision |
+|---|---|---|---|---|
+| v29_s7u | named only when unusual, then the residual | 6/13: lying person rg48 no longer named (was 53-60 m) | turnout-echo 'barrier' rows below the alarm 63 -> 24; the motor cover's 3 alarm rows 'barrier' -> 'ladder' | dropped (a name lost) |
+| v29_s7w | + side-rail memory projected out | 6/13 (same loss) | 70 alarm rows wrongly named 'branch' (wrong names 0 -> 5.9 %) | dropped |
+
+Detection and false alarms are unchanged for both. The memory crops add 2 crops to the batched CLIP call; no latency was measured (dropped).
+
+**7.5 New confidence** (`variants/conf7.py`, tables `out/llr_plain.json`; with the class curve `out/llr_plain_v2.json`, both from `calib_llr.py`):
+* **Something is there** (the row's confidence):
+  * log-odds = v29's own log-odds + 0.5 x (LLR_o[size bin] + LLR_u[size bin]).
+  * v29's own log-odds = prior + radar + segmenter. The radar term is v26's: re-detection count, staleness decay and still-object consistency. Those weights are set by reasoning, not learned, because only the ride has radar.
+  * o = CLIP's object-vs-background score, u = the unusual score. The factor 0.5 is there because both come from one embedding.
+  * The tables come from DEV crops: 5 quantile cells per size bin, Laplace counts, clipped to +-2.5. They are shrunk by min(1, n/50) and set to 0 when the AUC is within 0.5 +- 0.05.
+  * At 4-8 px per metre (1 positive) the weight is 0 both ways. The top o-cell gives +1.25 log-odds: a radar row at v29's 16 % floor then reaches 40 % (an alarm), while a hole row needs CLIP to agree more strongly.
+  * CLIP cannot lower a row that v29 already holds at 0.6 or more; it can always raise one.
+  * Person rows (body and hole are one joint cue cell in v26) are not touched, so they count once. Rows held by the switch / crossing veto keep its cap.
+* **What it is**: the class, with its own confidence `class_conf` (harness rows and the live side file; inject.py has no column for it).
+  * A CLIP name (p >= 0.5 on the frame-averaged embedding) gives that class.
+  * Otherwise the row is 'unknown obstacle' and is always reported.
+  * class_conf = CLIP's p mapped through a curve fitted on DEV crops. Persons from the segmenter: class_conf = the row confidence.
+
+| row | change | real DEV | HELD | RIDE | decision |
+|---|---|---|---|---|---|
+| v29_s6x | kept so far | right class 7/13; conf. gap 0.41 | 4/5, gap 0.40 | persons 432-434 / 386-387 m; tripod found 248-128 m, then lost; gap 0.46; switch 0.54 s/min | |
+| v29_s7c | new confidence | unchanged; gap **0.35** (131 rows 60 % -> 77 %, all on real objects) | unchanged | tripod **found from 93 m**; persons 429-430 / 385-386 m (1-3 m later, beyond 380 m); gap **0.35**; false alarms unchanged | **kept** |
+| v29_s7cn | v29_s7c without the switch rules | unchanged | false alarms 0 -> **0.49 s/min** (rg43 level crossing) | switch 0.54 -> **1.62 s/min** (motor cover) | dropped: the switch rules are still needed |
+| v29_s7k | v29_s7c + DEV class curve for class_conf | rows identical to v29_s7c (see below) | | | **kept (final)** |
+
+* Calibration, HELD (`runs/harness/step7_confidence.png`):
+  * Rows: 147 rows at 60 % and 6 at 29 %; v29_s7c changes no HELD row. On real objects: 100 % and 0 %, gap 0.40. HELD has no radar and no non-person object, so the new terms never act there.
+  * Class confidence, HELD crops (RailGoerl24 + OSDaR23, 833): CLIP's raw p has a gap of 0.20 and states too little. Through the DEV curve the gap is 0.06: said 39 / 59 / 83 / 93 / 97 %, right 51 / 60 / 89 / 98 / 100 %.
+* On the ride, alarm rows not named as a person: 'obstacle' 106 -> 'unknown obstacle' 63. Rows on nothing stay at 0 outside switches. The 13 rows that were wrong at 21 % (95 % right) now sit below 15 %.
+* Not done: no row-confidence curve was fitted. The DEV rows are nearly all on real hazards and have no radar, so a curve fitted there would raise the ride's radar-floor rows (turnout echo) into alarms.
+
+**7.6 Final: v29_s7k** (= v29_s6x + the step-7.5 confidence and class confidence).
+* **HELD**, every picture (the `--whole` run):
+  * persons 4/5, median 206-213 m, all 4 named;
+  * lying person rg43 never found;
+  * false alarms 0;
+  * confidence gap 0.40, the same as v29_s6x.
+  * This split has no radar and no non-person object, so the new terms do not act there.
+* The decisions of step 7 were made on DEV and the ride. v29_s7cn's drop already follows from the ride (1.62 s/min); its HELD false alarms only confirm it.
+* **Live run on the T4** (inject.py, full ride, real segmenter and CLIP, no cache; `live/perception_s7.py`, files in `runs/harness/live_s7/` of the main folder):
+  * 2,021 rows, 0 rejected, SHA-256 6992c7fe...
+  * Identical to the harness rows in all 601 ride pictures the harness plays (frames 60-399 and 440-700).
+  * on_frame: median 261, **p95 285**, max 1,128 ms (the first picture). v29_s6x: p95 283 ms.
+  * Per stage, p95 / median (side file, first picture left out): segmenter 198 / 196, evidence 27 / 26, blobs 48 / 22, naming (CLIP, memory crops, confidence) 23 / 14, rest 3 / 2 ms.
+  * The naming p95 was 20 ms in step 4.
+* Names on the ride: 'unknown obstacle' 1,274 rows (85 alarms), 'barrier' 63 rows below the alarm (turnout-1 echo) and 3 alarm rows (motor cover). Persons: 678 rows.
+
+**Remaining failures** (`runs/harness/step7_failures.jpg`):
+* The motor cover of ride switch 2 still raises 3 alarm rows named 'barrier'. Its v29 confidence is exactly 0.6, so CLIP may not lower it (CLIP's evidence there is -0.17 log-odds).
+* The 63 turnout-echo rows below the alarm are still named 'barrier', with class_conf 0.93. The class curve is fitted on mostly persons and does not know this case.
+* In switch yards the segmenter paints rail over the bicycle (rg13), ladder (rg14) and branch (rg11): there is no hole, and no radar on RailGoerl24.
+* Not found: lying persons (rg43, rg46), the gate where the rail ends (rg57a), standing persons at 400 m.
+* The ride's persons are confirmed 1-3 m later than with v29_s6x (beyond 380 m).
+* Not run: a calibration-set check of level crossings (none labelled); averaging below 8 px judged on real crops (only 1 crop).

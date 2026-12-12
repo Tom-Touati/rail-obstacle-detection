@@ -69,3 +69,9 @@ Step 4: `switch_eval.py` (switch recognition against `switch_labels.json`, made 
 Step 5: live entry point `live/perception_s5f.py` (for inject.py); switch veto `variants/veto.py` (`v29_s5cm` kept), pictures `veto_picture.py`.
 
 Step 6: final configuration `variants/v29_s6x.py` (live entry `live/perception_s6x.py`).
+
+Step 7 (calibration set, highlight styles, clear-track subtraction, new confidence):
+* `calib_set.py OUT` (T4): real crops by size with cached CLIP embeddings of 4 styles. Needs `RGTRUTH`, `OSDAR` like `bench_naming.py`.
+* `calib_eval.py OUT [DEV|HELD]` (`MEM=same|loo`): styles, unusual score, residual naming on the cached crops.
+* `calib_llr.py OUT plain out/llr_plain.json`: size-binned LLR tables and the class-confidence reliability.
+* Variants `v29_s7*` (styles and early averaging in `variants/naming.py`, memory `cmem=`, confidence `variants/conf7.py`). Live entry `live/perception_s7.py` (`S7_VARIANT`, side file `LIVE_SIDE` with class confidence and milliseconds per stage).

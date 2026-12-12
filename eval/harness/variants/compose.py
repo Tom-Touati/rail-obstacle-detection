@@ -8,15 +8,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 class Composite(V29):
     masks, track, forks, n9, naming = None, False, False, False, None      # naming = dict for variants/naming.Namer
+    conf7 = None                                                                                          # step 7.5: dict(table=..., clear=, kappa=) for variants/conf7.py
     branch, option_a, veto, crossing = False, None, None, False                                          # option B (branch.py) / option A (option_a.py: its threshold)
 
     def extra_files(self):
-        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto)) if on]
+        f = [os.path.join(HERE, n + '.py') for n, on in (('track', self.track), ('forks', self.forks), ('n9', self.n9), ('naming', self.naming), ('branch', self.branch), ('option_a', self.option_a), ('veto', self.veto), ('conf7', self.conf7)) if on]
         return f + ([os.path.join(os.path.dirname(HERE), 'segmenters.py')] if self.masks else [])
 
     def version(self):
         import hashlib
-        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing, os.environ.get('FORK_MODE', 'pieces') if self.forks else ''])
+        k = str([sorted((self.naming or {}).items()), self.option_a, self.branch, self.forks, self.veto, self.crossing] + ([sorted(self.conf7.items()), open(os.path.join(os.path.dirname(HERE), self.conf7['table']), encoding='utf-8').read()] if self.conf7 else []) + [os.environ.get('FORK_MODE', 'pieces') if self.forks else ''])
         return super().version() + '-' + hashlib.md5(k.encode()).hexdigest()[:8]          # every switch of the step is in the cache key
 
     def load(self, seg='none'):
@@ -33,6 +34,9 @@ class Composite(V29):
         if self.veto is not None:
             from variants import veto
             veto.install(self, mode=self.veto, crossing=self.crossing)
+        if self.conf7 is not None:
+            from variants import conf7
+            kw = dict(self.conf7); conf7.install(self, os.path.join(os.path.dirname(HERE), kw.pop('table')), **kw)
         return self
 
     def start(self, pk):
@@ -49,4 +53,6 @@ class Composite(V29):
         if getattr(self, 'fork_cells', None) is not None: self.fork_cells.clear()
         if getattr(self, '_veto_h', None) is not None: self._veto_h.clear(); self._veto_m.clear(); self._veto_g.clear()
         if getattr(self, '_oa_st', None) is not None: self._oa_st.update(c={}, nid=0)      # every recording starts empty
-        if self.naming is not None: self.namer.mem.clear()
+        if self.naming is not None:
+            self.namer.mem.clear(); self._mi = -1
+            for d in (getattr(self.namer, 'cm', {}), getattr(self.namer, 'sm', {})): [q.clear() for q in d.values()]
