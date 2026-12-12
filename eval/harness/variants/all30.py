@@ -1,0 +1,320 @@
+"""Night 2 (branch exp/all-objects): ALL objects on the track as ONE list of tracks in track coordinates (place on the line = odometer + range).
+One track per thing; a row per confirmed track; the row's class, confidence and sources are read from the track's own evidence sums.
+
+  sources of a track
+    radar      a confirmed, still radar echo (the solution's own radar bookkeeping) -> a track of class 'object' with the radar-backed prior
+    camera     candidates of every picture, each with its foot row and that row's uncertainty:
+                 seg    pieces of the whole-frame segmenter that are not background and stand in our corridor (any label; 'person' pieces are marked)
+                 far    person peaks of the zoomed far crop (the solution's second look at echoes 200-700 m ahead), every peak of every crop, one body per column
+                 hole   rows where our own rail should be seen and is not (the solution's rail-hole layer, Kalman-tracked)
+                 dino   confirmed regions of the DINOv3 strip detector (variants/dino16.py) with the k-NN 'a thing' share of their embedding
+               A candidate is associated in METRES: its range from the foot row, sigma_z = sigma_rows x Z^2 / (f x h), sigma_rows^2 = horizon shake^2 +
+               foot localisation^2 (+ the track's own place uncertainty). Nearest track in sigmas first, one candidate of a kind per track, one track per
+               candidate, gate GATE sigmas. A candidate that no track takes opens a camera-only track (tentative until it is seen in HITS of WIN pictures
+               and has kept its place while the train moved by its place tolerance: a thing fixed in the picture cannot do that).
+  evidence (log-odds, one forgetting sum per question; nothing is clipped by a floor)
+    object     base + cam.  base = radar term (grows with re-detections, decays when the radar stops listing the echo) or the camera-only prior.
+               cam = forgetting sum of the per-picture terms of the kinds above, and of 'well seen and clear' (the place is inside the mask's reach,
+               large enough in the picture, not hidden, the rail continuous there, and no candidate): bounded below by CAM_MIN, the log-odds a miss of the
+               camera stage is worth (it misses things).  While the place cannot be seen (below the picture, hidden) the sum is held, not forgotten.
+    person     forgetting sum: + a person-labelled piece or a far-crop person peak on the track, - a non-person piece; the class is earned and kept with hysteresis.
+    infra      forgetting sum of infrastructure evidence at the place (the rail band wider than one track around the foot row; k-NN 'track furniture').
+               A SEPARATE question: it is reported as scene context in the side data ('at_switch'); the class becomes 'infrastructure' (and the
+               confidence is lowered by INFRA_PEN) only when it is strong AND the object evidence at the place is negative (the camera could see a
+               thing there and saw none). An object on a switch stays an object.
+  output     confidence = sigmoid of the smoothed log-odds (rises at most UP, falls at most DOWN per picture: no jumps); range = place - odometer, the place
+             moves at most a step per picture when its source changes; class with hysteresis; sources 'radar', 'camera' or 'radar+camera' (only when the
+             camera's positive evidence or its infrastructure verdict contributed); a track ends when its place is passed, or when its evidence is gone
+             (the radar no longer lists it, the camera has nothing, the published confidence is under REPORT_MIN).  No fixed stale timeout.
+
+Every number and what it was set on (R = reasoned, not fitted; X = from external data; C = the recording's own calibration; D = dino16.py's, set on external DEV):
+  R_AT, R_STEP, R_CAP   -0.6, +0.2 per re-detection, 0.0   R: a confirmed echo is 'something reflects on our track': p 0.35 at confirmation, 0.5 after 3 more
+                                                            reports. No radar data other than the ride exists, so nothing can be fitted.
+  R_STALE, R_GONE       0.01 per s, 0.05 per picture       R: listed but not measured (the solution's figure); no longer listed by the radar
+  CAM_PRIOR             -2.0                                the solution's prior (p 0.12) for a place with no echo: a camera-only row needs camera evidence
+  E_SEG, E_PERSON, E_FAR, E_HOLE, E_HOLE_T   0.5, 0.7, 0.5, 0.4, 0.2   R: per-picture terms, already discounted for correlated pictures (a detection is worth
+                                                            ln(Pd / Pfa) of about 2 on external crops: far-crop table fpr 0.09; a third of it per picture)
+  E_DINO                0.3 x dino16's fitted LLR (X, D)    the LLR is a logistic fit on external DEV regions (out/step16/llr_dino16_v3.json), +-2.5
+  E_NEG, S_NEG          -0.12 per picture, 15 px per m      X: whole-frame pieces show standing persons in 84-99 % of pictures nearer than about 260 m and in 36-50 %
+                                                            at 300-450 m (REPORT / TRANSFER.md); below 15 px per metre a clear look says nothing
+  CAM_MIN, CAM_MAX      -1.0, +4.0                          X: the camera stage found 10 of 30 external objects: ln(0.67 / 0.95) = -0.35 per independent look; three looks
+  FORGET, FORGET_I      0.97, 0.995 per picture             the solution's camera memory (6.6 s); infrastructure is fixed on the line (40 s)
+  P_STEP, P_MIN_PX, P_ON, P_OFF   +1 / -0.5, 14 px, 4.0, 1.0   the solution's 14 px limit of the person label; earned in about 1 s of pictures (R), kept until 1.0
+  I_WIDE, I_STEP, I_KNN, I_ON, I_OFF, I_CTX, INFRA_PEN   1.4 track widths (the solution's cue bin), 0.25, 0.5, 3.0, 1.5, 1.5, 1.5   R
+  GATE, LOC_SEG, LOC_FAR, LOC_HOLE   2 sigmas; 1.0, 1.0, 4.0 rows (track.py's hole figure)   R / C;  horizon shake = the calibration's frame-to-frame SD (C)
+  HITS, WIN, STAND, MOVE   6 of 8 pictures, 10 standing, 1 x tolerance    D (dino16.py's confirmation rule, set on external DEV)
+  MIN_OPEN_PX           8 px                                 the harness's 'first sight' size: a smaller piece cannot open a track of its own
+  UP, DOWN              0.6, 0.06 log-odds per picture       R: 0.5 -> 0.27 takes 3.4 s, a rise of 2 takes 0.8 s
+  S_STEP                max(0.5 m, 2 % of the range) per picture   R
+  REPORT_MIN, END_S     0.10, 3 s                            R: rows under 0.10 are not written
+  CAP_CAM               0.85                                 R: a camera-only row never reaches the confidence radar + camera can
+"""
+import collections, json, math, os, time
+
+import numpy as np
+
+DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
+           CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
+           I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
+           REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           far=True, holes=True, seg=True, own=False, K_OWN=2.0, HIST=15, MIN_N=5)
+sg = lambda x: 1.0 / (1.0 + math.exp(-x))
+lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
+
+
+class Tr:
+    def __init__(self, i, s, var, k, odo):
+        self.id, self.s, self.var, self.k0, self.odo0 = i, s, var, k, odo
+        self.tid = None; self.rad = None; self.R = None                                    # radar echo bound to this track; its term
+        self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
+        self.cls = 'object'; self.person = False; self.infra = False
+        self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None
+
+
+def seg_bodies(view, P, c_):
+    """the whole-frame segmenter's pieces in our corridor that are not background; a piece that holds person pieces is given by those"""
+    comps = view._components(); par = {c['k'] for c in comps if c['kind'] == 'person'}; out = []
+    for c in comps:
+        if c['kind'] == 'thing' and (c['k'] in par or c['person_frac'] >= 0.5): continue
+        if c['h'] * c['Z'] / P.F_PX > c_['MAX_H_M']: continue
+        out.append(dict(u=float(c['u']), v=float(c['v']), top=float(c['top']), h=float(c['h']), w=float(c['w']), Z=float(c['Z']), lat=float(c['lat']), person=c['kind'] == 'person', src='seg', cut=bool(c['v'] >= view.H - 2), sig=c_['LOC_SEG']))
+    out.sort(key=lambda b: -b['v']); keep = []
+    for b in out:                                                                           # pieces of one body above each other (legs / vest) are one body
+        m = next((k for k in keep if min(k['u'] + k['w'] / 2, b['u'] + b['w'] / 2) - max(k['u'] - k['w'] / 2, b['u'] - b['w'] / 2) >= 0.5 * min(k['w'], b['w']) and b['v'] >= k['top'] - 0.3 * k['h'] - 2), None)
+        if m is None: keep.append(b)
+        else: m['top'] = min(m['top'], b['top']); m['h'] = m['v'] - m['top'] + 1; m['person'] = m['person'] or b['person']
+    return keep
+
+
+def far_bodies(far, view, objs, P, c_, sh):
+    """every person peak of every far crop of this picture (as variants/order11.py finds them), one body per column"""
+    import crop25 as C
+    if far is None or not getattr(far, 'past', None): return []
+    T = far.T['stack' if C.STACK else 'single']; rec = far.past[-1]; ob = {o['tid']: o for o in objs}; peaks = []; hps = []
+    for tid, (f, m) in rec['maps'].items():
+        if m is None or tid not in ob: continue
+        Z = ob[tid]['z_cam']; hp = C.HK / Z; hps.append(hp); b = C.boxmean(m, hp).copy(); tu = C.P.CORRIDOR_HALF_M * C.P.F_PX / Z; x = np.arange(C.N)
+        b[:, np.abs(x - C.FX) > tu + 1] = 0; b[np.abs(np.arange(C.N) - C.FY) > c_['GATE'] * (sh ** 2 + c_['LOC_FAR'] ** 2) ** 0.5 + 2] = 0; top = None
+        for _ in range(3):
+            y_, x_ = np.unravel_index(int(np.argmax(b)), b.shape); s = float(b[y_, x_])
+            if s <= T['threshold'] or (top is not None and s < 0.3 * top): break
+            top = s if top is None else top; peaks.append((f[0] + x_ - C.FX, f[1] + y_ - C.FY, s, hp)); b[:, max(0, int(x_ - 0.5 * hp) - 1):int(x_ + 0.5 * hp) + 2] = 0
+    out = []
+    if peaks:
+        w = 0.35 * float(np.mean(hps))
+        for u, v, s, hp in sorted(peaks, key=lambda p: -p[2]):
+            c = next((c for c in out if abs(c['u'] - u) < max(w, 2.0)), None)
+            if c is None: out.append(dict(u=float(u), vs=[v], s=s, hp=hp))
+            else: c['vs'].append(v)
+    res = []
+    for c in out:
+        v = float(np.median(c['vs'])); Z = view.range_of_row(v)
+        if not np.isfinite(Z): continue
+        uc, _ = view.centre_at(v); res.append(dict(u=c['u'], v=v, top=v - c['hp'], h=c['hp'], w=0.35 * c['hp'], Z=float(Z), lat=float((c['u'] - uc) * Z / P.F_PX), person=True, src='far', cut=False, sig=c_['LOC_FAR'], score=c['s']))
+    return res
+
+
+class Layer:
+    def __init__(self, V, c_, pk):
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []
+        if c_['dino']:
+            from variants import dino16 as D
+            P = V.P; self.D = D; self.det = D.Detector(dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT)); self.dmem = {}
+            self.store = D.Store(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
+
+    def new(self, s, var, odo):
+        self.nid += 1; t = Tr(f't{self.nid}', s, var, self.k, odo); self.T.append(t); return t
+
+    # ------------------------------------------------------------------ candidates of this picture
+    def dino(self, f, view, odo_exp):
+        D, c = self.D, self.c; uc = self.uc; m = f.get('rail'); img = f.get('image')
+        if m is not None:
+            x = D.centre(m >= 128, self.det.g); self.uc = x if x is not None else uc           # this picture's axis is for the NEXT picture
+        if uc is None or img is None or img.shape[0] < 100: return []
+        A = self.V._dn(D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr))); out = []
+        for t in self.det.step(A, odo_exp):
+            mem = self.dmem.setdefault(t['id'], dict(q=[], k=None))
+            if self.store is not None and t['reg'] is not None and self.V._dn.F is not None:
+                cl = t['reg']['cells']; k, sh, q = self.store(self.V._dn.F[cl[:, 0], cl[:, 1]].mean(0).cpu().numpy()); mem['q'].append(q); mem['k'] = (k, sh)
+            q = float(np.mean(mem['q'])) if mem['q'] else (0.5 if self.store is not None else None)
+            out.append(dict(id=t['id'], z=t['z'], lat=t['lat'], hit=t['reg'] is not None, llr=D.llr(self.V._dT, t['zs'], t['n'], q), q=q, knn=mem['k'], n=t['n'], w_m=t['w_m'], h_m=t['h_m']))
+        return out
+
+    # ------------------------------------------------------------------ one picture
+    def step(self, f, dbg, view):
+        V, c = self.V, self.c; P = V.P; p = V.p; self.k += 1; k = self.k; self.ctx = []
+        if dbg is None or not p.ego.ready(): return []
+        t = int(f['time_ms']); odo = dbg['odo']; odo_exp = p.ego.odo_at(t - P.FRAME_LATENCY_MS); sh = float(P.HORIZON_SD_PX); FF = P.F_FOOT
+        # 1 radar echoes -> tracks
+        objs = []
+        for o in dbg['objects']:
+            tid = int(o['id'][1:]); rt = p.radar.tracks.get(tid); listed = rt is not None and rt.last_report_ms is not None and t - rt.last_report_ms <= c['LIST_MS']
+            objs.append(dict(tid=tid, z_cam=o['s_obj'] - odo_exp, confirmed=o['confirmed'])); T = self.by.get(tid)
+            if T is not None and abs(T.rad['s'] - o['s_obj']) > 30.0 and not listed: continue
+            if T is None:
+                if not (o['confirmed'] and listed) or o['s_obj'] - odo <= 0: continue
+                near = [x for x in self.T if x.tid is None and abs(x.s - o['s_obj']) <= c['GATE'] * max(3.0, x.var ** 0.5)]      # a camera-only track at this place takes the echo and keeps its id
+                T = min(near, key=lambda x: abs(x.s - o['s_obj'])) if near else self.new(o['s_obj'], 0.1, odo); T.tid = tid; self.by[tid] = T; T.conf = True
+            T.rad = dict(s=o['s_obj'], n=o['n'], stale=o['stale_s'], listed=listed, ok=o['confirmed'])
+        for T in self.T:
+            if T.tid is None: continue
+            r = T.rad
+            if r['listed'] and r['ok']: T.R = min(c['R_CAP'], c['R_AT'] + c['R_STEP'] * (r['n'] - P.CONFIRM_N)) - c['R_STALE'] * r['stale']; T.s = r['s']; T.var = 0.1
+            else: T.R = max(c['CAM_PRIOR'], (T.R if T.R is not None else c['R_AT']) - c['R_GONE'])
+        if view is None: return self.publish(odo, None, {})
+        # 2 camera candidates
+        bod = seg_bodies(view, P, c) if c['seg'] else []
+        if c['far']:
+            for b in far_bodies(getattr(p, 'far', None), view, objs, P, c, sh):
+                m = next((x for x in bod if x['person'] and abs(x['u'] - b['u']) < 0.35 * max(x['h'], b['h']) and min(x['v'], b['v']) - max(x['top'], b['top']) > 0.5 * min(x['h'], b['h'])), None)
+                if m is None: bod.append(b)
+                else: m['far'] = True
+        holes = [b for b in getattr(p.blob, 'blobs', [])] if (c['holes'] and getattr(p, 'blob', None) is not None) else []
+        for h in holes:
+            h['_v'] = view.v_h + FF / max(h['z_foot'], 1.0); h['_on'] = next((b for b in bod if p.blob.on_body(h, b)), None)
+            if h['_on'] is not None: h['_on']['hole'] = h
+        cand = [dict(kind='body', v=b['v'], sig=b['sig'], lat=b['lat'], cut=b['cut'], x=b) for b in bod] + [dict(kind='hole', v=h['_v'], sig=c['LOC_HOLE'], lat=h['lat'], cut=bool(h.get('foot_cut')), x=h) for h in holes if h['_on'] is None]
+        # 3 association in metres (written in rows: sigma_z = sigma_rows Z^2 / (f h))
+        vis = []
+        for T in self.T:
+            z = T.s - odo_exp
+            if z <= 1.0: continue
+            vis.append((T, view.row_of(z), (T.var ** 0.5) * FF / (z * z), z))
+        pairs = []
+        for i, a in enumerate(cand):
+            for j, (T, r, sr, z) in enumerate(vis):
+                if T.lat is not None and T.tid is None and abs(a['lat'] - T.lat) > 1.0: continue
+                if a['cut']:
+                    if r >= view.H - 2: pairs.append((0.0, i, j))
+                    continue
+                e = abs(a['v'] - r) / (sh * sh + a['sig'] ** 2 + sr * sr) ** 0.5
+                if c['own'] and a['kind'] == 'body' and not self.owns(T, a, r, sh): continue
+                if e <= c['GATE']: pairs.append((e, i, j))
+        got = {}; ui = set()
+        for e, i, j in sorted(pairs, key=lambda x: x[0]):
+            key = (j, cand[i]['kind'])
+            if i in ui or key in got: continue
+            ui.add(i); got[key] = cand[i]
+        frame = {}                                                                         # track id -> what the camera has on it in this picture
+        for (j, kind), a in got.items():
+            T = vis[j][0]; d = frame.setdefault(T.id, {}); d[kind] = a['x']
+            if kind == 'body' and a['x'].get('hole') is not None: d['hole'] = a['x']['hole']
+            if kind == 'body': T.res.append(a['v'] - vis[j][1])
+        # 4 the strip detector's regions, in metres
+        dets = self.dino(f, view, odo_exp) if self.det is not None else []
+        for d in dets:
+            s = odo_exp + d['z']; sd = max(c['DINO_MIN_M'], c['DINO_SIG'] * d['z']); T = next((x for x in self.T if x.did == d['id']), None)
+            if T is not None and abs(T.s - s) > 2 * c['GATE'] * (sd * sd + T.var) ** 0.5: T.did = None; T = None
+            if T is None:
+                near = [x for x in self.T if x.did is None and abs(x.s - s) <= c['GATE'] * (sd * sd + x.var) ** 0.5 and (x.lat is None or x.tid is not None or abs(x.lat - d['lat']) <= 1.0)]
+                T = min(near, key=lambda x: abs(x.s - s)) if near else None
+                if T is None: T = self.new(s, sd * sd, odo); T.conf = True; T.lat = d['lat']
+                T.did = d['id']
+            frame.setdefault(T.id, {})['dino'] = d; d['_s'] = s; d['_sd'] = sd
+        # 5 candidates no track took open camera-only tracks
+        for i, a in enumerate(cand):
+            if i in ui or a['cut']: continue
+            x = a['x']; z = FF / max(a['v'] - view.v_h, 0.5)
+            if a['kind'] == 'body' and x['h'] < c['MIN_OPEN_PX']: continue
+            if a['kind'] == 'hole' and not x.get('steady'): continue
+            sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
+            if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
+        # 6 evidence
+        for T in self.T:
+            z = T.s - odo_exp; d = frame.get(T.id, {}); b = d.get('body'); h = d.get('hole'); dn = d.get('dino'); s_px = P.F_PX / max(z, 1.0)
+            cues = view.cues(z, []) if z > 5 else None; inview = cues is not None; e = 0.0; hit = False
+            if b is not None: e += c['E_PERSON'] if b['person'] and b['src'] == 'seg' else c['E_FAR'] if b['src'] == 'far' else c['E_SEG']; hit = True; T.seen['far' if b['src'] == 'far' else 'seg'] = k
+            if h is not None: e += c['E_HOLE'] if h.get('steady') else c['E_HOLE_T']; hit = True; T.seen['hole'] = k
+            if dn is not None and dn['hit']: e += c['E_DINO'] * dn['llr']; hit = True; T.seen['dino'] = k; T.knn = dn['knn']
+            clear = inview and not hit and s_px >= c['S_NEG'] and z <= cues['reach_m'] and not cues['occluded'] and cues['gap'] is not None and cues['gap'] < 0.3
+            if clear: e += c['E_NEG']
+            if hit or clear or (inview and not cues['occluded']):                                 # the place is in the picture: the sums forget; below the picture or hidden they are held
+                T.cam = min(c['CAM_MAX'], max(c['CAM_MIN'], c['FORGET'] * T.cam + e)); T.pos = c['FORGET'] * T.pos + max(e, 0.0)
+                ps = 0.0
+                if b is not None: ps = c['P_STEP'] if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else c['P_NOT'] if not b['person'] else 0.0
+                T.pl = min(c['P_MAX'], max(-c['P_MAX'], c['FORGET'] * T.pl + ps))
+                wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
+                kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
+                T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
+            if hit: T.last = k
+            T.hits.append(hit)
+            if b is not None: T.lat = b['lat'] if T.lat is None else T.lat + 0.3 * (b['lat'] - T.lat)
+            elif h is not None and T.lat is None: T.lat = h['lat']
+            if T.tid is None and (b is not None or h is not None or dn is not None):          # a camera-only place: Kalman on the foot-row ranges (a still thing)
+                if b is not None or h is not None:
+                    a = b if b is not None else h; v = a['v'] if b is not None else a['_v']; zz = FF / max(v - view.v_h, 0.5); r = (((sh * sh + (b['sig'] if b is not None else c['LOC_HOLE']) ** 2) ** 0.5) * zz * zz / FF) ** 2; m = odo_exp + zz
+                    if b is not None and b['cut']: m = None
+                else: m = dn['_s']; r = dn['_sd'] ** 2
+                if m is not None: g = T.var / (T.var + r); T.s += g * (m - T.s); T.var = (1 - g) * T.var + 0.02
+            if not T.conf:
+                rec = list(T.hits)[-c['WIN']:]; tol = max(3.0, 0.15 * max(z, 1.0)); st = list(T.hits)[-c['STAND']:]
+                if (sum(rec) >= c['HITS'] and odo - T.odo0 >= c['MOVE'] * tol) or (len(st) >= c['STAND'] and all(st) and odo - T.odo0 < 0.3): T.conf = True
+            # classes, with hysteresis
+            T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
+            T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
+            T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
+        return self.publish(odo, view, frame)
+
+    def owns(self, T, a, r, sh):
+        """step 3 (own=True): a track may take a body only if the body's smoothed foot-row residual lies inside its interval (variants/order11.py's rule)"""
+        c = self.c; n = len(T.res)
+        if n < c['MIN_N']: return True
+        m = float(np.median(list(T.res)[-c['HIST']:])); n = min(n, c['HIST']); return abs(0.5 * m + 0.5 * (a['v'] - r)) <= c['K_OWN'] * (1.25 * sh / n ** 0.5 + a['sig'])
+
+    def publish(self, odo, view, frame):
+        c = self.c; k = self.k; rows = []; keep = []
+        for T in self.T:
+            rng = T.s - odo; base = T.R if T.tid is not None else c['CAM_PRIOR']; L = base + T.cam - (c['INFRA_PEN'] if T.infra else 0.0)
+            if T.tid is None: L = min(L, lg(c['CAP_CAM']))
+            T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-c['DOWN'], L - T.Lp)); pr = sg(T.Lp)
+            step = max(c['S_STEP_M'], c['S_STEP_R'] * max(rng, 0.0)); T.sp = T.s if T.sp is None else T.sp + min(step, max(-step, T.s - T.sp))
+            gone = (T.tid is None or not T.rad['listed']) and (k - T.last) * 0.2 >= c['END_S']
+            T.low = T.low + 1 if pr < c['REPORT_MIN'] else 0
+            if rng <= 0 or (gone and pr < c['REPORT_MIN']) or (not T.conf and k - T.last > 5):
+                if T.tid is not None and self.by.get(T.tid) is T and rng > 0: pass                       # an echo the radar still knows keeps its track (it may be listed again)
+                else:
+                    if T.tid is not None and rng <= 0: self.by[T.tid] = T; T.dead = True
+                    continue
+            keep.append(T)
+            if getattr(T, 'dead', False) or not T.conf or pr < c['REPORT_MIN'] or T.sp - odo <= 0: continue
+            cam_on = T.pos >= c['POS_SRC'] or T.infra; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
+            row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
+            if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
+            row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn,
+                               seen=[n for n, kk in T.seen.items() if kk == k])
+            rows.append(row)
+        dead = [T for T in self.T if getattr(T, 'dead', False)]; self.T = keep + [T for T in dead if T not in keep]
+        rows.sort(key=lambda r: -r['confidence']); return rows[:10]
+
+
+def install(V, **kw):
+    """the layer on a loaded v29-family variant (its rows are thrown away: only its radar bookkeeping, its segmenter view, its far crop and its rail holes are read)"""
+    c = {**DEF, **kw}
+    for a, b in os.environ.items():                                                            # A30_NAME=value: a sweep without a new file (part of the variant's version)
+        if a.startswith('A30_') and a[4:] in c: c[a[4:]] = json.loads(b)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    import camera
+    i0 = camera.FrameView.__init__
+
+    def init(self, *a, **k): i0(self, *a, **k); V._view = self
+    camera.FrameView.__init__ = init
+    V.P.STALE_DROP_S = 1e9                                                                     # no fixed stale timeout: the layer ends a track
+    V.needs_image = True
+    if c['dino']:
+        from variants import dino16 as D
+        V._dn = D.Dino(); V._dT = json.load(open(os.path.join(root, c['dino_table']), encoding='utf-8')); sp = os.environ.get('A30_STORE', os.path.join(root, c['dino_store'])); c['_store'] = sp if os.path.exists(sp) else None
+        assert c['_store'], 'k-NN store missing: ' + sp
+    s0 = V.start
+
+    def start(pk):
+        s0(pk); p = V.p; g0 = p.on_frame; V._dbg = None; V._view = None
+
+        def on_frame(fr):
+            V._dbg = None; V._view = None; rows = g0(fr); V._dbg = p.debug[-1] if p.debug else None; return rows
+        p.on_frame = on_frame; V._a30 = Layer(V, c, pk)
+    V.start = start; f0 = V.frame
+
+    def frame(f):
+        _, ms = f0(f); t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms['total'] = round(ms['total'] + d, 2); return rows, ms
+    V.frame = frame
