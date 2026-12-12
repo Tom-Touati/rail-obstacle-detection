@@ -763,7 +763,7 @@ picture on (one added line in `order9.py`). Played on the CPU server from the T4
 | 19, 20 | 479-480 | 405-406 m | 1 | 0 / 0 | 649-651 |
 | **20, 20** (and 20, 30) | **576-578** | 452-454 m | 0 | **0 / 0** | 649-651 |
 | 22, 20 | 576-578 | 330-331 m (patchy before) | 0 | 0 / 0 | 649-651 |
-| 25, 20 | 576-578 | first sight | 0 | near worker 13 / 38, far worker 1 | 444-445 |
+| 25, 20 | 576-578 | first sight | 0 | near worker 13 / 38 | 444-445 |
 
 * The window is narrow: 20-22 m works, 19 m does not reach the far worker's gain, 25 m puts 'switch' on the near worker. v29_s10bha is
   good only at 20 m (at 15, 18, 19 and 22 m its threshold at the fixed rate is 0.50-0.71). One ride, two workers: this is a fit, not a proof.
