@@ -123,3 +123,11 @@ Step 16 (branch exp/dino-detector; a class-agnostic DINO detector on the straigh
 Step 17 (half done; dino.txt as the namer in the system): `variants/dinotxt17.py` (the wrapper: class word only), rows `variants/v29_s17n.py` (core + dino.txt names)
 and `variants/v29_s17k.py` (v29_s16 + dino.txt names); `dinotxt16.py roll | two` (smoothed log-odds per track; the name in two steps). They need
 `TORCH_HOME=<folder with the dino.txt hub checkpoint>` and `ftfy` on the python path; one process per GPU (868 M parameters, fp16).
+
+Night 2 (branch exp/eval30; the 30-minute evaluation of one version):
+* `eval30.py VERSION [--out DIR] [--jobs 4] [--ride-only] [--no-latency] [--held] [--csv results.csv]`: plays the ride and a fixed DEV subset of the far packages
+  (25; `EXT` in the file) with the stored masks and the memo of `variants/cache10.py`, and writes `DIR/eval30.json`, `DIR/ERRORS.md` (findings ranked blocker / major /
+  minor, then A ride, B cleanliness of the output, C several objects, D external transfer, E rule checks, F latency), `DIR/errors.jpg` (the worst cases drawn on the
+  frames) and `DIR/latency.jpg` (stage graph, where a GPU is present). Rows are kept per version key in `E30_STORE` (default `X11_OUT/e30`), so a second call only
+  scores. Needs `HARNESS_DATA`, `SW_CACHE`, `SW_CACHE_RO` (several read-only stores, ':' separated), `X11_OUT`. `--held` reads the HELD subset instead (final candidates only).
+* `board2.py RUNS_DIR [ORDER...]`: `RUNS_DIR/BOARD2.md`, one line per version from the `eval30.json` files.
