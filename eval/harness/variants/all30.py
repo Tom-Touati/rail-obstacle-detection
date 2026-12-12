@@ -48,8 +48,8 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   S_STEP                max(0.5 m, 2 % of the range) per picture   R
   REPORT_MIN, END_S     0.10, 3 s                            R: rows under 0.10 are not written
   CAP_CAM               0.85                                 R: a camera-only row never reaches the confidence radar + camera can
-  own: K_OWN, HIST, MIN_N   2 sigmas, 15, 5 pictures          variants/order11.py's (reasoned there; its BIAS / LOC were chosen on the ride and external DEV together)
-  OFF_M, FOOT_M, SIG_B, CB   1.5 m, 0.1 m, 3 rows, 4 (= K_OWN^2)   R: unmeasured radar / camera offset and radar noise (a third of the 5 m match tolerance); where a foot stands against
+  own: K_OWN, HIST, MIN_N   3 sigmas, 15, 5 pictures          HIST / MIN_N variants/order11.py's; 3 sigmas because the cost below decides, the gate only bounds the search (R)
+  OFF_M, FOOT_M, SIG_B, CB   1.5 m, 0.1 m, the calibration's horizon SD (C), 9 (= K_OWN^2)   R: unmeasured radar / camera offset and radar noise (a third of the 5 m match tolerance); where a foot stands against
                                                             the rail plane and where its mask ends (sleeper, ballast shoulder, shoe, shadow), as rows at the range; how far the
                                                             horizon model's error wanders over a stretch (ride: stretch medians +-4 rows; external: not measured)
   SURE, OPEN_LAT        0.8, 1.2 m                           R: the running offset b0 learns only from pictures whose assignment has this much of the probability; a camera-only track is
@@ -60,7 +60,7 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
     D_*                 person piece 1.0, far-crop peak 0.8, other piece 0.8, steady hole 0.7 (0.35 before it is steady), DINO region = its LLR / 2.5, clear look -0.25   R
                         (camera evidence = CAM_MAX x the running mean, so the bounds CAM_MIN / CAM_MAX above are kept)
     pi                  probability that the body is this track's: the one-to-one assignments of every common row offset, weighted by exp(-cost / 2)
-    PP_ON, PP_OFF       0.5, 0.2                              R: 'person' when the track owned a person body with probability one half over the last 2 s; kept until 0.2
+    PP_ON, PP_OFF       0.6, 0.3                              R: 'person' when the track owned SOME person body (summed over the picture's bodies) clearly more likely than not over the last 2 s; kept until 0.3
     S_FLAT              90 px per m                           X: external flat things (box, lying bicycle, ladder, lying person) are lastingly found from 46-70 m of our lens (RESULTS 16.6):
                         only a clear look at that size says that nothing lies on the place; 'infrastructure' needs such looks (running mean 0.5)
     split               the horizon shake is common to a picture's bodies, so it widens the prior of the common offset (SIG_B^2 + (1.25 shake / sqrt(n))^2), not each
@@ -83,7 +83,7 @@ DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIO
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, NEAR_M=40.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -104,7 +104,7 @@ def seg_bodies(view, P, c_):
     for c in comps:
         if c['kind'] == 'thing' and (c['k'] in par or c['person_frac'] >= 0.5): continue
         if c['h'] * c['Z'] / P.F_PX > c_['MAX_H_M']: continue
-        out.append(dict(u=float(c['u']), v=float(c['v']), top=float(c['top']), h=float(c['h']), w=float(c['w']), Z=float(c['Z']), lat=float(c['lat']), person=c['kind'] == 'person', src='seg', cut=bool(c['v'] >= view.H - 2), sig=c_['LOC_SEG']))
+        out.append(dict(u=float(c['u']), v=float(c['v']), top=float(c['top']), h=float(c['h']), w=float(c['w']), Z=float(c['Z']), lat=float(c['lat']), person=c['kind'] == 'person', src='seg', cut=bool(c['v'] >= view.H - 2), sig=c_['LOC_SEG'], on=bool(view.centre_at(c['v'])[1])))
     out.sort(key=lambda b: -b['v']); keep = []
     for b in out:                                                                           # pieces of one body above each other (legs / vest) are one body
         m = next((k for k in keep if min(k['u'] + k['w'] / 2, b['u'] + b['w'] / 2) - max(k['u'] - k['w'] / 2, b['u'] - b['w'] / 2) >= 0.5 * min(k['w'], b['w']) and b['v'] >= k['top'] - 0.3 * k['h'] - 2), None)
@@ -143,7 +143,7 @@ def far_bodies(far, view, objs, P, c_, sh):
 
 class Layer:
     def __init__(self, V, c_, pk):
-        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
         if c_['dino']:
             from variants import dino16 as D
             P = V.P; self.D = D; g_ = dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT); self.dmem = {}
@@ -153,8 +153,11 @@ class Layer:
             else: self.det = D.Detector(g_)
             self.store = D.Store(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
 
-    def new(self, s, var, odo):
-        self.nid += 1; t = Tr(f't{self.nid}', s, var, self.k, odo); self.T.append(t); return t
+    def new(self, s, var, odo, tid=None):
+        """a track's id says what first saw it: r<echo id> (a re-used echo id gets a letter) or c<number>; it never changes afterwards"""
+        if tid is None: self.nid += 1; i = f'c{self.nid}'
+        else: n = self.rn.get(tid, 0); self.rn[tid] = n + 1; i = f'r{tid}' + ('' if n == 0 else chr(ord('a') + n))
+        t = Tr(i, s, var, self.k, odo); self.T.append(t); return t
 
     # ------------------------------------------------------------------ candidates of this picture
     def dino(self, f, view, odo_exp):
@@ -185,7 +188,7 @@ class Layer:
             if T is None:
                 if not (o['confirmed'] and listed) or o['s_obj'] - odo <= 0: continue
                 near = [x for x in self.T if x.tid is None and abs(x.s - o['s_obj']) <= c['GATE'] * max(3.0, x.var ** 0.5)]      # a camera-only track at this place takes the echo and keeps its id
-                T = min(near, key=lambda x: abs(x.s - o['s_obj'])) if near else self.new(o['s_obj'], 0.1, odo); T.tid = tid; self.by[tid] = T; T.conf = True
+                T = min(near, key=lambda x: abs(x.s - o['s_obj'])) if near else self.new(o['s_obj'], 0.1, odo, tid); T.tid = tid; self.by[tid] = T; T.conf = True
             T.rad = dict(s=o['s_obj'], n=o['n'], stale=o['stale_s'], listed=listed, ok=o['confirmed'])
         for T in self.T:
             if T.tid is None: continue
@@ -251,7 +254,7 @@ class Layer:
         for i, a in enumerate(cand):
             if i in ui or a['cut']: continue
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
-            if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT']): continue
+            if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT'] or not x.get('on', False)): continue          # (a far-crop peak or a piece beyond the followed rail band has no reliable place across the track)
             if a['kind'] == 'hole' and not x.get('steady'): continue
             sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
             if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
@@ -386,7 +389,7 @@ class Layer:
             if c['split']: sig = nb['sig'] / (n ** 0.5 if n >= c['MIN_N'] else 1.0); com.append(1.25 * sh / n ** 0.5 if n >= c['MIN_N'] else sh)      # the shake is common to the picture's bodies: it belongs to the offset, not to each pair
             else: sig = (1.25 * sh / n ** 0.5 + nb['sig']) if n >= c['MIN_N'] else (sh * sh + nb['sig'] ** 2) ** 0.5
             info.append((j, m, (sig * sig + so[j] ** 2) ** 0.5, nb['v'], n))
-        best = (c['CB'] * len(bodies), self.b0, []); alls = [best]; sb2 = c['SIG_B'] ** 2 + (min(com) ** 2 if com else 0.0)
+        best = (c['CB'] * len(bodies), self.b0, []); alls = [best]; sb2 = (c['SIG_B'] or sh0) ** 2 + (min(com) ** 2 if com else 0.0)
         for beta in sorted(np.arange(-8.0, 8.01, 0.5) + self.b0, key=lambda x: abs(x - self.b0)):
             P_ = []
             for j, m, sig, vnb, _ in info:
@@ -467,6 +470,7 @@ class Layer:
                     continue
             keep.append(T)
             if getattr(T, 'dead', False) or not T.conf or pr < c['REPORT_MIN'] or T.sp - odo <= 0: continue
+            if c['prob'] and view is not None and T.sp - odo < c['NEAR_M'] and view.row_of(max(T.s - odo, 1.0)) >= view.H and T.cam <= c['I_CAM']: continue      # under the picture's lower edge, and the camera's last looks at the place were clear: nothing more can be said about it
             cam_on = T.pos >= (c['PP_SRC'] if c['prob'] else c['POS_SRC']) or T.infra; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
             row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
