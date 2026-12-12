@@ -65,6 +65,12 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         pair's interval; a pair keeps its localisation (averaged over its pictures), the foot height FOOT_M and the offset OFF_M
     imap: I_CELL, I_WEDGE, I_GROW, I_MINPX, I_NEAR, I_BEYOND, I_SPAN   5 m, 1.35 track widths, 0.5 m, 6 px, 15 m, 60 m: variants/switch10.py's and forks.py's figures (set there on the
                         ride and RailGoerl24 DEV; NEAR / BEYOND are a turnout's length); 40 m: the middle of switch10's crop lengths (R)
+  name (v30d): thing or not first, then the name
+    Q_N, Q_ON, Q_OFF    5 pictures, 0.8, 0.5                  the k-NN 'a thing' share of the track's DINOv3 regions (mean over the track): persistent and high before any thing name is given
+                        (stricter than the 0.5 at which RESULTS 16.3 was read: at 0.5 the two-step name gave thing names to 41 % of false switch regions); kept until 0.5
+    SG_ON, SG_OFF       0.5, 0.2                              R: or the segmenter shows a piece that is not background on the track (running mean of its ownership)
+    KNN_NAME, NAME_N, TXT_EVERY, TXT_MIN_S   0.6 of the votes; a name needs 4 of the last 6 votes; dino.txt every 3rd picture, from 8 px per m (dinotxt17.py's)
+                        votes: dino.txt on the plain crop (mean of its last 6 scores; a class prompt must beat the background prompts), else the k-NN class
     WAS                 0.5                                   R: a track that ever had this much object evidence is never called 'infrastructure' (an object on a switch stays an object)
 """
 import collections, json, math, os, time
@@ -75,7 +81,7 @@ DEF = dict(R_AT=-0.6, R_STEP=0.2, R_CAP=0.0, R_STALE=0.01, R_GONE=0.05, CAM_PRIO
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=1.5, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.10, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0)
+           far=True, holes=True, seg=True, own=True, K_OWN=2.0, HIST=15, MIN_N=5, OFF_M=1.5, FOOT_M=0.1, split=True, SIG_B=3.0, CB=4.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.5, PP_OFF=0.2, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -87,7 +93,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.ik = 0.0
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0
 
 
 def seg_bodies(view, P, c_):
@@ -135,7 +141,7 @@ def far_bodies(far, view, objs, P, c_, sh):
 
 class Layer:
     def __init__(self, V, c_, pk):
-        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set()
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
         if c_['dino']:
             from variants import dino16 as D
             P = V.P; self.D = D; self.det = D.Detector(dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT)); self.dmem = {}
@@ -242,6 +248,7 @@ class Layer:
             sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
             if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
         # 6 evidence
+        todo = []
         for T in self.T:
             z = T.s - odo_exp; d = frame.get(T.id, {}); b = d.get('body'); h = d.get('hole'); dn = d.get('dino'); s_px = P.F_PX / max(z, 1.0)
             cues = view.cues(z, []) if z > 5 else None; inview = cues is not None; e = 0.0; hit = False
@@ -261,7 +268,8 @@ class Layer:
                 T.cam += a_ * (c['CAM_MAX'] * dd - T.cam); T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl); T.was = T.was or T.cam >= c['WAS']
                 ps = 0.0
                 if b is not None: ps = pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
-                T.pl += a_ * (ps - T.pl)
+                T.pl += a_ * (ps - T.pl); T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
+                if dn is not None and dn['hit'] and dn['q'] is not None: T.q = dn['q']; T.qn = dn['n']
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
                 kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
                 if c['imap']:
@@ -297,11 +305,33 @@ class Layer:
             # classes, with hysteresis
             if c['prob']:
                 T.person = T.pl >= c['PP_ON'] or (T.person and T.pl >= c['PP_OFF'])
+                if c['name']:                                                           # step 2: thing or not first (strict), then the name
+                    T.thing = T.person or (T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON']) or T.sg >= c['SG_ON'] or (T.thing and ((T.q is not None and T.q >= c['Q_OFF']) or T.sg >= c['SG_OFF']))
+                    vote = None
+                    if T.thing and not T.person:
+                        if dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] not in ('track furniture', 'clear track') and dn['knn'][1] >= c['KNN_NAME']: vote = dn['knn'][0]
+                        if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (b is not None or dn is not None or h is not None) and (k + T.k0) % c['TXT_EVERY'] == 0:
+                            v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px
+                            todo.append((T, v_, u_, s_px, vote))
+                        elif vote is not None or dn is not None: T.nh.append(vote)
+                    elif not T.thing: T.name = None; T.nh.clear(); T.tx.clear()
                 T.infra = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0))
             else:
                 T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
                 T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
             T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
+        if todo:                                                                           # dino.txt names the tracks that are things: one batched call
+            from variants import dtxt30
+            S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_, _ in todo])
+            for (T, _, _, _, vote), sc in zip(todo, S):
+                T.tx.append(sc); lo, kb = self.txt.read(np.mean(T.tx, 0)); T.nh.append(self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else vote)
+        if c['name']:
+            for T in self.T:
+                if not T.thing or T.person: continue
+                cnt = collections.Counter(x for x in T.nh if x); top = cnt.most_common(1)
+                if top and top[0][1] >= c['NAME_N']: T.name = top[0][0]
+                elif T.name is not None and cnt.get(T.name, 0) == 0 and len(T.nh) == T.nh.maxlen: T.name = None
+                if T.name: T.cls = T.name
         return self.publish(odo, view, frame)
 
     def associate(self, cand, vis, view, sh0):
@@ -453,6 +483,9 @@ def install(V, **kw):
         from variants import dino16 as D
         V._dn = D.Dino(); V._dT = json.load(open(os.path.join(root, c['dino_table']), encoding='utf-8')); sp = os.environ.get('A30_STORE', os.path.join(root, c['dino_store'])); c['_store'] = sp if os.path.exists(sp) else None
         assert c['_store'], 'k-NN store missing: ' + sp
+    if c['name'] and c['txt']:
+        from variants import dtxt30
+        V._txt = dtxt30.Txt()
     s0 = V.start
 
     def start(pk):
