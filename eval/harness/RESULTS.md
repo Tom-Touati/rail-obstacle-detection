@@ -1002,3 +1002,286 @@ The band-mask leave-one-out; Z_MAX 840 and Z_MIN below 200 m (new crops); 26 of 
 05a, tripod-free things: box, ladder, branch, gate, lying persons of 46 / 48, clear drives 55, 47): the T4 was shared by three agents; the synthetic
 scenes; a switch echo in front of an external person; v29_s9o, the order rule, hold and switch class on HELD (dropped on DEV, HELD not spent on
 them); a clean timing of any version; evaluate.py (never read or run).
+
+# Step 16 (2026-12-12, branch exp/dino-detector): a class-agnostic DINO detector on the straightened track, its region as the ring for CLIP, and other namers
+
+The user's wiring: (1) DINO on the straightened track finds a contiguous region that breaks the rail's continuity -> a new candidate row
+'unknown obstacle' with its own evidence term, no radar echo, hole or segmenter label needed; (2) the region becomes an ellipse (the ring) on the
+crop CLIP names; (3) a parallel branch that needs the frame, the calibration and the previous picture's track axis only. Base: the core that
+transfers (step 11) = v29_s9og (v16's radar and camera on own masks + holes + CLIP names + far crop; no order rule, no hold, no switch class).
+Code: `variants/dino16.py` (detector, tracks, ellipse, store, the branch), `dino16.py` (study), `dinotxt16.py` (DINO with text),
+`variants/v29_s16.py` (DINOv3) and `variants/v29_s16v2.py` (DINOv2). Tables and artefacts: `out/step16/`. Pictures: `runs/harness/step16_dino_ellipse.jpg`,
+`step16_dinotxt.jpg` (both looked at). evaluate.py was never read or run. Nothing reads a class, a person's size or a colour in the detector.
+Recordings: the far packages of 11.5 (`x_*_A` = RailGoerl24's own pixels read as our lens, REAL; `x_*_B` = the same shrunk to half size, SIMULATED;
+walks and the standing clip are simulated approaches of a standing camera) and the ride. Distances are our-lens metres. No radar is used by the detector.
+
+**16.1 The detector** (all in track coordinates; numbers and where they were set)
+* Strip: rect8.py's (our track straight up the middle, +-2.5 m, locally isotropic), cut along the centre line of the PREVIOUS picture's rail mask.
+  One patch = a third of a metre for both models: DINOv2 ViT-S/14 at 42 px per metre, DINOv3 ViT-S/16 at 48.
+* Anomaly: continuity along the rail (rect8's best column): 1 - the largest cosine to the patches 2-8 rows before and beyond, same lateral place
+  or along a diverging rail.
+* Place mean: every patch's value is the mean over the last 5 pictures, each read at the rows where the same place of the line stood (the train's
+  motion is known). What stays on its place adds up; what flickers does not. On DEV at equal false rate this marks the lying persons in 17/17
+  and 7-19/23 pictures (30-60 / 60-100 m) against 0-6/17 and 0-3/23 without it.
+* Level: per recording, running, causal: per patch cell (row +-1, column) median and robust spread of the last 100 strips, one per 0.5 m
+  travelled; Z = (value - median) / spread; hot at Z >= 3 (chosen on DEV as the sensitive end of the curve below; the second stage decides).
+* Region: connected hot patches, at least 2 (0.22 m2), not one patch wide and more than three long (a rail), centre within 1.7 m of our axis.
+* Track: place on the line = odometer + range of the region's foot, lateral metres. A region joins a track within max(3 m, 15 %) along (one patch
+  row is 14.5 % of the range) and 1 m across. Confirmed = in 6 of its last 8 pictures AND the train has moved by more than that tolerance while
+  the track stayed on its place (a thing fixed in the picture cannot), or 10 pictures in a row with a standing train. Coasts 2 pictures.
+* Range: the foot is taken 0.75 patch heights down the lowest hot row for DINOv2 (reasoned: a patch turns hot when the thing fills a good part
+  of it; the middle gave +3.8 % on DEV, 0.75 gives +0.2 %) and 1.2 for DINOv3 (it marks the body and leaves the foot row cold: +6.3 % with 0.75;
+  a constant set on the DEV labels, which are by eye). After that: median +0.2 %, half of the tracks within 4.4 % (v2) / 3.7 % (v3) of the label.
+* Ellipse: the region's patches mapped back into the picture, centre / axes / orientation from their second moments (x 1.22: circumscribes a
+  rectangle of that shape). The ring CLIP gets is 15 % + 2 crop pixels wider and 2 px thin.
+
+**16.2 Detector table and false regions** (DEV; confirmed track at the thing / pictures in view at 30-60 | 60-100 | 100-150 | 150-200 m; appears / lasting m;
+'at the thing' = range within max(5 m, 15 %); `out/step16/table_v2.txt`, `table_v3.txt`)
+
+| thing | pixels | DINOv2 ViT-S/14 | DINOv3 ViT-S/16 |
+|---|---|---|---|
+| box rg11 | real | 10/22, 9/22, 10/27, 0/29; 121 / 39 | 14/22, 21/22, 1/27, 0/29; 103 / 51 |
+| branch rg11 | real | 18/18, 23/23, 3/29; 105 / 105 | never |
+| lying person rg46 | real | 17/17, 12/23, 0, 0; 80 / 80 | 17/17, 12/23, 0, 0; 80 / 80 |
+| lying person rg48 | real | 17/17, 23/23, 6/30, 0; 109 / 109 | 17/17, 17/23, 0, 0; 88 / 88 |
+| wheelchair rg12 | real | 11/17, 4/23, 0; 66 / never (the region is on the rail BESIDE it) | 0/17, 1/23, 0; 62 / never |
+| bicycle rg12 (upright against the rail) | real | 11/17, 0, 0, 0; 48 / 48 | never |
+| bicycle rg13 (lying flat) | real | 18/18, 23/23, 1/29, 0; 101 / 101 | 18/18, 5/23, 0, 0; 69 / 69 |
+| ladder rg14 | real | 17/17, 12/23, 0, 0; 80 / 80 | 7/17, 0, 0, 0; 42 / 42 |
+| gate rg57a | real | 3/18, 0/23, 16/29, 0; 148 / never (a small region at its foot) | 18/18, 4/23, 0, 0; 67 / 67 |
+| ride tripod | real | never | never |
+| ride motor cover (harmless infrastructure, not special-cased) | real | 4/21, 0, 0, 0; from 36 m | never |
+| ride standing workers | real | near: 7/37 at 100-150 only; far: never | far: 10/59 at 30-60 only; near: never |
+| walking person rg05a / rg60 | real | 113 / 113; 253 / 216 | 92 / 92; 115 / 115 |
+| standing clip rgs29 (200-450 m in view) | real, simulated | never | never |
+| box rg11 | simulated | 12/12, 24/26, 19/35, 27/27, 19/54 at 200-300; 241 / 108 | 2/12, 24/26, 6/35, 0; 110 / never |
+| branch rg11 | simulated | 0/14, 11/23, 29/29, 29/29; 202 / never | never |
+| lying person rg46 / rg48 | simulated | 82 / never; 276 / 276 | 96 / never; 160 / never |
+| wheelchair / bicycle rg12 | simulated | 143 / never; 66 / never | 104 / never; 63 / never |
+| bicycle rg13 | simulated | 254 / 254 | 118 / never |
+| ladder rg14 | simulated | 173 / never | never |
+
+False confirmed tracks (candidates, not alarms; on no labelled thing, person or bystander; nothing nearer than a downscaled picture's lower edge
+is counted), events per minute | seconds per minute:
+
+| kind of track (minutes) | DINOv2 | DINOv3 |
+|---|---|---|
+| external drives, plain (3.8) | 7.5, 10.5 | 0.3, 0.05 |
+| external drives, switch (11.1) | 8.0, 16.0 | 1.3, 3.6 |
+| external drives, parallel (1.6) | 7.5, 18.7 | 0, 0 |
+| external drives, a paved level crossing in view (1.0; rg46 source pictures 21-38, rg48 21-26, by eye) | 20.7, 42.8 | 12.4, 43.7 |
+| all external drives (17.4) | 8.6, 16.5 | 1.6, 4.7 |
+| ride, parallel track beside (2.1) | 2.9, 14.2 | 0, 0 |
+| ride, switch zones (0.5) | 8.1, 18.7 | 0, 0 |
+| walks (camera stands, approach simulated; 7.8; not a fair measure) | 24.7, 30.6 | 0.3, 0.2 |
+
+* By distance (DINOv2, external drives, seconds per minute at 30-60 / 60-100 / 100-150 / 150-200 / 200-300 m): plain 5.7 / 2.1 / 0 / 0 / 0,
+  switch 5.9 / 5.1 / 2.5 / 0.6 / 0.7, parallel 11.7 / 3.1 / 0, crossing 12.8 / 17.8 / 6.2. Nothing false beyond 300 m: nothing at all is marked there.
+* What the false tracks are (pictures looked at): switch blades, frogs, check rails, switch rods and the motor cover on the ride; in RailGoerl24's
+  yards grass tufts in the ballast, the edge of the loco's own shadow (30-60 m), the edge of a paved crossing. Frogs / points / check rails /
+  motor covers are not labelled apart on any recording, so they are counted together as 'switch'.
+* Operating points at matched false rates (events per minute on external drives; ride): DINOv3 at Z 2.5: 2.2; 0.3. DINOv2 at Z 5: 2.5; 0.7.
+  There DINOv3 marks more pictures of the box (14/22, 16/22 against 15/22, 11/22), bicycle rg13 (18/18, 5/23 against 4/18, 0), ladder (11/17
+  against 7/17), lying persons (17/17, 11/23 and 17/17, 23/23 against 17/17, 5/23 and 17/17, 12/23); DINOv2 keeps the branch (18/18, 3/23), which
+  DINOv3 never marks. DINOv3 at Z 2: 3.7; 1.1 with box 18/22, 22/22 (lasting 103 m), wheelchair 17/17, 9/23. DINOv2 at Z 4: 4.1; 1.9.
+  (`out/step16/sweep_*.txt`; the two DINOv3 sweep runs were made before its foot constant was set, so their ranges are 6 % long.)
+* The ellipse against the label box (the labels are by eye and sit on the track's centre): centre inside the box in 0.83 (branch), 0.85 / 1.0
+  (gate v2 / v3), 0.51 / 0.61 (bicycle rg13), 0.52 / 0.25 (lying rg46), 0.39 / 0.62 (lying rg48), 1.0 (motor cover), 0.0 for box and ladder,
+  which lie beside their label (in the picture the ellipse is on them); median IoU of the ellipse's bounding box with the label 0.04-0.38 (v2),
+  0.05-0.42 (v3). The IoU is low because a region is made of third-of-a-metre patches and the labels are nominal sizes on the centre line.
+* Both detectors see what lies flat or is compact and low; neither sees a standing person beyond about 115 m, the tripod, or an upright bicycle.
+
+**16.3 Second stage: is a confirmed track a thing?** (DEV, leave one recording out: a source recording and its half-size copy leave together)
+* Store (`dino16.py emb`, `store`; files `out/step16/store_v2.npz`, `store_v3.npz`): region-mean patch embeddings of external DEV regions with a
+  class: things from the detector's tracks (every 3rd picture) and from the patches under the label boxes (every 5th picture; so that things the
+  detector does not mark are in the store), false tracks as 'track furniture' (switch zones) or 'clear track' (elsewhere). 1,994 entries for
+  DINOv2; for DINOv3 the tracks of both detectors, 2,302 entries. Never the ride, never HELD. In a run the played recording's own entries are left out.
+* k-NN (k = 10, cosine, similarity-weighted votes): the share of the votes for any thing class = 'something is there'.
+* AUC, things against the false tracks of drives, on the SAME regions (DINOv2's tracks; 395 thing pictures, 371 false):
+
+| score | all | persons (205) | non-person objects (190) |
+|---|---|---|---|
+| k-NN 'a thing' share, DINOv3 features | **0.92** | 0.95 | 0.89 |
+| k-NN 'a thing' share, DINOv2 features | 0.87 | 0.90 | 0.84 |
+| CLIP's object score on the plain crop (what conf7 uses) | 0.70 | 0.85 | 0.53 |
+| the track's mean Z | 0.70 | | |
+| pictures seen | 0.81 | | |
+
+* Things the k-NN calls clear / furniture (DINOv2 | DINOv3 features): bicycle 3 % | 3 %, box 15 % | 4 %, branch 67 % | 5 %, ladder 15 % | 4 %, person 2 % | 4 %,
+  wheelchair 20 % | 0 %. False tracks it calls clear / furniture: DINOv2 73 % in switch zones, 95 % elsewhere.
+* Evidence term (`dino16.py llr`; a logistic fit with equal class weights, so its output is a log-likelihood ratio; a number whose weight comes
+  out negative is left out; capped at +-2.5):
+  * DINOv2: 0.17 x mean Z (capped 15) + 1.47 x ln(pictures seen, capped 100) + 4.75 x k-NN share - 8.60; leave-one-recording-out AUC 0.92
+    (0.81 without the k-NN share); 395 / 371 pictures.
+  * DINOv3 (its own tracks: 183 thing pictures, 123 false): 0.03 x ln(pictures seen) + 5.19 x k-NN share - 3.01; AUC 0.87 (k-NN alone 0.91; Z's
+    weight came out negative and is left out: with so few false tracks Z carries nothing more).
+  * A row's confidence = the solution's prior (-2.0 log-odds) + this term. CLIP's plain-crop term is NOT added to the new rows: on these regions
+    it does not separate non-person things from clear track (0.53).
+
+**16.4 Names for a confirmed track** (DEV, DINOv2's tracks, every 3rd picture; right class, % of track-pictures; k-NN leave-one-recording-out;
+`out/step16/names_table.txt`, `knn_v2.txt`, `knn_v3.txt`, `dinotxt_table.txt`)
+
+| namer | persons 20-40 / 40-80 / 80+ px per m (n 92 / 78 / 32) | non-person objects 20-40 / 40-80 / 80+ (n 72 / 66 / 44) | false tracks given a thing name: switch zones (232), elsewhere (406) | ride: false tracks in switch zones (14), elsewhere (41), motor cover (2) |
+|---|---|---|---|---|
+| CLIP, plain crop (track mean, tau 0.5) | 43 / 68 / 62 | 4 / 21 / 41 | 11 %, 22 % | 86 %, 56 %, 100 % ('barrier') |
+| CLIP, ring from the DINO region | 55 / 71 / 62 | 4 / 11 / 36 | 9 %, 28 % | 93 %, 56 %, 100 % |
+| CLIP, ring from the label box (upper bound) | 71 / 70 / 64 | 0 / 9 / 37 | - | - |
+| dino.txt, whole crop (class token + patch average) | 58 / 87 / 72 | 17 / 38 / 52 | 13 %, 27 % | 0 %, 0 %, 0 % ('gravel between rails') |
+| dino.txt, patches inside the ring | 41 / 77 / 69 | 18 / 48 / 64 | 10 %, 5 % | 0 %, 0 %, 0 % |
+| k-NN, DINOv2 region mean | 64 / 82 / 75 | 0 / 14 / 18 | 27 %, 5 % | 43 %, 61 %, 100 % |
+| k-NN, DINOv3 region mean | 99 / 92 / 88 | 22 / 24 / 27 | 34 %, 3 % | 29 %, 63 %, 50 % |
+
+* The ring fitted to the DINO region does not repeat the offline gain of 8.2 (72 / 76 / 95 / 94 / 92 %): persons +12 points at 20-40 px per
+  metre, nothing at 40+, objects 10 points WORSE at 40-80. Even the ring from the label box gives no gain for objects here. The offline gain sat at
+  8-20 px per metre, where this detector confirms almost nothing (3 person pictures), and for the objects on label-box crops that hold the thing
+  in the middle; a track's crop is cut around the region's foot.
+* Per class, CLIP plain | CLIP ring | dino.txt crop | dino.txt region | k-NN v2 | k-NN v3: bicycle (63) 37 | 25 | 56 | 65 | 27 | 79; box (46) 2 | 2 | 0 | 0 | 0 | 0;
+  branch (39) 0 | 0 | 0 | 10 | 0 | 0; ladder (26) 0 | 0 | 35 | 81 | 0 | 0; gate (6) 17 | 0 | 100 | 50 | 0 | 0; wheelchair (10) 100 | 90 | 100 | 40 | 0 | 0;
+  person (205) 55 | 61 | 70 | 59 | 72 | 95.
+* k-NN on the non-person objects is bounded by the data, not by the features: box, ladder, branch, gate and wheelchair each exist in ONE
+  recording, so with that recording left out their class is not in the store (0 % by construction; they are still called 'a thing', 16.3). The
+  bicycle is in two recordings: 27 % / 79 % on tracks, 59 % / 72 % on label boxes (DINOv2 / DINOv3). Persons on label boxes 92 % / 98 %.
+  One prototype per class is worse than k-NN everywhere (persons 9-66 %). Region mean + class token: persons +3-8 points with DINOv2, the
+  ride's switch regions then come out 'person' / 'ladder' (79 % thing names): not used.
+* False names: on the ride CLIP calls 86-100 % of the switch regions and the motor cover 'barrier'; dino.txt calls none of them a thing; the
+  k-NN calls 29-63 % a thing (the ride's furniture is not like RailGoerl24's, and 23 of the 41 'elsewhere' regions lie on the standing workers
+  at a wrong range, where 'person' is right).
+* The ride at its labelled places (plain crops at the truth every 5th picture; what a far crop would show), right class, CLIP at tau 0.5 |
+  CLIP's best prompt | dino.txt crop | dino.txt region: workers at 35-150 m 0 | 0 | 12-20 | 88-100 %; 150-385 m 0 | 3 | 0 | 35-62 %; 385-500 m 0 | 20-29 |
+  0-7 | 21-40 %; 500-700 m 0 | 46 | 0-8 | 4-8 %; 700-950 m 0 | 21-66 | 3 | 0 %. Tripod: only dino.txt's crop names it, 65 % at 35-150 m, 9 % at 150-385 m,
+  never beyond. A thing name on the motor cover / the two switch echoes: CLIP's best prompt 43-100 % at every range (so its 21-66 % 'person' on
+  the far workers is not a sign of a person), dino.txt crop 0-17 %, dino.txt region 0-36 % near, 66-88 % at 150-385 m, 0-29 % beyond. No namer
+  separates a worker from a switch echo beyond 385 m on a plain crop.
+* dino.txt = 'DINOv2 Meets Text' (arXiv 2412.16334), ViT-L/14 with registers + text tower, 868 M parameters, 33.8 ms per 224 px crop on the
+  T4 (fp16, batch 1; p95 42.5): too heavy for every picture's strip, possible on the crops of candidates only (1-2 crops every third picture),
+  as a parallel branch. Its patch-level text map (best class prompt minus best background prompt per patch) lights up on the bicycle, the
+  wheelchair, the lying person and the gate and stays dark on the ride's switch blades and motor cover (`step16_dinotxt.jpg`); as a detector it
+  was only looked at, not measured.
+
+**16.5 Step 15's zoomed-tile pieces as a second source** (offline, read-only from the zoom agent's store; DEV; `out/step16/tiles_dev.txt`)
+* Its confirmed any-object pieces of the tiles: 4,643 candidate pictures; at a labelled thing or person 831 person, 113 bicycle, 10 gate, 3
+  wheelchair, 1 ladder pictures put through the second stage (every 3rd; ring = the piece's box; k-NN on the strip patches under the box).
+* On the true candidates: k-NN says 'a thing' 100 %, CLIP's object score is positive 96-100 % (gate 80 %); right name: k-NN person 99 %, bicycle
+  63 %; CLIP with the ring person 56 %, bicycle 45 %.
+* False candidates per minute before -> left when the event's mean k-NN share is at least 0.5 -> left when CLIP's object score is positive too:
+  plain 5.6 -> 5.6 -> 5.6; switch 6.4 -> 6.3 -> 5.9; parallel 5.0 -> 5.0 -> 5.0. The second stage removes almost nothing, because these are things:
+  of the 106 false events on drives the segmenter labels 50 Person, 18 Car, 7 Wheeled Slow, 6 Bicyclist, 5 Bicycle, 4 Truck; median range 255 m.
+  People and vehicles far along or beside the line that are not in the truth.
+* The simplest 'on our track' test (the piece's foot within half a band + margin of the previous picture's axis): margin 0.4 m: 5.95 -> 3.76
+  events per minute (6.4 -> 4.4 s) keeping 99 % of the bicycle pictures, 93 % of the person pictures, 94 % gate; margin 0: 2.08 per minute keeping
+  82 / 85 / 36 %. If the previous mask must also SHOW our track at that row (not only carry the axis on): 1.23 per minute at 0.4 m, but only 10 %
+  of the bicycle pictures and 61 % of the person pictures are left: the tiles' gain lies exactly where the whole-frame mask no longer shows the track.
+* Not done: the tiles inside the system, the tiles on the ride and on HELD.
+
+**16.6 In the system** (`variants/v29_s16.py` = core v29_s9og + the branch with DINOv3; `v29_s16v2.py` = with DINOv2; `quickx.py` rows read by `dino16.py system`)
+* The branch: every confirmed track with no core row within max(5 m, 15 %) is a new row 'unknown obstacle', sources 'camera', confidence = prior +
+  the evidence term of 16.3; a core person row at the place is left alone; a core row of a thing at the place gets the evidence term added when
+  it is positive (never lowered) and takes the ring's name only if the core had none; CLIP names a new row from the crop with the ring (track
+  mean, tau 0.5), else it stays 'unknown obstacle'. The detector reads the picture, the calibration and the previous picture's rail mask only.
+* Chosen form. First wired form (CLIP's plain-crop term added to the new rows, core rows not touched), DINOv2, all 42 DEV packages: bicycle rg13
+  58 -> 65 m and lying person rg48 85 -> 98 m without radar, nothing else; false-alarm seconds on drives 0.61 -> 1.02 per minute. The same form
+  with DINOv3 on the real-pixel drives: bicycle 58 -> 69, lying rg48 85 -> 88, box unchanged. CLIP's plain term was then dropped for the new rows
+  (16.3: 0.53 for non-person things) and the evidence is added to a core thing row at the same place. This was decided on DEV; HELD was read
+  once, after it.
+* External DEV (42 packages: 21 with the simulated radar, 21 without; 11.5 min switch, 3.8 plain, 1.6 parallel, 1.0 crossing, 7.8 walks), both
+  versions read at 0.44, the core's threshold at the ride's fixed false-alarm point. Lasting detection (first alarm) m, core -> v29_s16:
+
+| thing | pixels, radar | core v29_s9og | v29_s16 (DINOv3) | v29_s16v2 (DINOv2; things and clear drives only, 30 packages) |
+|---|---|---|---|---|
+| box rg11 | real, both | 46 (58) | **51 (103)**, alarmed in 16-25 % of its pictures (5 %) | 46 (58) |
+| box rg11 | simulated, radar / none | 100 (399) / 100 (100) | 110 (399) / 110 (110) | 100 (399) / 100 (217) |
+| bicycle rg13 (lying) | real, none | 58 (58) | 69 (69) | 62 (62) |
+| bicycle rg13 | simulated, radar / none | 70 (314) / 70 (70) | 90 (314) / 97 (97) | 87 (314) / 113 (164) |
+| lying person rg46 | real, none | 45 (45) | 56 (78) | 52 (52) |
+| lying person rg48 | real, radar / none | 85 (403) / 85 (85) | 88 (403) / 88 (88) | 86 (403) / 85 (85) |
+| lying person rg48 | simulated, radar / none | 83 (602) / 83 (102) | 102 (602) / 83 (160) | 112 (602) / 85 (227) |
+| gate rg57a | real, radar | 118 (641) | 118 (641) | 123 (641) |
+| branch rg11 | simulated, none | never | never | never lasting (first alarm 104) |
+| ladder rg14, wheelchair and bicycle rg12, branch real | | 63; 56; 57; never | unchanged | unchanged |
+| walking and standing persons (6 sequences x 2) | | 235-554 with radar, 105-148 or never without | unchanged in every sequence | not run |
+
+* Classification (lasting, m): lying person rg48 without radar 66 -> 76 (v29_s16) / 85 (v29_s16v2); bicycle rg13 real without radar 58 -> 65 / 62;
+  everything else unchanged. One wrong name on a real thing: the simulated rg13 bicycle is called 'wheelchair' in 12-16 of its alarm pictures (v29_s16).
+* Nothing lost within 200 m: 0 of 46 things and persons for the core and for v29_s16; 0 of 34 for v29_s16v2.
+* False-alarm seconds per minute at 0.44, core -> v29_s16 -> v29_s16v2 (nothing nearer than a downscaled picture's lower edge counted): switch
+  zones 0.92 -> 1.70 -> 1.91 (2.09 without radar); plain 0.05 -> 0.05 -> 0.05; parallel 0 -> 0 -> 0; level crossing in view 0 -> 0 -> 0; all drives
+  0.61 -> 1.11 -> 1.25 (1.36); walks 0 / 0.77 (with / without radar) -> 0.21 / 0.98 -> not run. All of the increase is rows of the branch at switches.
+* At MATCHED false-alarm seconds (v29_s16 read at 0.60, where its drives figure is the core's 0.61): the new rows no longer alarm (their
+  confidence ends at 0.55-0.59, for things and switch parts alike, because the k-NN share is 1.0 for both) and only the fused core row is left:
+  box rg11 real 46 -> 51 m. At 0.70 (0.11 s per minute for both): box never -> 51 m, ladder never -> 42 m, wheelchair 52 -> 56 m without radar.
+* The ride (every picture, `explain11.py`; workers classified 'person', near / far, at 0.5 x / 1 x / 2 x the fixed false-alarm seconds):
+
+| version | near | far | thresholds | false alarms at 0.30: events, s per min | wrong 'person' per min | rows of the branch |
+|---|---|---|---|---|---|---|
+| core v29_s9og | 393 / 444 / 444 | 344 / 409 / 422 | 0.79 / 0.44 / 0.35 | 1.93, 1.23 | 3.47 | - |
+| v29_s16 (DINOv3) | 393 / 444 / 444 | 344 / 409 / 422 | 0.79 / 0.44 / 0.35 | 1.93, 1.23 | 3.47 | none in 778 pictures |
+| v29_s16v2 (DINOv2) | 393 / 444 / 444 | 344 / **395 / 395** | 0.79 / 0.63 / 0.63 | 2.31, **5.40** | 3.47 | 199 (127 named 'barrier'); one alarm event on the blades of the crossover, 62 pictures from 161 m, up to 0.62 |
+| v29_s16v2 in the first wired form | 393 / 444 / 444 | 344 / 409 / 422 | 0.79 / 0.44 / 0.38 | 2.31, 1.39 | 3.47 | 199; the same event, 6 pictures at 0.30-0.37 |
+
+  Over the scored segments only: core and v29_s16 393 / 444 / 444, 344 / 409 / 427 at 0.79 / 0.44 / 0.32, false alarms 2.00, 0.70; v29_s16v2 344 / 395 / 395 at
+  0.79 / 0.60 / 0.58, false alarms 2.50, 3.99. The motor cover: DINOv3 never marks it; DINOv2 marks it in 4 pictures from 36 m, the core's own
+  hole row is already there. The tripod and the workers get no row from either detector.
+* So: with DINOv3 the workers' headline and the ride's false alarms are exactly the core's (the branch is silent there); with DINOv2 the
+  ride gets worse (far worker -14 m at 1 x, false-alarm seconds 1.23 -> 5.40) and that row is dropped.
+
+**16.7 HELD, read once for the chosen form** (v29_s16 against the core at 0.44; 16 sequences: walks 02a, 15, 37 and the standing clip 34 as far copies,
+the lying person of drive 43 real and half size, each with the simulated radar and without; clear drive 47; `out/step16/sys_held.txt`)
+* Walking and standing persons: identical to the core in all 12 sequences (detection 201-656 m with radar; 104-302 m or never without).
+* Lying person rg43, lasting detection (first alarm) m, core -> v29_s16: real pixels with radar 58 (316) -> 58 (316), without radar 58 (58) ->
+  **80 (80)**; half size with radar 57 (57) -> **112 (112)**, without radar 57 (57) -> 57 (140). Classified 'person' (lasting): real 56 -> 56 m (first name 56 -> 80 m without radar),
+  half size with radar 57 -> 69 m.
+* False-alarm seconds per minute: drives 3.56 -> 3.56 (plain 2.70, switch zones 5.06: the core's own rows; none from the branch); walks 0 -> 0.63
+  with radar, 1.02 -> 1.65 without (rows of the branch). Nothing lost within 200 m (0 of 16 for both).
+* The detector alone on HELD (16.2's table, `held_table_v2.txt`, `held_table_v3.txt`): lying person rg43 from 103 m (DINOv2) / 80 m (DINOv3), half
+  size 193 / 140 m; walking persons 110 and 62 m (DINOv2), never (DINOv3). False tracks on the two drives (3.5 min; the paved crossing of rg43 is
+  in view and counted as plain): DINOv2 6.3 events per minute, DINOv3 4.3 (DEV: 8.6 and 1.6), so DINOv3's low false rate on DEV does not hold
+  in full on HELD. Range of a track against the label: +4.7 % (DINOv2), +1.6 % (DINOv3): the foot constants set on DEV carry over within a patch row.
+* Names on HELD tracks (persons only; 40-80 / 80+ px per metre, n 42 / 24): CLIP plain 76 / 92 %, CLIP ring 76 / 96 %, dino.txt crop 86 / 100 %,
+  dino.txt ring patches 90 / 96 %, k-NN DINOv2 93 / 92 %, k-NN DINOv3 100 / 100 %; false tracks given a thing name: CLIP 25-27 %, dino.txt crop
+  41 % ('a person': the walker is in the crop), ring patches 6 %, k-NN 1 %.
+
+**Transfer verdict (the format of `runs/harness/TRANSFER.md`)**
+
+| part | ride | external DEV | external HELD | verdict |
+|---|---|---|---|---|
+| DINOv3 strip detector as a branch, k-NN evidence, fused with a core thing row (v29_s16) | 0 / 0 against the core (444 / 409 at 1 x); no row of the branch, no new false alarm | flat and low things alarmed earlier at the core's threshold: box 46 (58) -> 51 (103) m, lying bicycle 58 -> 69, lying person 45 -> 56 and 85 -> 88, half-size copies +10-58 m; persons unchanged; false-alarm seconds at switches 0.92 -> 1.70 per min, elsewhere unchanged; at matched false-alarm seconds only box 46 -> 51 m | lying person 58 -> 80 m without radar, half size 57 -> 112 m; persons unchanged; drives' false alarms unchanged, walks +0.63 s per min | **transfers as a candidate source for things lying on the track** (same sign on DEV and HELD, nothing lost, the ride untouched); **not yet as an alarm source**: at switches its rows are not ranked below real things |
+| the same with DINOv2 (v29_s16v2) | **worse**: far worker 409 -> 395 m at 1 x, false-alarm seconds 1.23 -> 5.40 per min (crossover blades) | box (half size) and bicycle earlier, false-alarm seconds at switches 0.92 -> 1.91-2.09 | not read | **dropped** |
+| ring from the DINO region for CLIP's name | no row to name with DINOv3; with DINOv2 'barrier' on 127 switch rows | persons +12 points at 20-40 px per m, objects 0 to -10 | persons 0 to +4 | **does not transfer** from the offline label-box result (8.2) |
+| k-NN 'a thing' share of the region's embedding as evidence | - | AUC 0.87 (DINOv2) / 0.92-0.94 (DINOv3) against 0.70 for CLIP's object score, leave one recording out | false tracks called a thing in 1 % | holds on DEV and HELD; the ride's furniture is called a thing in 29-63 % of its regions (other railway) |
+
+**16.8 dino.txt as the 'is this a thing' evidence, with smoothing over the track** (the question for the next candidate; offline, on the strip detector's
+tracks, every third picture = one sample per 0.6 s; `dinotxt16.py roll`, `out/step16/roll_DEV.txt`, `roll_HELD.txt`, `veto17.txt`)
+* Log-odds 'any class prompt against any background prompt' with the model's own temperature. AUC, things against the false tracks of drives
+  (390 / 371 pictures; non-person things alone; against false tracks in switch zones only):
+  whole crop, this picture 0.740 (0.791; 0.727); rolling mean 1.2 / 1.8 / 3.0 s: 0.738 / 0.735 / 0.728; rolling mean of the upper envelope
+  1.2 / 1.8 / 3.0 s: 0.741 / 0.738 / 0.732 (switch zones 0.736); sum so far 0.682. Patches inside the ring: 0.657, rolling 0.66, envelope 0.68.
+  HELD (persons only, 69 / 43 pictures): 0.988 this picture, 0.99 rolling, 0.996 envelope.
+* So smoothing does not lift it: the two groups overlap in every picture, not only in single ones (median +0.06 for things, -0.06 for false
+  tracks). The k-NN share on the same pictures: 0.937 with DINOv3 features; k-NN and dino.txt together in a logistic fit, leave one recording
+  out: 0.901. dino.txt adds nothing to the k-NN as evidence.
+* As a veto ('the rolling mean says background -> hold the row below the alarm'): it would hold 76 % of the false track-pictures in switch
+  zones, 73 % elsewhere and 91 % of the ride's switch regions and motor cover, but also 57 % of the box pictures, 69 % of the branch, 35 % of the
+  persons (lying and walking), 23 % of the ladder, 16 % of the bicycle (gate and wheelchair 0 %). With the patches inside the ring: 90-100 % of
+  the false ones and 100 % of the box, 92 % branch, 79 % persons.
+* The ride's switch regions and motor cover lie above the things' median in 2 % of their pictures: on the ride dino.txt is quiet where CLIP says
+  'barrier'. As a NAMER it is the best of the three for non-person things (16.4).
+* NOT built: the candidate rows v29_s17 (dino.txt as namer and evidence for every candidate row) and v29_s17m (crop + dino.txt + rolling mean
+  only), their ride / DEV / HELD tables, the latency graph with dino.txt, the live run and the two pictures asked for. What the numbers above
+  say they would do: name ladder, gate, bicycle, wheelchair and lying persons better than CLIP; keep the ride's switch parts quiet; lose the box
+  and the branch if a background answer may hold a row; not separate a far worker from a switch echo (16.4: under 10 % 'person' beyond 500 m on
+  plain crops; enlarged far crops were not tried).
+
+**16.9 Prepared artefacts, models and licences** (what a run loads beside the solution's own)
+* `out/step16/store_v2.npz` (1,994 entries), `store_v3.npz` (2,302): region-mean embeddings (384 numbers, float16), class index and source
+  recording; from the external DEV far packages (RailGoerl24 recordings 05a, 05c, 11, 12, 13, 14, 46, 48, 54, 55, 57a, 60, s29: own pixels and
+  half-size copies), made by `dino16.py feat`, `table`, `emb`, `store`. No ride picture, no HELD picture.
+* `out/step16/llr_dino16.json`, `llr_dino16_v3.json`: the evidence fits of 16.3 (three weights and an offset each), same data, `dino16.py llr`.
+* Constants set on DEV and marked so in the code: Z >= 3, 6 of 8 pictures, mean of 5, the foot constants 0.75 / 1.2. Reasoned, not tuned: a
+  third of a metre per patch, 2 patches, 1.7 m clearance, the place tolerance max(3 m, 15 %) = one patch row.
+* Models: DINOv2 ViT-S/14 `facebook/dinov2-small` (Apache-2.0, 88 MB). DINOv3 ViT-S/16 `facebook/dinov3-vits16-pretrain-lvd1689m` (83 MB;
+  **DINOv3 License**, Meta, last updated 19 August 2025: gated, custom; use and redistribution only under that agreement, subject to trade
+  controls, not for ITAR-covered activities or military / warfare, nuclear, espionage or weapons uses), copied from the user's other project
+  on the server into the step's own folder and loaded by path. dino.txt: official torch.hub entry `dinov2_vitl14_reg4_dinotxt_tet1280d20h24l` of
+  facebookresearch/dinov2 (code and weights Apache-2.0; backbone 1.13 GB, vision head 101 MB, text encoder 2.0 GB; its BPE vocabulary has its own
+  licence file). The DINOv3 dino.txt is given out only through Meta's e-mailed download links (not on Hugging Face): not fetched. Talk2DINO
+  (lorebianchi98/Talk2DINO, Apache-2.0, needs the authors' model code): held, not run.

@@ -1,0 +1,21 @@
+v29_s9og rows by class word: {'unknown obstacle': 1281, 'person': 767, 'barrier': 59, 'infrastructure': 7} | alarm rows: {'unknown obstacle': 190, 'person': 767, 'barrier': 2, 'infrastructure': 0}
+      person_near {'unknown obstacle': 240}
+      person_far {'unknown obstacle': 293}
+      tripod {'unknown obstacle': 738}
+      motor cover {'barrier': 2, 'infrastructure': 7}
+      switch echo 1091 {'unknown obstacle': 79}
+      switch echo 933 {'barrier': 42}
+v29_s17n rows by class word: {'unknown obstacle': 1190, 'person': 768, 'gate': 1, 'barrier': 66, 'pole': 1, 'infrastructure': 9, 'tripod': 79} | alarm rows: {'unknown obstacle': 110, 'person': 768, 'gate': 0, 'barrier': 0, 'pole': 0, 'infrastructure': 2, 'tripod': 79}
+      person_near {'unknown obstacle': 240}
+      person_far {'unknown obstacle': 291, 'gate': 1, 'barrier': 1}
+      tripod {'unknown obstacle': 640, 'pole': 1, 'barrier': 17, 'tripod': 79}
+      motor cover {'infrastructure': 9}
+      switch echo 1091 {'unknown obstacle': 79}
+      switch echo 933 {'barrier': 39, 'unknown obstacle': 3}
+v29_s17k rows by class word: {'unknown obstacle': 1190, 'person': 768, 'gate': 1, 'barrier': 66, 'pole': 1, 'infrastructure': 9, 'tripod': 79} | alarm rows: {'unknown obstacle': 110, 'person': 768, 'gate': 0, 'barrier': 0, 'pole': 0, 'infrastructure': 2, 'tripod': 79}
+      person_near {'unknown obstacle': 240}
+      person_far {'unknown obstacle': 291, 'gate': 1, 'barrier': 1}
+      tripod {'unknown obstacle': 640, 'pole': 1, 'barrier': 17, 'tripod': 79}
+      motor cover {'infrastructure': 9}
+      switch echo 1091 {'unknown obstacle': 79}
+      switch echo 933 {'barrier': 39, 'unknown obstacle': 3}

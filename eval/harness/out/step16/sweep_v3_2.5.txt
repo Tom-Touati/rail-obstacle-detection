@@ -1,0 +1,44 @@
+== detector (mean of 5, ZT 2.5, 6 of 8, moved 1.0 x tolerance, >= 2 patches): pictures with a confirmed track at the thing / pictures in view, by our-lens metres
+thing                             pixels         30-60    60-100   100-150   150-200   200-300   300-450      450-   appears  lasting   ellipse: centre in label box, median IoU
+rg05a person                      real             7/7     18/23      0/29      0/29      0/58      0/86         -      91 m     91 m   0.16, 0.30 (n 25)
+rg11 box                          real           14/22     16/22      1/27      0/29       0/5         -         -     103 m     51 m   0.00, 0.13 (n 28)
+rg11 branch                       real            0/18      0/23      0/29       0/1         -         -         -     never    never   -
+rg12 bicycle                      real            0/17      0/27      0/28      0/28       0/5         -         -     never    never   -
+rg12 wheelchair                   real            0/17      1/23      0/16         -         -         -         -      64 m    never   0.00, 0.06 (n 1)
+rg13 bicycle                      real           18/18      5/23      0/29      0/29       0/6         -         -      69 m     69 m   0.57, 0.42 (n 23)
+rg14 ladder                       real           11/17      0/23      0/29      0/29      0/17         -         -      49 m     49 m   0.00, 0.08 (n 11)
+rg46 person lying                 real           17/17     11/23      0/29      0/29      0/59      0/35         -      78 m     78 m   0.32, 0.26 (n 28)
+rg48 person lying                 real           17/17     23/23      1/30      0/29      0/58      0/87      0/13     100 m    100 m   0.49, 0.27 (n 41)
+rg57a gate                        real            7/18      0/23      0/29      0/29      0/58      0/87     0/923      41 m     41 m   1.00, 0.27 (n 7)
+rg60 person                       real           18/18     23/23     21/29      0/29      0/58      0/87      0/32     136 m    136 m   0.83, 0.27 (n 59)
+rgs29 person                      real               -         -         -         -       6/6     28/31         -     348 m    348 m   0.12, 0.15 (n 33)
+ride motor cover                  real            0/21      0/27      0/30      0/31      0/83      0/89     0/357     never    never   -
+ride person (person_far)          real            8/59      0/32      0/36      0/37      0/62     0/114     0/438      38 m     38 m   0.00, 0.00 (n 8)
+ride person (person_near)         real            0/25      0/30      0/37      0/35      0/60     0/114     0/423     never    never   -
+ride tripod                       real               -      0/39      0/48      0/37      0/69     0/113     0/472     never    never   -
+rg05a person                      simulated          -       1/1     29/29     21/29      0/59      0/87     0/261     185 m    185 m   0.16, 0.22 (n 50)
+rg05c person                      simulated       3/14     23/23      9/29      2/29      0/59      0/87     0/261     152 m    never   0.40, 0.20 (n 35)
+rg11 box                          simulated       0/12     15/26     11/35      0/27      0/54      0/68         -     146 m    never   0.00, 0.11 (n 24)
+rg11 branch                       simulated       0/14      0/23      0/29      0/29      0/59       0/2         -     never    never   -
+rg12 bicycle                      simulated       0/11      0/23      0/30      0/34      0/56      0/67         -     never    never   -
+rg12 wheelchair                   simulated        0/9      0/23      0/29      0/29      0/32         -         -     never    never   -
+rg13 bicycle                      simulated        2/9     23/23      8/29      0/29      0/58      0/71         -     135 m    never   0.36, 0.15 (n 33)
+rg14 ladder                       simulated       0/11      0/23      0/29      0/29      0/58      0/88       0/4     never    never   -
+rg46 person lying                 simulated        0/7     19/23     10/29      0/29      0/58      0/87     0/154     116 m    never   0.15, 0.25 (n 27)
+rg48 person lying                 simulated        5/7     23/23     29/29     27/30      0/58      0/87     0/246     195 m    195 m   0.73, 0.28 (n 77)
+rg60 person                       simulated       8/11     23/23     23/29      0/29      0/59      0/87     0/261     138 m    138 m   0.80, 0.31 (n 51)
+rgs29 person                      simulated          -         -         -         -         -      0/56     0/261     never    never   -
+range of a track at a thing against the label: median +4.6 %, half of them within 3.3 % of that; within max(5 m, 3 %): 29 % (short ranges not counted apart)
+false confirmed tracks (on no labelled thing, person or bystander), by kind of track: minutes | events per min | seconds per min | seconds per min at 30-60 / 60-100 / 100-150 / 150-200 / 200-300 / 300-450 / 450- m
+   crossing             1.0 | 17.59 | 57.31 | 19.86 / 17.38 / 14.28 / 1.66 / 0.00 / 0.00 / 0.00
+   parallel             1.6 |  0.00 |  0.00 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+   plain                3.8 |  1.07 |  0.69 | 0.21 / 0.00 / 0.27 / 0.11 / 0.00 / 0.00 / 0.00
+   ride parallel        2.1 |  0.00 |  0.00 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+   ride switch          0.5 |  2.03 | 21.08 | 0.00 / 8.92 / 12.16 / 0.00 / 0.00 / 0.00 / 0.00
+   switch              11.1 |  1.62 |  4.58 | 1.33 / 1.60 / 0.72 / 0.32 / 0.29 / 0.00 / 0.00
+   walk parallel        2.6 |  0.38 |  0.38 | 0.00 / 0.00 / 0.00 / 0.00 / 0.38 / 0.00 / 0.00
+   walk plain           4.0 |  0.25 |  0.45 | 0.00 / 0.00 / 0.00 / 0.00 / 0.45 / 0.00 / 0.00
+   walk unlabelled      1.2 |  0.00 |  0.00 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+   = external drives   17.4 |  2.24 |  6.25
+   = ride               2.6 |  0.39 |  4.01
+   = walks              7.8 |  0.26 |  0.36

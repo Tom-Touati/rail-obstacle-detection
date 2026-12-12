@@ -1,0 +1,20 @@
+== tile pieces of zoom15.py (confirmed, tiles only): 4643 candidate pictures, 1551 put through the second stage (every 3rd)
+at a labelled thing or person: pictures | k-NN says a thing (share >= 0.5) | CLIP plain object score > 0 | CLIP ring names the class | k-NN names the class
+   bicycle      113 | 100 % | 100 % |  45 % |  63 %
+   gate          10 | 100 % |  80 % |   0 % |   0 %
+   ladder         1 | 100 % |   0 % |   0 % |   0 %
+   person       831 | 100 % |  96 % |  56 % |  99 %
+   wheelchair     3 | 100 % | 100 % | 100 % |   0 %
+false candidates (farther than max(15 m, 20 %, 5 rows) from every labelled thing and person), by kind of track: minutes | events per min, seconds per min before | events per min left when the event's mean k-NN thing share >= 0.5 | left when its mean CLIP object score > 0 | left when both | events the ring names as a thing
+   crossing           1.0 |  3.10,  1.86 |  3.10 |  3.10 |  3.10 |  2.07
+   parallel           1.6 |  5.01,  9.77 |  5.01 |  5.01 |  5.01 |  1.25
+   plain              3.8 |  5.60,  3.73 |  5.60 |  5.60 |  5.60 |  1.07
+   switch            11.5 |  6.43,  7.19 |  6.26 |  6.08 |  5.91 |  1.74
+   walk parallel      2.6 |  6.92, 15.92 |  6.92 |  6.92 |  6.92 |  5.00
+   walk plain         2.3 |  4.30, 13.24 |  4.30 |  4.30 |  4.30 |  2.15
+'on our track' test with the previous picture's axis: the piece's foot within half a band (0.85 m) + margin of the axis; 'seen' = and the previous mask shows our whole track at that row.
+margin | false events per min left on drives (seconds per min) | the same, axis seen | pictures of true candidates kept: bicycle, gate, ladder, person, wheelchair
+   none   |  5.95 ( 6.41) |  5.95 ( 6.41) | bicycle 100 % / seen 100 % (n 343), gate 100 % / seen 100 % (n 33), ladder 100 % / seen 100 % (n 4), person 100 % / seen 100 % (n 2500), wheelchair 100 % / seen 100 % (n 11)
+   0.8 m  |  4.66 ( 4.95) |  1.96 ( 1.72) | bicycle 99 % / seen 10 % (n 343), gate 100 % / seen 9 % (n 33), ladder 100 % / seen 100 % (n 4), person 96 % / seen 62 % (n 2500), wheelchair 100 % / seen 100 % (n 11)
+   0.4 m  |  3.76 ( 4.35) |  1.23 ( 1.30) | bicycle 99 % / seen 10 % (n 343), gate 94 % / seen 9 % (n 33), ladder 100 % / seen 100 % (n 4), person 93 % / seen 61 % (n 2500), wheelchair 100 % / seen 100 % (n 11)
+   0.0 m  |  2.08 ( 1.20) |  1.01 ( 0.65) | bicycle 82 % / seen 9 % (n 343), gate 36 % / seen 9 % (n 33), ladder 100 % / seen 100 % (n 4), person 85 % / seen 56 % (n 2500), wheelchair 91 % / seen 91 % (n 11)

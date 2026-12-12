@@ -1,0 +1,7 @@
+== HELD: namers on the confirmed tracks of the strip detector; right class, % of track-pictures (CLIP plain | CLIP ring | dino.txt crop | dino.txt region | k-NN v2 | k-NN v3); dino.txt 33.2 ms per crop on the T4 (p95 43.0)
+   persons            20-40  n    4:   0 |   0 |   0 |   0 | 100 | 100
+   persons            40-80  n   42:  76 |  76 |  86 |  90 |  93 | 100
+   persons            80+    n   24:  92 |  96 | 100 |  96 |  92 | 100
+      person       n   70:  77 |  79 |  86 |  87 |  93 | 100
+   false, switch zone         n    6, given a thing name:  50 |  33 |  50 |  50 |  33 |  33; dino.txt crop says {'a person on a railway track': 3, 'rail switch points': 2, 'a railway switch': 1}
+   false, elsewhere           n  158, given a thing name:  27 |  25 |  41 |   6 |   1 |   1; dino.txt crop says {'a person on a railway track': 64, 'gravel between rails': 53, 'clear railway track': 26}

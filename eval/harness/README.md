@@ -107,3 +107,15 @@ Step 11 (where the gain comes from; transfer check):
 * `variants/v29_s11p.py`: v29_s10bh without the foot offset measured on the workers. Switches: `SW_ANY=1` (any-object pieces instead of person pieces), `SW_OFFM`.
 * Board: `runs/harness/TRANSFER.md`.
 * After the transfer check: `variants/order11.py` (ownership of a far-crop body in metres; `far_excl='metres'`), rows `v29_s11q` (far crop + ownership in metres: the surviving version), `v29_s11m` (+ hold), `v29_s11n` (order rule without its exclusion test), `v29_s11s` (`SW_STRICT=1`), `v29_s11a` (any-object bodies, class-free name); `quickx.py ladder pk=... [rungs=...]`; `transfer_picture.py OUT.jpg`; live entry `live/perception_s10.py` (`S10_VARIANT`).
+
+Step 16 (branch exp/dino-detector; a class-agnostic DINO detector on the straightened track, its region as the ring for CLIP, other namers):
+* `variants/dino16.py`: strip, DINOv2 ViT-S/14 or DINOv3 ViT-S/16 (`D16_MODEL=v2|v3`; v3 is read from a local folder `D16_V3`), continuity anomaly, place mean,
+  running level, regions, tracks in track coordinates, ellipse, k-NN store, evidence term, and `install()` = the branch on a v29-family variant.
+  Rows: `variants/v29_s16.py` (core v29_s9og + the branch with DINOv3), `variants/v29_s16v2.py` (DINOv2). Settings by environment (`D16_ZT`, `D16_HITS`, ...).
+* `dino16.py feat | table | emb | store | llr | names | knn | tiles | system | timing | picture` (see its head): anomaly maps on the GPU, detector table and false
+  regions, region embeddings, the store and the evidence fit (`out/step16/store_v2.npz`, `store_v3.npz`, `llr_dino16.json`, `llr_dino16_v3.json`), CLIP names with
+  plain crop / ring from the region / ring from the label, the k-NN namer, step 15's tile pieces through the same second stage, the rows of `quickx.py` runs
+  per thing and per source, milliseconds per stage.
+* `dinotxt16.py run | table | picture`: dino.txt (DINOv2 ViT-L/14 + text tower from the official facebookresearch/dinov2 torch.hub entry; `TORCH_HOME` = the folder
+  that holds it; its tokenizer needs `ftfy`) as a namer beside CLIP and the k-NN.
+* Needs `HARNESS_DATA` with the far packages of `simx.py`, their pictures and `masks/own`; `SW_CACHE` / `SW_CACHE_RO` and `X11_OUT` for the system runs as in step 11.

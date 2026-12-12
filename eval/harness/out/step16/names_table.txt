@@ -1,0 +1,22 @@
+== CLIP name of a confirmed track (running mean per track; in brackets: this picture alone). right class / track-pictures at a labelled thing, by px per metre
+persons            plain  12-20: 0/3 (0)  20-40: 40/94 (44)  40-80: 53/77 (50)  80+: 19/28 (23)
+persons            ring   12-20: 0/3 (0)  20-40: 51/94 (51)  40-80: 55/77 (62)  80+: 19/28 (20)
+persons            label  12-20: 0/3 (0)  20-40: 67/94 (64)  40-80: 54/77 (59)  80+: 18/28 (14)
+non-person objects plain  12-20: 0/8 (0)  20-40: 3/72 (8)  40-80: 14/66 (23)  80+: 16/41 (18)
+non-person objects ring   12-20: 0/8 (1)  20-40: 3/72 (5)  40-80: 7/66 (21)  80+: 14/41 (15)
+non-person objects label  12-20: 0/8 (0)  20-40: 0/72 (1)  40-80: 6/66 (18)  80+: 15/41 (16)
+   bicycle      n   61: plain 21, ring from the region 14, ring from the label 13; wrong name: plain 1, region 1, label 2
+   box          n   46: plain 1, ring from the region 1, ring from the label 0; wrong name: plain 0, region 0, label 0
+   branch       n   39: plain 0, ring from the region 0, ring from the label 0; wrong name: plain 0, region 0, label 0
+   gate         n    6: plain 1, ring from the region 0, ring from the label 1; wrong name: plain 0, region 0, label 0
+   ladder       n   25: plain 0, ring from the region 0, ring from the label 0; wrong name: plain 0, region 0, label 0
+   motor cover  n    2: plain 0, ring from the region 0, ring from the label 0; wrong name: plain 2, region 2, label 2
+   person       n  202: plain 112, ring from the region 125, ring from the label 139; wrong name: plain 2, region 2, label 2
+   wheelchair   n   10: plain 10, ring from the region 9, ring from the label 7; wrong name: plain 0, region 0, label 0
+false tracks (on nothing): track-pictures given a class name (they should stay unknown), by kind of track
+   crossing   n   53: plain 0, ring 0; names with the ring: {}
+   parallel   n  164: plain 56, ring 62; names with the ring: {'barrier': 55, 'rock': 6, 'person': 1}
+   plain      n  177: plain 47, ring 49; names with the ring: {'box': 40, 'person': 9}
+   switch     n  246: plain 37, ring 33; names with the ring: {'barrier': 13, 'bicycle': 2, 'wheelchair': 17, 'box': 1}
+   unlabelled n   53: plain 8, ring 25; names with the ring: {'barrier': 25}
+   motor cover n 2: plain {'barrier': 2}, ring {'barrier': 2}

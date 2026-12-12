@@ -1,0 +1,20 @@
+== detector (mean of 5, ZT 3.0, 6 of 8, moved 1.0 x tolerance, >= 2 patches): pictures with a confirmed track at the thing / pictures in view, by our-lens metres
+thing                             pixels         30-60    60-100   100-150   150-200   200-300   300-450      450-   appears  lasting   ellipse: centre in label box, median IoU
+rg02a person                      real           16/17     24/24      6/29      0/29      0/58      0/86         -     110 m    110 m   0.43, 0.26 (n 44)
+rg15 person                       real           17/17      2/24      0/29      0/29      0/15         -         -      62 m     62 m   1.00, 0.34 (n 17)
+rg43 person lying                 real           18/18     23/23      2/29      0/30      0/62      0/98       0/3     103 m    103 m   0.21, 0.26 (n 42)
+rgs34 person                      real               -         -         -         -         -      0/47         -     never    never   -
+rg02a person                      simulated       6/11     23/23      5/29      0/29      0/59      0/87     0/261     112 m    never   0.17, 0.26 (n 30)
+rg15 person                       simulated          -       0/7      0/29      0/29      0/59      0/87     0/261     never    never   -
+rg37 person                       simulated          -         -         -         -       0/3      0/87     0/261     never    never   -
+rg43 person lying                 simulated        9/9     24/24      4/29     15/29      0/58      0/87     0/261     193 m    107 m   0.14, 0.24 (n 49)
+rgs34 person                      simulated          -         -         -         -         -       0/3     0/261     never    never   -
+range of a track at a thing against the label: median +4.7 %, half of them within 3.4 % of that; within max(5 m, 3 %): 18 % (short ranges not counted apart)
+false confirmed tracks (on no labelled thing, person or bystander), by kind of track: minutes | events per min | seconds per min | seconds per min at 30-60 / 60-100 / 100-150 / 150-200 / 200-300 / 300-450 / 450- m
+   plain                2.3 |  8.27 | 14.72 | 5.66 / 4.79 / 1.92 / 0.00 / 0.00 / 0.00 / 0.00
+   switch               1.2 |  2.54 |  2.03 | 0.68 / 1.35 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+   walk plain           3.7 | 18.29 | 25.28 | 10.21 / 13.59 / 0.16 / 0.22 / 0.00 / 0.00 / 0.00
+   walk switch          2.0 |  1.52 |  1.62 | 0.00 / 1.32 / 0.30 / 0.00 / 0.00 / 0.00 / 0.00
+   walk unlabelled      1.0 | 15.43 | 18.52 | 13.70 / 4.82 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+   = external drives    3.5 |  6.32 | 10.40
+   = walks              6.7 | 12.89 | 17.24

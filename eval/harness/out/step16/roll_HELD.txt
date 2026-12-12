@@ -1,0 +1,17 @@
+== HELD: dino.txt log-odds thing against background on the tracks of the strip detector, smoothed per track (causal). AUC things | non-person things against false tracks of drives; things against false tracks in switch zones; n things / false / false at switches
+   crop   this picture        : 0.988 | nan; 1.000; n 69 / 43 / 3; median thing +0.07, false -0.16
+   crop   rolling mean 1.2 s  : 0.989 | nan; 1.000; n 69 / 43 / 3; median thing +0.07, false -0.16
+   crop   rolling mean 1.8 s  : 0.990 | nan; 1.000; n 69 / 43 / 3; median thing +0.07, false -0.16
+   crop   rolling mean 3.0 s  : 0.991 | nan; 1.000; n 69 / 43 / 3; median thing +0.07, false -0.17
+   crop   envelope mean 1.2 s : 0.996 | nan; 1.000; n 69 / 43 / 3; median thing +0.10, false -0.14
+   crop   envelope mean 1.8 s : 0.996 | nan; 1.000; n 69 / 43 / 3; median thing +0.10, false -0.14
+   crop   envelope mean 3.0 s : 0.996 | nan; 1.000; n 69 / 43 / 3; median thing +0.10, false -0.14
+   crop   sum so far          : 0.992 | nan; 1.000; n 69 / 43 / 3; median thing +0.39, false -0.45
+   region this picture        : 0.950 | nan; 0.990; n 69 / 43 / 3; median thing -0.01, false -0.32
+   region rolling mean 1.2 s  : 0.971 | nan; 1.000; n 69 / 43 / 3; median thing -0.00, false -0.31
+   region rolling mean 1.8 s  : 0.975 | nan; 1.000; n 69 / 43 / 3; median thing -0.00, false -0.31
+   region rolling mean 3.0 s  : 0.980 | nan; 1.000; n 69 / 43 / 3; median thing +0.00, false -0.29
+   region envelope mean 1.2 s : 0.992 | nan; 1.000; n 69 / 43 / 3; median thing +0.05, false -0.25
+   region envelope mean 1.8 s : 0.993 | nan; 1.000; n 69 / 43 / 3; median thing +0.05, false -0.25
+   region envelope mean 3.0 s : 0.993 | nan; 1.000; n 69 / 43 / 3; median thing +0.06, false -0.25
+   region sum so far          : 0.914 | nan; 0.928; n 69 / 43 / 3; median thing +0.01, false -0.83

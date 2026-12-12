@@ -267,7 +267,7 @@ def install(V, table, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True
                 if fuse and e > 0: r0['confidence'] = round(sg(lg(float(r0['confidence'])) + e), 3)
                 continue
             rows.append({'id': f"{'d' if t['src'] == 'dino' else 'z'}{t['id']}", 'class': name or 'unknown obstacle', 'range_m': round(float(rng), 2), 'confidence': round(sg(P_.PRIOR_LOGODDS + e + ec), 3), 'sources': 'camera', 'lateral_m': round(float(t['lat']), 2),
-                         '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], **({'_cp': True} if name == 'person' else {})})
+                         '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], **({'_el': t['el']} if t['el'] is not None and getattr(V, 'keep_el', False) else {}), **({'_cp': True} if name == 'person' else {})})
         while len(rows) > 10:                                                               # the assignment's limit: the least confident new row goes first
             d = [r for r in rows if '_d16' in r]
             if not d: break

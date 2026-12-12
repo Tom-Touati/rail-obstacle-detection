@@ -1,0 +1,33 @@
+== v2, DEV, feature = region mean: 1994 regions (1033 of confirmed tracks)
+   persons            12-20  n    3: k-NN  33 %, k-NN sure (share >= 0.5)  33 %, prototype  33 % | CLIP ring   0 %, CLIP plain   0 % (n 3)
+   persons            20-40  n   92: k-NN  64 %, k-NN sure (share >= 0.5)  59 %, prototype  59 % | CLIP ring  55 %, CLIP plain  43 % (n 92)
+   persons            40-80  n   78: k-NN  82 %, k-NN sure (share >= 0.5)  79 %, prototype  53 % | CLIP ring  71 %, CLIP plain  68 % (n 78)
+   persons            80+    n   32: k-NN  75 %, k-NN sure (share >= 0.5)  62 %, prototype  22 % | CLIP ring  62 %, CLIP plain  62 % (n 32)
+   non-person objects 12-20  n    8: k-NN   0 %, k-NN sure (share >= 0.5)   0 %, prototype   0 % | CLIP ring   0 %, CLIP plain   0 % (n 8)
+   non-person objects 20-40  n   72: k-NN   0 %, k-NN sure (share >= 0.5)   0 %, prototype   0 % | CLIP ring   4 %, CLIP plain   4 % (n 72)
+   non-person objects 40-80  n   66: k-NN  14 %, k-NN sure (share >= 0.5)  14 %, prototype   8 % | CLIP ring  11 %, CLIP plain  21 % (n 66)
+   non-person objects 80+    n   44: k-NN  18 %, k-NN sure (share >= 0.5)  18 %, prototype  18 % | CLIP ring  36 %, CLIP plain  41 % (n 44)
+   false, switch zone n  232: k-NN {'track furniture': 138, 'clear track': 32, 'person': 14, 'bicycle': 12}; given a THING class: k-NN 27 %, sure 17 %, prototype 24 % | CLIP ring names 9 %, plain 11 %
+   false, elsewhere   n  406: k-NN {'clear track': 338, 'track furniture': 49, 'person': 12, 'branch': 6}; given a THING class: k-NN 5 %, sure 4 %, prototype 5 % | CLIP ring names 28 %, plain 22 %
+   label-box regions (things the detector need not mark), k-NN right: person 92 % (n 538), bicycle 59 % (n 133), wheelchair 0 % (n 38), box 0 % (n 67), ladder 0 % (n 73), branch 0 % (n 48), gate 0 % (n 64)
+== v2, DEV, feature = region both: 1994 regions (1033 of confirmed tracks)
+   persons            12-20  n    3: k-NN  67 %, k-NN sure (share >= 0.5)  67 %, prototype  33 % | CLIP ring   0 %, CLIP plain   0 % (n 3)
+   persons            20-40  n   92: k-NN  75 %, k-NN sure (share >= 0.5)  68 %, prototype  80 % | CLIP ring  55 %, CLIP plain  43 % (n 92)
+   persons            40-80  n   78: k-NN  88 %, k-NN sure (share >= 0.5)  85 %, prototype  65 % | CLIP ring  71 %, CLIP plain  68 % (n 78)
+   persons            80+    n   32: k-NN  88 %, k-NN sure (share >= 0.5)  84 %, prototype  31 % | CLIP ring  62 %, CLIP plain  62 % (n 32)
+   non-person objects 12-20  n    8: k-NN   0 %, k-NN sure (share >= 0.5)   0 %, prototype   0 % | CLIP ring   0 %, CLIP plain   0 % (n 8)
+   non-person objects 20-40  n   72: k-NN   0 %, k-NN sure (share >= 0.5)   0 %, prototype   0 % | CLIP ring   4 %, CLIP plain   4 % (n 72)
+   non-person objects 40-80  n   66: k-NN  15 %, k-NN sure (share >= 0.5)  15 %, prototype   8 % | CLIP ring  11 %, CLIP plain  21 % (n 66)
+   non-person objects 80+    n   44: k-NN  18 %, k-NN sure (share >= 0.5)  18 %, prototype  20 % | CLIP ring  36 %, CLIP plain  41 % (n 44)
+   false, switch zone n  232: k-NN {'track furniture': 132, 'box': 33, 'clear track': 31, 'bicycle': 12}; given a THING class: k-NN 30 %, sure 20 %, prototype 26 % | CLIP ring names 9 %, plain 11 %
+   false, elsewhere   n  406: k-NN {'clear track': 339, 'track furniture': 45, 'person': 11, 'branch': 5}; given a THING class: k-NN 5 %, sure 4 %, prototype 8 % | CLIP ring names 28 %, plain 22 %
+== v2, ride, feature = region mean: 59 regions (59 of confirmed tracks)
+   persons            20-40  n    2: k-NN   0 %, k-NN sure (share >= 0.5)   0 %, prototype   0 % | CLIP ring   0 %, CLIP plain   0 % (n 2)
+   false, switch zone n   14: k-NN {'track furniture': 8, 'ladder': 5, 'person': 1}; given a THING class: k-NN 43 %, sure 36 %, prototype 21 % | CLIP ring names 93 %, plain 86 %
+   false, elsewhere   n   41: k-NN {'person': 23, 'track furniture': 9, 'clear track': 7, 'ladder': 2}; given a THING class: k-NN 61 %, sure 49 %, prototype 20 % | CLIP ring names 56 %, plain 56 %
+   motor cover        n    2: k-NN {'ladder': 2}; given a THING class: k-NN 100 %, sure 50 %, prototype 0 % | CLIP ring names 100 %, plain 100 %
+== v2, ride, feature = region both: 59 regions (59 of confirmed tracks)
+   persons            20-40  n    2: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  50 % | CLIP ring   0 %, CLIP plain   0 % (n 2)
+   false, switch zone n   14: k-NN {'ladder': 8, 'person': 3, 'track furniture': 2, 'clear track': 1}; given a THING class: k-NN 79 %, sure 71 %, prototype 36 % | CLIP ring names 93 %, plain 86 %
+   false, elsewhere   n   41: k-NN {'person': 26, 'clear track': 8, 'track furniture': 5, 'ladder': 2}; given a THING class: k-NN 68 %, sure 68 %, prototype 56 % | CLIP ring names 56 %, plain 56 %
+   motor cover        n    2: k-NN {'ladder': 2}; given a THING class: k-NN 100 %, sure 100 %, prototype 50 % | CLIP ring names 100 %, plain 100 %

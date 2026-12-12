@@ -1,0 +1,12 @@
+== v3, HELD, feature = region mean: 250 regions (250 of confirmed tracks)
+   persons            20-40  n    4: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  25 % | CLIP ring   0 %, CLIP plain   0 % (n 4)
+   persons            40-80  n   42: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  57 % | CLIP ring  76 %, CLIP plain  76 % (n 42)
+   persons            80+    n   24: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  46 % | CLIP ring  96 %, CLIP plain  92 % (n 24)
+   false, switch zone n    6: k-NN {'clear track': 4, 'person': 2}; given a THING class: k-NN 33 %, sure 33 %, prototype 33 % | CLIP ring names 33 %, plain 50 %
+   false, elsewhere   n  158: k-NN {'clear track': 157, 'person': 1}; given a THING class: k-NN 1 %, sure 1 %, prototype 6 % | CLIP ring names 25 %, plain 27 %
+== v3, HELD, feature = region both: 250 regions (250 of confirmed tracks)
+   persons            20-40  n    4: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype 100 % | CLIP ring   0 %, CLIP plain   0 % (n 4)
+   persons            40-80  n   42: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  81 % | CLIP ring  76 %, CLIP plain  76 % (n 42)
+   persons            80+    n   24: k-NN 100 %, k-NN sure (share >= 0.5) 100 %, prototype  50 % | CLIP ring  96 %, CLIP plain  92 % (n 24)
+   false, switch zone n    6: k-NN {'person': 3, 'clear track': 3}; given a THING class: k-NN 50 %, sure 50 %, prototype 67 % | CLIP ring names 33 %, plain 50 %
+   false, elsewhere   n  158: k-NN {'clear track': 157, 'person': 1}; given a THING class: k-NN 1 %, sure 1 %, prototype 9 % | CLIP ring names 25 %, plain 27 %

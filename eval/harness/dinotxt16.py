@@ -5,6 +5,7 @@ TORCH_HOME=<own folder>; nothing is trained. Study only (not in the system). Nev
     TORCH_HOME=dir python dinotxt16.py run OUT [split=DEV]     (GPU) the regions of dino16.py names (OUT/names_<split>.json: confirmed tracks of the strip
                                                               detector) and, for the ride, crops at the labelled places -> OUT/dinotxt_<split>.json
     python dinotxt16.py table OUT [split=DEV]                 one table with CLIP plain, CLIP ring and the DINO k-NN namer (dino16.py knn)
+    python dinotxt16.py roll OUT [split=DEV]                  the log-odds 'thing against background' smoothed per track: does it rank things above switch parts?
     TORCH_HOME=dir python dinotxt16.py picture OUT OUT.jpg pn:picture:track ...
   crop     the 224 px crop CLIP gets (today's box around the region's foot), plain
   (a) crop   text against the crop's class token + patch average (the model's encode_image)
@@ -36,6 +37,7 @@ class DinoTxt:
         tok = get_tokenizer().tokenize(TEXT).cuda()
         with torch.no_grad(), torch.autocast('cuda', dtype=torch.float16): T = self.m.encode_text(tok).float()
         h = T.shape[1] // 2; self.Tc = torch.nn.functional.normalize(T, dim=-1); self.Tp = torch.nn.functional.normalize(T[:, h:], dim=-1)      # first half: class token, second half: patches
+        self.scale = float(self.m.logit_scale.exp())                # the model's own temperature: log-odds 'a thing against background' = logsumexp over the class prompts - logsumexp over the background prompts
         self.mean = torch.tensor([0.485, 0.456, 0.406], device='cuda').view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device='cuda').view(1, 3, 1, 1)
 
     def __call__(self, crops, masks):
@@ -67,7 +69,8 @@ def run(od, split):
         fr = TRK[r['pn']][0][r['i']]; t = next(q for q in fr['tr'] if q['id'] == r['id']); key = (r['pn'], r['i'])
         if key not in img: img.clear(); im = cv2.imread(TRK[r['pn']][1][r['i']]['img']); img[key] = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im
         bx = D.crop_box(t['el'], t['s']); c = HL.cut(img[key], bx); t0 = time.perf_counter(); kc, kr, sc, sr, _ = M([c], [ell_mask(bx, t['el'])]); M.t.cuda.synchronize(); ms.append(1e3 * (time.perf_counter() - t0))
-        out.append(dict(pn=r['pn'], i=r['i'], id=r['id'], dt_crop=name(int(kc[0])), dt_region=name(int(kr[0])), top_crop=TEXT[int(kc[0])], top_region=TEXT[int(kr[0])]))
+        lo = lambda v: float(np.logaddexp.reduce(M.scale * v[:len(NAMES)]) - np.logaddexp.reduce(M.scale * v[len(NAMES):]))
+        out.append(dict(pn=r['pn'], i=r['i'], id=r['id'], dt_crop=name(int(kc[0])), dt_region=name(int(kr[0])), top_crop=TEXT[int(kc[0])], top_region=TEXT[int(kr[0])], lo_crop=lo(sc[0]), lo_region=lo(sr[0])))
     far = []
     if split == 'DEV':                                             # the ride's labelled places as the far crop would show them: plain crops at the truth, every 5th picture
         from variants.naming import Namer
@@ -115,6 +118,39 @@ def table(od, split):
                 print(f"   {o:16s} {a:3d}-{b:3d} m n {len(S):3d}: " + ' | '.join(f"{100 * np.mean([f(r, k) for r in S]):3.0f}" for k in ('clip', 'clip_top', 'dt_crop', 'dt_region')) + f"   dino.txt crop says {dict(collections.Counter(str(r['dt_crop']) for r in S).most_common(2))}")
 
 
+def roll(od, split):
+    """the user's question for the next step: does a track's dino.txt log-odds 'thing against background', smoothed over the track, rank things above
+    switch parts? Per track (every 3rd picture is scored: one sample per 0.6 s), causal: the value of this picture, the rolling mean over the last
+    1 / 2 / 3 / 5 samples (0.6 / 1.2 / 1.8 / 3 s), the rolling mean of the upper envelope (running maximum that decays by 10 % of its height per
+    sample), and the sum so far. AUC over track-pictures: things (at a labelled thing or person) against false tracks of drives (all, and in switch zones)."""
+    Q = load(os.path.join(od, f'dinotxt_{split}.json')); DT = {(r['pn'], r['i'], r['id']): r for r in Q['recs']}; C = [r for r in load(os.path.join(od, f'names_{split}.json')) if (r['pn'], r['i'], r['id']) in DT]
+    T = collections.defaultdict(list)
+    for r in sorted(C, key=lambda r: r['i']): T[(r['pn'], r['id'])].append(dict(r, **DT[(r['pn'], r['i'], r['id'])]))
+    def auc(p, n):
+        s_ = np.array(p + n); y = np.array([1] * len(p) + [0] * len(n)); o = np.argsort(s_); rk = np.empty(len(s_)); rk[o] = np.arange(len(s_)); return float((rk[y == 1].mean() - (len(p) - 1) / 2) / max(len(n), 1))
+    drive = lambda pn: pn != 'ride' and package(pn)['sim']['kind'] == 'drive'
+    print(f'== {split}: dino.txt log-odds thing against background on the tracks of the strip detector, smoothed per track (causal). AUC things | non-person things against false tracks of drives; things against false tracks in switch zones; n things / false / false at switches')
+    for key in ('lo_crop', 'lo_region'):
+        for nm, f in [('this picture', lambda v, k: v[k])] + [(f'rolling mean {0.6 * w:.1f} s', (lambda w: lambda v, k: float(np.mean(v[max(0, k - w + 1):k + 1])))(w)) for w in (2, 3, 5)] + [(f'envelope mean {0.6 * w:.1f} s', (lambda w: lambda v, k: float(np.mean(env(v)[max(0, k - w + 1):k + 1])))(w)) for w in (2, 3, 5)] + [('sum so far', lambda v, k: float(np.sum(v[:k + 1])))]:
+            P = []; PO = []; N = []; NS = []; RS = []
+            for (pn, tid), L in T.items():
+                v = [r[key] for r in L]
+                for k, r in enumerate(L):
+                    x = f(v, k)
+                    if r['on'] and r['on'] not in ('motor_cover', 'bystander') and pn != 'ride': P.append(x); PO += [x] if r['cls'] != 'person' else []
+                    elif not r['near'] and not r.get('sim') and drive(pn): N.append(x); NS += [x] if 'switch' in r['zone'] else []
+                    elif pn == 'ride' and (not r['near'] or r['on'] == 'motor_cover'): RS.append(x)
+            if not N or not P: continue
+            print(f"   {key[3:]:6s} {nm:20s}: {auc(P, N):.3f} | {auc(PO, N) if PO else float('nan'):.3f}; {auc(P, NS) if NS else float('nan'):.3f}; n {len(P)} / {len(N)} / {len(NS)}; median thing {np.median(P):+.2f}, false {np.median(N):+.2f}" + (f", the ride's switch regions and motor cover {np.median(RS):+.2f} (n {len(RS)}; share above the things' median: {100 * np.mean(np.array(RS) > np.median(P)):.0f} %)" if RS else ''))
+
+
+def env(v, decay=0.1):
+    """upper envelope: a running maximum that falls back towards the new value by `decay` of the gap per sample"""
+    out = []; e = None
+    for x in v: e = x if e is None or x >= e else e - decay * (e - x); out.append(e)
+    return out
+
+
 def picture(od, dst, specs, hw=300):
     """per region: the crop CLIP gets with the ring | the patch-level text map 'best class prompt minus best background prompt' | the answers of every namer"""
     from variants.naming import Namer
@@ -143,4 +179,5 @@ if __name__ == '__main__':
     import dino16 as D16
     if cmd == 'run': run(od, kw.get('split', 'DEV'))
     elif cmd == 'table': table(od, kw.get('split', 'DEV'))
+    elif cmd == 'roll': roll(od, kw.get('split', 'DEV'))
     elif cmd == 'picture': picture(od, rest[0], rest[1:])

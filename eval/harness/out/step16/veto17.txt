@@ -1,0 +1,12 @@
+share of track-pictures whose rolling mean (1.2 s) of dino.txt's log-odds says BACKGROUND (they would be held below the alarm): whole crop | patches in the ring
+   bicycle                              n   63:  16 % |  38 %
+   box                                  n   46:  57 % | 100 %
+   branch                               n   39:  69 % |  92 %
+   false, elsewhere                     n  139:  73 % |  96 %
+   false, switch zone                   n  232:  76 % |  90 %
+   gate                                 n    6:   0 % |  83 %
+   ladder                               n   26:  23 % |  46 %
+   person                               n  200:  35 % |  79 %
+   ride: switch regions + motor cover   n   57:  91 % | 100 %
+   wheelchair                           n   10:   0 % |  60 %
+AUC things against false tracks of drives, n 390 / 371: k-NN share (DINOv3 features) 0.937; dino.txt rolling mean 0.738; both in a logistic fit, leave one recording out 0.901

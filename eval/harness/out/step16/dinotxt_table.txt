@@ -1,0 +1,52 @@
+== DEV: namers on the confirmed tracks of the strip detector; right class, % of track-pictures (CLIP plain | CLIP ring | dino.txt crop | dino.txt region | k-NN v2 | k-NN v3); dino.txt 33.8 ms per crop on the T4 (p95 42.5)
+   persons            12-20  n    3:   0 |   0 |   0 |   0 |  33 | 100
+   persons            20-40  n   92:  43 |  55 |  58 |  41 |  64 |  99
+   persons            40-80  n   78:  68 |  71 |  87 |  77 |  82 |  92
+   persons            80+    n   32:  62 |  62 |  72 |  69 |  75 |  88
+   non-person objects 12-20  n    8:   0 |   0 |   0 |   0 |   0 |  75
+   non-person objects 20-40  n   72:   4 |   4 |  17 |  18 |   0 |  22
+   non-person objects 40-80  n   66:  21 |  11 |  38 |  48 |  14 |  24
+   non-person objects 80+    n   44:  41 |  36 |  52 |  64 |  18 |  27
+      bicycle      n   63:  37 |  25 |  56 |  65 |  27 |  79
+      box          n   46:   2 |   2 |   0 |   0 |   0 |   0
+      branch       n   39:   0 |   0 |   0 |  10 |   0 |   0
+      gate         n    6:  17 |   0 | 100 |  50 |   0 |   0
+      ladder       n   26:   0 |   0 |  35 |  81 |   0 |   0
+      person       n  205:  55 |  61 |  70 |  59 |  72 |  95
+      wheelchair   n   10: 100 |  90 | 100 |  40 |   0 |   0
+   false, switch zone         n  232, given a thing name:  11 |   9 |  13 |  10 |  27 |  34; dino.txt crop says {'a railway switch': 96, 'rail switch points': 85, 'gravel between rails': 18}
+   false, elsewhere           n  406, given a thing name:  22 |  28 |  27 |   5 |   5 |   3; dino.txt crop says {'gravel between rails': 129, 'a person on a railway track': 90, 'rail switch points': 81}
+   ride: false, switch zone   n   14, given a thing name:  86 |  93 |   0 |   0 |  43 |  29; dino.txt crop says {'gravel between rails': 12, 'a road crossing railway tracks': 2}
+   ride: false, elsewhere     n   41, given a thing name:  56 |  56 |   0 |   0 |  61 |  63; dino.txt crop says {'gravel between rails': 38, 'rail switch points': 3}
+   ride: motor cover          n    2, given a thing name: 100 | 100 |   0 |   0 | 100 |  50; dino.txt crop says {'gravel between rails': 1, 'a road crossing railway tracks': 1}
+the ride at its labelled places (plain crops at the truth, every 5th picture): right class, % (CLIP plain at tau 0.5 | CLIP best prompt | dino.txt crop | dino.txt region); for the motor cover and the switch echoes: % given a thing name
+   motor_cover       35-150 m n  14: 100 | 100 |   0 |  36   dino.txt crop says {'None': 14}
+   motor_cover      150-385 m n  33:  64 |  97 |   9 |  88   dino.txt crop says {'None': 30, 'person': 2}
+   motor_cover      385-500 m n  14:   0 |  43 |  14 |  21   dino.txt crop says {'None': 12, 'rock': 2}
+   motor_cover      500-700 m n  24:   0 |  79 |   0 |   0   dino.txt crop says {'None': 24}
+   motor_cover      700-950 m n  31:   0 |  90 |  13 |   0   dino.txt crop says {'None': 27, 'person': 2}
+   person_far        35-150 m n  25:   0 |   0 |  20 |  88   dino.txt crop says {'None': 11, 'tripod': 9}
+   person_far       150-385 m n  34:   0 |   3 |   0 |  35   dino.txt crop says {'None': 33, 'block': 1}
+   person_far       385-500 m n  15:   0 |  20 |   7 |  40   dino.txt crop says {'None': 12, 'tripod': 2}
+   person_far       500-700 m n  24:   0 |  46 |   0 |   4   dino.txt crop says {'None': 22, 'gate': 1}
+   person_far       700-950 m n  29:   0 |  66 |   3 |   0   dino.txt crop says {'None': 26, 'pole': 2}
+   person_near       35-150 m n  17:   0 |   0 |  12 | 100   dino.txt crop says {'None': 15, 'person': 2}
+   person_near      150-385 m n  34:   0 |   3 |   0 |  62   dino.txt crop says {'None': 21, 'block': 7}
+   person_near      385-500 m n  14:   0 |  29 |   0 |  21   dino.txt crop says {'None': 13, 'barrier': 1}
+   person_near      500-700 m n  24:   0 |  46 |   8 |   8   dino.txt crop says {'None': 22, 'person': 2}
+   person_near      700-950 m n  29:   0 |  21 |   3 |   0   dino.txt crop says {'None': 26, 'person': 1}
+   switch_echo_0     35-150 m n  16:  94 | 100 |   6 |  31   dino.txt crop says {'None': 15, 'person': 1}
+   switch_echo_0    150-385 m n  33:  48 | 100 |  12 |  73   dino.txt crop says {'None': 29, 'tripod': 2}
+   switch_echo_0    385-500 m n  14:   0 |  79 |  14 |  29   dino.txt crop says {'None': 12, 'barrier': 2}
+   switch_echo_0    500-700 m n  24:   0 |  75 |   8 |   8   dino.txt crop says {'None': 22, 'person': 2}
+   switch_echo_0    700-950 m n  29:   0 |  90 |  10 |   0   dino.txt crop says {'None': 26, 'person': 2}
+   switch_echo_1     35-150 m n  17: 100 | 100 |   0 |  12   dino.txt crop says {'None': 17}
+   switch_echo_1    150-385 m n  29:  31 |  69 |   3 |  66   dino.txt crop says {'None': 28, 'person': 1}
+   switch_echo_1    385-500 m n  14:   0 |  57 |   0 |  21   dino.txt crop says {'None': 14}
+   switch_echo_1    500-700 m n  24:   0 |  96 |   0 |   0   dino.txt crop says {'None': 24}
+   switch_echo_1    700-950 m n  30:   0 |  87 |  17 |   0   dino.txt crop says {'None': 25, 'branch': 3}
+   tripod            35-150 m n  17:   0 |   0 |  65 |   0   dino.txt crop says {'tripod': 11, 'None': 4}
+   tripod           150-385 m n  32:   0 |   3 |   9 |   0   dino.txt crop says {'None': 27, 'tripod': 3}
+   tripod           385-500 m n  18:   0 |  17 |   0 |   0   dino.txt crop says {'None': 18}
+   tripod           500-700 m n  24:   0 |  17 |   0 |   0   dino.txt crop says {'None': 21, 'person': 1}
+   tripod           700-950 m n  30:   0 |   3 |   0 |   0   dino.txt crop says {'None': 28, 'wheelchair': 1}

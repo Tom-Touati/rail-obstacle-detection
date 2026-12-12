@@ -1,0 +1,31 @@
+== HELD, threshold 0.44: per thing, lasting detection m (first alarm m) [share of its pictures alarmed]; then lasting classification; one column per version
+| package | thing | pixels | from m | v29_s9og: detected | v29_s16: detected | v29_s9og: classified (names) | v29_s16: classified (names) | rows that carry the alarm in the last version |
+|---|---|---|---|---|---|---|---|---|
+| x_rg02a_A | person | real | 447 | 263 (439) [0.89] | 263 (439) [0.89] | 263 (434) {'unknown obstacle': 3, 'person': 207} | 263 (434) {'unknown obstacle': 3, 'person': 207} | {'core': 210} |
+| x_rg02a_A~n | person | real | 447 | 129 (224) [0.22] | 129 (224) [0.22] | 129 (224) {'person': 53} | 129 (224) {'person': 53} | {'core': 53} |
+| x_rg02a_B | person | simulated | 898 | 259 (697) [0.50] | 259 (697) [0.50] | 259 (678) {'unknown obstacle': 4, 'person': 245} | 259 (678) {'unknown obstacle': 4, 'person': 245} | {'core': 249} |
+| x_rg02a_B~n | person | simulated | 898 | never (233) [0.11] | never (233) [0.11] | never (233) {'person': 57} | never (233) {'person': 57} | {'core': 57} |
+| x_rg15_A | person | real | 226 | 201 (201) [0.87] | 201 (201) [0.87] | 201 (201) {'person': 94} | 201 (201) {'person': 94} | {'core': 94} |
+| x_rg15_A~n | person | real | 226 | 124 (124) [0.45] | 124 (124) [0.45] | 124 (124) {'person': 49} | 124 (124) {'person': 49} | {'core': 49} |
+| x_rg15_B | person | simulated | 898 | 307 (697) [0.67] | 307 (697) [0.67] | 307 (690) {'unknown obstacle': 4, 'person': 313} | 307 (690) {'unknown obstacle': 4, 'person': 313} | {'core': 317} |
+| x_rg15_B~n | person | simulated | 898 | 104 (104) [0.02] | 104 (104) [0.02] | 104 (104) {'person': 10} | 104 (104) {'person': 10} | {'core': 10} |
+| x_rg37_B | person | simulated | 898 | 512 (697) [0.53] | 512 (697) [0.53] | 512 (690) {'unknown obstacle': 4, 'person': 183} | 512 (690) {'unknown obstacle': 4, 'person': 183} | {'core': 187} |
+| x_rg37_B~n | person | simulated | 898 | 302 (302) [0.01] | 302 (302) [0.01] | 302 (302) {'person': 4} | 302 (302) {'person': 4} | {'core': 4} |
+| x_rgs34_B | person | simulated | 898 | 656 (697) [0.55] | 656 (697) [0.55] | 656 (673) {'unknown obstacle': 4, 'person': 167} | 656 (673) {'unknown obstacle': 4, 'person': 167} | {'core': 171} |
+| x_rgs34_B~n | person | simulated | 898 | never (never) [0.00] | never (never) [0.00] | never (never) {} | never (never) {} | {} |
+| x_rg43_A | person lying | real | 471 | 58 (316) [0.05] | 58 (316) [0.07] | 56 (56) {'unknown obstacle': 2, 'person': 10} | 56 (80) {'unknown obstacle': 2, 'person': 15} | {'core': 17} |
+| x_rg43_A~n | person lying | real | 471 | 58 (58) [0.04] | 80 (80) [0.09] | 56 (56) {'unknown obstacle': 1, 'person': 10} | 56 (80) {'person': 16, 'unknown obstacle': 8} | {'dino': 13, 'core': 11} |
+| x_rg43_B | person lying | simulated | 944 | 57 (57) [0.02] | 112 (112) [0.08] | 57 (57) {'person': 8} | 69 (69) {'unknown obstacle': 25, 'person': 15} | {'core': 40} |
+| x_rg43_B~n | person lying | simulated | 944 | 57 (57) [0.02] | 57 (140) [0.08] | 57 (57) {'person': 8} | 57 (57) {'unknown obstacle': 33, 'person': 8} | {'dino': 33, 'core': 8} |
+false-alarm seconds per minute (simulated radar), nothing nearer than a downscaled picture's edge counted; by kind of track (minutes): v29_s9og / v29_s16 [of which rows of the new sources]
+   plain      (  2.3 min)  2.70 [0.00] / 2.70 [0.00]
+   switch     (  1.3 min)  5.06 [0.00] / 5.06 [0.00]
+   walk       (  6.7 min)  0.00 [0.00] / 0.63 [0.63]
+   = drives   (  3.6 min)  3.56 / 3.56
+false-alarm seconds per minute (no radar (~n)), nothing nearer than a downscaled picture's edge counted; by kind of track (minutes): v29_s9og / v29_s16 [of which rows of the new sources]
+   plain      (  2.3 min)  2.70 [0.00] / 2.70 [0.00]
+   switch     (  1.3 min)  5.06 [0.00] / 5.06 [0.00]
+   walk       (  6.7 min)  1.02 [0.00] / 1.65 [0.63]
+   = drives   (  3.6 min)  3.56 / 3.56
+   v29_s9og: persons or things lost within 200 m after their first lasting detection: 0 of 16
+   v29_s16: persons or things lost within 200 m after their first lasting detection: 0 of 16
