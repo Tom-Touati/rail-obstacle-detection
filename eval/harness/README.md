@@ -106,3 +106,9 @@ Step 11 (where the gain comes from; transfer check):
 * `quickx.py VARIANT... [split=DEV|HELD] [pk=...]`, or `from quickx import table, summary`: the transfer check (per thing: lasting classification and detection distance in our-lens metres, false names, things lost). Needs `HARNESS_DATA` (packages, `masks/own`, `simx/`), `SW_CACHE` (far-crop and CLIP store; `SW_CACHE_RO` = a second, read-only store), `X11_OUT`.
 * `variants/v29_s11p.py`: v29_s10bh without the foot offset measured on the workers. Switches: `SW_ANY=1` (any-object pieces instead of person pieces), `SW_OFFM`.
 * Board: `runs/harness/TRANSFER.md`.
+
+Step 15 (branch exp/zoom-holes; does a zoomed look along our track show things on the rails earlier?):
+* `zoom15.py seg PACKAGE...` (GPU): per picture 3 tiles (2 x / 4 x / 8 x, 384 px, bilinear) along our track, placed by the PREVIOUS picture's track axis and horizon (no radar), one batch through the solution's own segmenter -> `Z15_OUT/<package>/` (`Z15_MASK_RO` = a read-only store of whole-frame masks; `Z15_ZOOMS=2,3,4,6,8` for a finer ladder).
+* `zoom15.py scan PACKAGE...` (CPU): holes and class-free pieces with ONE rule in the whole frame and in every tile, sizes in metres (`Z15_ACROSS`, `Z15_HIGH`).
+* `zoom15.py table PACKAGE...`: detector table (appears / lasting, share per distance band), false confirmed candidates per minute by zone, clean-band rows; `zoom15.py picture OUT.jpg`.
+* Packages are the far packages of `simx.py` (rebuilt bit-identically with `simx.py build`) and the ride.
