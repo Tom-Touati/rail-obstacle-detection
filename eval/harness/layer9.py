@@ -33,6 +33,7 @@ NOISE, GRAD = 6.0, 2.0
 LAT_BAND, LAT_MAX = 20, 8                                  # lateral registration: per 2 m of track, at most +-0.32 m
 LEVEL, MIN_AREA, DECAY = float(os.environ.get('LEVEL', '2.0')), 0.15, 0.7
 SIG = (0, 1, 2, 4, 8, 16, 32, 64)                          # along-track blur levels (cells)
+G_SHIFT = int(os.environ.get('G_SHIFT', '4'))
 CSTEP, HYP, N_RHO, BASE_U, LEVEL_U = 5, (0.4, 1.0, 1.8), 24, float(os.environ.get('BASE_U', '2.5')), float(os.environ.get('LEVEL_U', '1.0'))   # upright test: a foot every 0.5 m, heights tried, samples up the thing, least baseline (m), level
 RIDE_G = dict(V_H=355.3, U_VP=670.3, F_PX=4655.0, F_FOOT=10994.0)
 XS = (np.arange(NX) - NX / 2 + 0.5) * DX
@@ -182,10 +183,11 @@ class Layer:
                 Z0 = Z[kc]; Z0r = Z0 + (odo - o_r); best = None
                 for h in HYP:
                     rho = np.linspace(1.0, self.cam / (self.cam - h), N_RHO + 1)[1:]; k = np.rint(kc + (rho - 1) * Z0 / DS).astype(int); kg = k + i0 - j0; ku = np.rint(((o_r + rho * Z0r) / DS) - j0).astype(int)
-                    v = (k < n) & (kg >= 0) & (kg < len(Sr)) & (ku < len(Sr)); v[1:] &= k[1:] != k[:-1]
+                    v = (k < n) & (kg >= G_SHIFT) & (kg < len(Sr) - G_SHIFT) & (ku < len(Sr)); v[1:] &= k[1:] != k[:-1]
                     if v.sum() < 4: continue
                     k, kg, ku = k[v], kg[v], ku[v]; mk = (ok[k] & okr[kg] & okr[ku]).mean(0) > 0.8
-                    sc = (np.abs(Sb[k] - Rb[kg]).sum(2).mean(0) - np.abs(Sb[k] - Rb[ku]).sum(2).mean(0)) / NOISE; sc = np.where(mk, cv2.blur(sc[None], (5, 1))[0], np.nan)
+                    dg = np.min([cv2.blur(np.abs(Sb[k] - Rb[kg + d_]).sum(2).mean(0)[None], (5, 1))[0] for d_ in range(-G_SHIFT, G_SHIFT + 1, 2)], 0)      # the ground may sit a few cells off along the track (odometer, pitch): its best fit counts
+                    sc = (dg - cv2.blur(np.abs(Sb[k] - Rb[ku]).sum(2).mean(0)[None], (5, 1))[0]) / NOISE; sc = np.where(mk, sc, np.nan)
                     if best is None: best = sc; Hh[a] = h
                     else: q = np.nan_to_num(sc, nan=-9) > np.nan_to_num(best, nan=-9); best = np.where(q, sc, best); Hh[a][q] = h
                 if best is not None: U[a] = best
