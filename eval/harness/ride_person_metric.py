@@ -1,0 +1,130 @@
+"""The headline metric (the user's): from how far are the ride's two workers CLASSIFIED 'person', at a FIXED general false-alarm rate.
+    HARNESS_SET=real python ride_person_metric.py VARIANT... [NAME=inject_results.csv ...]       (ALL=1: every ride picture, not only the scored segments)
+  rows         the newest whole-package run of each variant (data/cache/rows/<variant>-*/<package>/0_<n>_w0.json, as run.py --whole writes them);
+               NAME=results.csv reads an inject.py result of the ride instead (no RailGoerl24 reference for it)
+  threshold    swept from 0.02 to 0.98; an alarm = a row at or above it
+  false alarms alarm rows on nothing, of any class: score.near_real says 'nothing' (not on and not near a real object); on a switch (common.at_switch)
+               or outside. Events per minute (the same row id again after more than 1 s is a new event) and seconds per minute, over the
+               ride's scored segments of real.json; second reference: the same over the RailGoerl24 DEV segments. Alarms on the right object at
+               the wrong distance ('misplaced') are listed beside, not counted.
+  classified   a picture counts when the most confident row on the worker (within max(5 m, 3 %)) is at or above the threshold and named 'person'
+               (common.identified with the threshold). Distance = the worker's range at the first picture that counts and from which at least
+               90 % of all later pictures count; given as first hit - last miss (the picture before). Detection: the same without the name.
+  fixed point  the false-alarm events per minute AND seconds per minute of FIX (default v29_s8r) at the harness's alarm threshold (config.json).
+               Every version is read at its LOWEST threshold from which on (that threshold and every higher one) neither ride figure is above
+               the fixed point (events alone are not monotone: one long alarm can split in two); its own rate there is printed.
+The ride is development data (two workers, one ride): a target metric, not a held-out proof. Never reads evaluate.py."""
+import bisect, csv, glob, os, sys
+
+import numpy as np
+
+from common import *
+from score import near_real
+
+TH = [round(0.02 + 0.01 * k, 2) for k in range(97)]; FIX = os.environ.get('FIX', 'v29_s8r'); LAST = 0.9
+
+
+def whole(v, pn, n):
+    """rows per picture of the newest whole run of this package, or None"""
+    f = sorted(glob.glob(os.path.join(CACHE, 'rows', v + '-*', pn, f'0_{n}_w0.json')), key=os.path.getmtime)
+    return [fr[0] if isinstance(fr, list) else fr['rows'] for fr in load(f[-1])] if f else None
+
+
+def from_csv(path, pk):
+    t = [f['t'] for f in pk['frames']]; R = [[] for _ in t]
+    with open(path, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            k = bisect.bisect_left(t, int(r['time_ms']))
+            if k < len(t) and t[k] == int(r['time_ms']): R[k].append({'id': r['object_id'], 'class': r['class'], 'range_m': float(r['range_m']), 'confidence': float(r['confidence']), 'sources': r['sources']})
+    return R
+
+
+def false_rows(pk, R, a, b):
+    """[(picture, kind, id, confidence)] of rows that are not on a real thing, pictures a..b"""
+    out = []
+    for n in range(a, b + 1):
+        f = pk['frames'][n]
+        for r in R[n]:
+            k = near_real(pk, f, r)
+            if k == 'on': continue
+            out.append((n, ('switch' if at_switch(pk, f['odo'] + r['range_m']) else 'outside') if k == 'nothing' else k, r['id'], r['confidence']))
+    return out
+
+
+def rate(F, minutes, th):
+    """(events per minute, seconds per minute, switch events, outside events, misplaced seconds) at this threshold"""
+    ev = {'switch': 0, 'outside': 0}; sec = set(); mis = set(); last = {}
+    for seg, n, k, i, c in F:
+        if c < th: continue
+        if k == 'misplaced': mis.add((seg, n)); continue
+        sec.add((seg, n))
+        if n - last.get((seg, k, i), -99) > 5: ev[k] += 1
+        last[(seg, k, i)] = n
+    return (ev['switch'] + ev['outside']) / minutes, 0.2 * len(sec) / minutes, ev['switch'], ev['outside'], 0.2 * len(mis)
+
+
+def lasting(flags, z):
+    """(first hit m, last miss m or None = from first sight) or (None, None)"""
+    f = np.array(flags, float); n = len(f); suf = np.cumsum(f[::-1])[::-1] / (n - np.arange(n)); ok = np.nonzero((f > 0) & (suf >= LAST))[0]
+    if not len(ok): return None, None
+    h = int(ok[0]); return z[h], (z[h - 1] if h else None)
+
+
+def txt(a):
+    return 'never' if a[0] is None else f'{a[0]:.0f}' + (f'-{a[1]:.0f}' if a[1] is not None else ' (first sight)')
+
+
+def version(name):
+    S = subset(); ride = package('ride'); src = dict([name.split('=', 1)]) if '=' in name else None; name = name.split('=')[0]; out = dict(name=name)
+    R = from_csv(src[name], ride) if src else whole(name, 'ride', len(ride['frames']))
+    if R is None: return None
+    segs = [(0, len(ride['frames']) - 1)] if os.environ.get('ALL') else [tuple(g['frames']) for g in S['segments'] if g['package'] == 'ride']
+    out['ride_F'] = [(k,) + x for k, (a, b) in enumerate(segs) for x in false_rows(ride, R, a, b)]; out['ride_min'] = sum(b - a + 1 for a, b in segs) * .2 / 60
+    out['workers'] = {}
+    for q in S['sequences']:
+        if q['package'] != 'ride' or q['class'] != 'person': continue
+        o = next(x for x in ride['objects'] if x['name'] == q['object']); best = []; z = []
+        for a, b in q['visible']:
+            for i in range(a, b + 1):
+                zz = dist(ride, o, ride['frames'][i]); r = on(o, zz, R[i], 0.0); m = max(r, key=lambda x: x['confidence']) if r else None
+                z.append(zz); best.append((m['confidence'], m['class'] == 'person', 'radar' in m['sources']) if m else (0.0, False, False))
+        out['workers'][q['object']] = (z, best)
+    F = []; mn = 0.0; k = 0
+    for g in ([] if src else S['segments']):
+        if g['split'] != 'DEV': continue
+        pk = package(g['package']); Rg = whole(name, g['package'], len(pk['frames']))
+        if Rg is None: continue
+        a, b = g['frames']; F += [(k,) + x for x in false_rows(pk, Rg, a, b)]; mn += (b - a + 1) * .2 / 60; k += 1
+    out['dev_F'], out['dev_min'] = F, mn; return out
+
+
+def at(v, th):
+    r = rate(v['ride_F'], v['ride_min'], th); d = rate(v['dev_F'], v['dev_min'], th) if v['dev_min'] else None; w = {}
+    for n, (z, best) in v['workers'].items():
+        w[n] = (lasting([c >= th and p for c, p, _ in best], z), lasting([c >= th for c, p, _ in best], z))
+    return r, d, w
+
+
+if __name__ == '__main__':
+    names = sys.argv[1:] or ['v16', 'v29', 'v29_s7k', 'v29_s8r']; V = {}
+    for n in names:
+        v = version(n)
+        if v is None: print(f'{n}: no whole-package rows of the ride in the cache (run.py --variant {n} --whole): not run')
+        else: V[v['name']] = v
+    if FIX not in V: sys.exit(f'{FIX} is needed for the fixed point')
+    r0 = at(V[FIX], CFG['alarm'])[0]; W = list(V[FIX]['workers'])
+    print(f"fixed point: {FIX} at threshold {CFG['alarm']}: {r0[0]:.2f} false-alarm events per minute on the ride ({r0[2]} at switches, {r0[3]} outside, {r0[1]:.2f} s per minute; {V[FIX]['ride_min']:.2f} min)")
+    head = f"{'version':10s} {'thr':>5s} {'ride FA/min':>11s} {'s/min':>6s} {'DEV FA/min':>10s} {'s/min':>6s}  " + '  '.join(f"{'classified ' + w:>26s} {'detected':>16s}" for w in W)
+    line = lambda n, th, x: f"{n:10s} {th:5.2f} {x[0][0]:11.2f} {x[0][1]:6.2f} " + (f"{x[1][0]:10.2f} {x[1][1]:6.2f}" if x[1] else f"{'not run':>10s} {'':6s}") + '  ' + '  '.join(f"{txt(x[2][w][0]):>26s} {txt(x[2][w][1]):>16s}" for w in W)
+    print('\n== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss'); print(head)
+    for n, v in V.items():
+        bad = [t for t in TH if (lambda r: r[0] > r0[0] + 1e-9 or r[1] > r0[1] + 1e-9)(rate(v['ride_F'], v['ride_min'], t))]; th = next((t for t in TH if not bad or t > bad[-1]), None)
+        print(line(n, th, at(v, th)) if th is not None else f'{n}: no threshold reaches the fixed rate')
+    print(f"\n== at the harness's own threshold {CFG['alarm']}"); print(head)
+    for n, v in V.items(): print(line(n, CFG['alarm'], at(v, CFG['alarm'])))
+    print('\n== the whole curve (a line whenever the rate or a distance changes)')
+    for n, v in V.items():
+        print(head); last = None
+        for th in TH:
+            x = at(v, th); key = (round(x[0][0], 3), round(x[0][1], 3), str(x[2]))
+            if key != last: print(line(n, th, x)); last = key
