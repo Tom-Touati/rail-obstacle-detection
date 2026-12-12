@@ -37,7 +37,8 @@ EXT = ['x_rg05a_A', 'x_rg05a_A~n', 'x_rg05a_B', 'x_rg05a_B~g', 'x_rg60_B', 'x_rg
 HELD = ['x_rg02a_B', 'x_rg02a_B~g', 'x_rg37_B', 'x_rg37_B~g', 'x_rg15_B', 'x_rgs34_B', 'x_rg43_A', 'x_rg43_A~n', 'x_rg47_A', 'x_rg47_A~n']
 HELD_SRC = {'rg02a', 'rg02b', 'rg02', 'rg15', 'rg37', 'rgs34', 'rgs31', 'rg43', 'rg47'}
 CROSS = {'rg46': (17, 38), 'rg48': (17, 26), 'rg57a': (17, 21)}      # source pictures with a paved level crossing in view (by eye: step 16's 21-38 / 21-26, widened to 17 after looking at the core's false-alarm pictures: the paving is in view from source picture 17 in all three)
-UNLABELLED = {'rg12': (120, 10 ** 9)}                # source pictures in which a real thing stands on the track that the truth does not hold (rg12: the wheelchair again, source pictures 126-128, seen in the core's false-alarm pictures): not counted for false alarms
+UNLABELLED = {'rg12': (70, 10 ** 9)}                 # source pictures in which a real thing stands on the track that the truth does not hold: not counted for false alarms. rg12: a wheelchair stands ahead of the bicycle (seen far ahead in
+                                                     # source picture 77 and near in 126-128, in the false-alarm pictures of v29_s9og and v29_s11q); the truth has the wheelchair only on the first approach
 PLACES = [('switch-2 echo', 1091.49, 'switch'), ('switch-1 echo', 932.86, 'switch'), ('motor cover', 1031.0, 'infrastructure'), ('road bridge', 895.0, 'infrastructure')]   # eval/labels/objects.json; cover: common.at_switch
 BANDS = [(0, 100), (100, 200), (200, 400), (400, 700), (700, 1e9)]
 GENERIC = {'unknown obstacle', 'obstacle', 'object', 'unknown', 'thing'}
