@@ -1,0 +1,9 @@
+"""Step 9: v29_s9o (own segmenter pass) + v25's far crop (newest crop only)."""
+from variants.v29_s8r import Variant as S8R
+
+
+class Variant(S8R):
+    name = 'v29_s9og'
+    masks = 'own'
+    env = {**S8R.env, 'V25_CROP': '1'}
+

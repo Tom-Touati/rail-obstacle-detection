@@ -10,6 +10,8 @@
   classified   a picture counts when the most confident row on the worker (within max(5 m, 3 %)) is at or above the threshold and named 'person'
                (common.identified with the threshold). Distance = the worker's range at the first picture that counts and from which at least
                90 % of all later pictures count; given as first hit - last miss (the picture before). Detection: the same without the name.
+  wrong person rows named 'person' at or above the threshold with no person within max(15 m, 10 %): events per minute, ride and RailGoerl24 DEV
+  VARIANT@L    step-9 rows re-read with the fused person evidence's level L (variants/person9.py) instead of the level they were run with
   fixed point  the false-alarm events per minute AND seconds per minute of FIX (default v29_s8r) at the harness's alarm threshold (config.json).
                Every version is read at its LOWEST threshold from which on (that threshold and every higher one) neither ride figure is above
                the fixed point (events alone are not monotone: one long alarm can split in two); its own rate there is printed.
@@ -37,6 +39,34 @@ def from_csv(path, pk):
             k = bisect.bisect_left(t, int(r['time_ms']))
             if k < len(t) and t[k] == int(r['time_ms']): R[k].append({'id': r['object_id'], 'class': r['class'], 'range_m': float(r['range_m']), 'confidence': float(r['confidence']), 'sources': r['sources']})
     return R
+
+
+def relevel(R, L):
+    """step 9 rows (variants/person9.py, key _p9 = [S, ...]): 'person' by the fused evidence at another level L (VARIANT@L on the command line)"""
+    for rows in R or []:
+        for r in rows:
+            if '_p9' not in r or (r['class'] == 'person' and not r.get('_cp')): continue
+            if r['_p9'][0] > L and r['class'] != 'infrastructure': r['class'] = 'person'
+            elif r['class'] == 'person': r['class'] = 'unknown obstacle'
+    return R
+
+
+def wrong_person(pk, R, a, b):
+    """[(picture, id, confidence)] of rows named 'person' that are on no person (within max(15 m, 10 %) of none)"""
+    out = []
+    for n in range(a, b + 1):
+        f = pk['frames'][n]; zs = [z for z in (dist(pk, o, f) for o in pk['objects'] if o['cls'] == 'person') if z is not None] + list(f.get('people', []))
+        out += [(n, r['id'], r['confidence']) for r in R[n] if r['class'] == 'person' and not any(abs(r['range_m'] - z) <= WIDE(z) for z in zs)]
+    return out
+
+
+def wp_rate(F, minutes, th):
+    ev = 0; last = {}
+    for seg, n, i, c in F:
+        if c < th: continue
+        if n - last.get((seg, i), -99) > 5: ev += 1
+        last[(seg, i)] = n
+    return ev / minutes if minutes else 0.0
 
 
 def false_rows(pk, R, a, b):
@@ -76,10 +106,11 @@ def txt(a):
 
 def version(name):
     S = subset(); ride = package('ride'); src = dict([name.split('=', 1)]) if '=' in name else None; name = name.split('=')[0]; out = dict(name=name)
-    R = from_csv(src[name], ride) if src else whole(name, 'ride', len(ride['frames']))
+    lev = float(name.split('@')[1]) if '@' in name else None; name = name.split('@')[0]; get = (lambda *a: relevel(whole(*a), lev)) if lev is not None else whole
+    R = from_csv(src[name], ride) if src else get(name, 'ride', len(ride['frames']))
     if R is None: return None
     segs = [(0, len(ride['frames']) - 1)] if os.environ.get('ALL') else [tuple(g['frames']) for g in S['segments'] if g['package'] == 'ride']
-    out['ride_F'] = [(k,) + x for k, (a, b) in enumerate(segs) for x in false_rows(ride, R, a, b)]; out['ride_min'] = sum(b - a + 1 for a, b in segs) * .2 / 60
+    out['ride_F'] = [(k,) + x for k, (a, b) in enumerate(segs) for x in false_rows(ride, R, a, b)]; out['ride_min'] = sum(b - a + 1 for a, b in segs) * .2 / 60; out['ride_W'] = [(k,) + x for k, (a, b) in enumerate(segs) for x in wrong_person(ride, R, a, b)]
     out['workers'] = {}
     for q in S['sequences']:
         if q['package'] != 'ride' or q['class'] != 'person': continue
@@ -89,33 +120,34 @@ def version(name):
                 zz = dist(ride, o, ride['frames'][i]); r = on(o, zz, R[i], 0.0); m = max(r, key=lambda x: x['confidence']) if r else None
                 z.append(zz); best.append((m['confidence'], m['class'] == 'person', 'radar' in m['sources']) if m else (0.0, False, False))
         out['workers'][q['object']] = (z, best)
-    F = []; mn = 0.0; k = 0
+    F = []; Wd = []; mn = 0.0; k = 0
     for g in ([] if src else S['segments']):
         if g['split'] != 'DEV': continue
-        pk = package(g['package']); Rg = whole(name, g['package'], len(pk['frames']))
+        pk = package(g['package']); Rg = get(name, g['package'], len(pk['frames']))
         if Rg is None: continue
-        a, b = g['frames']; F += [(k,) + x for x in false_rows(pk, Rg, a, b)]; mn += (b - a + 1) * .2 / 60; k += 1
-    out['dev_F'], out['dev_min'] = F, mn; return out
+        a, b = g['frames']; F += [(k,) + x for x in false_rows(pk, Rg, a, b)]; Wd += [(k,) + x for x in wrong_person(pk, Rg, a, b)]; mn += (b - a + 1) * .2 / 60; k += 1
+    out['dev_F'], out['dev_min'], out['dev_W'] = F, mn, Wd; return out
 
 
 def at(v, th):
     r = rate(v['ride_F'], v['ride_min'], th); d = rate(v['dev_F'], v['dev_min'], th) if v['dev_min'] else None; w = {}
     for n, (z, best) in v['workers'].items():
         w[n] = (lasting([c >= th and p for c, p, _ in best], z), lasting([c >= th for c, p, _ in best], z))
-    return r, d, w
+    return r, d, w, (wp_rate(v['ride_W'], v['ride_min'], th), wp_rate(v['dev_W'], v['dev_min'], th) if v['dev_min'] else None)
 
 
 if __name__ == '__main__':
     names = sys.argv[1:] or ['v16', 'v29', 'v29_s7k', 'v29_s8r']; V = {}
     for n in names:
         v = version(n)
+        if v is not None and '@' in n: v['name'] = n
         if v is None: print(f'{n}: no whole-package rows of the ride in the cache (run.py --variant {n} --whole): not run')
         else: V[v['name']] = v
     if FIX not in V: sys.exit(f'{FIX} is needed for the fixed point')
     r0 = at(V[FIX], CFG['alarm'])[0]; W = list(V[FIX]['workers'])
     print(f"fixed point: {FIX} at threshold {CFG['alarm']}: {r0[0]:.2f} false-alarm events per minute on the ride ({r0[2]} at switches, {r0[3]} outside, {r0[1]:.2f} s per minute; {V[FIX]['ride_min']:.2f} min)")
-    head = f"{'version':10s} {'thr':>5s} {'ride FA/min':>11s} {'s/min':>6s} {'DEV FA/min':>10s} {'s/min':>6s}  " + '  '.join(f"{'classified ' + w:>26s} {'detected':>16s}" for w in W)
-    line = lambda n, th, x: f"{n:10s} {th:5.2f} {x[0][0]:11.2f} {x[0][1]:6.2f} " + (f"{x[1][0]:10.2f} {x[1][1]:6.2f}" if x[1] else f"{'not run':>10s} {'':6s}") + '  ' + '  '.join(f"{txt(x[2][w][0]):>26s} {txt(x[2][w][1]):>16s}" for w in W)
+    head = f"{'version':14s} {'thr':>5s}  " + '  '.join(f"{'classified ' + w:>26s} {'detected':>16s}" for w in W) + f"  {'ride FA/min':>11s} {'s/min':>6s} {'DEV FA/min':>10s} {'s/min':>6s}  {'wrong person/min ride':>21s} {'DEV':>5s}"
+    line = lambda n, th, x: f"{n:14s} {th:5.2f}  " + '  '.join(f"{txt(x[2][w][0]):>26s} {txt(x[2][w][1]):>16s}" for w in W) + f"  {x[0][0]:11.2f} {x[0][1]:6.2f} " + (f"{x[1][0]:10.2f} {x[1][1]:6.2f}" if x[1] else f"{'not run':>10s} {'':6s}") + f"  {x[3][0]:21.2f} " + (f"{x[3][1]:5.2f}" if x[3][1] is not None else 'not run')
     print('\n== at the SAME false-alarm rate (lowest threshold from which on ride events and seconds per minute are not above the fixed point); m, first hit - last miss'); print(head)
     for n, v in V.items():
         bad = [t for t in TH if (lambda r: r[0] > r0[0] + 1e-9 or r[1] > r0[1] + 1e-9)(rate(v['ride_F'], v['ride_min'], t))]; th = next((t for t in TH if not bad or t > bad[-1]), None)
@@ -126,5 +158,5 @@ if __name__ == '__main__':
     for n, v in V.items():
         print(head); last = None
         for th in TH:
-            x = at(v, th); key = (round(x[0][0], 3), round(x[0][1], 3), str(x[2]))
+            x = at(v, th); key = (round(x[0][0], 3), round(x[0][1], 3), str(x[2]), x[3])
             if key != last: print(line(n, th, x)); last = key
