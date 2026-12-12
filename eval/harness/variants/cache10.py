@@ -36,22 +36,33 @@ def _save(p, x):
     os.makedirs(os.path.dirname(p), exist_ok=True); t = f'{p}.{os.getpid()}.tmp.npy'; np.save(t, x); os.replace(t, p)
 
 
+def both(self, bgr):
+    """crop25.CropNet.__call__, returning the rail-track probability of the same forward pass beside the person probability -> (n, 2, 96, 96)"""
+    t = self.t; x = t.from_numpy(np.stack(bgr)[:, :, :, ::-1].copy()).to(self.dev).permute(0, 3, 1, 2).float() / 255; x = (x - self.mean) / self.std
+    with t.no_grad():
+        o = self.m(pixel_values=x.half() if self.dev == 'cuda' else x); c = o.class_queries_logits.float().softmax(-1)[..., :-1]
+        s = t.einsum('bqc,bqhw->bchw', c, o.masks_queries_logits.float().sigmoid()); s = s / s.sum(1, keepdim=True).clamp(min=1e-6)
+        import camera
+        bg = t.tensor(camera._bg_lut[:s.shape[1]].astype(np.float32)).to(self.dev)          # step 11: third map = anything that is not background (the solution's BACKGROUND labels: ground, rail, vegetation, sky, buildings ...)
+        return t.stack([t.einsum('bchw,c->bhw', s, self.p[:s.shape[1]]), s[:, 12], 1 - t.einsum('bchw,c->bhw', s, bg)], 1).cpu().numpy()
+
+
+
+def install_live():
+    """no store at all (a live run): the far crop's network call returns the person map as before and keeps the rail map of the same forward pass for variants/switch10.py"""
+    import crop25
+
+    def call(self, bgr):
+        m = both(self, bgr); self.rail10 = [x[1] for x in m]; return m[:, 0]
+    crop25.CropNet.__call__ = call
+
+
 def install():
     d = os.environ.get('SW_CACHE')
     if not d: return
     ch = os.environ.get('SW_CHUNK'); k, n = (int(x) for x in ch.split('/')) if ch else (0, 0); calls = [0]
     import crop25
     from variants import naming
-    def both(self, bgr):
-        """crop25.CropNet.__call__, returning the rail-track probability of the same forward pass beside the person probability -> (n, 2, 96, 96)"""
-        t = self.t; x = t.from_numpy(np.stack(bgr)[:, :, :, ::-1].copy()).to(self.dev).permute(0, 3, 1, 2).float() / 255; x = (x - self.mean) / self.std
-        with t.no_grad():
-            o = self.m(pixel_values=x.half() if self.dev == 'cuda' else x); c = o.class_queries_logits.float().softmax(-1)[..., :-1]
-            s = t.einsum('bqc,bqhw->bchw', c, o.masks_queries_logits.float().sigmoid()); s = s / s.sum(1, keepdim=True).clamp(min=1e-6)
-            import camera
-            bg = t.tensor(camera._bg_lut[:s.shape[1]].astype(np.float32)).to(self.dev)          # step 11: third map = anything that is not background (the solution's BACKGROUND labels: ground, rail, vegetation, sky, buildings ...)
-            return t.stack([t.einsum('bchw,c->bhw', s, self.p[:s.shape[1]]), s[:, 12], 1 - t.einsum('bchw,c->bhw', s, bg)], 1).cpu().numpy()
-
     def far(self, bgr):
         P = [_path(d, 'far', c) for c in bgr]; out = [_get(p, d) for p in P]
         if ANY: out = [o if o is not None and o.shape[0] >= 3 else None for o in out]                        # an older store holds two maps only

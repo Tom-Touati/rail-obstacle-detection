@@ -891,3 +891,29 @@ Reading:
 So the switch class as built explains the ride's switch-2 echo in time only with rows longer than turnout geometry allows (at 460 m one row is 20 m of
 track): with honest rows it is first explained at about 400 m and the far worker stays at 453 m. Its far-worker gain is a fit to this ride.
 Not done: a foot offset measured on RailGoerl24's person boxes; a frog-angle estimate per switch.
+
+## 11.5 Transfer check: the same parts on other recordings, with things at the ride's far sizes (`simx.py`, `quickx.py`)
+
+**What exists at far size, really.** A 1.75 m person is 8-22 px high between 1000 and 370 m of our lens.
+* RailGoerl24 (1280 px wide, f = 913 px): person boxes on our own track by height: 8-12 px 109, 12-16 px 111, 16-22 px 380. All of the 8-16 px boxes
+  but 7 are in recordings the harness cannot play (06-09: groups on a crossing, no usable rail geometry; 51: crouching; 58). In the playable
+  recordings there are about 250 boxes of 16-22 px (walk starts 02-05, 37, 60; standing clips 29, 30, 34-36) and none smaller.
+* OSDaR23 (the stored 11 clips of 10 pictures at our focal length): 352 person boxes, 9 of them 12-16 px (one clip, passengers at a platform), none
+  at 8-12 or 16-22 px. Ten pictures are shorter than any warm-up. Not used.
+* So beyond about 510 m of our lens there is no real person to play; those pictures are SIMULATED by downscaling and are marked so.
+
+**How a far package is made** (details in `simx.py`; numbers in `out/step11/sim_model.json`).
+* Geometry: a RailGoerl24 picture is, as it stands, a picture by our lens of the same track 5.1 times as far (4655 / 913). 'A' packages keep the
+  source's pixels (scale 1.0-1.1, real size: a walker from 447 m inwards); 'B' packages shrink the whole picture about the rail's vanishing point
+  (area resampling) so that the person starts at about 900 m; the frame around is filled with the same picture at 2.2 x that scale.
+* Look: the ride's far strip (pictures 100-450, around the track's end) has an edge-width index of 0.224 px and a noise index of 1.43; area-resampled
+  RailGoerl24 is sharper (0.14-0.20) and already as noisy, so a Gaussian blur of 0.4-0.5 px is added, no noise, then JPEG quality 95 (the ride's).
+* Time: 1.72 m per picture as on the ride; each source picture (one per second) serves 5-10 pictures while the scale grows so that the nearest
+  thing comes 1.72 m nearer per picture. A walker's pose therefore changes once per second (real time at real size).
+* Radar: SIMULATED from the truth with the ride radar's measured figures: a report every 785 ms (775-800), range noise sd 0.29 m, 5 % of the
+  reports miss a thing (it is then listed with its last range), first echo of a person at 816 m and of a switch at 805 m, no echo without a thing
+  (the ride's radar had none in 160 s). Radar conditions: echoes on persons, things and labelled switches; `~g` = one more lasting echo 50 m in front
+  of the person (the ride's situation, without a visible switch); `~n` = no radar. Switch places for the echoes: by eye, `switch_x.json` (4 drives).
+* Not simulated: a second person behind the first, the ride's yard, a switch echo in front of a walker (a walk's camera stands still).
+* Thresholds: each version is read at its threshold at the ride's fixed false-alarm rate (0.24 for v16, 0.44 for the plain far crop, 0.30 else).
+* Synthetic scenes (drums, poles, barriers pasted into the ride) were NOT run: their stored masks share the ride's file names in this store.

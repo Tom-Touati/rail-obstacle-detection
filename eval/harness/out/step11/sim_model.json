@@ -1,0 +1,96 @@
+{
+ "radar": {
+  "report_ms": 785.0,
+  "report_ms_p5_p95": [
+   775.0,
+   800.0
+  ],
+  "range_sd_m": 0.294,
+  "detected_share_beyond_400m": 0.947,
+  "first_range_m": {
+   "tripod": 1175.8,
+   "person_far": 959.5,
+   "turnout_2": 805.5,
+   "person_near": 816.2,
+   "turnout_1": 108.7
+  },
+  "rcs_median_sd": [
+   2.9,
+   12.0
+  ],
+  "tracks_without_object": [],
+  "seconds": 160.4
+ },
+ "ride_look": {
+  "edge_sigma_px": 0.224,
+  "noise_sd": 1.433,
+  "pictures": 36
+ },
+ "jpeg_quality": 95,
+ "look": {
+  "s": [
+   0.25,
+   0.35,
+   0.5,
+   0.7,
+   0.9
+  ],
+  "blur": [
+   0.4,
+   0.4,
+   0.5,
+   0.5,
+   0.0
+  ],
+  "noise": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "check": [
+   {
+    "s": 0.25,
+    "edge_before": 0.204,
+    "edge_after": 0.236,
+    "noise_before": 3.633,
+    "noise_after": 3.99
+   },
+   {
+    "s": 0.35,
+    "edge_before": 0.196,
+    "edge_after": 0.221,
+    "noise_before": 2.624,
+    "noise_after": 2.859
+   },
+   {
+    "s": 0.5,
+    "edge_before": 0.139,
+    "edge_after": 0.202,
+    "noise_before": 2.213,
+    "noise_after": 2.411
+   },
+   {
+    "s": 0.7,
+    "edge_before": 0.178,
+    "edge_after": 0.226,
+    "noise_before": 1.538,
+    "noise_after": 1.734
+   },
+   {
+    "s": 0.9,
+    "edge_before": 0.225,
+    "edge_after": 0.225,
+    "noise_before": 2.049,
+    "noise_after": 2.284
+   }
+  ],
+  "sources": [
+   "rg05a",
+   "rg60",
+   "rgs29",
+   "rgs32"
+  ]
+ }
+}

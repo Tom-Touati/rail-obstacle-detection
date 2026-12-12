@@ -9,6 +9,7 @@ table(variant, ov=(), split='DEV', conds=('', '~g', '~n'), thr=None, jobs=4, pac
     cls, kind (person | object), pixels ('real' = the source's own pixels, 'simulated' = downscaled, 'mixed'), first_m / last_m (our-lens metres)
     classified_m   lasting rule of the ride's headline (ride_person_metric.lasting: 90 % of all later pictures and no miss run over 1 s): the range from
                    which the most confident row on the thing (within max(5 m, 3 %)) is at or above the threshold and carries the thing's class; None = never
+    share          share of the pictures of each range band (BANDS) in which the thing carries its class at the threshold; first_named_m = the first such picture
     detected_m     the same without the class;   lost200 = after its first lasting detection, a miss run over 1 s while the thing is 40-200 m away
     wrong_person / wrong_switch  events (a row id again after more than 1 s is a new event) of rows named 'person' with no person within max(15 m, 10 %) /
                    named 'switch' with no labelled switch echo within that; fa_s = seconds with an alarm row on nothing (no thing, person or labelled echo there)
@@ -23,6 +24,7 @@ import explain11 as X
 
 THR = {'v16': 0.24, 'v29_s9og': 0.44}                      # the ride's 1 x thresholds (explain11 ladder); every other rung: 0.30
 XO = os.path.join(X.OUT, 'x')
+BANDS = [(550, 700), (450, 550), (300, 450), (200, 300), (100, 200)]
 
 
 def packages(split, conds=('', '~g', '~n')):
@@ -77,7 +79,12 @@ def score(pn, R, thr):
                 run = 0 if h else run + 1
                 if run > 5 and zz <= 200.0: lost = True
         px = {F[i]['kind'] for i in idx}
-        out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=o['cls'], kind=o['kind'], pixels=px.pop() if len(px) == 1 else 'mixed', first_m=round(z[0]), last_m=round(z[-1]), classified_m=M.lasting(cl, z)[0], detected_m=d, lost200=lost,
+        sh = {}
+        for lo, hi in BANDS:                               # share of the pictures of a range band in which the thing carries its class at the threshold (the lasting rule is one number and breaks on one gap)
+            b = [c for c, zz in zip(cl, z) if lo <= zz < hi]
+            if len(b) >= 10: sh[f'{lo}-{hi}'] = round(sum(b) / len(b), 2)
+        first = next((round(zz) for c, zz in zip(cl, z) if c), None)
+        out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=o['cls'], kind=o['kind'], pixels=px.pop() if len(px) == 1 else 'mixed', first_m=round(z[0]), last_m=round(z[-1]), classified_m=M.lasting(cl, z)[0], detected_m=d, lost200=lost, first_named_m=first, share=sh,
                         wrong_person=wp, wrong_switch=ws, fa_s=round(0.2 * len(fa), 1), switch_on_real=sor, minutes=round(N * 0.2 / 60, 2), zones={k: round(v, 2) for k, v in zones.items()}))
     if not out: out.append(dict(package=pn, split=pk['sim']['split'], cond=cond, cls=None, kind='none', pixels='', first_m=None, last_m=None, classified_m=None, detected_m=None, lost200=False, wrong_person=wp, wrong_switch=ws, fa_s=round(0.2 * len(fa), 1), switch_on_real=sor,
                              minutes=round(N * 0.2 / 60, 2), zones={k: round(v, 2) for k, v in zones.items()}))
@@ -115,21 +122,52 @@ def summary(rows):
             for lim in (450, 550):
                 S = [r for r in K if r['first_m'] >= lim + 20]; d[f'{kind}_classified_beyond_{lim}'] = f"{sum((r['classified_m'] or 0) >= lim for r in S)}/{len(S)}"
             d[f'{kind}_lost200'] = sum(r['lost200'] for r in K)
+            for lo, hi in BANDS:
+                v = [r['share'][f'{lo}-{hi}'] for r in K if f'{lo}-{hi}' in r['share']]
+                if v: d[f'{kind}_named_share_{lo}_{hi}'] = f'{statistics.mean(v):.2f} (n {len(v)})'
         out[cond or 'radar'] = d
     return out
 
 
 def markdown(rows):
-    L = ['| package | thing | pixels | from-to m | classified from | detected from | lost <200 m | wrong person ev | wrong switch ev | FA s | switch on real |', '|---|---|---|---|---|---|---|---|---|---|---|']
+    L = ['| package | thing | pixels | from-to m | classified from (lasting) | detected from | share of pictures named at 550-700 / 450-550 / 300-450 / 200-300 / 100-200 m | lost <200 m | wrong person ev | wrong switch ev | FA s | switch on real |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     f = lambda x: 'never' if x is None else f'{x:.0f}'
     for r in rows:
         if 'error' in r: L.append(f"| {r['package']} | {r['error']} |"); continue
-        L.append(f"| {r['package']} | {r['cls']} | {r['pixels']} | {r['first_m']}-{r['last_m']} | {f(r['classified_m'])} | {f(r['detected_m'])} | {'yes' if r['lost200'] else ''} | {r['wrong_person']} | {r['wrong_switch']} | {r['fa_s']} | {r['switch_on_real']} |")
+        L.append(f"| {r['package']} | {r['cls']} | {r['pixels']} | {r['first_m']}-{r['last_m']} | {f(r['classified_m'])} | {f(r['detected_m'])} | {' / '.join(str(r['share'].get(f'{lo}-{hi}', '-')) for lo, hi in BANDS)} | {'yes' if r['lost200'] else ''} | {r['wrong_person']} | {r['wrong_switch']} | {r['fa_s']} | {r['switch_on_real']} |")
     return '\n'.join(L)
+
+
+LADDER = ['v16', 'v29_s9o', 'v29_s9og', 'v29_s9ogb', 'v29_s9ogbh', 'v29_s10bh', 'v29_s11p']
+
+
+def ladder(names, rungs=LADDER, jobs=7):
+    """markdown: one line per thing and radar condition, one column per rung: lasting classification distance (share of pictures named at 450-700 m, 300-450 m);
+    then the totals per rung and condition"""
+    import statistics
+    T = {v: table(v, packages_=names, jobs=jobs) for v in rungs}; f = lambda x: 'never' if x is None else f'{x:.0f}'; out = []
+    def far(r):
+        a = [r['share'].get(k) for k in ('550-700', '450-550')]; a = [x for x in a if x is not None]; b = r['share'].get('300-450')
+        return f"{f(r['classified_m'])} ({'-' if not a else f'{statistics.mean(a):.2f}'}, {'-' if b is None else f'{b:.2f}'})"
+    out.append('| package | thing | pixels | from-to m | ' + ' | '.join(rungs) + ' |'); out.append('|---' * (4 + len(rungs)) + '|')
+    for i, r0 in enumerate(T[rungs[0]]):
+        if 'error' in r0 or r0['kind'] == 'none': continue
+        out.append(f"| {r0['package']} | {r0['cls']} | {r0['pixels']} | {r0['first_m']}-{r0['last_m']} | " + ' | '.join(far(T[v][i]) if 'error' not in T[v][i] else 'not run' for v in rungs) + ' |')
+    out.append(''); out.append('| condition, figure | ' + ' | '.join(rungs) + ' |'); out.append('|---' * (1 + len(rungs)) + '|'); S = {v: summary([r for r in T[v] if 'error' not in r]) for v in rungs}
+    for cond in sorted({c for v in rungs for c in S[v]}):
+        for k, label in (('person_classified_m_median', 'persons: median lasting classification distance, m'), ('person_classified_m_n', 'persons classified at all'), ('person_classified_beyond_450', 'persons classified beyond 450 m (of those that start beyond)'), ('person_classified_beyond_550', 'beyond 550 m'),
+                         ('person_named_share_550_700', "persons: mean share of pictures named at 550-700 m"), ('person_named_share_450_550', '450-550 m'), ('person_named_share_300_450', '300-450 m'), ('person_named_share_200_300', '200-300 m'), ('person_detected_m_median', 'persons: median lasting detection distance, m'), ('person_lost200', 'persons lost within 200 m'),
+                         ('object_detected_m_median', 'things: median lasting detection distance, m'), ('object_detected_m_n', 'things detected at all'), ('object_classified_m_n', 'things named with their class'), ('object_lost200', 'things lost within 200 m'),
+                         ('wrong_person_per_min', "wrong 'person' events per min"), ('wrong_switch_per_min', "wrong 'switch' events per min"), ('fa_s_per_min', 'false-alarm s per min'), ('switch_on_real', "'switch' rows on a person or thing"), ('minutes', 'minutes')):
+            if any(k in S[v].get(cond, {}) for v in rungs): out.append(f'| {cond}: {label} | ' + ' | '.join(str(S[v].get(cond, {}).get(k, '-')) for v in rungs) + ' |')
+    return '\n'.join(out)
+
 
 
 if __name__ == '__main__':
     if sys.argv[1] == '--play': play(sys.argv[2], json.loads(sys.argv[3]), sys.argv[4:]); sys.exit()
+    if sys.argv[1] == 'ladder':
+        a = dict(x.split('=', 1) for x in sys.argv[2:]); print(ladder(a['pk'].split(','), a['rungs'].split(',') if 'rungs' in a else LADDER)); sys.exit()
     kw = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a and not a.startswith(('E.', 'V.', 'M.', 'S.', 'T.'))); ov = [a for a in sys.argv[1:] if a.startswith(('E.', 'V.', 'M.', 'S.', 'T.'))]
     for v in [a for a in sys.argv[1:] if '=' not in a]:
         t = time.time(); rows = table(v, ov, kw.get('split', 'DEV'), tuple(kw.get('conds', ',~g,~n').split(',')), float(kw['thr']) if 'thr' in kw else None, int(kw.get('jobs', 4)), kw['pk'].split(',') if 'pk' in kw else None)
