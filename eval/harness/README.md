@@ -86,3 +86,4 @@ Step 8 (fair re-test of the highlight and of the clear-track baseline; all switc
   `hole8.py VARIANT` (how often a thing has a hole row, by size), `names8.py PACKAGE VARIANT...` (row names).
 * Variants `v29_s8*` (`naming=dict(..., hl=..., base=..., head=...)`); kept: `v29_s8r`, live entry `live/perception_s8.py`; server run: `SERVER=user@host SSH_KEY=path bash step8_run.sh`.
 * Studies of a marker without hole or radar: `rba8.py` (score from the Mask2Former outputs), `dino8.py` (DINOv2 patch anomaly on our band, `SCORE=un` for the segmenter's score), `dump8.py` (the crops that name the rows in the system).
+* `rect8.py` (rectified track strip: continuity along the rail and a memory of clear strips as the expected layer; detector table), `prompts8.py` + `variants/words8.py` (person variants and an infrastructure answer for CLIP's name; `v29_s8q`).

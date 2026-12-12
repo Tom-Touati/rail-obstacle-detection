@@ -43,7 +43,7 @@ def styled(c, k, s, style):
 
 class Namer:
     def __init__(self, res=0.5, avg=False, track=False, tau=0.5, margin=1.0, cache=None, extra_bg=(), every=1, fast=False, narrow_forks=False,
-                 style='plain', min_px=8, early_tau=0.8, cmem=None, u_thr=None, mem_n=40, side_n=3, hl=None, base=None, head=None, gate=None):
+                 style='plain', min_px=8, early_tau=0.8, cmem=None, u_thr=None, mem_n=40, side_n=3, hl=None, base=None, head=None, gate=None, ext=None):
         import torch
         from transformers import CLIPModel, CLIPProcessor
         torch.set_num_threads(int(os.environ.get('NAMER_THREADS', '1'))); self.t = torch
@@ -68,6 +68,13 @@ class Namer:
         #   base = dict(mode='u' | 'diff', k=3): the clear-track bank (last mem_n clean crops per size bin, kept with cmem) used by nearest neighbour:
         #               u = 1 - max cosine to the bank; 'diff' also names from T.crop - mean(T.refs), refs = the k nearest bank crops + the branch rail's crops
         self.hl, self.base, self.geo, self.band8, self.norm8 = hl, base, {}, None, None; self.src8 = collections.Counter(); self.src_of = {}
+        # step 8.11: ext = dict(person=[texts], infra=[texts]): more prompts for the NAME only (confidences keep the old prompt set). Person variants are
+        # summed into 'person' (a radar row may then be named 'person'); infra = expected railway furniture as its own answer: a row WITH A HOLE whose top
+        # answer on its ring crop is infrastructure (p >= tau) is named 'infrastructure' and held below the alarm
+        self.ext = None
+        if ext:
+            with torch.no_grad(): e = self.m.get_text_features(**self.proc(text=list(ext['person']) + list(ext['infra']), return_tensors='pt', padding=True).to(self.dev))
+            self.ext = (torch.nn.functional.normalize(vec(e).float(), dim=-1).cpu().numpy(), len(ext['person']))
         self.gate = gate                                         # step 8.5: a name is shown only when the object score o (the head's, if on) is at least this
         self.head = None                                         # step 8.5: head=file of head8.py (logistic head on the frozen embedding); its score replaces the zero-shot object score o
         if head: h = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), head), encoding='utf-8')); self.head = tuple(np.array(h[k], np.float32) for k in ('w', 'mu', 'sd')) + (float(h['b']),)
@@ -152,6 +159,11 @@ class Namer:
         if kind in ('mar', 'mab'): return a, (HL.fg_region(bx, region) if kind == 'mar' else HL.fg_band(bx, region, band))
         return HL.draw(a, bx, region, band, kind)[0], None
 
+    def fold8(self, v):
+        """step 8.11: probabilities of [classes..., old background..., infrastructure] from the old and the extra prompts in one softmax"""
+        Tx, n_p = self.ext; L = 100 * np.concatenate([self.T @ v, Tx @ v]); p = np.exp(L - L.max()); p /= p.sum(); n = len(self.names)
+        out = np.zeros(n + 1, np.float32); out[:n] = p[:n]; out[0] += p[n:n + n_p].sum(); out[n] = p[n + n_p:].sum(); return out
+
     def name_many8(self, items, extra=()):
         """step 8 twin of name_many (same bookkeeping): crops by view8, optional normalised scores, nearest-neighbour bank, logit difference"""
         from variants import highlight as HL
@@ -190,18 +202,24 @@ class Namer:
             p = np.exp(L - L.max()); st['p'] = p / p.sum(); st['lp'] += np.log(st['p'] + 1e-9); st['n'] += 1; st['size'] = size
             st['o'] = float(np.log(st['p'][~isbg].sum() + 1e-9) - np.log(st['p'][isbg].sum() + 1e-9))
             if self.head is not None: w_, mu_, sd_, b_ = self.head; st['o'] = float(w_ @ ((a - mu_) / sd_) + b_)
+            if self.ext is not None: st['pn'] = self.fold8(a)
         for (st, size, _), e in zip(second, E2):                 # name_only: the directed crop's own running mean gives the class probabilities
             w = max(size, 1.0) if self.avg else 1.0; st['e2'] = e * w if (st.get('e2') is None or not self.avg) else st['e2'] + e * w
             L = 100 * self.T @ (st['e2'] / np.linalg.norm(st['e2'])); p = np.exp(L - L.max()); st['p'] = p / p.sum()
+            if self.ext is not None: st['pn'] = self.fold8(st['e2'] / np.linalg.norm(st['e2']))
         for rid, img, key, box, size in items:
             st = self.mem[rid]; p = st['p']; st['size'] = size; k = int(np.argmax(p))
+            if self.ext is not None:
+                q = st['pn'].copy(); n = len(self.names)
+                if self.src_of.get(rid) != 'hole': q[n] = 0.0                      # only a row with a hole can be called infrastructure
+                k = int(np.argmax(q)); out.append('infrastructure' if k == n and q[k] >= self.tau else self.names[k] if k < self.ncls and q[k] >= self.tau and (size >= 8 or q[k] >= self.early_tau) else None); continue
             out.append(self.names[k] if p[k] >= self.tau and not self.names[k].startswith('_') and (size >= 8 or p[k] >= self.early_tau) and (self.gate is None or st['o'] >= self.gate) else None)
         return out
 
     def name_many(self, items, extra=()):
         """fast path: items = [(rid, img, key, box, size_px)] of one picture -> [class or None]; one batched model call.
         extra = [(kind 'clear' | 'side', img, box, size)]: memory crops of the same picture, in the same call"""
-        if self.hl or self.base or self.head: return self.name_many8(items, extra)
+        if self.hl or self.base or self.head or self.ext: return self.name_many8(items, extra)
         todo, crops, out = [], [], []
         for rid, img, key, box, size in items:
             st = self.mem.setdefault(rid, dict(e=None, w=0.0, lp=np.zeros(len(self.names)), n=0, crops=[], seen=0, p=None)); st['seen'] += 1
@@ -247,7 +265,7 @@ def attach(V, **kw):
         rows, ms = frame0(f); t = time.perf_counter(); p = V.p; P = V.P; img = f['image']; ax = getattr(getattr(p, 'blob', None), 'ax', None)
         vh = ax.v_h if ax is not None else P.V_H; spd = p.ego.speed() if p.ego.ready() else 0.0
         if V.namer.fast:
-            items, rr = [], []; N8 = V.namer.hl or V.namer.base
+            items, rr = [], []; N8 = V.namer.hl or V.namer.base or V.namer.ext
             if N8 and ax is not None:                                                    # step 8: our band per row (the expected line of the rail mask) and each row's region
                 from variants import region as RG
                 k_ = P.F_PX / ax.Z; ok_ = np.arange(ax.H) > vh + 2; V.namer.band8 = (np.arange(ax.H), np.where(ok_, ax.u - 0.5 * P.RAIL_BAND_W * k_, np.nan), np.where(ok_, ax.u + 0.5 * P.RAIL_BAND_W * k_, np.nan)); V.namer.geo = {}
@@ -284,7 +302,9 @@ def attach(V, **kw):
                     u = float(ax.u[int(v)]); extra.append(('clear', img, V.namer.box(u, v, z, P.F_PX), float(s_)))
                     sg = 1 if (V._mi // len(S_MEM)) % 2 else -1; extra.append(('side', img, V.namer.box(u + sg * 2.0 * s_, v, z, P.F_PX), float(s_)))
             for r, c in zip(rr, V.namer.name_many(items, extra)):
-                if c is not None: r['class'] = c
+                if c == 'infrastructure': r['class'] = c; r['confidence'] = min(r['confidence'], 0.29)      # step 8.11: CLIP's own 'expected furniture' answer: no alarm
+                elif c == 'person': r['class'] = c; r['_cp'] = True                                          # named by CLIP, not by the segmenter: conf7 still adds CLIP's evidence
+                elif c is not None: r['class'] = c
                 elif V.namer.track: r['class'] = 'unknown obstacle'
             rows_done = True
         else: rows_done = False

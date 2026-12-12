@@ -34,7 +34,7 @@ def install(V, table, clear=0.6, kappa=0.5):
         rows, ms = f0(f); N = V.namer
         for r in rows:
             p0 = float(r['confidence']); st = N.mem.get(r['id'])
-            if r['class'] == 'person': r['class_conf'] = round(p0, 3); continue
+            if r['class'] == 'person' and not r.get('_cp'): r['class_conf'] = round(p0, 3); continue      # _cp (step 8.11): 'person' named by CLIP on a non-person row: treated like any CLIP name
             if r['class'] == 'infrastructure' or st is None or st.get('p') is None or st.get('o') is None:
                 if r['class'] == 'obstacle': r['class'] = 'unknown obstacle'
                 r['class_conf'] = 0.0; continue

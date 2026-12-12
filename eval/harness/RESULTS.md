@@ -535,3 +535,45 @@ Targets of the step:
 * Names on the ride: 'unknown obstacle' 1,274 rows (187 alarms), 'barrier' 63 rows (3 alarms: the motor cover), 'infrastructure' 6, persons 678.
 
 What could not be tested: level crossings (none labelled on DEV); anything below 12 px per metre against clean negatives (the rail mask does not reach there on RailGoerl24); Alpha-CLIP (not downloaded: Google Drive pickles under a research-only licence); HELD non-person objects (there are none on our band).
+
+**8.9 More prompts for the name** (`prompts8.py`, `variants/words8.py`; v29_s8q).
+* Person variants ("a person", "a railway worker in a high-visibility vest", "people standing on a railway track", "a person lying on a railway track", "a child"), probabilities summed into 'person'. Offline, DEV crops, plain crop, persons named right at 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per metre:
+  * today's single prompt 36 / 42 / 87 / 82 / 91 %;
+  * wording A ("a photo of ...") 50 / 76 / 100 / 100 / 91 %, wrong 'person' on clear crops 0 %, on switch + branch crops 0.6-1 %;
+  * wording B ("... on a railway track, seen from a train") 64 / 86 / 100 / 100 / 94 %, wrong 'person' on switch crops 1-2.4 %;
+  * both wordings 70 / 86 / 100 / 100 / 94 %.
+* Infrastructure as its own answer (11 prompts: switch motor, point machine, motor cover, switch points, frog, check rail, balise, rail joint, sleeper, axle counter, cable duct):
+  * wording A almost never answers (0-2 % of switch crops);
+  * wording B answers on 40-77 % of clear crops and 9-65 % of switch crops, i.e. it means "track". On the plain crop it also takes 8-20 % of the non-person objects; on the ring crop none.
+  * With the extra prompts the objects' right names on the plain crop fall at 80+ px per metre (50 -> 25-33 %); on the ring crop they stay (80 / 75 with A, 60 / 67 with B).
+* In the system (v29_s8q = v29_s8r + person prompts in both wordings for every CLIP row + infrastructure prompts, wording B, deciding only for rows with a hole on their ring crop; confidences keep the old prompts):
+  * DEV right class 8/13 -> 7/13: the box rg11 is named only from picture 57 (was 51), the wheelchair 82-87 -> 76-82 m. The extra prompts take probability from the object classes.
+  * RIDE: no radar row is named 'person'; the motor cover keeps its 3 'barrier' alarm rows (infrastructure never wins on it); turnout-echo 'barrier' rows 63 -> 48; detection and false alarms unchanged.
+  * Dropped.
+
+**8.10 Rectified track strip: what the rail's continuity and a memory of clear track cannot explain** (`rect8.py`; first detector table, not in the system; picture `runs/harness/step8_rectified_marker.jpg`: strip with the thing's distance marked | anomaly | fitted ellipses).
+* Strip: our track warped so that it runs straight up with a constant gauge and the same magnification along and across at every distance (lateral +-2.5 m at 42 px per metre, 15 x 22-30 DINOv2 patches; far stretches are upsampled, at 8 px per metre five times). Warp + DINOv2 ViT-S: **10-11 ms** per picture on the T4.
+* Continuity: a patch against the patches 2-8 patch rows before and beyond it, at the same lateral position or shifted along a diverging rail. Memory: a bank of clear strip patches of the other DEV recordings, switches included, by lateral column and scale, plus the same recording's earlier pictures. Level: what 99.5 % of the other recordings' clear patches stay under, per scale.
+* Pictures with a steady region at the thing / pictures in view, at 40-80 and 80+ px per metre (nothing is found below 40 for any thing):
+
+| thing | continuity alone | memory alone | both (minimum) | picture-frame DINOv2 (8.7) |
+|---|---|---|---|---|
+| box rg11 | **20/20, 8/8** | 2/20, 0/8 | 4/20, 1/8 | 3/20, 8/9 |
+| lying person rg46 | 4/4, 26/31 | 2/4, 5/31 | 2/4, 13/31 | not measured |
+| lying person rg48 | 7/7, 7/7 | 5/7, 7/7 | 7/7, 7/7 | not measured |
+| wheelchair rg12 | 2/3, 4/8 | 0/3, 4/8 | 0/3, 2/8 | 0/3, 5/8 |
+| bicycle rg12 | 0/52, 0/6 | 0/52, 6/6 | 0/52, 1/6 | 0/53, 2/7 |
+| bicycle rg13 | 0/32, 0/6 | 0/32, 1/6 | 0/32, 4/6 | 0/32, 3/6 |
+| ladder rg14 | 0/6, 0/7 | 0/6, 0/7 | 0/6, 0/7 | 0/6, 4/8 |
+| gate rg57a | 0/4, 0/3 | 0/4, 2/3 | 0/4, 2/3 | 0/4, 3/3 |
+| ride tripod (40-80) | 0/60 | 1/60 | 0/60 | 11/60 |
+| ride persons (80+) | far 17/57, near 0/24 | 0 | 0 | 52/57, 68/78 |
+| ride motor cover (80+) | 0/20 | 0/20 | 0/20 | 8/40 |
+
+* False steady regions per 100 pictures at 12-20 / 20-40 / 40-80 / 80+ px per metre, continuity alone: plain 0.3 / 11.9 / 1.9 / 2.2, parallel 0 / 3.5 / 0.8 / 0.4, switches 0.4 / 0.9 / 3.6 / 2.4. Both: plain 3.0 / 3.8 / 3.5 / 4.9, parallel 0 / 0 / 0 / 11.8, switches 1.2 / 1.4 / 0.8 / 1.8.
+* Reading:
+  * Continuity along the rail doubles the reach for things that lie flat or are compact: the box and the lying persons are marked in every picture from 40 px per metre (about 115 m of our lens), where the picture-frame marker starts at 80.
+  * It cannot see what stands upright or lies along the rails: a standing person, the tripod, the gate and the ladder are themselves continuous along the track in this view, so their neighbours "explain" them. The motor cover is not marked either.
+  * The cross-recording memory is weak on its own (the yards look alike only in parts); on the ride it marks nothing, because its level comes from another camera.
+  * Nothing is marked below 40 px per metre yet. A second, finer strip scale for the far part was not run.
+* Not started: the layered model in track coordinates (ground and rails accumulated over pictures as the expected layer, residual layer, object layer persisting at one track position, the height cue from the smear of a standing thing), the two-pass coarse-to-fine segmenter, a masked predictor, RailSem19 as an extra bank, and any of these markers inside the system.

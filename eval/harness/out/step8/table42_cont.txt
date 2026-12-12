@@ -1,0 +1,18 @@
+thing                              4-8      8-12     12-20     20-40     40-80       80+
+rg11 rg11_box_on_rail                -         -         -         -     20/20       8/8
+rg11 rg11_branch                     -         -         -         -         -       0/3
+rg12 rg12_bicycle                    -         -         -      0/17      0/52       0/6
+rg12 rg12_wheelchair                 -         -         -         -       2/3       4/8
+rg13 rg13_bicycle                    -         -         -      0/15      0/32       0/6
+rg14 rg14_ladder                     -         -         -         -       0/6       0/7
+rg46 rg46_person_lying               -         -         -         -       4/4     26/31
+rg48 rg48_person_lying               -         -         -       0/9       7/7       7/7
+rg57a rg57a_gate                     -         -         -       0/2       0/4       0/3
+ride motor_cover                 0/115     0/116     0/103      0/83      0/38      0/20
+ride person_far                  0/115     0/119     0/115      0/82      0/46     17/57
+ride person_near                 0/115     0/116     0/117      0/80      0/43      0/24
+ride tripod                      0/116     0/139      0/99      0/88      0/60         -
+false steady regions per 100 pictures, by kind of track (pictures) and size bin 4-8 / 8-12 / 12-20 / 20-40 / 40-80 / 80+:
+   parallel    ( 255)  0.0 / 0.0 / 0.0 / 3.5 / 0.8 / 0.4
+   plain       ( 369)  0.0 / 0.0 / 0.3 / 11.9 / 1.9 / 2.2
+   switch      (1293)  0.0 / 0.0 / 0.4 / 0.9 / 3.6 / 2.4
