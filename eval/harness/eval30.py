@@ -882,7 +882,7 @@ def board_line(J):
         xf = '; '.join(f"{lab} {s[lab]['zones']['all']['fa_s_per_min']} s/min" for lab in s)
     f3 = r['false_alarms']['0.3']['all']; La = J.get('latency') or {}
     lat = f"{La['median'].get('total', 0):.0f} ms sum, {La.get('critical_path_ms')} crit" + (' (machine shared)' if La.get('gpu_shared_with') or La.get('load_average', 0) > 3 else '') if 'median' in La else 'not run'
-    h2 = (r.get('headline_infra_rows_not_alarms') or [None, None])[1]; alt = f"; infrastructure-named rows not counted: {fm(h2['near_classified'])} / {fm(h2['far_classified'])} (thr {fm(h2['thr'], 2)})" if h2 and (h2['thr'], h2['near_classified'], h2['far_classified']) != (h['thr'], h['near_classified'], h['far_classified']) else ''
+    h2 = (r.get('headline_infra_rows_not_alarms') or [None, None])[1]; alt = f"; infrastructure-named rows not counted: {fm(h2['near_classified'])} / {fm(h2['far_classified'])} (thr {fm(h2['thr'], 2)})" if h2 and (h2['near_classified'], h2['far_classified']) != (h['near_classified'], h['far_classified']) else ''
     return f"| {J['version']} | {fm(h['near_classified'])} / {fm(h['far_classified'])} (thr {fm(h['thr'], 2)}){alt} | {'; '.join(oth) or '-'} | {xo} | {xp} | ride {f3['events']} ev, {f3['s_per_min']} s/min at 0.30; ext {xf} | {n['blocker']} B, {n['major']} M, {n['minor']} m | {lat} | |"
 
 
