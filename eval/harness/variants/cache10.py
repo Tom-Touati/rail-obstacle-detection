@@ -28,8 +28,11 @@ def _ref(kind, a):
 
 def _get(p, d):
     """the stored array: from SW_CACHE, else from the read-only second store SW_CACHE_RO (same layout: another agent's or machine's store)"""
-    ro = os.environ.get('SW_CACHE_RO'); q = os.path.join(ro, os.path.relpath(p, d)) if ro else None
-    return np.load(p).astype(np.float32) if os.path.exists(p) else np.load(q).astype(np.float32) if q and os.path.exists(q) else None
+    if os.path.exists(p): return np.load(p).astype(np.float32)
+    for ro in [os.path.expanduser(x) for x in os.environ.get('SW_CACHE_RO', '').split(':') if x]:      # several read-only stores, ':' separated
+        q = os.path.join(ro, os.path.relpath(p, d))
+        if os.path.exists(q): return np.load(q).astype(np.float32)
+    return None
 
 
 def _save(p, x):

@@ -125,6 +125,7 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         existing level of a 'clear look', about 310 m and nearer) a person nobody sees loses the class at the normal rate (ALPHA). No new number.
                         Why: a gate and a switch lever were called 'person' by far-crop peaks at 200-300 m and kept the class for 60-100 pictures that showed no
                         person body at all. A lying person is not touched (its class is a NAME from dino.txt, not this evidence)
+  SEG_EVERY (switch-span latency test)  1 = every picture; 2 = the whole-frame segmenter on every second picture, the masks reused in between
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -142,7 +143,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -678,8 +679,16 @@ def install(V, **kw):
         def on_frame(fr):
             V._dbg = None; V._view = None; rows = g0(fr); V._dbg = p.debug[-1] if p.debug else None; return rows
         p.on_frame = on_frame; V._a30 = Layer(V, c, pk)
+        if c['SEG_EVERY'] > 1:                                                                # SEG_EVERY=2 (latency test): the whole-frame pass runs on every 2nd picture only; the others reuse the
+            s_ = p.seg; st = dict(n=0, last=None)                                              # last masks as they are (the far crop, the strip detector and dino.txt still read every picture)
+            def seg(fr):
+                if st['n'] % c['SEG_EVERY'] == 0 or st['last'] is None: st['last'] = s_(fr)
+                st['n'] += 1; return st['last']
+            p.seg = seg; V._segst = st
     V.start = start; f0 = V.frame
 
     def frame(f):
-        _, ms = f0(f); t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms.update({a: round(b, 2) for a, b in V._a30.ms.items()}); ms['total'] = round(ms['total'] + d, 2); return rows, ms
+        _, ms = f0(f)
+        if c['SEG_EVERY'] > 1 and getattr(V, '_segst', None) and V._segst['last'] is not None and f.get('rail') is not None: f = dict(f, labels=V._segst['last'][0], rail=V._segst['last'][1])      # the strip detector's axis reads the same (reused) mask
+        t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms.update({a: round(b, 2) for a, b in V._a30.ms.items()}); ms['total'] = round(ms['total'] + d, 2); return rows, ms
     V.frame = frame
