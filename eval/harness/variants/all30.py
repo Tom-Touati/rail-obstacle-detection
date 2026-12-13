@@ -165,7 +165,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -178,7 +178,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1; self.clr = collections.deque(maxlen=16); self.swn = False; self.oev = collections.deque(maxlen=16); self.onw = False
+        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1; self.clr = collections.deque(maxlen=16); self.swn = False; self.oev = collections.deque(maxlen=16); self.onw = False; self.fw = collections.deque(maxlen=16); self.fbw = 0.0; self.fswn = False
 
 
 def seg_bodies(view, P, c_):
@@ -257,6 +257,14 @@ class Layer:
                 self.det = dino18.Multi(g_, c_['dino_spec'])                              # agent D's strides (variants/dino18.py): step 16's term + the before-only term
             else: self.det = D.Detector(g_)
             self.store = Store30(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
+
+    def foot_sig(self, z):
+        """foot (v38g): range sigma of a foot row: FOOT_PX rows of foot-row error at Z = F / (v - v_h) give dZ = Z^2 / F * FOOT_PX, floored at the 5 m scoring gate"""
+        F = getattr(self.V.P, 'F_TIMES_H', None) or self.V.P.F_FOOT
+        return max(self.c['FOOT_MIN'], z * z / F * self.c['FOOT_PX'])
+
+    def foot_w(self, zf, z):
+        s_ = self.foot_sig(max(z, 1.0)); return math.exp(-0.5 * ((zf - z) / s_) ** 2)
 
     def new(self, s, var, odo, tid=None):
         """a track's id says what first saw it: r<echo id> (a re-used echo id gets a letter) or c<number>; it never changes afterwards"""
@@ -360,13 +368,27 @@ class Layer:
                 mine_ = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj in js); rest = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj not in js)
                 if mine_ > 0 and rest > 0:
                     for key in [key for key in PI if key[0] == i]: PI[key] = PI[key] * (mine_ + rest) / mine_ if key[1] in js else 0.0
+        FW = {}                                                                            # foot (v38g): weight of body i for echo track j = exp(-0.5 ((Z_foot - z) / sigma(z))^2), only for the echo it fits best (0 for the others)
+        if c['foot']:
+            FWALL = {}
+            for i, a in enumerate(cand):
+                if a['kind'] != 'body' or a['cut']: continue
+                zf = FF / max(a['v'] - beta - view.v_h, 0.5)
+                for j, (T, r, sr, z) in enumerate(vis):
+                    if T.tid is not None: FWALL[(i, j)] = (self.foot_w(zf, z), zf)
+            for i in {i for (i, j) in FWALL}:
+                js = [(FWALL[(i, j)][0], j) for (ii, j) in FWALL if ii == i]; jb = max(js)[1]
+                for w_, j in js: FW[(i, j)] = (w_ if j == jb else 0.0, FWALL[(i, j)][1], w_)
+        self.fwmap = FW
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
                 q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None); d = frame.setdefault(T.id, {})
                 if q is not None and q[0] >= 0.05:                                          # the track owns SOME body with the summed probability (which one may still be open)
-                    d['body'] = cand[q[1]]['x']; d['pi'] = q[0]; own = [(pp, cand[i]['x']) for (i, jj), pp in PI.items() if jj == j]
+                    fw_ = (lambda i: FW[(i, j)][0] if (i, j) in FW else 1.0) if (c['foot'] and T.tid is not None) else (lambda i: 1.0)      # foot (v38g): an echo's body shares are weighted by the foot match
+                    d['body'] = cand[q[1]]['x']; d['pi'] = q[0] * fw_(q[1]); own = [(pp * fw_(i), cand[i]['x']) for (i, jj), pp in PI.items() if jj == j]
                     d['dp'] = min(1.0, sum(pp * (1.0 if x['person'] and x['src'] == 'seg' else c['D_FAR'] if x['src'] == 'far' else c['D_SEG']) for pp, x in own))
                     d['pp'] = min(1.0, sum(pp for pp, x in own if isp(x, T, z))) - 0.5 * min(1.0, sum(pp for pp, x in own if not x['person']))
+                    if c['foot'] and T.tid is not None: d['fbw'] = max((fw_(i) for (i, jj), pp in PI.items() if jj == j and pp >= 0.05), default=0.0)
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
                 elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
             for i, a in enumerate(cand):                                                    # a body may open a camera-only track when it is probably nobody's, and, if it stands inside an echo's
@@ -444,6 +466,17 @@ class Layer:
         for T in self.T:
             z = T.s - odo_exp; d = frame.get(T.id, {}); b = d.get('body'); h = d.get('hole'); dn = d.get('dino'); s_px = P.F_PX / max(z, 1.0)
             cues = view.cues(z, []) if z > 5 else None; inview = cues is not None; e = 0.0; hit = False
+            fo = c['foot'] and T.tid is not None; wh = wd = 1.0; fbw = 0.0                 # foot (v38g): the hole's and the strip region's foot ranges against the echo's range
+            if fo:
+                if h is not None: zf_ = h.get('z_foot') or FF / max(h['_v'] - beta - view.v_h, 0.5); wh = self.foot_w(zf_, z); fbw = max(fbw, wh)
+                if dn is not None and dn['hit']: wd = self.foot_w(dn['z'], z); fbw = max(fbw, wd)
+                if b is not None: fbw = max(fbw, d.get('fbw', 1.0 if b['cut'] else 0.0))
+                T.fbw = fbw; T.fw.append((bool(inview and not cues['occluded'] and self.foot_sig(z) <= c['FOOT_SMAX']), fbw))
+                if os.environ.get('A30_FOOTLOG'):
+                    hl = [['body', round(FW[k_][1], 1), round(FW[k_][2], 3), round(FW[k_][0], 3), round(PI.get(k_, 0.0), 3), cand[k_[0]]['x']['src'], int(cand[k_[0]]['x']['person'])] for k_ in FW if vis[k_[1]][0] is T and PI.get(k_, 0.0) >= 0.05]
+                    if h is not None: hl.append(['hole', round(float(zf_), 1), round(wh, 3), round(wh, 3), 1.0, 'hole', 0])
+                    if dn is not None and dn['hit']: hl.append(['dino', round(float(dn['z']), 1), round(wd, 3), round(wd, 3), 1.0, 'dino', 0])
+                    with open(os.environ['A30_FOOTLOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, i=f.get('index'), tid=T.tid, id=T.id, z=round(z, 1), sig=round(self.foot_sig(z), 1), hits=hl)) + '\n')
             if b is not None: e += c['E_PERSON'] if b['person'] and b['src'] == 'seg' else c['E_FAR'] if b['src'] == 'far' else c['E_SEG']; hit = True; T.seen['far' if b['src'] == 'far' else 'seg'] = k
             if h is not None: e += c['E_HOLE'] if h.get('steady') else c['E_HOLE_T']; hit = True; T.seen['hole'] = k
             if dn is not None and dn['hit']: e += c['E_DINO'] * dn['llr']; hit = True; T.seen['dino'] = k; T.knn = dn['knn']
@@ -457,10 +490,10 @@ class Layer:
                 pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0; a_ = c['ALPHA']
                 if b is not None: dp = d['dp'] if 'dp' in d else pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
                 dpb = dp
-                if h is not None: dp = max(dp, c['D_HOLE'] if h.get('steady') else c['D_HOLE_T'])
+                if h is not None: dp = max(dp, (c['D_HOLE'] if h.get('steady') else c['D_HOLE_T']) * wh)
                 if c['wide'] and dn is not None and dn['hit']: T.wd += a_ * ((1.0 if dn['wide'] else 0.0) - T.wd)
                 T.gc = c['wide'] and T.wd >= 0.5 and not T.person and T.name is None          # a ground change across the whole band with no thing name (a paved crossing): not an object
-                if dn is not None and dn['hit'] and not T.gc: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
+                if dn is not None and dn['hit'] and not T.gc: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_ * wd if x_ > 0 else x_); dm = min(dm, max(x_, -c['D_NEG']))
                 if clear: dm = -c['D_NEG']
                 if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
@@ -693,6 +726,12 @@ class Layer:
                         rec_ = list(T.clr)[-c['SWW_N']:]
                         T.swn = T.swn or (T.sp - odo <= c['SWW_R'] and len(rec_) == c['SWW_N'] and sum(rec_) >= c['SWW_K'] and not T.was and not cam_on)
                         if T.swn: cls_ = 'switch (nothing seen)'
+                    if c['swword_foot'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38g: no foot-matched camera evidence (best w < FOOT_W) on SWW_K of the last SWW_N pictures in which the camera resolves the place (sigma <= FOOT_SMAX)
+                        rec_ = list(T.fw)[-c['SWW_N']:]
+                        if not T.fswn and self.foot_sig(T.s - odo) <= c['FOOT_SMAX'] and len(rec_) == c['SWW_N'] and sum(1 for r_, w_ in rec_ if r_ and w_ < c['FOOT_W']) >= c['SWW_K']: T.fswn = True
+                        if T.fswn:
+                            cls_ = 'switch (nothing seen)'
+                            if sum(1 for r_, w_ in rec_ if w_ >= c['FOOT_W']) >= c['ONSW_K']: T.onw = True      # foot-matched evidence appears later: the word moves forward
                     if c['onsw'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38f: the camera has object evidence of its own at the echo's place on ONSW_K of the last ONSW_N pictures (wins over 'switch (nothing seen)')
                         qi_ = ('hit', 'mine', 'dino').index(c['ONSW_Q']); rec_ = [x[qi_] for x in list(T.oev)[-c['ONSW_N']:]]
                         T.onw = T.onw or (len(rec_) == c['ONSW_N'] and sum(rec_) >= c['ONSW_K'])
