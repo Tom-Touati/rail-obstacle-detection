@@ -96,7 +96,7 @@ def models_loaded():
     """the image-model switch every loaded module of variants/ ended up with (dino16.MODEL is read from the environment when the module is first imported: a module imported before
     the variant's own environment is set runs another model than its store was built with; agent D's finding, night 2)"""
     out = {k.split('.', 1)[1]: getattr(m, 'MODEL') for k, m in list(sys.modules.items()) if k.startswith('variants.') and isinstance(getattr(m, 'MODEL', None), str)}
-    return dict(out, D16_MODEL_env=os.environ.get('D16_MODEL'))
+    return dict(out, D16_MODEL_env=os.environ.get('D16_MODEL'), **{k: v for k, v in os.environ.items() if 'LEAVE' in k.upper()})
 
 
 def play(version, d, names):
@@ -630,7 +630,7 @@ def rule_checks(version, D):
                 if re.search(r'\bride\b', a['meta']): a['note'] = 'its own description names the ride'
         except Exception as e: a['note'] = f'unreadable: {e}'
         arts.append(a)
-    exp = {('v3' if re.search(r'_v3\b', os.path.basename(a['file'])) else 'v2') for a in arts if re.search(r'store_v\d|llr_dino', os.path.basename(a['file']))}
+    exp = {('v3' if re.search(r'_v3\b', os.path.basename(a['file'])) else 'v2') for a in arts if re.search(r'(store|llr)\w*_v\d|llr_dino', os.path.basename(a['file']))}
     out['dino_model_of_store_and_fit'] = sorted(exp)
     out['artefacts'] = arts; col, spec, tuned, rs = [], [], [], []; out['store_sources'] = sorted({x for a in arts for x in a.get('sources', [])})
     for p in code:
@@ -645,6 +645,12 @@ def rule_checks(version, D):
             if CONST.match(line) and not line.startswith('HERE'):
                 tuned.append(f'{rel}:{k}: {s[:260]}')
                 if '#' in s and RIDESET.search(s.split('#', 1)[1]): rs.append(f'{rel}:{k}: {s[:260]}')
+    lv = []                                                                                  # which entries of a store are left out when a package is played: none | the played recording | every recording of its place (agent D: leaving the recording out leaves its place in)
+    for p in code:
+        for k, line in enumerate(open(p, encoding='utf-8', errors='replace').read().splitlines(), 1):
+            if re.search(r'leave\s*=|leave is not|!= leave|LEAVE', line) and not line.strip().startswith('#'): lv.append(os.path.relpath(p, REPO).replace(os.sep, '/') + f':{k}: ' + line.strip()[:220])
+    has_place = any('place' in (a.get('arrays') or {}) for a in arts); txt_ = ' '.join(lv)
+    out['store_leave_out'] = dict(rule=('no store' if not any(a.get('sources') for a in arts) else 'place' if has_place and 'place' in txt_ else 'recording' if lv else 'none'), lines=lv[:12], store_has_place_column=has_place)
     out['code_files'] = [os.path.relpath(p, REPO).replace(os.sep, '/') for p in code]; out['colour_lines'] = col; out['ride_specific_lines'] = spec; out['tuned_lines'] = tuned; out['ride_set_lines'] = rs
     sw = {k: v for k, v in vars(C).items() if not k.startswith('_') and not callable(v)}
     for B in C.__mro__[1:]:
@@ -955,6 +961,10 @@ def report(J, path):
             for t in X['things']: grp.setdefault(t['place_in_store'], set()).add(t['package'].split('~')[0])
             w(f"\nStores and places: the stores hold {', '.join(E['store_sources'])}. External packages of this evaluation whose PLACE is in the store through another recording: {', '.join(sorted(grp.get('other', []))) or 'none'}; only through their own recording: {', '.join(sorted(grp.get('own', []))) or 'none'}; place not in the store: {', '.join(sorted(grp.get('no', []))) or 'none'}. " + ONE_EACH)
         else: w('\n' + ONE_EACH)
+        lo = E.get('store_leave_out')
+        if lo and lo['rule'] != 'no store':
+            w(f"\nStore leave-out rule (read from the code lines that apply it and from whether the store file carries a place column): **{lo['rule']}**" + {'recording': ": when a package is played, the entries of that RECORDING are left out; the other recordings of the same place stay in (the leak of section D).", 'place': ': the entries of every recording of the played PLACE are left out.', 'none': ': nothing is left out: the played recording itself is in the store.'}.get(lo['rule'], '.'))
+            for x in lo['lines'][:6]: w(f"- `{x}`")
         if E.get('dino_model_of_store_and_fit') or E.get('models_loaded'):
             w(f"\nImage model of the store / evidence fit (by file name): {', '.join(E.get('dino_model_of_store_and_fit') or []) or 'no DINO store'}; model switches the run's modules had ({E.get('models_loaded_source')}): `{json.dumps(E.get('models_loaded'))}`.")
         c = E.get('causal'); w(f"\nCausality: " + ('not run' if not c else f"a separate run of the first {c['pictures']} ride pictures gives the same rows as the full run in {c['identical']} of {c['pictures']} pictures" + ('' if c['identical'] == c['pictures'] else f" (first difference at picture {c['first_difference']})") + '.'))
