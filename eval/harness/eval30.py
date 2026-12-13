@@ -589,6 +589,8 @@ def rule_checks(version, D):
         m = os.path.splitext(os.path.basename(p))[0]; fx = getattr(V, 'far_excl', None)
         if os.path.dirname(p) == os.path.join(HERE, 'variants') and p not in chain and ((hasattr(V, m) and not getattr(V, m)) or (m == 'order9' and fx not in ('median', 'oracle')) or (m == 'order11' and fx != 'metres') or (m == 'switch10' and not getattr(V, 'sw10', None))):
             code.remove(p); off.append(m)
+    w8 = os.path.join(HERE, 'variants', 'words8.py')                                         # the extra prompt lists (one names a high-visibility vest) are read by person9 and v29_s8q only
+    if w8 in code and not getattr(V, 'person9', None) and not any(os.path.basename(c_) == 'v29_s8q.py' for c_ in chain): code.remove(w8); off.append('words8')
     out['modules_switched_off'] = off
     for attr in ('conf7', 'dino16', 'naming'):                                                 # tables and stores named in the variant's switches
         d = getattr(V, attr, None)
