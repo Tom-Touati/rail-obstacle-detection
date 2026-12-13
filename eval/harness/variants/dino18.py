@@ -278,10 +278,13 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
     V.frame = frame
 
 
-def two_step(thing, one_step, best_thing, level=0.8, infra=None):
+def two_step(thing, one_step, best_thing, level=0.9, infra=None, low=0.1):
     """the class word of a strip candidate in two steps (18.5). one_step = the namer's own answer over things + backgrounds (a class or None),
     best_thing = its best THING prompt, thing = the k-NN 'a thing' share (mean over the track so far), infra = the store's not-a-thing class.
-    A thing name if the one softmax gives one OR the k-NN says a thing at `level`; else 'infrastructure' (+ its sub-class)."""
+    A thing name if the one softmax gives one OR the k-NN says a thing at `level`; 'infrastructure' (+ its sub-class) only if the store is sure
+    it is none (share at most `low`: on DEV, place left out, 0-2 % of the track-pictures at real things and 22 % / 54 % of the false ones in
+    switch zones / elsewhere); in between the word stays 'unknown obstacle' (a thing the store does not know must not be called infrastructure)."""
     if one_step: return one_step
     if thing is not None and thing >= level: return best_thing
-    return 'infrastructure' + (f': {infra}' if infra else '')
+    if thing is not None and thing <= low: return 'infrastructure' + (f': {infra}' if infra else '')
+    return 'unknown obstacle'

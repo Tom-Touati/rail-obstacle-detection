@@ -3,7 +3,7 @@ a row of variants/dino18.install carries '_d18' (thing = the k-NN 'a thing' shar
 far; infra = the store's best not-a-thing class). Its class word is
     dino.txt's own answer if that is a class (one softmax over things and backgrounds, mean of the last WIN pictures), else
     dino.txt's best THING prompt if thing >= LEVEL, else
-    'infrastructure' (the sub-class goes to '_infra').
+    'infrastructure' (the sub-class goes to '_infra') if thing <= 0.1, else 'unknown obstacle'.
 LEVEL 0.9 from RESULTS 18.5 (external DEV, place left out): persons 64 -> 96 %, box 5 -> 27 %, ladder 100, gate 98, a thing name on 3 % of the
 false regions in switch / crossing zones. Confidences and alarms are not touched."""
 import collections, time

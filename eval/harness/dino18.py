@@ -523,6 +523,11 @@ def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None, pic=None,
         for t in (0.7, 0.8, 0.9, 0.95):
             th = rules[nm] >= t; e_ = lambda n: O_r[5][n] or (T_r[5][n] if th[n] else None)
             print(f'   either: {nm:32s} {t:4.2f} | ' + ' '.join(f"{pct([n for n in pos if Q[n]['cls'] == c], lambda n: e_(n) == Q[n]['cls']):>6s}" for c in cls_) + f" | {pct(fsw, lambda n: e_(n) is not None)}   {pct(fel, lambda n: e_(n) is not None)}   {pct(rf, lambda n: e_(n) is not None)} | {pct(rw, lambda n: e_(n) == 'person')}")
+    ru_ = rules['own regions 5, mean over the track so far']
+    print('   the word for the rest (no thing name by the either rule at 0.9): \'infrastructure\' only if the persistent share is at most 0.1 / 0.2 / 0.3, else \'unknown obstacle\'; % called infrastructure:')
+    for t in (0.1, 0.2, 0.3):
+        inf = lambda n: not O_r[5][n] and ru_[n] <= t
+        print(f'      share <= {t:.1f} | ' + ' '.join(f"{pct([n for n in pos if Q[n]['cls'] == c], inf):>6s}" for c in cls_) + f" | {pct(fsw, inf)}   {pct(fel, inf)}   {pct(rf, inf)} | {pct(rw, inf)}")
     th = rules['own regions 5, mean over the track so far'] >= 0.9; e_ = lambda n: O_r[5][n] or (T_r[5][n] if th[n] else None)
     print('   ride, tracks on nothing: names by the either rule at 0.9: ' + str(dict(collections.Counter(str(e_(n)) for n in rf).most_common(6))) + '; their distances m: ' + str(sorted(round(Q[n]['z']) for n in rf if e_(n))[:40]))
     if pic:                                                                             # the picture: one region per kind, its numbers and names beside it

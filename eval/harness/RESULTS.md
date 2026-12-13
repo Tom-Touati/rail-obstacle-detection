@@ -1484,8 +1484,7 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   below them (range bias -7.7 %, lasting lost): dropped.
 * Time per picture (CPU, numpy, beside the DINO pass of 13-14 ms that step 16 already has): the terms 1.9 ms; level, regions and tracks 5.8 ms
   (step 16) -> 10.7 ms (default) -> 21.7 ms (lev=2).
-* In a running variant (`variants/v29_s18.py` = v29_s16 with `dino18.install(..., spec='any:c2-8+b2-8@5')`): it runs in quickx (x_rg12_A~n: 59 s);
-  system rows of the evaluator: 18.6.
+* In a running variant: 18.6.
 
 **18.3 Embeddings averaged over several pictures** (`dino18.py regions`, `avg`, `dtx`, `two`; tables `out/step18/avg_r18c.txt`, `two_r18c.txt`)
 * Regions: every confirmed track of 'any: c2-8 + b2-8' (both at Z 3, so that the weak ones are in) and the patches under every labelled thing's
@@ -1587,8 +1586,7 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   motor lies inside the strip in these recordings (hand levers beside the track): that class is empty, the ride's motor cover has no like.
   The by-eye places were looked at once as projected boxes (frog and check rail lie on their parts in recordings 11 and 14); no second labeller.
 * Effect of the classes (thing-or-not AUC on confirmed tracks, 1 picture): with only the recording left out 0.987 (step 16's store on its
-  own, smaller set of tracks: 0.92-0.94); with the place left out 0.920. In v29_s18 on x_rg12_A~n the branch's false-alarm seconds at 0.44 go
-  7.4 -> 3.2 with this store in place of step 16's (one package, its own recording left out; run with the store before the closure-rail entries).
+  own, smaller set of tracks: 0.92-0.94); with the place left out 0.920. On HELD: 18.7.
 
 **18.5 The name in two steps** (`dino18.py two`; `out/step18/two_r18c.txt`; picture `runs/night2/d_avg_embeddings.jpg`)
 * Step 17.3 left it at: two steps name ladder 81 -> 96 % and persons 60 -> 92 %, but 41 % of the false regions at switches get a thing name.
@@ -1621,7 +1619,131 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 * The not-a-thing half (level 0.8, 655 false regions): dino.txt among infrastructure names says 'clear railway track' 468, 'rail switch points'
   92, 'a check rail' 69, 'level crossing paving' 18; the store's own class says clear track 369, crossing paving 154, check rail 84, track
   furniture 36, frog 4. By eye 34 of the 46 events are the paved crossing: the store's word is the better one there.
-* In code: `variants/dino18.two_step(thing, one_step, best_thing, level=0.9, infra)`; the rows of `dino18.install` carry '_d18' (thing = the
+* In code: `variants/dino18.two_step(thing, one_step, best_thing, level=0.9, infra, low=0.1)` (the leftover word: 18.6); the rows of `dino18.install` carry '_d18' (thing = the
   persistent share, knn, infra). NOT done: the rule inside a running namer (dinotxt17 reads rows, the wiring is three lines), HELD, the
   ride's switch echoes with it (they are radar rows, not strip candidates: for them 18.3 says neither the share nor dino.txt separates a
   worker from an echo beyond 385 m).
+
+
+**18.6 In the system, and a fault of mine that cost an hour** (`variants/v29_s18.py`, `variants/v29_s18k.py`; agent E's `eval30.py`)
+* `v29_s18k` = v29_s16 with: the detector 'any: c2-8 + b2-8@5', the track-averaged embedding (navg 5), the rebuilt store and its evidence fit,
+  dino.txt naming every non-person row, strip candidates by the either rule (`variants/dinotxt18.py`). `v29_s18` = the detector and navg only.
+* **The fault.** The first eval30 run of v29_s18 gave 17 false-alarm events and 35 s of strip rows on the ride's plain track, the threshold at the
+  fixed false-alarm point went to 0.79 and the workers to 393 / 344 m, against 0 false tracks in the detector table. Cause: `variants/dino16.py`
+  reads `D16_MODEL` when it is IMPORTED; `base.load()` sets the variant's environment only inside `super().load()`; `v29_s18.load()` imported
+  dino16 one line before that, so the module came up as DINOv2 (the strip has the same shape, 22 x 15 x 384, nothing crashed) and DINOv2
+  embeddings were judged with the DINOv3 store (every region 'person 1.0' -> confidence 0.55). Found by dumping what the live detector was fed
+  per picture (`D18_DEBUG`) against the stored embeddings: same pictures, same axis (0.0 px), mean patch cosine -0.01; after the fix 1.000 and
+  no confirmed track in the ride's pictures 1-300. Fix: `os.environ.update(self.env)` before the import; `dino18.install` now raises if dino16's
+  model differs from `D16_MODEL` or from the evidence fit's model. The rows of key `v29_s18-961c72c6f198-...` and two quickx spot checks made
+  before the fix are withdrawn (`runs/night2/v29_s18/WITHDRAWN.md`). The detector tables, the store and 18.3-18.5 are computed from the stored
+  DINOv3 embeddings and are not touched by it.
+* Fixed v29_s18k, the ride (eval30 --ride-only, key `v29_s18k-a5a4a732c658-...-27b21b`): workers classified from 444 / 409 m at 1 x, threshold
+  0.44; 5 false-alarm events, 1.23 s per minute at 0.30, 0.0 s on plain track: exactly the core's (v29_s9og, v29_s16), no strip row on nothing.
+* Fixed v29_s18k, external part of the evaluator (25 packages; core v29_s9og | v29_s16 | v29_s18k): things reaching a lasting alarm with the
+  simulated radar 8/9 at 57 m | 8/9 at 57 m | 8/9 at 58 m, without radar 8/9 at 57 m in all three; persons classified 4/4 from 376 m, with a
+  competing echo 2/2 from 374 m, without radar 2/2 from 117 m in all three; false-alarm seconds per minute with radar 0.52 | 0.60 | 0.68, with
+  a competing echo 0 | 0 | 0.37, without radar 0.83 | 0.83 | 0.93; things lost within 200 m 5 | 6 | 6 of 26; rows that name a real thing 'switch' /
+  'infrastructure' 68 | 68 | 106. The 38 more are strip candidates on real things (the box of rg11 above all) that this first form of the
+  two-step word called 'infrastructure' whenever neither witness named a thing. Changed after that run: the word is 'infrastructure' only if
+  the store's persistent share is at most 0.1, else 'unknown obstacle' (offline, place left out: 0-2 % of the track-pictures at real things
+  would be called infrastructure, 22 % of the false ones in switch / crossing zones and 54 % elsewhere); NOT replayed in the system.
+* So in the system the step-18 parts leave the ride and the evaluator's distances as the core's and add 0.1-0.4 false-alarm seconds per
+  minute outside. The camera-only reach of 18.2 (persons 215-290 m, upright bicycle 72 m) does not turn into earlier lasting detections there.
+  One reason is structural and was not seen before: a strip candidate's range is known to one patch row = 14.5 % of the distance (18.2: half
+  of the tracks within 2.1-2.4 % of the label, 31 % within the assignment's max(5 m, 3 %) on DEV), so beyond about 40 m a strip row falls
+  inside the scoring tolerance only by chance. A foot refinement in picture pixels after the strip has found the place is the missing piece;
+  not built.
+
+**18.7 HELD, read once** (13 Dec, after the fix; the default detector on the 9 HELD far packages, then the second stage with the rebuilt store;
+`out/step18/held/`; step 16's detector on the same stored embeddings beside it)
+
+| HELD | step 16 = c2-8 | default 'any: c2-8 + b2-8@5' |
+|---|---|---|
+| walking person rg02a, real pixels | never | appears 194 m (15/24 at 60-100, 29/29 at 100-150, 26/29 at 150-200 m), never lasting |
+| walking person rg15, real | never | 148 m, lasting 31 m |
+| the same, half size (rg02a / rg15) | 197 m (11 pictures) / never | 243 / 173 m |
+| lying person rg43, real / half size | 80 / 140 m, lasting | 80 / 140 m, lasting (unchanged) |
+| far-only clips rg37, rgs34 (beyond 300 m) | never | never |
+| false tracks per minute: drives rg43 + rg47 (3.5 min) / walks (6.7 min) | 4.31 (plain 5.2, switch 2.5) / 0.60 | 5.75 (plain 7.4, switch 2.5) / 0.75 |
+| range against the label | +1.6 % | +0.5 % (86 % within max(5 m, 3 %)) |
+
+* The before-only term carries over: standing / walking persons are found on HELD where step 16 found none (never -> 148-194 m on the source's
+  own pixels), the lying person is unchanged, at 1.4 more false tracks per minute on the drives.
+* Second stage (store `store18_v3.npz`, which holds no HELD recording): k-NN 'a thing' share >= 0.5 on 99.4 % of the 322 track-pictures at a
+  person (100 % with the mean of 5 regions), on 0 of the 220 false track-pictures of the drives (16 events); AUC 1.000; the k-NN's class is
+  'person' for 97 % of them. Label boxes of persons against clear boxes by size 4-8 / 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per m: AUC 0.999 /
+  0.999 / 0.831 / 0.782 / 0.911 / 0.984.
+* **That 0 % is not a transfer result.** All 220 false pictures are called 'crossing paving', and the contact sheet of the 16 events shows why:
+  rg43 and rg47 run over the SAME paved crossing as the DEV recordings 46 / 48 / 57a (same sand pile, same red wagons, same paving). HELD has no
+  crossing at an unseen place, and the lying person of rg43 lies beside a place the store holds. With the crossing-paving entries taken out of
+  the store, 86 % of those false pictures (13 of 16 events) are called a thing ('person'); with every by-eye infrastructure class taken out
+  89 %. So the infrastructure class is what removes them, and it is bound to the place. The persons' figures do transfer (walks 02a, 15 are
+  other places).
+* Names on HELD (dino.txt on 1,943 crops, read after the T4 had room; `out/step18/held/two_h18.txt`): confirmed tracks at persons (278
+  track-pictures): one softmax 97 % 'person' (mean of 5: 98 %), either rule at 0.9: 98 %; the 220 false track-pictures given a thing name: 0 %
+  with every rule and level (the crossing again). Label boxes of persons, found or not, 4-8 / 8-12 / 12-20 / 20-40 / 40-80 / 80+ px per m: 66 / 67 /
+  63 / 67 / 91 / 100 % 'person' (mean of 9: 70 / 69 / 63 / 67 / 92 / 100). Not read on HELD: the system rows (eval30 --held).
+
+**18.8 Four follow-ups, each measured in under 30 minutes**
+1. *The ride's standing workers beyond 60 m and the tripod: not solved.* Measured against 'any: c2-8 + b2-8' at Z 3 (far worker in 40 of 59
+   pictures at 30-60 m, first at 54 m; tripod in 21 pictures from 103 m; none lasting):
+   * axis carried through the gaps from the stretch seen before + the odometer (`AxisCarry`: the mask's centre line kept by place on the line,
+     refitted to each new mask with a sideways shift and a turn, rows off by more than 0.25 m + 2 px replaced): workers 11/59, tripod never,
+     false tracks 2.70 -> 1.93 per minute. The picture shows why it cannot help: the mask's centre line steps aside at the workers' place from
+     the first sight on, so the stored line has the step too;
+   * axis followed outward as a line that cannot step sideways (`gated_axis`: each row predicted from the accepted rows before it, a row off by
+     more than 0.15 m + 2 px takes the prediction): the strip is no longer torn (picture looked at), workers 12/59, tripod never, false tracks
+     on the ride 2.70 -> 1.93 (default: 0); a smooth polynomial axis: workers 29/59, tripod never, false tracks at switches 8.1 -> 12.2;
+   * foot search from the region downward (foot=1.5: down while the patch below stays above Z 1.5 in any term): the ranges come out 7.1 %
+     short on DEV, the gate is lost, workers 12/59; a third term for tall things (c10-16) with it: workers 9/59;
+   * the before-only term looking at most one column sideways (blat=1; the two workers stand side by side and each can explain the other):
+     workers 46/59, first at 60 m, everything else unchanged; same column only (n2-8): workers 38/59, the second worker 10/25;
+   * DINOv3 ViT-B/16 with the same spec: far worker 49/59 at 30-60 m and 10/32 at 60-100 m (first at 71 m), the second worker 16/25 and 9/30
+     (87 m, lasting 47 m), tripod 3 pictures from 106 m, at 3.1 false tracks per minute on the ride.
+   So neither the axis nor the foot is what holds them back: in the maps the workers' patches are simply not far above the level (dark
+   trousers on dark ballast beside a crossover, a second person and blurred head rectangles next to them); only the larger model moves it,
+   by 15-30 m. They stay a radar matter beyond about 90 m.
+2. *Level crossings* (22.8 false tracks per minute while one is in view, default): (a) the store's 'crossing paving' class removes them on HELD
+   (0 of 220 pictures called a thing; 86 % without those entries), but HELD's crossing is the SAME crossing (18.7): no crossing at an unseen
+   place exists in the data, so this is not shown to carry to another crossing. (b) A place-free test: how many of the strip's 15 columns are
+   at least half hot (Z >= 1.5 in any term) at the region's foot rows. At least 12 columns: paved crossing 96 % of 633 track-pictures and all
+   37 events on DEV, 93 % on HELD; persons 4 % (HELD 1 %), upright and lying bicycle 0 %, wheelchair 0 %, box 6 %, ladder 15 %; but the gate
+   across the track 100 % and the closed yard gate 100 %: whatever spans the band is band-wide, and the band-wide part of a gate is not taller
+   than the paving's (3 rows median for both), so depth does not split them. The hot REGION itself is not wide (median 1.0 m at the crossing,
+   as for a person; 3 % reach 3 m). Use: a flag on the row ('_d18'.wide), 'band-wide and no thing name -> infrastructure: ground change'; not
+   a filter. Not run inside the system.
+3. *DINOv3 ViT-B/16* (`facebook/dinov3-vitb16-pretrain-lvd1689m`, 85.7 M parameters, gated, fetched through the library with the machine's
+   sign-in into the step's own folder; same strip, 768 numbers per patch; `out/step18/vitb/`):
+
+| | ViT-S/16 (21.6 M) | ViT-B/16 |
+|---|---|---|
+| T4 per strip (352 x 240, fp16, GPU shared with two eval runs) | 18.5 ms median, 20.3 p95 | 18.3 ms, 20.0 p95 |
+| c2-8: box, branch, upright bicycle, wheelchair, lying bicycle | 103 (51), never, never, 62 (never), 69 | 122 (53), 37, 72 (51), 64, 101 |
+| c2-8: lying persons, gate, ladder, walking persons | 80, 88; 67; 42; 92, 113 | 83, 107; 99 (67); 42; 106, 191 |
+| c2-8: false tracks per minute, external drives / ride / walks | 1.55 / 0 / 0.26 | 2.12 / 1.54 / 4.88 |
+| default: walking persons, upright bicycle, wheelchair | 215, 290; 72 (34); 69 (never) | 184 (106), 265; 102 (97); 69 |
+| default: false tracks, external drives / ride | 2.41 / 0 | 2.99 / 1.54 (switch zones 6.1) |
+| k-NN 'a thing' AUC, the SAME regions and labels, place left out: all / persons / objects | 0.920 / 0.936 / 0.883 | 0.864 / 0.886 / 0.815 |
+| the same with the mean of 9 own regions | 0.937 / 0.952 / 0.905 | 0.878 / 0.900 / 0.830 |
+| ride: workers against echoes + cover + clear, AUC at 35-150 / 150-385 / 385-500 / 500-700 m | 0.789 / 0.709 / 0.558 / 0.461 | 0.674 / 0.702 / 0.364 / 0.379 |
+
+   As a detector the larger model sees more (the branch for the first time, the upright bicycle already with step 16's term) and has more
+   false tracks, on the ride too; as the embedding for the k-NN it is clearly WORSE on identical regions; the time is the same at this strip
+   size on a shared T4. Not taken. (ViT-B's own tracks with its own store: 0.824; the by-eye event labels are keyed to ViT-S's tracks there.)
+4. *The branch* (rg11, 1.5 m, never found by DINOv3 ViT-S): the before-only term at the same column only (n2-8, Z 3): 12 of 41 pictures at
+   30-100 m, first at 77 m, never lasting (half size: 6 pictures from 192 m), at 4.4 false tracks per minute on external drives and 4.2 on the
+   ride; at Z 4: 3 pictures; at Z 5 (what could be joined to the default without new false tracks on the ride's plain track): never. ViT-B/16
+   with step 16's term: 5 of 18 pictures at 30-60 m, lasting from 37 m; half size 83 m. DINOv2 ViT-S/14 (step 16): 18/18, 23/23, 3/29,
+   lasting from 105 m, at 8.6 false tracks per minute. So the branch is a matter of the model, not of the stride: DINOv3-S does not separate it
+   from the rail it lies on. DINOv2 with the terms of this step was not run.
+
+**18.9 Prepared artefacts of this step, and what was not run**
+* `out/step18/store18_v3.npz` (18.4), `out/step18/llr18_v3.json` (evidence fit: LLR = 8.08 x share - 5.73, the share alone: with mean Z and the
+  picture count the leave-one-place-out AUC is 0.749 against 0.947 for the share; the fit's own pooled leave-one-place-out AUC is 0.78, i.e.
+  its offset moves between places), `infra18_labels.json` (by-eye labels). Models as step 16 (DINOv3 ViT-S/16 under Meta's DINOv3 licence;
+  dino.txt). Constants set on DEV: the before-only term's level 5 (the lowest of 3 / 4 / 5 with no false track on the ride and 0.4 per minute
+  alone; DEV includes the ride as a report: this one number was chosen with the ride's false tracks in view), the either rule's level 0.9, navg 5.
+  Reasoned, not tuned: strides in rows, the 'any' join, 12 of 15 columns for band-wide.
+* Not run: DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
+  a live inject.py run; the robustness suite; matched-false-rate comparisons for favg and ViT-B; a second labeller for the by-eye labels.
