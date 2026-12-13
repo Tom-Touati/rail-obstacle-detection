@@ -1455,34 +1455,36 @@ name's map has a region at the track's foot point with a plausible height and wi
 agree there, if there is one; if there is none, `strict` (v39b) drops the vote (the row stays 'object', confidence unchanged) and `swap` (v39c) keeps
 it. The person class, body ownership and the number of tracks are v36b's. Prepared file: `out/step39/namemap_levels.json` (per name, under / over
 20 px per metre: the 95th percentile over the 1,555 external nothing-there place-pictures; recording 54 or 55 is left out when it is played).
-`nmap` off was not re-run; v39b's rows are identical to v36b's in the 18 packages in which no vote was dropped (5,990 pictures).
+`nmap` off: see 39.5; v39b's rows are identical to v36b's in the 18 packages in which no vote was dropped (5,990 pictures).
 
 **39.5 In the system** (eval30 of branch exp/eval30 on the CPU server, ride + the 25 external DEV packages, 13.4 min with 7 processes; v36b = its
 stored rows scored with the same script; `namemap_sys.py` for the rows side by side).
 
-| | v36b | v39b (strict) | v39c (swap; ride + 12 packages played, see below) |
+| | v36b | v39b (strict) | v39c (swap) |
 |---|---|---|---|
 | ride workers 'person' at 0.5 x / 1 x / 2 x, near; far | 452 / 452 / 452; 385 / 385 / 385 | the same | the same rows |
 | ride: pictures with identical rows | | 740 of 778 (the 38 are the tripod's class) | 778 of 778 |
 | ride tripod named 'tripod' | 38 pictures (99-92 m) | 0 (11 votes refused, no other name agreed) | 38 pictures (11 votes not confirmed, no other name agreed: kept) |
 | ride switch echoes, motor cover, workers: classes, class changes, confidence | | identical (largest confidence difference 0.000) | identical |
-| ride false alarm s per minute at 0.30 / at its 1 x threshold | 36.4 / 0.39 | 36.4 / 0.39 | not scored |
+| ride false alarm s per minute at 0.30 / at its 1 x threshold | 36.4 / 0.39 | 36.4 / 0.39 | 36.4 / 0.39 |
 | box of 11 named 'tripod' (radar / no radar) | 21 / 41 pictures (inside 36 m) | 0 / 0; 'box' 0 / 20 pictures | 15 / 21 pictures; 'box' 0 / 20 pictures |
 | lying bicycle of 13 named 'tripod' | 25 pictures (inside 43 m) | 0 (stays 'object') | 25 pictures (unchanged) |
 | gate of 57a named 'gate' (radar / no radar) | 9 / 49 pictures | 0 / 0 | 9 / 49 pictures (kept) |
 | gate of 57a named 'person' | 133 pictures | 133 | 133 |
 | switch lever of 11 named 'person' | 70 pictures | 70 | 70 |
-| ghost echo of 60 named 'person' | 136 pictures | 136 | not played |
+| ghost echo of 60 named 'person' | 136 pictures | 136 | 136 |
 | wheelchair / upright bicycle of 12 rightly named (radar; no radar) | 52 + 78; 26 + 49 pictures | 52 + 77; 26 + 49 | identical rows |
-| external objects rightly named, radar / no radar (eval30) | 4 of 9 / 5 of 9 | 3 of 9 / 4 of 9 (the gate) | not scored |
-| external things with a wrong name at alarm level (eval30) | 2 (bicycle 'tripod', gate 'person') | 1 (gate 'person') | not scored |
-| external persons classified, radar / competing echo / no radar | 4/4 680 m; 2/2 630 m; 2/2 201 m | the same | not played (person votes are not touched) |
-| external objects detected, radar / no radar | 8/9 84 m; 5/9 41 m | the same | not scored |
-| eval30 findings | 1 blocker, 11 major, 12 minor | 1 blocker, 11 major, 12 minor | not scored |
+| external objects rightly named, radar / no radar (eval30) | 4 of 9 / 5 of 9 | 3 of 9 / 4 of 9 (the gate) | 4 of 9 / 5 of 9 |
+| external things with a wrong name at alarm level (eval30; it does not score rows nearer than 41 m, where most 'tripod' rows are) | 2 (bicycle 'tripod', gate 'person') | 1 (gate 'person') | 2 |
+| external persons classified, radar / competing echo / no radar | 4/4 680 m; 2/2 630 m; 2/2 201 m | the same | the same |
+| external objects detected, radar / no radar | 8/9 84 m; 5/9 41 m | the same | the same |
+| eval30 findings | 1 blocker, 11 major, 12 minor | 1 blocker, 11 major, 12 minor | 1 blocker, 11 major, 12 minor (every scored line of the report equals v36b's) |
 
 All other packages of v39b: every picture identical to v36b (05a, 60, 29, 54, 55, 46, 48, 14, 13 without radar).
-v39c was played on the ride and the 12 packages in which v39b refused a vote or a thing name exists (11, 12, 13, 14, 46, 57a, each with and
-without radar); it has no eval30 score of its own.
+v39c: the ride and the 12 packages in which v39b refused a vote or a thing name exists (11, 12, 13, 14, 46, 57a, each with and without radar)
+were played first, the rest by its own eval30 run (7.0 min for the rest).
+Option off: v36b replayed in this clone on recordings 11 and 13 with radar (the two with the 'tripod' rows): 337 of 337 pictures identical to
+the stored v36b rows.
 
 **39.6 Time and place in the pipeline.** One 224 px crop through the vision half (fp16, batch 1): 12.7 ms median on the quiet T4, 26-29 ms while
 another job used it; 448 px: 44.5 ms quiet, 88-91 ms shared. The patch scores come out of the namer's own forward pass (`get_visual_class_and_patch_tokens`
@@ -1513,5 +1515,5 @@ The x_rg12 wheelchair is partly unlabelled (eval30's note).
 hub folder; 14 packages in about 12 min on the T4), `python namemap.py table OUT`, `python namemap.py picture OUT v_namemap.jpg`,
 `python namemap.py levels OUT` (writes `out/step39/namemap_levels.json`), `NM_IMG_DIR=<fog frames> python namemap.py run OUT_FOG ride` and
 `python namemap.py fog OUT OUT_FOG`, `python namemap.py bg OUT`. System: `python eval30.py v39b --jobs 7 --no-latency` (E30_HARNESS = this folder),
-`python namemap_sys.py <rows of v36b> <rows of v39b>`. Kept here: `out/step39/` (tables, levels, eval30's report of v36b and v39b, the two row
+`python namemap_sys.py <rows of v36b> <rows of v39b>`. Kept here: `out/step39/` (tables, levels, eval30's reports of v36b, v39b and v39c, the two row
 comparisons).
