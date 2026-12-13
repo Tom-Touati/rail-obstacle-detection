@@ -8,6 +8,21 @@ import numpy as np
 import rails39 as R
 
 DS = 0.25; HG = R.GAUGE / 2
+R.TOUCH = float(os.environ.get('R_TOUCH', R.TOUCH))   # frozen choice (tuning sweep on ride + x_rg13_A): 0.8
+
+
+END_MODE = os.environ.get('END_MODE', 'r39')
+END_D = float(os.environ.get('END_D', '3.5'))   # m outside our rail where a switch rail marks the clear end (3.5 = D_END + gauge: the other track's far rail)
+END_MAX = 80.0    # m: the clear end at most this far from the tips (R: a 1:5-1:17 turnout's tips-to-fouling-point length is 20-70 m)
+
+
+def quad_clear(e, tips, o, fallback):
+    """clear end from a quadratic fit of the switch rail's offset outside our rail along the line (a closure rail is a curve), solved for D_END + gauge"""
+    ii, xx = e['line']; ref = -HG if e['rail'] == 0 else HG; d = (xx - ref) * e['side']; k = d > 0.05
+    if k.sum() < 10: return fallback
+    p = np.polyfit(ii[k].astype(float), d[k], 2); target = R.D_END + R.GAUGE; rts = np.roots(p - np.array([0, 0, target]))
+    rts = [r.real for r in rts if abs(r.imag) < 1e-9 and (r.real - tips) * o > 0 and abs(r.real - tips) * DS <= END_MAX]
+    return min(rts, key=lambda r: abs(r - tips)) if rts else (tips + o * min(abs(fallback - tips), END_MAX / DS))
 
 
 def picture_spans(fr):
@@ -22,12 +37,21 @@ def picture_spans(fr):
         if len(g) < R.NG: continue
         o = g[0]['opens']; meets = [e['meet'] for e in g]; tips = min(meets) if o > 0 else max(meets)
         e = max(g, key=lambda e: e['outd']); clear = e['i_far'] + o * max(0.0, R.D_END + R.GAUGE - max(e['outd'], 0.0)) / e['mf'] / DS
+        if END_MODE in ('quad', 'obs'): clear = quad_clear(e, tips, o, clear)
+        if END_MODE == 'obs':                                           # where a switch rail is SEEN to reach END_D outside our rail: that row
+            obs = []
+            for q in g:
+                ii, xx = q['line']; ref = -HG if q['rail'] == 0 else HG; d = (xx - ref) * q['side']; k = np.nonzero(d >= END_D)[0]
+                if len(k): obs.append(ii[k[np.argmin(np.abs(ii[k] - tips))]])
+            obs = [v for v in obs if (v - tips) * o > 0 and abs(v - tips) * DS <= END_MAX]
+            if obs: clear = min(obs, key=lambda v: abs(v - tips))
         if (clear - tips) * o * DS < 10 or tips < -2 / DS: continue
         a, b = sorted((tips, clear)); out.append(dict(s0=round(s_first + a * DS, 1), s1=round(s_first + b * DS, 1), points='s0' if o > 0 else 's1', n=len(g)))
     return out, s_first, s_first + n * DS
 
 
 class Acc(R.RailSpans):
+    N_LOOKS = int(os.environ.get('R_NL', '4'))
     def __init__(self): self.looks = []; self._sp = None
 
     def add(self, fr):

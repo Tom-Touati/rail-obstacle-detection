@@ -26,9 +26,9 @@ def score(p, sp):
 
 
 if __name__ == '__main__':
-    grid = dict(NG=[1, 2], NL=[3, 4, 6], TOUCH=[0.45, 0.8], SLMAX=[1 / 5.0, 1 / 10.0])
+    grid = json.loads(os.environ['GRID']) if 'GRID' in os.environ else dict(NG=[1, 2], NL=[3, 4, 6], TOUCH=[0.45, 0.8], SLMAX=[1 / 5.0, 1 / 10.0], END=['r39', 'quad'], END_D=[3.5])
     for v in itertools.product(*grid.values()):
-        P = dict(zip(grid, v)); R.NG = P['NG']; SS.Acc.N_LOOKS = P['NL']; R.TOUCH = P['TOUCH']; R.SLOPE = (1 / 80.0, P['SLMAX'])
+        P = dict(zip(grid, v)); R.NG = P['NG']; SS.Acc.N_LOOKS = P['NL']; R.TOUCH = P['TOUCH']; R.SLOPE = (1 / 80.0, P['SLMAX']); SS.END_MODE = P['END']; SS.END_D = P.get('END_D', 3.5)
         found = 0; n = 0; e10 = 0; ne = 0; fl = 0; km = 0; txt = []
         for p in PK:
             rows, false = score(p, final(p)); fl += len(false); km += (F[p][-1]['odo'] - F[p][0]['odo']) / 1000
