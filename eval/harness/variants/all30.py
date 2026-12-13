@@ -130,7 +130,7 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         clear-look rule has explained it (a switch seen at its place + clear looks at flat-thing size; its confidence falls by INFRA_PEN as before);
                         'person' / a thing name as before, also inside a span. At a switch = the infrastructure map's tag OR a span of variants/span38.SpanMap
                         (our rail band at least 10 % wider than the recording's own nominal, accumulated on the line) within I_NEAR / I_BEYOND of the echo.
-                        The tag is kept once set. No confidence term, no new smoothing. An echo outside any span: 'object' as before
+                        The tag is kept once set. No confidence term. The published word never steps back in the order object -> object at switch -> final word (side data: cls_now). An echo outside any span: 'object' as before
   nmap (v39)            'name verify' (the user's idea, variants/nmap39.py): a thing name voted by dino.txt (not 'person') at NM_MIN_S = 20 px per m and larger counts
                         only if dino.txt's own patch map of that name has a region at the track's foot point with a plausible height and width in metres;
                         else the vote goes to the thing name whose map does agree there, if any; else 'strict': no vote (the row stays 'object'), 'swap': the
@@ -164,7 +164,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -670,9 +670,13 @@ class Layer:
                 if T.cls in ('object', 'infrastructure') and T.atsw:
                     T.swc = 'switch' if ((T.expl or T.infra) and not T.was) else None if T.was else T.swc      # 'switch' only by the clear-look rule (explained); kept, unless the track earns camera evidence of its own
                     cls_ = T.swc or 'object at switch'
+            if c['swname']:                                                                 # the class word never steps back: object -> object at switch -> person / a thing name / switch. A final word is replaced only
+                rk_ = 0 if cls_ == 'object' else 1 if cls_ == 'object at switch' else 2          # by another final word (the side data keeps this picture's own class as cls_now). Only 'switch' is given up, when the track
+                if rk_ < T.rk and not (T.pcls == 'switch' and T.was): cls_ = T.pcls               # earns camera evidence of its own (a thing is never left as 'switch')
+                else: T.rk, T.pcls = rk_, cls_
             row = {'id': T.id, 'class': cls_, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
-            row['_ctx'] = dict(sigma_m=round(float((T.var + (c['SIG_CAM'] * max(T.sp - odo, 0.0)) ** 2) ** 0.5 if T.tid is None else T.var ** 0.5), 1), at_switch=bool(T.atsw or T.il >= c['I_CTX']), span=None if sp_ is None else [round(sp_['s0'] - odo, 1), round(sp_['s1'] - odo, 1), sp_['points']], explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind='ground change' if T.gc else T.knn[3] if T.knn and not T.knn[2] else None,
+            row['_ctx'] = dict(sigma_m=round(float((T.var + (c['SIG_CAM'] * max(T.sp - odo, 0.0)) ** 2) ** 0.5 if T.tid is None else T.var ** 0.5), 1), at_switch=bool(T.atsw or T.il >= c['I_CTX']), cls_now=T.cls, span=None if sp_ is None else [round(sp_['s0'] - odo, 1), round(sp_['s1'] - odo, 1), sp_['points']], explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind='ground change' if T.gc else T.knn[3] if T.knn and not T.knn[2] else None,
                                seen=[n for n, kk in T.seen.items() if kk == k])
             if c['nmap']: row['_ctx']['nmap'] = [len(T.nmv), T.nmv[-1][1] if T.nmv else None, T.nmv[-1][2] if T.nmv else None]      # votes the name map refused so far; the last refused name and what it became
             rows.append(row)
