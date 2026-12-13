@@ -572,6 +572,7 @@ def install(V, **kw):
         else: V._dn = D.Dino()
         V._dT = json.load(open(os.path.join(root, c['dino_table']), encoding='utf-8')); sp = os.environ.get('A30_STORE', os.path.join(root, c['dino_store'])); c['_store'] = sp if os.path.exists(sp) else None
         assert c['_store'], 'k-NN store missing: ' + sp
+        assert V._dT.get('model', D.MODEL) == D.MODEL, f"the strip model is {D.MODEL} but the evidence fit is for {V._dT.get('model')}: variants.dino16 was imported before the variant's environment was set"
     if c['name'] and c['txt']:
         from variants import dtxt30
         V._txt = dtxt30.Txt()
