@@ -77,6 +77,13 @@ def patch_ro():
     cache10._get = _get
 
 
+def models_loaded():
+    """the image-model switch every loaded module of variants/ ended up with (dino16.MODEL is read from the environment when the module is first imported: a module imported before
+    the variant's own environment is set runs another model than its store was built with; agent D's finding, night 2)"""
+    out = {k.split('.', 1)[1]: getattr(m, 'MODEL') for k, m in list(sys.modules.items()) if k.startswith('variants.') and isinstance(getattr(m, 'MODEL', None), str)}
+    return dict(out, D16_MODEL_env=os.environ.get('D16_MODEL'))
+
+
 def play(version, d, names):
     """(a process of its own) the rows and milliseconds per stage of every picture of these packages; NAME@K = the first K pictures only (the causality check)"""
     import explain11 as X
@@ -93,7 +100,7 @@ def play(version, d, names):
             import torch
             dev = 'cuda' if torch.cuda.is_available() else 'cpu'
         except Exception: dev = 'none'
-        save(os.path.join(d, name + '.json'), dict(rows=[a[0] for a in x], ms=[a[1] for a in x], seconds=round(time.time() - t, 1), version=V.version(), memo=st, device=dev)); print(name, 'done', round(time.time() - t), 's', st, flush=True)
+        save(os.path.join(d, name + '.json'), dict(rows=[a[0] for a in x], ms=[a[1] for a in x], seconds=round(time.time() - t, 1), version=V.version(), memo=st, device=dev, models=models_loaded())); print(name, 'done', round(time.time() - t), 's', st, flush=True)
 
 
 def latency(version, d, n=110, first=560, skip=10):
@@ -550,6 +557,8 @@ def rule_checks(version, D):
                 if re.search(r'\bride\b', a['meta']): a['note'] = 'its own description names the ride'
         except Exception as e: a['note'] = f'unreadable: {e}'
         arts.append(a)
+    exp = {('v3' if re.search(r'_v3\b', os.path.basename(a['file'])) else 'v2') for a in arts if re.search(r'store_v\d|llr_dino', os.path.basename(a['file']))}
+    out['dino_model_of_store_and_fit'] = sorted(exp)
     out['artefacts'] = arts; col, spec, tuned, rs = [], [], [], []; out['store_sources'] = sorted({x for a in arts for x in a.get('sources', [])})
     for p in code:
         rel = os.path.relpath(p, REPO).replace(os.sep, '/'); doc = False
@@ -852,6 +861,8 @@ def report(J, path):
             for t in X['things']: grp.setdefault(t['place_in_store'], set()).add(t['package'].split('~')[0])
             w(f"\nStores and places: the stores hold {', '.join(E['store_sources'])}. External packages of this evaluation whose PLACE is in the store through another recording: {', '.join(sorted(grp.get('other', []))) or 'none'}; only through their own recording: {', '.join(sorted(grp.get('own', []))) or 'none'}; place not in the store: {', '.join(sorted(grp.get('no', []))) or 'none'}. " + ONE_EACH)
         else: w('\n' + ONE_EACH)
+        if E.get('dino_model_of_store_and_fit') or E.get('models_loaded'):
+            w(f"\nImage model of the store / evidence fit (by file name): {', '.join(E.get('dino_model_of_store_and_fit') or []) or 'no DINO store'}; model switches the run's modules had ({E.get('models_loaded_source')}): `{json.dumps(E.get('models_loaded'))}`.")
         c = E.get('causal'); w(f"\nCausality: " + ('not run' if not c else f"a separate run of the first {c['pictures']} ride pictures gives the same rows as the full run in {c['identical']} of {c['pictures']} pictures" + ('' if c['identical'] == c['pictures'] else f" (first difference at picture {c['first_difference']})") + '.'))
         w(f"\nSwitches of the variant: `{json.dumps(E['switches'], default=str)[:1500]}`\n")
         for title, key, cap in (('Code lines that mention a colour or clothing cue', 'colour_lines', 40), ('Code lines with ride-specific places or tables', 'ride_specific_lines', 40), ('Constants whose own comment names the ride, the workers or this line', 'ride_set_lines', 60),
@@ -921,6 +932,15 @@ def main():
     if not a.csv:
         try: J['rules'] = rule_checks(a.version, D)
         except Exception as e: log.append(f'rule checks failed: {e!r}')
+        E_ = J.get('rules')
+        if E_ is not None:
+            ml = (P['ride'] or {}).get('models'); src = 'recorded when the rows were played'
+            if ml is None:                                                                     # rows of an older eval30: build the variant once in a process of its own and read the switch
+                r = subprocess.run([sys.executable, os.path.abspath(__file__), '--models', a.version], capture_output=True, text=True); l = [x for x in r.stdout.splitlines() if x.startswith('{')]
+                ml = json.loads(l[-1]) if l else None; src = 'NOT recorded when the rows were played: read from a build of the clone as it is now'
+            E_['models_loaded'] = ml; E_['models_loaded_source'] = src; exp = E_.get('dino_model_of_store_and_fit') or []; got = {v for k, v in (ml or {}).items() if k != 'D16_MODEL_env' and v in ('v2', 'v3')}
+            if exp and ml is None: log.append('the DINO model the run loaded could not be read')
+            elif exp and got and got != set(exp): D.append(('blocker', f"wrong model: the run loaded DINO {sorted(got)} ({ml}) but the version's store / evidence fit are for {exp} (by their file names): its DINO rows are void"))
     if ext: J['external'] = external(rowsof, ext, J['ride']['thr_1x'], D, log, (J.get('rules') or {}).get('store_sources', ()))
     if not a.csv:
         try:
@@ -952,4 +972,7 @@ def main():
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == '--play': play(sys.argv[2], sys.argv[3], sys.argv[4:]); sys.exit()
     if len(sys.argv) > 1 and sys.argv[1] == '--latency': latency(sys.argv[2], sys.argv[3]); sys.exit()
+    if len(sys.argv) > 1 and sys.argv[1] == '--models':
+        import explain11 as X
+        X.build(sys.argv[2], []); print(json.dumps(models_loaded())); sys.exit()
     main()
