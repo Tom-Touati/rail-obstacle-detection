@@ -1430,3 +1430,29 @@ False spans on no labelled switch: x_rg05a 0, x_rg55 0 (tuning); x_rg48 18 in 0.
 them at shallow angles (rail flanks, joints, check rails, neighbouring tracks' rails at the corridor edge). Verdict: 10 m is not reached on validation.
 Before the validation run, one validation frame (x_rg54 k200) was looked at by eye while debugging the main-rail follower. A validation run
 started too early was stopped, and its output was deleted unseen. Picture: runs/night2/e_rail_follow.jpg in the assignment folder.
+
+
+## Stiff rails and rail pairs (rail_stiff.py, 13 Dec 2026, round 2 of the user's idea)
+
+On top of rail_follow.py, every rail is re-fitted as a stiff curve in the metric ground frame. The fit is penalised least squares with
+lambda = (0.03 m * 1500 m)^2, a hard bound |curvature| <= 1/150 m^-1, and robust Tukey weights at 0.10 m. A rail that disappears is
+interpolated along the curve, and a returning piece counts only if it lies on it. Our pair = one stiff centre curve with both rails one gauge
+apart. Other traced lines are stiff-fitted, and two stiff lines one gauge apart (+-0.12 m) over >= 8 m form a pair. A pair whose centre
+offset from ours changes by less than 1/80 is parallel. A converging pair gets the turnout arc |d| = (z - z_t)^2 / 2R: START = z_t, END at
+|d| = 3.5 m. Strip +-6.5 m. Set on tuning: tips extrapolated <= 40 m (60 m: yard tips +12 / +21). Single stiff rails (S_SINGLE=1) and
+line/arc model choice (S_MODEL=1) were tried and left off. Full runs, no stride; all eight packages in one ~10 min run.
+Our pair is followed to >= 100 m in 91-100 % of pictures (median 238-300 m) on 48 / 54 / 46 / 57a / 55.
+
+| switch | tips err | end err | tips from |
+|---|---|---|---|
+| ride B | -1.6 | +0.3 | 47 m (end 105 m) |
+| ride A / C / D | not found | | |
+| yard pass 1 | +0.4 | -38.2 | 221 m |
+| yard pass 2 | -8.6 | -29.8 | 94 m |
+| VALIDATION x_rg54 | -4.3 | -16.3 | 145 m |
+| VALIDATION x_rg48 | not matched: a span starts at 98.7 m (label tips 98) but points the other way | | |
+
+False spans per km: x_rg05a 0, x_rg55 2.6 (tuning); x_rg48 17, x_rg54 2.1, x_rg46 19, x_rg57a 11 (held out).
+Better than round 1 on validation (54 found, tips within 5 m; false spans per km down from 38 / 8 / 33 / 19). Ends: only ride B within 10 m.
+Verdict: the 10 m target is reached for START on 4 of 5 found switches, but not for END on validation, and false spans remain.
+x_rg54 k200 was looked at by eye during round 1 (follower debugging). Picture: runs/night2/e2_stiff_pairs.jpg in the assignment folder.
