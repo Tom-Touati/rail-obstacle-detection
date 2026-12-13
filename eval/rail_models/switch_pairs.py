@@ -20,6 +20,7 @@ SL_MAX = 1 / 4.0                                    # steeper than 1:4 = not a r
 LMIN = 6.0                                          # m of line
 EXT = 15.0                                          # m an intersection / end may lie beyond the line's seen part
 G, HG, D_END = B.G, B.HG, B.D_END
+MEET_O = float(os.environ.get('P2_MEET', '0'))   # m: the intersection is where the line comes this close to our rail (0 = touching; the mask merges two rails closer than about 0.2 m)
 NOEND = float(os.environ.get('P2_NOEND', '30'))   # m: placeholder END when no line reaches a clearance (0 = such switches are dropped)
 
 
@@ -60,7 +61,7 @@ def line_facts(ii, xx):
         if abs(m) > SL_MAX: continue
         opens = 1 if m > 0 else -1; lo, hi = s.min() - EXT, s.max() + EXT
         f = dict(side=side, opens=opens, slope=abs(m), kind='inside' if np.median(o) < 0 else 'outside', s0=float(s.min()), s1=float(s.max()),
-                 meet=cross(p, 0.0, lo, hi), tip=cross(p, -G, lo, hi) if np.median(o) < 0 else None, clear=cross(p, D_END, lo, hi + 30), clear_out=cross(p, D_END + G, lo, hi + 30), p=p)
+                 meet=cross(p, MEET_O, lo, hi), tip=cross(p, -G + MEET_O, lo, hi) if np.median(o) < 0 else None, clear=cross(p, D_END, lo, hi + 30), clear_out=cross(p, D_END + G, lo, hi + 30), p=p)
         if f['meet'] is None and f['tip'] is None: continue
         out.append(f)
     return out
