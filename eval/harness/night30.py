@@ -108,10 +108,36 @@ def ext(variant, split):
     return '\n'.join(out)
 
 
+def echoes(folder, names):
+    """rows of stored package runs (a folder with <package>.json = rows per picture, e.g. eval30's store or quickx's): for every thing and every simulated
+    echo (pk['echoes']: kind 'switch' = an echo on a labelled switch with nothing on it, 'ghost' = the competing echo) the row on it by range: class and confidence.
+    The test of the echo rule: an echo on an empty switch must fall, an echo on a thing lying on a switch must not."""
+    out = []; AT_ = (500, 400, 300, 200, 150, 100, 70, 50, 40, 30)
+    for pn in names:
+        p = os.path.join(folder, pn + '.json')
+        if not os.path.exists(p): out.append(f'{pn}: not played'); continue
+        pk = package(pn); R = load(p); R = [fr[0] if (fr and isinstance(fr[0], list)) else fr for fr in R] if isinstance(R, list) else R['rows']; F = pk['frames']; zt = lambda o, i: o['z'].get(str(i))
+        out += [f'### {pn} ({len(F)} pictures; zones {dict(collections.Counter(f.get("zone") for f in F))})', '', '| what | ids | first row m | rows >= 0.3 from-to m | ' + ' / '.join(map(str, AT_)) + ' m | classes | last row m |', '|---' * 7 + '|']
+        for kind, o in [('thing ' + o['cls'], o) for o in pk['objects']] + [('echo ' + e.get('kind', '?'), e) for e in pk.get('echoes', [])]:
+            idx = [i for i in range(len(F)) if zt(o, i) is not None and zt(o, i) > 0]; best = {}
+            for i in idx:
+                z = zt(o, i); rr = [r for r in R[i] if abs(r['range_m'] - z) <= TOL(z)]
+                if rr: best[i] = max(rr, key=lambda r: r['confidence'])
+            if not idx: continue
+            at = []
+            for a_ in AT_:
+                k = next((i for i in idx if zt(o, i) <= a_), None); m = best.get(k) if k is not None and zt(o, idx[0]) >= a_ else None; at.append('-' if k is None or zt(o, idx[0]) < a_ else '.' if m is None else f"{m['confidence']:.2f}{m['class'][0]}")
+            al = [zt(o, i) for i in idx if i in best and best[i]['confidence'] >= 0.3]; ids = collections.Counter(m['id'] for m in best.values()); cls = collections.Counter(m['class'] for m in best.values())
+            out.append(f"| {kind} | {dict(ids)} | {'never' if not best else f'{zt(o, min(best)):.0f}'} | {'never' if not al else f'{max(al):.0f}-{min(al):.0f} ({len(al)} pictures)'} | {' / '.join(at)} | {dict(cls)} | {'-' if not best else f'{zt(o, max(best)):.0f}'} |")
+        out.append('')
+    return '\n'.join(out)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'picture':
         kw = dict(x.split('=', 1) for x in a[3:]); picture(a[1], a[2], [int(x) for x in kw.get('pictures', '120,230,330,400,450,520,560,620,680,720,750,777').split(',')])
+    elif a[0] == 'echo': print(echoes(a[1], a[2:]))
     elif a[0] == 'x':
         kw = dict(x.split('=', 1) for x in a[2:]); print(ext(a[1], kw.get('split', 'DEV')))
     else:
