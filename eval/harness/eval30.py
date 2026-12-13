@@ -420,7 +420,7 @@ def xscore(pn, R, thr, D, store=()):
     import ride_person_metric as M
     pk = package(pn); F = pk['frames']; N = min(len(F), len(R)); g = pk['geometry']; z0 = g['F_FOOT'] / (717.0 - g['V_H']); zt = lambda o, i: o['z'].get(str(i)); cond = '~' + pn.split('~')[1] if '~' in pn else ''
     zmin = [z0 if f.get('scale', 1.0) >= 0.9 else 1.15 * z0 / f['scale'] for f in F]; near = lambda r, zs, tol: any(z is not None and abs(r['range_m'] - z) <= tol(z) for z in zs)
-    fa = collections.defaultdict(set); ev = collections.Counter(); last = {}; mins = collections.Counter(); wp = collections.Counter(); wlast = {}; infra = []; worst = None; odo = [f['odo'] for f in F]
+    fa = collections.defaultdict(set); mis = collections.defaultdict(set); ev = collections.Counter(); last = {}; mins = collections.Counter(); wp = collections.Counter(); wlast = {}; infra = []; worst = None; odo = [f['odo'] for f in F]
     un = UNLABELLED.get(pk['sim']['src']); skipped = 0
     for i in range(N):
         f = F[i]
@@ -433,6 +433,7 @@ def xscore(pn, R, thr, D, store=()):
                 if i - wlast.get(r['id'], -99) > 5: wp[zn] += 1
                 wlast[r['id']] = i
             if not near(r, oz + list(f.get('people', [])) + gz, WIDE):
+                if near(r, oz + list(f.get('people', [])), lambda z: max(30.0, 0.30 * z)): mis[zn].add(i); continue      # a real thing is there, the row's range is 10-30 % off (a camera-only range on another camera): counted apart, not as an alarm on nothing
                 fa[zn].add(i)
                 if i - last.get(r['id'], -99) > 5: ev[zn] += 1
                 last[r['id']] = i
@@ -456,7 +457,7 @@ def xscore(pn, R, thr, D, store=()):
                            wrong_names=dict(wn), lost200_frame=lost, class_changes=c.get('class_changes', 0), id_switches=c.get('id_switches', 0), duplicate_pictures=c.get('duplicate_pictures', 0), conf_drops=c.get('conf_drops', 0), conf_jumps=c.get('conf_jumps', 0),
                            largest_drop=c.get('largest_drop', 0.0), range_step_max_m=c.get('range_step_max_m', 0.0), defect_lines=[t for _, t in dd],
                            frame_100m=min(idx, key=lambda i: abs(zt(o, i) - 100.0)), frame_first=idx[0]))
-    P = dict(package=pn, cond=cond, src=pk['sim']['src'], pictures_not_counted=skipped, minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
+    P = dict(package=pn, cond=cond, src=pk['sim']['src'], pictures_not_counted=skipped, minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, misplaced_s={k: round(0.2 * len(v), 1) for k, v in mis.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
              worst_fa=worst, rows=sum(len(r) for r in R[:N]), max_rows=max((len(r) for r in R[:N]), default=0))
     return things, P
 
@@ -486,7 +487,8 @@ def external(rowsof, names, thr, D, log, store=()):
         zones = sorted({z for p in pp for z in p['minutes']}); s['zones'] = {}
         for z in zones + ['all']:
             m = sum(v for p in pp for k_, v in p['minutes'].items() if z in (k_, 'all')); sec = sum(v for p in pp for k_, v in p['fa_s'].items() if z in (k_, 'all')); e = sum(v for p in pp for k_, v in p['fa_events'].items() if z in (k_, 'all')); w = sum(v for p in pp for k_, v in p['wrong_person_events'].items() if z in (k_, 'all'))
-            s['zones'][z] = dict(minutes=round(m, 1), fa_events_per_min=round(e / m, 2) if m else None, fa_s_per_min=round(sec / m, 2) if m else None, wrong_person_per_min=round(w / m, 2) if m else None)
+            ms_ = sum(v for p in pp for k_, v in p.get('misplaced_s', {}).items() if z in (k_, 'all'))
+            s['zones'][z] = dict(minutes=round(m, 1), fa_events_per_min=round(e / m, 2) if m else None, fa_s_per_min=round(sec / m, 2) if m else None, wrong_person_per_min=round(w / m, 2) if m else None, misplaced_s_per_min=round(ms_ / m, 2) if m else None)
         s['infra_on_real'] = sum(p['infra_on_real'] for p in pp); out['summary'][lab] = s
     tn = lambda t: f"{t['package']} {t['cls']}{' lying' if t['lying'] and t['cls'] == 'person' else ''}"
     lost = [t for t in T if t['lost200_frame'] is not None]
@@ -763,6 +765,7 @@ def findings(J, D):
             z = s['zones']['all']
             if z['fa_s_per_min'] and z['fa_s_per_min'] > 1.0: a('major', f"external ({lab}): {z['fa_s_per_min']:.2f} false-alarm s per minute over {z['minutes']} min (" + ', '.join(f"{k} {v['fa_s_per_min']}" for k, v in s['zones'].items() if k != 'all') + ')')
             if z['wrong_person_per_min'] and z['wrong_person_per_min'] > 0.3: a('major', f"external ({lab}): {z['wrong_person_per_min']:.2f} wrong 'person' events per minute")
+            if z.get('misplaced_s_per_min') and z['misplaced_s_per_min'] > 0.5: a('major', f"external ({lab}): alarm rows on a real thing at the wrong range (10-30 % off) for {z['misplaced_s_per_min']:.2f} s per minute")
     if X and X.get('store_sources'):
         ob = [t for t in X['things'] if t['kind'] == 'object']; leak = [t for t in ob if t['place_in_store'] == 'other']
         if leak: a('major', f"external: {len(leak)} of {len(ob)} object results are at a place the version's store also holds through another recording (recordings 11-14 one yard turnout, 46 / 48 / 57a one crossing): they are not place-independent" + ('; no object of the subset is at a place absent from the store' if not any(t['place_in_store'] == 'no' for t in ob) else ''))
@@ -846,8 +849,8 @@ def report(J, path):
             if not any(st == 'no' for bk in X['by_place'].values() for bs in bk.values() for st in bs): w("\n**No thing of this subset stands at a place that is absent from the store: none of the external object results of this version is place-independent.**")
         else: w("\nThis version loads no store with a source list; whether its tables and thresholds (section E) were set on recordings of the same places cannot be told from the files beyond what their descriptions say.")
         nc = {p['package']: p['pictures_not_counted'] for p in X['packages'] if p.get('pictures_not_counted')}
-        w("\nFalse alarms per minute by zone (events, seconds; wrong 'person' events). An alarm row counts as false when no labelled thing, bystander or simulated echo lies within max(15 m, 10 %) of it; rows nearer than a downscaled picture's lower edge are not counted" + (f"; pictures not counted because an unlabelled real thing stands on the track: {nc}" if nc else '') + '.\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
-        for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
+        w("\nFalse alarms per minute by zone (events, seconds; wrong 'person' events). An alarm row counts as false when no labelled thing, bystander or simulated echo lies within max(15 m, 10 %) of it; an alarm row 10-30 % off a real thing is counted apart as 'wrong range' (s per minute); rows nearer than a downscaled picture's lower edge are not counted" + (f"; pictures not counted because an unlabelled real thing stands on the track: {nc}" if nc else '') + '.\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
+        for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}; wrong range {d.get('misplaced_s_per_min')} s" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
         w('\nPer thing (cleanliness of its rows: class changes, confidence jumps over 0.2, largest confidence drop, id switches, pictures with two rows on it):\n'); w('| package | thing | pixels | in view m | detected from (first alarm) | first row | classified from (first named) | names at alarm (pictures) | lost < 200 m | class changes, jumps, largest drop, id switches, duplicates |'); w('|---|---|---|---|---|---|---|---|---|---|')
         for t in X['things']: w(f"| {t['package']} | {t['cls']}{' lying' if t['lying'] and t['cls'] == 'person' else ''} | {t['pixels']} | {t['from_m']}-{t['to_m']} | {fm(t['detected_m'])} ({fm(t['first_alarm_m'])}) | {fm(t['first_row_m'])} | {fm(t['classified_m'])} ({fm(t['first_named_m'])}) | {t['names_at_alarm']} | {('at ' + str(t['lost200_frame'][1]) + ' m') if t['lost200_frame'] else ''} | {t['class_changes']}, {t['conf_jumps']}, {t['largest_drop']}, {t['id_switches']}, {t['duplicate_pictures']} |")
         w("\n'Lost within 200 m' here = inside 200 m, after the thing's first alarm picture there, no alarm row on it for more than 1 s (down to 40 m). quickx.py counts from the lasting distance, where by the lasting rule no such run can exist, so its figure is always 0.")

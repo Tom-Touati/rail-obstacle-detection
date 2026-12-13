@@ -35,7 +35,7 @@ def rows(J):
         p, o = x.get('persons'), x.get('objects')
         if p: a(f'external, {lab}: persons classified n/N, median m (detected)', f"{p['classified']}/{p['n']}, {p['classified_median_m']} ({p['detected']}/{p['n']}, {p['detected_median_m']})")
         if o: a(f'external, {lab}: objects alarmed n/N, median m; named right n/N; wrong names', f"{o['detected']}/{o['n']}, {o['detected_median_m']}; {o['classified']}/{o['n']}; {o['wrong_named']}")
-        z = x['zones']; a(f"external, {lab}: false-alarm s per min all (plain / switch / parallel / crossing); wrong 'person' per min", f"{z['all']['fa_s_per_min']} ({' / '.join(str(z.get(k, {}).get('fa_s_per_min', '-')) for k in ('plain', 'switch', 'parallel', 'crossing'))}); {z['all']['wrong_person_per_min']}")
+        z = x['zones']; a(f"external, {lab}: false-alarm s per min all (plain / switch / parallel / crossing); wrong 'person' per min; wrong-range s per min", f"{z['all']['fa_s_per_min']} ({' / '.join(str(z.get(k, {}).get('fa_s_per_min', '-')) for k in ('plain', 'switch', 'parallel', 'crossing'))}); {z['all']['wrong_person_per_min']}; {z['all'].get('misplaced_s_per_min', '-')}")
         a(f"external, {lab}: lost within 200 m; rows naming a real thing switch / infrastructure", f"{(p or {}).get('lost_within_200m', 0) + (o or {}).get('lost_within_200m', 0)}; {x['infra_on_real']}")
     if X.get('things'):
         T = [t for t in X['things'] if t['cond'] == '']; a('external, radar: things with class changes >= 4; with id switches; with duplicates > 5 pictures', f"{sum(t['class_changes'] >= 4 for t in T)}; {sum(t['id_switches'] >= 1 for t in T)}; {sum(t['duplicate_pictures'] > 5 for t in T)} of {len(T)}")
