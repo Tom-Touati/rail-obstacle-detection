@@ -21,10 +21,10 @@ Combination (prefix 'max:' | 'min:' | 'k2:' | 'any:'): the region is cut from ma
   its own regions and a later term's region is dropped where it touches an earlier term's (so regions of different terms do not merge).
 Options after ';' : lev=K the level of a row reads the last max(50 m, K x its distance) metres (see Level; 0 = step 16's 50 m), grow=Z a hot region
   takes the neighbouring patches down to this lower Z along (hysteresis), rail=0 keeps regions one patch wide and long (step 16 drops them as
-  rail-like), zt=<Z level>, minp=<patches>.
+  rail-like), zt=<Z level>, minp=<patches>, favg=N the patch embeddings are averaged over the last N pictures on their place before the terms.
     Multi(g, 'max:c2-8+c8-14+m3').step_feats(F, odo)   F = (rows, 15, d) unit patch embeddings of the strip (Dino.feats), odo in metres
 Nothing here knows a class, a person's size or a colour. Constants: see the measurements in RESULTS.md step 18."""
-import math, os
+import json, math, os, time
 
 import numpy as np
 
@@ -100,13 +100,13 @@ class Level:
         self.zh.append((odo, Z)); self.zh = self.zh[-max(D.AVG - 1, 1):]; return acc / n[:, None]
 
 
-_install = D.install; _Base = D.Detector                                                                   # step 16's detector class (install() below replaces the module's name)
+_Base = D.Detector                                                                   # step 16's detector class (install() below replaces the module's name)
 
 
 class Multi(_Base):
     def __init__(self, g, spec):
         super().__init__(g); self.comb, self.terms, self.opt = parse(spec); self.lev = [Level(self, float(self.opt.get('lev', 0))) for _ in self.terms]; self.masks = {}; self.mem = CellMemory() if any(t[0] == 'm' for t in self.terms) else None
-        self.grow = float(self.opt.get('grow', 0))
+        self.grow = float(self.opt.get('grow', 0)); self.favg = int(self.opt.get('favg', 1)); self.fh = []
         self.rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES)                                # ln of the distance ratio of neighbouring patch rows
         self.zt = float(self.opt.get('zt', D.ZT)); self.minp = int(self.opt.get('minp', D.MIN_PATCH)); self.rail = self.opt.get('rail', '1') == '1'; self.Zs = []
 
@@ -118,7 +118,17 @@ class Multi(_Base):
             self.masks[k] = (ok[:, None, :, None] & (dj[None, :, None, :] <= (1 + ad // 3)[:, None, :, None])).reshape(nr * nc, nr * nc)
         return self.masks[k]
 
+    def averaged(self, F, odo):
+        """favg=N: every patch embedding becomes the mean over the last N pictures of the embedding at the same place of the line (the rows where
+        that place stood then, as the place mean of the level does for Z), weighted by its size then; unit length again"""
+        acc = F.copy(); nr = self.nr
+        for o_, Fp in self.fh:
+            zp = self.zc + (odo - o_); ok = zp <= self.zc[0]; q = np.interp(zp, self.zc[::-1], np.arange(nr)[::-1]); i0 = np.clip(np.floor(q).astype(int), 0, nr - 2); f = (q - i0)[:, None, None]
+            acc += (ok * self.zc / zp)[:, None, None] * ((1 - f) * Fp[i0] + f * Fp[i0 + 1])
+        self.fh.append((odo, F)); self.fh = self.fh[-(self.favg - 1):]; return acc / np.maximum(np.linalg.norm(acc, axis=-1, keepdims=True), 1e-9)
+
     def anomalies(self, F, odo):
+        if self.favg > 1: F = self.averaged(F, odo)
         nr, nc, d = F.shape; X = F.reshape(-1, d); S = X @ X.T; out = []
         for kind, a, b, _ in self.terms:
             if kind == 'm': out.append(self.mem.anomaly(F, odo, self.zc * (math.exp(self.rho * a) - 1.0)))
@@ -185,8 +195,74 @@ class Store18:
         self.last = dict(votes=w / t, infra=self.classes[self.nt + int(w[self.nt:].argmax())]); return self.classes[k], float(w[k] / t), float(w[:self.nt].sum() / t)
 
 
-def install(V, table, spec=DEFAULT, **kw):
-    """step 16's parallel branch (variants/dino16.install, same arguments and the same rows) with the detector of `spec` and Store18.
-    It replaces dino16's Dino / Detector / Store names for this process (a process plays one variant)."""
-    import functools
-    D.Dino = Dino18; D.Detector = functools.partial(Multi, spec=spec); D.Store = Store18; _install(V, table, **kw)
+def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True):
+    """step 16's parallel branch (variants/dino16.install: same arguments, same rows, same evidence fit) with three changes:
+      detector   Multi(spec) on the strip's patch embeddings (default: step 16's term + the before-only term at its own level);
+      store      Store18 (the file of dino18.py store, or step 16's); the embedding it is asked with is the mean of the track's last `navg`
+                 region embeddings weighted by size (18.3: thing-or-not AUC 0.920 -> 0.932 with the place left out); navg=1 = step 16;
+      rows       every new row also carries '_d18' = dict(thing = mean k-NN 'a thing' share over the track so far, knn = the k-NN's class,
+                 infra = the store's best not-a-thing class, n = pictures seen): what the two-step name of 18.5 reads (two_step below)."""
+
+    import json, time
+    from variants import highlight as HL, conf7
+    from variants.naming import sbin
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = json.load(open(os.path.join(root, table), encoding='utf-8'))
+    TC = json.load(open(os.path.join(root, V.conf7['table']), encoding='utf-8')) if getattr(V, 'conf7', None) else None
+    dn = Dino18(); f0 = V.frame; S = {}; lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4)); sg = lambda x: 1 / (1 + math.exp(-x))
+
+    def frame(f):
+        rows, ms = f0(f); t0 = time.perf_counter(); P_ = V.P; N = V.namer
+        if S.get('p') is not V.p:                                                          # a new recording
+            S.clear(); S.update(p=V.p, det=Multi(dict(V_H=P_.V_H, U_VP=P_.U_VP, F_PX=P_.F_PX, F_FOOT=P_.F_FOOT), spec), uc=None, mem={})
+            if store: S['st'] = Store18(os.path.join(root, store), leave=getattr(V, '_pksrc', None))
+        det = S['det']; uc = S['uc']; m = f.get('rail'); img = f.get('image')
+        if m is not None: c = D.centre(m >= 128, det.g); S['uc'] = c if c is not None else uc   # this picture's axis is for the NEXT picture
+        if uc is None or img is None or img.shape[0] < 100: return rows, ms
+        odo = V.p.ego.odo_at(f['time_ms']) if V.p.ego.ready() else 0.0; spd = V.p.ego.speed() if V.p.ego.ready() else 0.0; TR = []
+        A = dn(D.strip(img, uc, det.g, (det.v, det.s, det.nr))); TR = det.step(A, odo)
+        for t in TR:
+            t['el'] = det.ellipse(t['reg'], uc) if t['reg'] is not None else None; t['key'] = t['id']; t['src'] = 'dino'
+            if store and t['reg'] is not None and dn.F is not None:                    # the region's own embedding against the store: costs nothing more (the features are there)
+                c = t['reg']['cells']; m = S['mem'].setdefault(t['key'], dict(e=None, e2=None, p2=None, o=None, u=None, seen=0)); m['ev'] = (m.get('ev', []) + [(dn.F[c[:, 0], c[:, 1]].mean(0).cpu().numpy(), t['s'])])[-navg:]      # the region's embedding, mean of the track's last navg regions weighted by size (18.3)
+                k, sh, q = S['st'](sum(e_ * s_ for e_, s_ in m['ev'])); m['q'] = m.get('q', []) + [q]; m['k'] = (k, sh); m['infra'] = S['st'].last['infra']
+        t1 = time.perf_counter(); new = []; todo = []
+        for t in TR:
+            rng = t['z'] - spd * P_.FRAME_LATENCY_MS / 1000.0; near = [r for r in rows if abs(r['range_m'] - rng) <= max(5.0, D.TOL_R * rng)]; r0 = min(near, key=lambda r: abs(r['range_m'] - rng)) if near else None
+            if r0 is not None and r0['class'] == 'person': continue
+            st = S['mem'].setdefault(t['key'], dict(e=None, e2=None, p2=None, o=None, u=None, seen=0)); st['seen'] += 1
+            if t['el'] is not None and (st['e'] is None or (st['seen'] + hash(t['key'])) % every == 0):
+                bx = D.crop_box(t['el'], t['s']); c = HL.cut(img, bx); todo.append((t, st, c, D.ring(c, bx, t['el'])))
+            new.append((t, st, rng, r0))
+        if todo:
+            E = N.encode([x[2] for x in todo] + [x[3] for x in todo]); n = len(todo); isbg = np.arange(len(N.names)) >= N.ncls
+            for k, (t, st, _, _) in enumerate(todo):
+                w = max(t['s'], 1.0)
+                for key, e in (('e', E[k]), ('e2', E[n + k])): st[key] = e * w if st[key] is None else st[key] + e * w
+                a = st['e'] / np.linalg.norm(st['e']); p = np.exp(100 * N.T @ a); p /= p.sum(); st['o'] = float(np.log(p[~isbg].sum() + 1e-9) - np.log(p[isbg].sum() + 1e-9))
+                mm = N.memory(sbin(t['s']))[0] if N.cmem else None; st['u'] = None if mm is None else 1.0 - float(a @ mm)
+                a2 = st['e2'] / np.linalg.norm(st['e2']); p2 = np.exp(100 * N.T @ a2); st['p2'] = p2 / p2.sum()
+        for t, st, rng, r0 in new:
+            e = t['llr'] if 'llr' in t else D.llr(T, t['zs'], t['n'], float(np.mean(st['q'])) if st.get('q') else 0.5 if store else None); ec = 0.0; name = None
+            if clip_conf and TC is not None and st['o'] is not None: b = sbin(t['s']); ec = kappa * (conf7.llr(TC, 'o', b, st['o']) + conf7.llr(TC, 'u', b, st['u']))
+            if st['p2'] is not None: k = int(np.argmax(st['p2'])); name = N.names[k] if k < N.ncls and st['p2'][k] >= N.tau else None
+            if r0 is not None:
+                if name and r0['class'] in ('obstacle', 'unknown obstacle'): r0['class'] = name; r0['_d16n'] = t['src']
+                if fuse and e > 0: r0['confidence'] = round(sg(lg(float(r0['confidence'])) + e), 3)
+                continue
+            rows.append({'id': f"{'d' if t['src'] == 'dino' else 'z'}{t['id']}", 'class': name or 'unknown obstacle', 'range_m': round(float(rng), 2), 'confidence': round(sg(P_.PRIOR_LOGODDS + e + ec), 3), 'sources': 'camera', 'lateral_m': round(float(t['lat']), 2),
+                         '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], '_d18': dict(thing=round(float(np.mean(st['q'])), 3) if st.get('q') else None, knn=st.get('k') and st['k'][0], infra=st.get('infra'), n=t['n']), **({'_el': t['el']} if t['el'] is not None and getattr(V, 'keep_el', False) else {}), **({'_cp': True} if name == 'person' else {})})
+        while len(rows) > 10:                                                               # the assignment's limit: the least confident new row goes first
+            d = [r for r in rows if '_d16' in r]
+            if not d: break
+            rows.remove(min(d, key=lambda r: r['confidence']))
+        t2 = time.perf_counter(); ms['dino'] = round(1e3 * (t1 - t0), 2); ms['dino_name'] = round(1e3 * (t2 - t1), 2); ms['total'] = round(ms['total'] + 1e3 * (t2 - t0), 2); return rows, ms
+    V.frame = frame
+
+
+def two_step(thing, one_step, best_thing, level=0.8, infra=None):
+    """the class word of a strip candidate in two steps (18.5). one_step = the namer's own answer over things + backgrounds (a class or None),
+    best_thing = its best THING prompt, thing = the k-NN 'a thing' share (mean over the track so far), infra = the store's not-a-thing class.
+    A thing name if the one softmax gives one OR the k-NN says a thing at `level`; else 'infrastructure' (+ its sub-class)."""
+    if one_step: return one_step
+    if thing is not None and thing >= level: return best_thing
+    return 'infrastructure' + (f': {infra}' if infra else '')

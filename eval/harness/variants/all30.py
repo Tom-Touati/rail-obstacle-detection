@@ -69,12 +69,14 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         pair's interval; a pair keeps its localisation (averaged over its pictures), the foot height FOOT_M and the offset OFF_M
     imap: I_CELL, I_WEDGE, I_GROW, I_MINPX, I_NEAR, I_BEYOND, I_SPAN   5 m, 1.35 track widths, 0.5 m, 6 px, 15 m, 60 m: variants/switch10.py's and forks.py's figures (set there on the
                         ride and RailGoerl24 DEV; NEAR / BEYOND are a turnout's length); 40 m: the middle of switch10's crop lengths (R)
-  name (v30d): thing or not first, then the name
-    Q_N, Q_ON, Q_OFF    5 pictures, 0.8, 0.5                  the k-NN 'a thing' share of the track's DINOv3 regions (mean over the track): persistent and high before any thing name is given
-                        (stricter than the 0.5 at which RESULTS 16.3 was read: at 0.5 the two-step name gave thing names to 41 % of false switch regions); kept until 0.5
-    SG_ON, SG_OFF       0.5, 0.2                              R: or the segmenter shows a piece that is not background on the track (running mean of its ownership)
-    KNN_NAME, NAME_N, TXT_EVERY, TXT_MIN_S   0.6 of the votes; a name needs 4 of the last 6 votes; dino.txt every 3rd picture, from 8 px per m (dinotxt17.py's)
-                        votes: dino.txt on the plain crop (mean of its last 6 scores; a class prompt must beat the background prompts), else the k-NN class
+  name (v30d): the name of a track with camera evidence of its own, agent D's 'either' rule (variants/dino18.two_step; set by D on external DEV, place left out)
+    votes               dino.txt on the plain crop (mean of its last 6 scores), every TXT_EVERY = 3rd picture from TXT_MIN_S = 8 px per m (dinotxt17.py's): the class of the
+                        one softmax over thing and background prompts if it is a thing; else, if the k-NN 'a thing' share of the track's DINOv3 regions is persistent
+                        (Q_N = 5 pictures) and at least Q_ON = 0.9, the best thing prompt; else no vote. The k-NN never gates dino.txt (that lost ladder and gate).
+    NAME_N              a name needs 4 of the last 6 votes (R); it is dropped when a full window has none. 'person' from dino.txt counts as the class (lying persons)
+    NAVG                the store is asked with the mean of the track's last 5 region embeddings, weighted by size (D: thing-or-not AUC 0.920 -> 0.937); 1 = step 16
+    k-NN infrastructure the store's not-a-thing classes other than clear track / ballast (switch points or blade, frog, check rail, point machine, crossing paving) with
+                        half of the votes count as infrastructure evidence at the place (I_KNN) and are written to the side data (infra_kind), never to the class
     WAS                 0.25                                  R: a track that ever had this much object evidence OF ITS OWN (running mean; a hole, a DINO region, or a body that is more likely its
                         than not) is never called 'infrastructure': an object on a switch stays an object. A share of a body that several echoes could own does not count
 """
@@ -86,7 +88,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -98,7 +100,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -144,6 +146,25 @@ def far_bodies(far, view, objs, P, c_, sh):
     return res
 
 
+class Store30:
+    """k-NN store of DINOv3 region embeddings (external DEV recordings only): step 16's file (X, y, src; classes dino16.KCLS) or agent D's (classes, n_things,
+    place). k nearest by cosine, similarity-weighted votes -> (class, its share, share of ANY thing class, is the class a thing, best not-a-thing class).
+    In a run the entries of the played recording are left out, and with D's file every entry of the same PLACE (recordings of one turnout / one crossing)."""
+    NOT_INFRA = ('clear track', 'ballast or vegetation')
+
+    def __init__(self, path, leave=None, k=10):
+        from variants import dino16 as D
+        z = np.load(path, allow_pickle=True); src = np.array([str(q) for q in z['src']]); keep = src != leave
+        if 'place' in z.files and leave is not None and (src == leave).any():
+            pl = np.array([str(q) for q in z['place']]); keep &= ~np.isin(pl, np.unique(pl[src == leave]))
+        self.X = z['X'].astype(np.float32)[keep]; self.y = z['y'][keep]; self.k = k
+        self.classes = [str(q) for q in z['classes']] if 'classes' in z.files else list(D.KCLS); self.nt = int(z['n_things']) if 'n_things' in z.files else len(D.KCLS) - 2
+
+    def __call__(self, v):
+        v = v / max(float(np.linalg.norm(v)), 1e-9); c = self.X @ v; o = np.argsort(-c)[:self.k]; w = np.zeros(len(self.classes)); np.add.at(w, self.y[o], np.maximum(c[o], 0)); kk = int(w.argmax()); t = max(float(w.sum()), 1e-9)
+        return self.classes[kk], float(w[kk] / t), float(w[:self.nt].sum() / t), kk < self.nt, self.classes[self.nt + int(w[self.nt:].argmax())]
+
+
 class Layer:
     def __init__(self, V, c_, pk):
         self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
@@ -154,7 +175,7 @@ class Layer:
                 from variants import dino18
                 self.det = dino18.Multi(g_, c_['dino_spec'])                              # agent D's strides (variants/dino18.py): step 16's term + the before-only term
             else: self.det = D.Detector(g_)
-            self.store = D.Store(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
+            self.store = Store30(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
 
     def new(self, s, var, odo, tid=None):
         """a track's id says what first saw it: r<echo id> (a re-used echo id gets a letter) or c<number>; it never changes afterwards"""
@@ -170,9 +191,10 @@ class Layer:
         if uc is None or img is None or img.shape[0] < 100: return []
         A = self.V._dn(D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr))); out = []
         for t in self.det.step(A, odo_exp):
-            mem = self.dmem.setdefault(t['id'], dict(q=[], k=None))
+            mem = self.dmem.setdefault(t['id'], dict(q=[], k=None, ev=[]))
             if self.store is not None and t['reg'] is not None and self.V._dn.F is not None:
-                cl = t['reg']['cells']; k, sh, q = self.store(self.V._dn.F[cl[:, 0], cl[:, 1]].mean(0).cpu().numpy()); mem['q'].append(q); mem['k'] = (k, sh)
+                cl = t['reg']['cells']; mem['ev'] = (mem['ev'] + [(self.V._dn.F[cl[:, 0], cl[:, 1]].mean(0).cpu().numpy(), t['s'])])[-c['NAVG']:]      # the mean of the track's last NAVG regions, weighted by size (agent D, RESULTS 18.3)
+                kc, sh, q, thing, ik = self.store(sum(e_ * s_ for e_, s_ in mem['ev'])); mem['q'].append(q); mem['k'] = (kc, sh, thing, ik)
             q = float(np.mean(mem['q'])) if mem['q'] else (0.5 if self.store is not None else None)
             out.append(dict(id=t['id'], z=t['z'], lat=t['lat'], hit=t['reg'] is not None, llr=D.llr(self.V._dT, t['zs'], t['n'], q), q=q, knn=mem['k'], n=t['n'], w_m=t['w_m'], h_m=t['h_m']))
         return out
@@ -282,14 +304,14 @@ class Layer:
                 if inview or c['CAM_MAX'] * dd > T.cam: T.cam += a_ * (c['CAM_MAX'] * dd - T.cam)
                 T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
                 mine = h is not None or (dn is not None and dn['hit'] and dp > 0) or (b is not None and pi >= 0.5)      # evidence that is this track's own (not a share of a body that several echoes could own)
-                T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
+                T.mine = k if mine and dd > 0 else T.mine; T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
                 ps = 0.0
                 if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
                 if inview or ps > T.pl: T.pl += a_ * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
                 T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
                 if dn is not None and dn['hit'] and dn['q'] is not None: T.q = dn['q']; T.qn = dn['n']
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
-                kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
+                kf = dn is not None and dn['hit'] and dn['knn'] is not None and not dn['knn'][2] and dn['knn'][0] not in Store30.NOT_INFRA and dn['knn'][1] >= 0.5
                 if c['imap']:
                     T.ik = c['FORGET_I'] * T.ik + (c['I_KNN'] if kf else 0.0); cells = range(int((T.s - c['I_NEAR']) // c['I_CELL']), int((T.s + c['I_BEYOND']) // c['I_CELL']) + 1)
                     T.il = min(c['I_MAX'], c['I_STEP'] * max((self.IW.get(q, 0) for q in cells), default=0) + T.ik)
@@ -300,7 +322,7 @@ class Layer:
                 if b is not None: ps = c['P_STEP'] if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else c['P_NOT'] if not b['person'] else 0.0
                 T.pl = min(c['P_MAX'], max(-c['P_MAX'], c['FORGET'] * T.pl + ps))
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
-                kf = dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] == 'track furniture' and dn['knn'][1] >= 0.5
+                kf = dn is not None and dn['hit'] and dn['knn'] is not None and not dn['knn'][2] and dn['knn'][0] not in Store30.NOT_INFRA and dn['knn'][1] >= 0.5
                 T.il = min(c['I_MAX'], c['FORGET_I'] * T.il + (c['I_STEP'] if wide else 0.0) + (c['I_KNN'] if kf else 0.0))
             if hit and (not c['prob'] or b is None or d.get('pi', 1.0) >= 0.3 or h is not None or dn is not None): T.last = k
             T.hits.append(hit)
@@ -323,33 +345,29 @@ class Layer:
             # classes, with hysteresis
             if c['prob']:
                 T.person = T.pl >= c['PP_ON'] or (T.person and T.pl >= c['PP_OFF'])
-                if c['name']:                                                           # step 2: thing or not first (strict), then the name
-                    T.thing = T.person or (T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON']) or T.sg >= c['SG_ON'] or (T.thing and ((T.q is not None and T.q >= c['Q_OFF']) or T.sg >= c['SG_OFF']))
-                    vote = None
-                    if T.thing and not T.person:
-                        if dn is not None and dn['hit'] and dn['knn'] is not None and dn['knn'][0] not in ('track furniture', 'clear track') and dn['knn'][1] >= c['KNN_NAME']: vote = dn['knn'][0]
-                        if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (b is not None or dn is not None or h is not None) and (k + T.k0) % c['TXT_EVERY'] == 0:
-                            v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px
-                            todo.append((T, v_, u_, s_px, vote))
-                        elif vote is not None or dn is not None: T.nh.append(vote)
-                    elif not T.thing: T.name = None; T.nh.clear(); T.tx.clear()
+                if c['name'] and not T.person and T.mine == k:                          # step 2, the name of a track that has camera evidence of its own in this picture
+                    if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (k + T.k0) % c['TXT_EVERY'] == 0:
+                        v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))
+                    elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)
                 T.infra = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0))
             else:
                 T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
                 T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
             T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
-        if todo:                                                                           # dino.txt names the tracks that are things: one batched call
-            from variants import dtxt30
-            S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_, _ in todo])
-            for (T, _, _, _, vote), sc in zip(todo, S):
-                T.tx.append(sc); lo, kb = self.txt.read(np.mean(T.tx, 0)); T.nh.append(self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else vote)
+        if todo:                                                                           # dino.txt on the plain crops, one batched call. Agent D's 'either' rule (dino18.two_step, RESULTS 18.5):
+            from variants import dtxt30                                                        # a thing name if the one softmax over things and backgrounds names a thing, OR the k-NN 'a thing' share
+            S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_ in todo])       # of the track's regions is persistent and at least Q_ON (then the best thing prompt); else no name
+            for (T, _, _, _), sc in zip(todo, S):
+                T.tx.append(sc); m_ = np.mean(T.tx, 0); lo, kb = self.txt.read(m_); one = self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else None
+                T.nh.append(one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None))
         if c['name']:
             for T in self.T:
-                if not T.thing or T.person: continue
+                if T.person: continue
                 cnt = collections.Counter(x for x in T.nh if x); top = cnt.most_common(1)
                 if top and top[0][1] >= c['NAME_N']: T.name = top[0][0]
                 elif T.name is not None and cnt.get(T.name, 0) == 0 and len(T.nh) == T.nh.maxlen: T.name = None
-                if T.name: T.cls = T.name
+                if T.name == 'person': T.cls = 'person'                                          # (a lying person is named by dino.txt, not by the segmenter's standing-person pieces)
+                elif T.name and not T.infra: T.cls = T.name
         return self.publish(odo, view, frame)
 
     def associate(self, cand, vis, view, sh0):
@@ -479,7 +497,7 @@ class Layer:
             cam_on = T.pos >= (c['PP_SRC'] if c['prob'] else c['POS_SRC']) or T.infra; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
             row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
-            row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn,
+            row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind=T.knn[3] if T.knn and not T.knn[2] else None,
                                seen=[n for n, kk in T.seen.items() if kk == k])
             rows.append(row)
         dead = [T for T in self.T if getattr(T, 'dead', False)]; self.T = keep + [T for T in dead if T not in keep]
