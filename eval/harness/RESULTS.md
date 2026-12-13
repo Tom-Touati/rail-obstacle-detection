@@ -1644,16 +1644,18 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   DINOv3 embeddings and are not touched by it.
 * Fixed v29_s18k, the ride (eval30 --ride-only, key `v29_s18k-a5a4a732c658-...-27b21b`): workers classified from 444 / 409 m at 1 x, threshold
   0.44; 5 false-alarm events, 1.23 s per minute at 0.30, 0.0 s on plain track: exactly the core's (v29_s9og, v29_s16), no strip row on nothing.
-* Fixed v29_s18k, external part of the evaluator (25 packages; core v29_s9og | v29_s16 | v29_s18k): things reaching a lasting alarm with the
-  simulated radar 8/9 at 57 m | 8/9 at 57 m | 8/9 at 58 m, without radar 8/9 at 57 m in all three; persons classified 4/4 from 376 m, with a
-  competing echo 2/2 from 374 m, without radar 2/2 from 117 m in all three; false-alarm seconds per minute with radar 0.52 | 0.60 | 0.68, with
-  a competing echo 0 | 0 | 0.37, without radar 0.83 | 0.83 | 0.93; things lost within 200 m 5 | 6 | 6 of 26; rows that name a real thing 'switch' /
-  'infrastructure' 68 | 68 | 106. The 38 more are strip candidates on real things (the box of rg11 above all) that this first form of the
-  two-step word called 'infrastructure' whenever neither witness named a thing. Changed after that run: the word is 'infrastructure' only if
-  the store's persistent share is at most 0.1, else 'unknown obstacle' (offline, place left out: 0-2 % of the track-pictures at real things
-  would be called infrastructure, 22 % of the false ones in switch / crossing zones and 54 % elsewhere); NOT replayed in the system.
-* So in the system the step-18 parts leave the ride and the evaluator's distances as the core's and add 0.1-0.4 false-alarm seconds per
-  minute outside. The camera-only reach of 18.2 (persons 215-290 m) does not turn into earlier lasting detections there. Why, looked up in
+* Fixed v29_s18k, external part of the evaluator (25 packages; the core v29_s9og replayed with the same evaluator copy | v29_s18k): things
+  reaching a lasting alarm with the simulated radar 8/9 at 57 | 58 m, without radar 8/9 at 57 m in both; persons classified 4/4 from 376 m,
+  with a competing echo 2/2 from 374 m, without radar 2/2 from 117 m in both; false-alarm seconds per minute with radar 0.60 | 0.68, with a
+  competing echo 0 | 0.37, without radar 0.93 | 0.93; things lost within 200 m 5 | 6 of 26; rows that name a real thing 'switch' /
+  'infrastructure' 76 | 106. The 30 more (the box of rg11: 13 -> 26 rows per package) were first put down to the two-step word and to the store
+  knowing the box's place; both were changed (the word is 'infrastructure' only if the store's persistent share is at most 0.1, else 'unknown
+  obstacle': offline, place left out, 0-2 % of the track-pictures at real things, 22 % of the false ones in switch / crossing zones, 54 %
+  elsewhere; `Store18` leaves out the played recording's whole PLACE, as the study does) and the replay of 18.11 still has 106. They are
+  therefore not strip candidates: they are core camera rows that STEP 17's namer rule calls 'infrastructure' when dino.txt answers
+  background (17.2: the box becomes 'unknown obstacle' / 'infrastructure'), which v29_s18k inherits with `dinotxt18.install`. Not changed here.
+* So in the system the step-18 parts leave the ride and the evaluator's distances as the core's and add 0.08-0.37 false-alarm seconds per
+  minute outside (the strip branch's own rows). The camera-only reach of 18.2 (persons 215-290 m) does not turn into earlier lasting detections there. Why, looked up in
   the rows (18.11): the live detector confirms the same tracks as the study (x_rg05a_A: 97 pictures with a confirmed track in both, patch
   cosine 1.000), but where the core already has a camera row of a person at the place the branch adds nothing (step 16's rule: a core person
   row is left alone), and that core row's own range is 4-7 % long, outside the assignment's max(5 m, 3 %), until about 105 m. A first guess
@@ -1874,7 +1876,10 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   persons with radar 376 m and with a competing echo 374 m in all three; things 8/9 at 57 | 58 | 58 m with radar and 57 m without;
   false-alarm seconds per minute with radar 0.60 | 0.68 | 0.68, competing echo 0 | 0.37 | 0.37, no radar 0.93 in all three; things lost within
   200 m 5 | 6 | 5 of 26. Nothing else moves.
-  S18R2
+* Replayed after the two changes of 18.6 (the leftover word, the store leaving out the whole place; key `v29_s18r-4a2d0e45f80f-...`): every
+  figure above is the same (persons without radar 218 m, ride 444 / 409 and 1.23 s per minute, false-alarm seconds 0.68 / 0.37 / 0.93, things
+  8/9 at 57 m, lost within 200 m 5 of 26); the box of rg11 has its first alarm at 103 m (core 58 m) and its lasting alarm at 51 m (core 46 m),
+  named 'rock' 5-8, 'unknown obstacle' 5, 'infrastructure' 3, 'box' 1 at alarm level.
 * Caveat: the strip's foot constant (1.2 patch rows for DINOv3) was set in step 16 on these DEV labels, which are by eye; the range gain on DEV
   is therefore partly by construction. Independent support: the HELD detector table of 18.7 (walks 02a and 15, other places: range +0.5 %,
   86 % of the track-pictures within max(5 m, 3 %)). A HELD run of the system rows (eval30 --held, v29_s18r against v29_s18k) would settle it
