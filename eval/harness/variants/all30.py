@@ -271,7 +271,10 @@ class Layer:
             x = D.centre(m >= 128, self.det.g); self.uc = x if x is not None else uc           # this picture's axis is for the NEXT picture
         if uc is None or img is None or img.shape[0] < 100: return []
         A = self.V._dn(D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr))); out = []
-        for t in self.det.step(A, odo_exp):
+        tl_ = self.det.step(A, odo_exp)
+        if os.environ.get('B30_STRIPLOG') and getattr(self.det, 'Zs', None):          # study exp/blur-mark: per picture, each term's strip Z (max over the 15 columns) per patch row and the row ranges
+            with open(os.environ['B30_STRIPLOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=str(self.pk.get('name')), k=self.k, zc=[round(float(x), 1) for x in self.det.zc], Z=[[round(float(x), 2) for x in Zt.max(1)] for Zt in self.det.Zs])) + '\n')
+        for t in tl_:
             mem = self.dmem.setdefault(t['id'], dict(q=[], k=None, ev=[]))
             if self.store is not None and t['reg'] is not None and self.V._dn.F is not None:
                 cl = t['reg']['cells']; mem['ev'] = (mem['ev'] + [(self.V._dn.F[cl[:, 0], cl[:, 1]].mean(0).cpu().numpy(), t['s'])])[-c['NAVG']:]      # the mean of the track's last NAVG regions, weighted by size (agent D, RESULTS 18.3)
@@ -517,7 +520,12 @@ class Layer:
             # classes, with hysteresis
             if c['prob']:
                 T.person = T.pl >= c['PP_ON'] or (T.person and T.pl >= c['PP_OFF'])
-                if c['name'] and not T.person and T.mine == k:                          # step 2, the name of a track that has camera evidence of its own in this picture
+                if os.environ.get('B30_CROPDIR') and T.tid is not None and inview and s_px >= c['TXT_MIN_S'] and k % 2 == 0:      # study exp/blur-mark: crop at the ECHO's own row (and the body's), measurement only
+                    import cv2; from variants import dtxt30
+                    ve_ = view.row_of(z); ue_ = view.centre_at(ve_)[0] + (T.lat or 0.0) * s_px; cd_ = os.path.join(os.environ['B30_CROPDIR'], str(self.pk.get('name'))); os.makedirs(cd_, exist_ok=True)
+                    fn_ = f'{k:04d}_{T.id}.png'; cv2.imwrite(os.path.join(cd_, fn_), dtxt30.cut(f['image'], ue_, ve_, s_px))
+                    with open(os.path.join(cd_, 'meta.jsonl'), 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(k=k, id=T.id, tid=T.tid, z=round(float(z), 1), atsw=bool(getattr(T, 'atsw', False)), cls=T.cls, fn=fn_, v_e=round(float(ve_), 2), v_b=None if b is None else round(float(b['v']), 2), s_px=round(float(s_px), 3))) + '\n')
+                if c['name'] and not T.person and T.mine == k:                         # step 2, the name of a track that has camera evidence of its own in this picture
                     if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (k + T.k0) % c['TXT_EVERY'] == 0:
                         v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))
                     elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None); T.nall.update([T.nh[-1]] if T.nh[-1] else [])
