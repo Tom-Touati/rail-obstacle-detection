@@ -1399,3 +1399,119 @@ motor, point machine, check rail, level crossing paving, clear railway track) ->
 with dino.txt in the loop (measured apart: 22-34 ms per 224 px crop on a shared T4, batch 1, fp16), the live inject.py run, the two step-17
 pictures, the tiles inside the system. dino.txt in four processes beside the other networks filled the T4's memory once (one study run failed
 and was repeated): its 868 M parameters need fp16 and one process.
+
+# Step 39 (2026-12-13, branch exp/name-verify): 'name verify' - a track's name checked against dino.txt's patch-level map of that name
+
+The idea (the user's): once a track has a name, ask dino.txt WHERE that name is in a crop around the track and check (a) location: a region whose foot
+stands at the track's place, (b) shape / size: its height and width in metres at that range are plausible for the name, (c) count: how many
+regions of the name are in the crop. Wanted for: the switch-2 echo sharing the workers' bodies beyond 450 m, the echo in front owning the bodies in
+fog, a gate and a switch lever named 'person', the 'ghost' echo 50 m in front of a walker named 'person', a lying bicycle and a box named 'tripod'.
+Code: `namemap.py` (crops and patch scores, GPU), `namemap_tables.py` + `namemap_report.py` (tables, picture), `variants/nmap39.py` + option `nmap`
+of `variants/all30.py` (the switch), `variants/v39b.py` / `v39c.py`, `namemap_sys.py` (two row stores side by side). `evaluate.py` was not read or run.
+
+**39.1 The map.** Per patch: cosine of the patch token (vision head output) with the patch-aligned half of the name's prompt minus the best cosine
+with one of the 13 background / switch / crossing prompts (the prepared `out/step30/dtxt_text.npz`; nothing new is encoded), 3 x 3 patch mean.
+'Any thing' = the best of the 14 thing prompts. Level: the 95th percentile of the map's maximum around the place over EXTERNAL pictures of places
+with nothing on them (clear track of recordings 54 and 55, the empty switch echo of 54: 1,555 place-pictures), the tested place left out; the
+ride never sets it. Region: inside a connected set above the level, each part above half of the set's own peak (the map of a clear body is above
+the level in the whole crop). Located: the region's columns come within 0.6 m of the place and its foot within 1.5 patches + 2 picture rows of the
+place's foot row. Shape: reasoned real sizes per name (`namemap_tables.SHAPE`), each bound widened by one patch. No clothing colour anywhere.
+Crop forms: n28 = the namer's own crop (2.8 m across, 224 px; its patch tokens come out of the forward pass the namer makes anyway), w56 = 5.6 m at
+224 px, h56 = 5.6 m at 448 px, x4 = the far crop's 4x enlargement (56 px of the picture) for places under 20 px per metre.
+Data: 5,989 place-pictures = every 3rd picture of the ride (1,197) and of 13 external DEV packages, crops at the labelled places (objects, switch
+echoes, the competing 'ghost' echoes of the ~g packages, the motor cover, places every 150 m of line in the two recordings with nothing on the
+track); v36b's rows (eval30's store) are attached to each place. External pictures beyond about 510 m are downscaled (simx.py), and the far
+walkers of the B packages are downscaled near pictures: sharper than real far pixels.
+
+**39.2 Offline tables** (`runs/night2/v_namemap_tables.md` in the main folder; picture `runs/night2/v_namemap.jpg`; % of place-pictures; size bins in
+px per metre: 12-20 = 233-388 m, 20-40 = 116-233 m, 40-80 = 58-116 m, 80+ = nearer than 58 m).
+
+| question | result |
+|---|---|
+| wrong names (should fail) | a 'person' region located at the gate 0 % (185 pictures), at the switch lever of 11 0 % (42), clear track 0-2 %, empty switch echo of 54 0 %, yard switch echoes 0 %; 'tripod' confirmed on the lying bicycle, the box, the ladder, a lying person: 0 % |
+| right names, compact things (n28, located and plausible size; foot range 2-5 % off) | wheelchair 100 / 75 / 100 % (20-40 / 40-80 / 80+), upright bicycle 89 / 75 / 80 %, lying bicycle 0 / 55 / 100 %, box 0 / 0 / 80 % (n 5), lying person located 26 / 95 / 90 % (shape plausible in 7 / 23 / 20 %: the region is the torso, shorter than a body), ladder located 5 / 36 / 0 %, branch 0 %, gate located 83-100 % from 20 px per m (its 4 m do not fit the 2.8 m crop: shape never plausible) |
+| the real tripod as 'tripod' | 0 % confirmed at every size (a region at its place in 7-50 % of pictures from 8 px per m, never tripod-shaped; at 300 m the workers stand in the line of sight) |
+| persons, external | one dark walker on plain track (05a): a clean body-shaped region, about 1.7 x 1.1 m, at every size; walkers confirmed 38-61 % (n28; 0 of 6 nearer than 58 m), 58-77 % (w56; 2 of 6); the two walkers of 60: the map stays dark on them; standing person of 29: 21-38 % (n28), 52-81 % (w56) |
+| persons, the ride's two workers | no body region: the map is darker on them than around them at 300-600 m and lukewarm on the torso only inside about 60 m. Of the pictures in which v36b calls them 'person' the map confirms 1 % (near worker) and 16 % (far worker) with n28, 30 / 11 % with w56, 1 / 7 % with h56 |
+| ownership: the echo in front | a 'person' region is located at the ride's switch-2 echo in 60 % of pictures at 233-388 m and 21 % at 388-582 m (x4: 80 / 76 %), at the motor cover in 43 % (233-388 m), at the ghost echo in 49 % (388-582 m) and 82 % (beyond 582 m), against 26-89 % at the workers and 56-74 % at the walkers themselves. The range read from the region's foot row is 6-15 % off for the workers (x4: 5-13 %; walkers 3-5 %): at 300-600 m as much as the 50 m between echo and body. At 58-233 m the ghost echo falls to 0 % (n28) |
+| count (5.6 m crop, 'person' map) | near worker's crop: 2+ regions in 56 / 95 / 88 % (388-582 / 233-388 / 116-233 m) at 224 px, but one walker has 2+ in 31-72 %, clear track in 21 % at 116-233 m; 'a region at the near worker AND a separate one at the far worker': 28 / 41 / 15 % at 224 px, 0-3 % at 448 px. Not usable |
+| from what range for persons; map against the crop-level name | crop-level dino.txt names the ride's workers 'person' in 0-3 % of pictures beyond 233 m (walkers 49-73 %). The x4 map has a region at the workers' place in 72-78 % at 233-582 m and 21-29 % beyond (clear track 2-3 %), but it is a diffuse glow around them, not their outline (located and person-shaped in 41-62 % at 233-582 m), and it is at the switch-2 echo in 76-80 % |
+| fog copy of the ride (offline map on the fog pictures, not a system run) | beyond 388 m the map shows nothing (workers 0-5 %); at 233-388 m a 'person' region at the workers in 21-67 %, at the switch-2 echo in 35-68 % |
+| fewer background prompts (diagnostic, `tables_bg.md`) | dropping 'track furniture' and the switch-part prompts changes no line by more than a few points |
+
+Why the ride's workers stay dark (looked at: `runs/night2/v_namemap_workers.jpg`, the workers at 180 / 100 / 50 m): on their body patches the best prompt is 'track furniture' (30 %), 'tripod' (6-16 %) or
+'rail switch points' at 233-582 m and 'person' in only 9-13 % of patches; at 58-233 m 'person' wins 29-48 % of the body patches. The 'person'
+direction of the patch tokens is spread over the whole crop (it is not higher on a body than beside it; the contrast comes from the background
+prompts falling on the body), so a body in front of a busy background (turnout, fence, trees) gives no outline.
+
+**39.3 What that means for the three uses.** (i) 'a name is confirmed only if the map agrees': safe for thing names of compact things from about
+20 px per metre; NOT for 'person' (it would take the class from the ride's workers in 70-99 % of their pictures and from external walkers in a
+third to a half) and not for the real tripod. (ii) 'a body is credited to an echo only if a region of that name has its foot at the echo's
+range': no separation where it is needed (beyond 233 m), in clear weather or fog. (iii) count: no separation. Built: (i) for thing names only.
+
+**39.4 The switch** (`variants/all30.py`, option `nmap`, off by default; `variants/nmap39.py`). In the name step, for a vote that is a thing name other
+than 'person', at 20 px per metre and larger (NM_MIN_S; X: 39.2), the patch scores of the namer's own crop are read: the vote counts only if the
+name's map has a region at the track's foot point with a plausible height and width. Otherwise the vote goes to the thing name whose map does
+agree there, if there is one; if there is none, `strict` (v39b) drops the vote (the row stays 'object', confidence unchanged) and `swap` (v39c) keeps
+it. The person class, body ownership and the number of tracks are v36b's. Prepared file: `out/step39/namemap_levels.json` (per name, under / over
+20 px per metre: the 95th percentile over the 1,555 external nothing-there place-pictures; recording 54 or 55 is left out when it is played).
+`nmap` off was not re-run; v39b's rows are identical to v36b's in the 18 packages in which no vote was dropped (5,990 pictures).
+
+**39.5 In the system** (eval30 of branch exp/eval30 on the CPU server, ride + the 25 external DEV packages, 13.4 min with 7 processes; v36b = its
+stored rows scored with the same script; `namemap_sys.py` for the rows side by side).
+
+| | v36b | v39b (strict) | v39c (swap; ride + 12 packages played, see below) |
+|---|---|---|---|
+| ride workers 'person' at 0.5 x / 1 x / 2 x, near; far | 452 / 452 / 452; 385 / 385 / 385 | the same | the same rows |
+| ride: pictures with identical rows | | 740 of 778 (the 38 are the tripod's class) | 778 of 778 |
+| ride tripod named 'tripod' | 38 pictures (99-92 m) | 0 (11 votes refused, no other name agreed) | 38 pictures (11 votes not confirmed, no other name agreed: kept) |
+| ride switch echoes, motor cover, workers: classes, class changes, confidence | | identical (largest confidence difference 0.000) | identical |
+| ride false alarm s per minute at 0.30 / at its 1 x threshold | 36.4 / 0.39 | 36.4 / 0.39 | not scored |
+| box of 11 named 'tripod' (radar / no radar) | 21 / 41 pictures (inside 36 m) | 0 / 0; 'box' 0 / 20 pictures | 15 / 21 pictures; 'box' 0 / 20 pictures |
+| lying bicycle of 13 named 'tripod' | 25 pictures (inside 43 m) | 0 (stays 'object') | 25 pictures (unchanged) |
+| gate of 57a named 'gate' (radar / no radar) | 9 / 49 pictures | 0 / 0 | 9 / 49 pictures (kept) |
+| gate of 57a named 'person' | 133 pictures | 133 | 133 |
+| switch lever of 11 named 'person' | 70 pictures | 70 | 70 |
+| ghost echo of 60 named 'person' | 136 pictures | 136 | not played |
+| wheelchair / upright bicycle of 12 rightly named (radar; no radar) | 52 + 78; 26 + 49 pictures | 52 + 77; 26 + 49 | identical rows |
+| external objects rightly named, radar / no radar (eval30) | 4 of 9 / 5 of 9 | 3 of 9 / 4 of 9 (the gate) | not scored |
+| external things with a wrong name at alarm level (eval30) | 2 (bicycle 'tripod', gate 'person') | 1 (gate 'person') | not scored |
+| external persons classified, radar / competing echo / no radar | 4/4 680 m; 2/2 630 m; 2/2 201 m | the same | not played (person votes are not touched) |
+| external objects detected, radar / no radar | 8/9 84 m; 5/9 41 m | the same | not scored |
+| eval30 findings | 1 blocker, 11 major, 12 minor | 1 blocker, 11 major, 12 minor | not scored |
+
+All other packages of v39b: every picture identical to v36b (05a, 60, 29, 54, 55, 46, 48, 14, 13 without radar).
+v39c was played on the ride and the 12 packages in which v39b refused a vote or a thing name exists (11, 12, 13, 14, 46, 57a, each with and
+without radar); it has no eval30 score of its own.
+
+**39.6 Time and place in the pipeline.** One 224 px crop through the vision half (fp16, batch 1): 12.7 ms median on the quiet T4, 26-29 ms while
+another job used it; 448 px: 44.5 ms quiet, 88-91 ms shared. The patch scores come out of the namer's own forward pass (`get_visual_class_and_patch_tokens`
+returns both): measured side by side on the shared T4, 28.8 ms with the patch scores against 26.4 ms for the namer's call of today. Reading the map
+for one name takes 0.12 ms on the CPU, searching the other names 0.7 ms. It sits in the name step of the track layer (candidates only: tracks with
+camera evidence of their own, every 3rd picture, from 8 px per metre): 46 crops in 45 of the ride's 778 pictures, at most 2 per picture; over the
+whole evaluation the map was read for 225 crops. The 5.6 m / 448 px form would be a second forward pass (44.5 ms) and is not used.
+
+**39.7 Verdict.**
+- Body ownership beyond 450 m (switch-2 echo), fog, ghost echo: the map does NOT help. It has no person region on the ride's workers, and where it
+  has one (external walkers) the region is located at the echo in front as often as at the body beyond 233 m.
+- Gate and switch lever named 'person': the map shows no person there (0 % of 185 + 42 pictures), but it shows none on the ride's real workers
+  either, so it cannot be used as a veto on 'person' (it would cost the headline). Not built; both stay 'person' in v39b / v39c.
+- 'tripod' on the lying bicycle and the box close up: helps in part. v39b (strict) removes all 87 pictures and names the box 'box' in 20; its cost is the
+  real tripod's name (38 pictures) and the gate's name (58 pictures: a 4 m gate does not fit the 2.8 m crop). v39c (swap) costs nothing (ride
+  778 of 778 pictures identical) and gains less: the box is 'tripod' in 36 instead of 62 pictures and 'box' in 20; the bicycle's 25 stay.
+- Count: does not help.
+
+**39.8 Not run / limits.** No HELD read. No live `inject.py` run and no latency measurement of v39b / v39c in the loop. The fog copy was read
+offline only (the map on the fog pictures); no system run in fog (the switch does not touch persons or ownership, so the fog rows of the
+person tracks would be v36b's). The 448 px and 4x forms were studied offline only. The shape bounds are reasoned, not fitted; the level's 95 % and
+the 20 px per metre were read from the external tables of 39.2 (the same recordings the switch is then scored on: the yard of 11-14 and the
+crossing of 57a hold every external non-person thing, one recording each). Labels: the far worker's lateral label is up to a metre off inside
+100 m (he moves), so 'located at the label' is pessimistic for him there; the map itself is weak there too (same picture).
+The x_rg12 wheelchair is partly unlabelled (eval30's note).
+
+**39.9 Rebuild.** GPU: `NM_ROWS=<eval30 rows of v36b> NM_AXES=<dino16.py's a_<package>.npz folder> python namemap.py run OUT` (TORCH_HOME with the dino.txt
+hub folder; 14 packages in about 12 min on the T4), `python namemap.py table OUT`, `python namemap.py picture OUT v_namemap.jpg`,
+`python namemap.py levels OUT` (writes `out/step39/namemap_levels.json`), `NM_IMG_DIR=<fog frames> python namemap.py run OUT_FOG ride` and
+`python namemap.py fog OUT OUT_FOG`, `python namemap.py bg OUT`. System: `python eval30.py v39b --jobs 7 --no-latency` (E30_HARNESS = this folder),
+`python namemap_sys.py <rows of v36b> <rows of v39b>`. Kept here: `out/step39/` (tables, levels, eval30's report of v36b and v39b, the two row
+comparisons).

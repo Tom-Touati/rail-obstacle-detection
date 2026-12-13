@@ -1,0 +1,50 @@
+ride: 740 of 778 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [11, 'tripod', None], 'r1': [0, None, None], 'r2': [0, None, None], 'r3': [0, None, None], 'r4': [0, None, None]}
+     tripod as 'object': A 712 pictures (100-1166 m) -> B 750 pictures (92-1166 m)
+     tripod as 'tripod': A 38 pictures (92-99 m) -> B 0 pictures
+x_rg05a_A: 232 of 232 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None]}
+x_rg05a_A~n: 232 of 232 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c5': [0, None, None], 'c6': [0, None, None]}
+x_rg05a_B: 466 of 466 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None], 'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c5': [0, None, None]}
+x_rg05a_B~g: 466 of 466 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r1': [0, None, None], 'r0': [0, None, None], 'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c5': [0, None, None]}
+x_rg11_A: 131 of 152 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None], 'r2': [0, None, None], 'r1': [9, 'tripod', None], 'c1': [2, 'tripod', 'box'], 'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None]}
+     x_rg11_A_box_on_rail as 'object': A 90 pictures (23-195 m) -> B 111 pictures (0-195 m)
+     x_rg11_A_box_on_rail as 'tripod': A 21 pictures (0-32 m) -> B 0 pictures
+x_rg11_A~n: 130 of 152 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [3, 'tripod', None], 'c2': [6, 'tripod', 'box'], 'c3': [8, 'tripod', None]}
+     nothing labelled as 'box': A 0 pictures -> B 1 pictures (1-1 m)
+     nothing labelled as 'tripod': A 1 pictures (1-1 m) -> B 0 pictures
+     x_rg11_A_box_on_rail as 'box': A 0 pictures -> B 20 pictures (2-35 m)
+     x_rg11_A_box_on_rail as 'object': A 34 pictures (2-101 m) -> B 55 pictures (2-101 m)
+     x_rg11_A_box_on_rail as 'tripod': A 41 pictures (2-36 m) -> B 0 pictures
+x_rg12_A: 176 of 184 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r1': [0, None, None], 'r0': [0, None, None], 'c6': [1, 'bicycle', None], 'c11': [2, 'wheelchair', None], 'c12': [1, 'tripod', None]}
+     nothing labelled as 'bicycle': A 11 pictures (70-94 m) -> B 10 pictures (70-94 m)
+     nothing labelled as 'object': A 23 pictures (13-127 m) -> B 30 pictures (13-127 m)
+     nothing labelled as 'wheelchair': A 12 pictures (29-55 m) -> B 6 pictures (29-40 m)
+     x_rg12_A_bicycle as 'bicycle': A 78 pictures (0-79 m) -> B 77 pictures (0-79 m)
+     x_rg12_A_bicycle as 'object': A 50 pictures (97-195 m) -> B 51 pictures (74-195 m)
+x_rg12_A~n: 181 of 184 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c2': [7, 'wheelchair', None], 'c5': [0, None, None], 'c6': [0, None, None], 'c8': [1, 'bicycle', None], 'c9': [0, None, None], 'c12': [3, 'wheelchair', None]}
+     nothing labelled as 'object': A 13 pictures (70-117 m) -> B 16 pictures (70-117 m)
+     nothing labelled as 'wheelchair': A 83 pictures (14-108 m) -> B 80 pictures (14-108 m)
+x_rg13_A: 160 of 185 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [9, 'tripod', 'bicycle'], 'c1': [1, 'bicycle', None], 'c2': [1, 'bicycle', None], 'c3': [0, None, None], 'c7': [1, 'tripod', None]}
+     x_rg13_A_bicycle as 'object': A 92 pictures (44-201 m) -> B 117 pictures (1-201 m)
+     x_rg13_A_bicycle as 'tripod': A 25 pictures (1-43 m) -> B 0 pictures
+x_rg13_A~n: 185 of 185 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [1, 'bicycle', None], 'c2': [1, 'bicycle', None], 'c3': [0, None, None], 'c5': [1, 'tripod', None], 'c4': [3, 'tripod', None]}
+x_rg14_A: 125 of 125 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [3, 'tripod', None], 'c2': [0, None, None]}
+x_rg14_A~n: 125 of 125 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [3, 'ladder', None], 'c3': [0, None, None]}
+x_rg46_A: 213 of 213 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [1, 'wheelchair', None], 'c1': [0, None, None], 'c5': [0, None, None], 'c6': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None], 'c10': [0, None, None], 'c11': [0, None, None]}
+x_rg46_A~n: 213 of 213 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [0, None, None], 'c5': [0, None, None], 'c6': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None], 'c10': [0, None, None], 'c11': [0, None, None], 'c12': [0, None, None], 'c13': [0, None, None]}
+x_rg48_A: 276 of 276 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None], 'c1': [0, None, None], 'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c6': [0, None, None], 'c5': [0, None, None], 'c7': [0, None, None]}
+x_rg48_A~n: 276 of 276 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [0, None, None], 'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c6': [0, None, None], 'c5': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None]}
+x_rg54_A: 553 of 553 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None], 'c4': [0, None, None]}
+x_rg54_A~n: 553 of 553 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c5': [0, None, None]}
+x_rg55_A: 224 of 224 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): no vote refused
+x_rg57a_A: 1160 of 1169 pictures identical; largest confidence difference of a row 0.002; name map in B (track: votes refused, last refused name, became): {'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None], 'c10': [0, None, None], 'r0': [5, 'gate', None], 'c11': [0, None, None], 'c13': [0, None, None], 'c14': [0, None, None], 'c15': [0, None, None], 'c16': [0, None, None], 'c17': [0, None, None]}
+     x_rg57a_A_gate as 'gate': A 9 pictures (27-41 m) -> B 0 pictures
+     x_rg57a_A_gate as 'object': A 226 pictures (43-641 m) -> B 235 pictures (27-641 m)
+x_rg57a_A~n: 1113 of 1169 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c2': [0, None, None], 'c3': [0, None, None], 'c4': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None], 'c10': [0, None, None], 'c11': [0, None, None], 'c13': [22, 'gate', None], 'c14': [1, 'gate', None], 'c15': [0, None, None]}
+     nothing labelled as 'gate': A 7 pictures (116-128 m) -> B 0 pictures
+     nothing labelled as 'object': A 208 pictures (21-100 m) -> B 215 pictures (21-128 m)
+     x_rg57a_A_gate as 'gate': A 49 pictures (24-114 m) -> B 0 pictures
+     x_rg57a_A_gate as 'object': A 97 pictures (23-111 m) -> B 146 pictures (23-114 m)
+x_rg60_B: 499 of 499 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None], 'c7': [0, None, None], 'c9': [0, None, None], 'c10': [0, None, None], 'c11': [0, None, None]}
+x_rg60_B~g: 499 of 499 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r1': [0, None, None], 'r0': [0, None, None], 'c3': [0, None, None], 'c6': [0, None, None], 'c5': [0, None, None]}
+x_rg60_B~n: 499 of 499 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'c1': [0, None, None], 'c6': [0, None, None], 'c7': [0, None, None], 'c8': [0, None, None], 'c9': [0, None, None]}
+x_rgs29_B: 354 of 354 pictures identical; largest confidence difference of a row 0.000; name map in B (track: votes refused, last refused name, became): {'r0': [0, None, None]}

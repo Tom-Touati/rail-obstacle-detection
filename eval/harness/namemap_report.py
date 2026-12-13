@@ -158,7 +158,8 @@ def picture(od, dst):
         if m['pn'] not in PK: PK[m['pn']] = {f['i']: f for f in package(m['pn'])['frames']}
         im = cv2.imread(PK[m['pn']][m['i']]['img']); im = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im; panels = []; lines = []
         v36 = ', '.join(f"{r['cls']} {r['conf']:.2f} ({r['src']})" for r in m['rows'].values()) or 'no row'
-        lines += [(f"{g}, {m['z']:.0f} m, {m['s']:.1f} px/m ({m['pn']} picture {m['i']})", (120, 255, 255)), (f"v36b row here: {v36}; map asked for '{q}'", (255, 255, 255))]
+        want = m['cls'] == q                                                                    # is the asked name the labelled thing's name? (then the map should confirm it; otherwise it should not)
+        lines += [(f"{g}, {m['z']:.0f} m, {m['s']:.1f} px/m ({m['pn']} picture {m['i']})", (120, 255, 255)), (f"v36b row here: {v36[:60]}", (255, 255, 255)), (f"map asked for '{q}': it {'SHOULD' if want else 'should NOT'} confirm (the label is '{m['cls']}')", (255, 255, 255))]
         for form in ('n28', 'x4' if 'x4' in m['forms'] else 'w56', 'h56'):
             k, bx = m['forms'][form]; N = 448 if form == 'h56' else 224; c = cv2.resize(NM.cut(im, bx, N), (224, 224), interpolation=cv2.INTER_AREA); d = st.d(m, form, q); L = st.level(m, form, q); R, loc, ok = st.read(m, form, q); n = d.shape[0]; e = 224.0 / n
             h = cv2.applyColorMap(np.clip((d + 0.04) / 0.12 * 255, 0, 255).astype(np.uint8), cv2.COLORMAP_JET); h = cv2.resize(h, (224, 224), interpolation=cv2.INTER_NEAREST); o = c.copy()
@@ -168,10 +169,10 @@ def picture(od, dst):
                 x, y, w, hh = r['box']; col = (0, 255, 0) if r is loc else (0, 220, 255); cv2.rectangle(o, (int(x * e), int(y * e)), (int((x + w) * e), int((y + hh) * e)), col, 1); txt(o, f"{r['h']:.1f}x{r['w']:.1f}m", max(10, int(y * e) - 3), col, int(x * e), 0.36)
             txt(c, f'{form}: {bx[2] / m["s"]:.1f} m across', 12); txt(h, f"map '{q}' level {100 * L:.1f}", 12); txt(o, f'{len(R)} region(s)', 218)
             verdict = 'CONFIRMED' if ok else 'located, shape not plausible' if loc is not None and ok is False else 'located' if loc is not None else 'NOT confirmed (no region at the place)'
-            lines.append((f"{form}: {len(R)} region(s); {verdict}" + (f"; {loc['h']:.1f} x {loc['w']:.1f} m, foot reads {loc['z']:.0f} m" if loc else ''), (0, 255, 0) if ok else (0, 200, 255)))
+            lines.append((f"{form}: {len(R)} region(s); {verdict}" + (f"; {loc['h']:.1f} x {loc['w']:.1f} m, foot reads {loc['z']:.0f} m" if loc else ''), (0, 255, 0) if bool(ok) == want else (60, 60, 255)))
             panels += [c, h, o]
-        lines.append((f"crop-level name today: {st.crop_name(m)}", (200, 200, 200)))
-        t = np.zeros((224, 600, 3), np.uint8)
+        lines.append((f"crop-level name today: {st.crop_name(m)}      (text: green = the map's answer is right, red = wrong)", (200, 200, 200)))
+        t = np.zeros((224, 640, 3), np.uint8)
         for j, (s, col) in enumerate(lines): txt(t, s, 20 + 22 * j, col)
         rows.append(np.hstack(panels + [t]))
     head = np.zeros((40, rows[0].shape[1], 3), np.uint8); txt(head, "dino.txt name map, three crop forms (n28 = the namer's 2.8 m crop; x4 = 4x enlargement, far only, else w56 = 5.6 m; h56 = 5.6 m at 448 px), each: crop | map | regions; then the verdict.   white cross = the place's foot point; green box = region located at the place; yellow = other regions; h x w in metres at the place's range", 25, sc=0.45)
