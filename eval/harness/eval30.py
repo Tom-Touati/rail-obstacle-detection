@@ -450,8 +450,9 @@ def xzone(pk, f):
 def place_of(src, store):
     """(place name, whether a version's store holds this place): none = the version has no store with a source list | other = another recording of the same place is
     in the store (leaving the played recording out does not remove the place) | own = only the played recording itself | no = the place is not in the store"""
-    name, grp = next(((n, g) for n, g in SAME_PLACE.items() if src in g), (src, {src}))
-    return name, ('none' if not store else 'other' if (grp - {src}) & set(store) else 'own' if src in store else 'no')
+    name, grp = next(((n, g) for n, g in SAME_PLACE.items() if src in g), (src, {src})); st = set(x for x in store if x != '__leave_place__')
+    if '__leave_place__' in store and src in st: return name, 'out'                         # the store leaves out every entry of the played PLACE; it finds the place by the played recording's OWN entries, so a recording with none (HELD 43, 47) leaves nothing out
+    return name, ('none' if not st else 'other' if (grp - {src}) & st else 'own' if src in st else 'no')
 
 
 def xscore(pn, R, thr, D, store=()):
@@ -537,10 +538,10 @@ def external(rowsof, names, thr, D, log, store=()):
         R = rowsof(pn)
         if R is None: log.append(f'external: {pn} not run'); continue
         t, p = xscore(pn, R, thr, D, store); T += t; P.append(p)
-    out = dict(thr=thr, things=T, packages=P, summary={}, store_sources=sorted(store), by_place={}, sigma=sig_summary([x for p in P for x in p.pop('sigma')]), misplaced_within_2_sigma_s=round(sum(p['misplaced_within_2_sigma_s'] for p in P), 1))
+    out = dict(thr=thr, things=T, packages=P, summary={}, store_sources=sorted(x for x in store if x != '__leave_place__'), store_leaves_place_out='__leave_place__' in store, by_place={}, sigma=sig_summary([x for p in P for x in p.pop('sigma')]), misplaced_within_2_sigma_s=round(sum(p['misplaced_within_2_sigma_s'] for p in P), 1))
     for cond, lab in (('', 'radar'), ('~g', 'competing echo'), ('~n', 'no radar')):         # the same figures apart for things whose place is / is not in the version's store
         for kind, lab2 in (('person', 'persons'), ('object', 'objects')):
-            for st in ('other', 'own', 'no', 'none'):
+            for st in ('other', 'own', 'out', 'no', 'none'):
                 k = [t for t in T if t['cond'] == cond and t['kind'] == kind and t['place_in_store'] == st]
                 if k: out['by_place'].setdefault(lab, {}).setdefault(lab2, {})[st] = dict(n=len(k), detected=sum(t['detected_m'] is not None for t in k), detected_median_m=round(statistics.median(t['detected_m'] or 0 for t in k)), classified=sum(t['classified_m'] is not None for t in k),
                                                                                              classified_median_m=round(statistics.median(t['classified_m'] or 0 for t in k)), things=[f"{t['package']} {t['cls']}" for t in k])
@@ -845,7 +846,8 @@ def findings(J, D):
             if z.get('misplaced_s_per_min') and z['misplaced_s_per_min'] > 0.5: a('major', f"external ({lab}): alarm rows on a real thing at the wrong range (10-30 % off) for {z['misplaced_s_per_min']:.2f} s per minute")
     if X and X.get('store_sources'):
         ob = [t for t in X['things'] if t['kind'] == 'object']; leak = [t for t in ob if t['place_in_store'] == 'other']
-        if leak: a('major', f"external: {len(leak)} of {len(ob)} object results are at a place the version's store also holds through another recording (recordings 11-14 one yard turnout, 46 / 48 / 57a one crossing): they are not place-independent" + ('; no object of the subset is at a place absent from the store' if not any(t['place_in_store'] == 'no' for t in ob) else ''))
+        if X.get('store_leaves_place_out'): a('minor', f"external: the store leaves the played place out (place-left-out k-NN), but the evidence fit and the constants set on DEV come from the same places; all {len(ob)} object results are from two places (one yard turnout, one crossing stretch)")
+        elif leak: a('major', f"external: {len(leak)} of {len(ob)} object results are at a place the version's store also holds through another recording (recordings 11-14 one yard turnout, 46 / 48 / 57a one crossing): they are not place-independent" + ('; no object of the subset is at a place absent from the store' if not any(t['place_in_store'] == 'no' for t in ob) else ''))
     E = J.get('rules', {})
     c = E.get('causal')
     if c and c.get('identical') is not None and c['identical'] < c['pictures']: a('blocker', f"not causal: a run of the first {c['pictures']} pictures differs from the full run in {c['pictures'] - c['identical']} pictures (first at {c.get('first_difference')})")
@@ -923,14 +925,15 @@ def report(J, path):
             p, o = s.get('persons'), s.get('objects'); g = lambda d, k: '-' if not d else f"{d[k]}/{d['n']}, {d[k + '_median_m']}"
             w(f"| {lab} | {g(p, 'detected')} | {g(p, 'classified')} | {g(o, 'detected')} | {'-' if not o else str(o['classified']) + '/' + str(o['n'])} | {(p or {}).get('wrong_named', 0) + (o or {}).get('wrong_named', 0)} | {(p or {}).get('lost_within_200m', 0) + (o or {}).get('lost_within_200m', 0)} | {s['infra_on_real']} |")
         w('\n' + ONE_EACH)
-        ST = dict(other='another recording of the same place is in the store', own='only the played recording itself is in the store', no='the place is NOT in the store', none='the version has no store with a source list')
+        ST = dict(other='another recording of the same place is in the store', own='only the played recording itself is in the store', out='the place is in the store file; every entry of it is LEFT OUT when the package is played', no='the place is NOT in the store', none='the version has no store with a source list')
         if X.get('store_sources'):
             w(f"\nThe version's stores hold samples of: {', '.join(X['store_sources'])}. A store that leaves the played recording out still holds the PLACE when another recording of the same place is in it, so those results are not place-independent. The same figures apart:\n")
             w('| radar | kind | place and store | n | alarmed (lasting) n, median m | classified n, median m | things |'); w('|---|---|---|---|---|---|---|')
             for lab, bk in X['by_place'].items():
                 for kind, bs in bk.items():
                     for st, b in bs.items(): w(f"| {lab} | {kind} | {ST[st]} | {b['n']} | {b['detected']}, {b['detected_median_m']} | {b['classified']}, {b['classified_median_m']} | {', '.join(b['things'])} |")
-            if not any(st == 'no' for bk in X['by_place'].values() for bs in bk.values() for st in bs): w("\n**No thing of this subset stands at a place that is absent from the store: none of the external object results of this version is place-independent.**")
+            if X.get('store_leaves_place_out'): w("\nThe store of this version leaves out every entry of the played place, so its k-NN answers are place-left-out. What is still made from the same places: the evidence fit that turns the k-NN share into log-odds, and the constants set on DEV (section E).")
+            elif not any(st == 'no' for bk in X['by_place'].values() for bs in bk.values() for st in bs): w("\n**No thing of this subset stands at a place that is absent from the store: none of the external object results of this version is place-independent.**")
         else: w("\nThis version loads no store with a source list; whether its tables and thresholds (section E) were set on recordings of the same places cannot be told from the files beyond what their descriptions say.")
         nc = {p['package']: p['pictures_not_counted'] for p in X['packages'] if p.get('pictures_not_counted')}
         w("\nFalse alarms per minute by zone (events, seconds; wrong 'person' events). An alarm row counts as false when no labelled thing, bystander or simulated echo lies within max(15 m, 10 %) of it; an alarm row 10-30 % off a real thing is counted apart as 'wrong range' (s per minute); rows nearer than a downscaled picture's lower edge are not counted" + (f"; pictures not counted because an unlabelled real thing stands on the track: {nc}" if nc else '') + '.\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
@@ -1047,7 +1050,8 @@ def main():
             E_['models_loaded'] = ml; E_['models_loaded_source'] = src; exp = E_.get('dino_model_of_store_and_fit') or []; got = {v for k, v in (ml or {}).items() if k != 'D16_MODEL_env' and v in ('v2', 'v3')}
             if exp and ml is None: log.append('the DINO model the run loaded could not be read')
             elif exp and got and got != set(exp): D.append(('blocker', f"wrong model: the run loaded DINO {sorted(got)} ({ml}) but the version's store / evidence fit are for {exp} (by their file names): its DINO rows are void"))
-    if ext: J['external'] = external(rowsof, ext, J['ride']['thr_1x'], D, log, (J.get('rules') or {}).get('store_sources', ()))
+    E2 = J.get('rules') or {}; st_ = list(E2.get('store_sources', ())) + (['__leave_place__'] if (E2.get('store_leave_out') or {}).get('rule') == 'place' and E2.get('store_sources') else [])
+    if ext: J['external'] = external(rowsof, ext, J['ride']['thr_1x'], D, log, st_)
     if not a.csv:
         try:
             Rp = rowsof(f'ride@{PREFIX}')
