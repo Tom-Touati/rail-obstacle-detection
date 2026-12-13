@@ -968,7 +968,7 @@ def board_line(J):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('version'); ap.add_argument('--out'); ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--ride-only', action='store_true'); ap.add_argument('--no-latency', action='store_true'); ap.add_argument('--held', action='store_true')
-    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); ap.add_argument('--score-only', action='store_true', help='play nothing: score the rows that are in the store'); ap.add_argument('--rows', help='score this folder of stored rows (E30_STORE/rows/<key>) as it is: nothing is played, the key is not recomputed'); a = ap.parse_args(); a.score_only = a.score_only or bool(a.rows); t0 = time.time(); log = []; D = []
+    ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); ap.add_argument('--score-only', action='store_true', help='play nothing: score the rows that are in the store'); ap.add_argument('--latency-json', help='a latency.json measured elsewhere (eval30.py --latency VERSION DIR on the GPU machine) to report here'); ap.add_argument('--rows', help='score this folder of stored rows (E30_STORE/rows/<key>) as it is: nothing is played, the key is not recomputed'); a = ap.parse_args(); a.score_only = a.score_only or bool(a.rows); t0 = time.time(); log = []; D = []
     out = a.out or os.path.join(STORE, 'report', a.version + ('_HELD' if a.held else '')); os.makedirs(out, exist_ok=True); J = dict(version=a.version, made=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), held=a.held, machine=f"{os.cpu_count()} cores", log=log)
     ext = [] if (a.ride_only or a.csv) else [p for p in (HELD if a.held else EXT) if os.path.exists(os.path.join(DATA, 'packages', p + '.json'))]
     if a.csv:
@@ -1017,7 +1017,7 @@ def main():
             if Rp is not None:
                 same = [json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True) for x, y in zip(Rp, R)]; J.setdefault('rules', {})['causal'] = dict(pictures=len(Rp), identical=sum(same), first_difference=next((i for i, s in enumerate(same) if not s), None))
         except Exception as e: log.append(f'causality check failed: {e!r}')
-        lp = os.path.join(d, 'latency.json')
+        lp = a.latency_json or os.path.join(d, 'latency.json')
         if not a.no_latency and not a.held:
             import shutil
             gpu = shutil.which('nvidia-smi') is not None
