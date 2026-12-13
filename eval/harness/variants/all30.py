@@ -165,7 +165,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -378,7 +378,8 @@ class Layer:
                     if T.tid is not None: FWALL[(i, j)] = (self.foot_w(zf, z), zf)
             for i in {i for (i, j) in FWALL}:
                 js = [(FWALL[(i, j)][0], j) for (ii, j) in FWALL if ii == i]; jb = max(js)[1]
-                for w_, j in js: FW[(i, j)] = (w_ if j == jb else 0.0, FWALL[(i, j)][1], w_)
+                sw_ = sum(w_ for w_, j in js)                                              # foot='soft' (v38h): the body is shared among the echoes in proportion to w (w_j / sum w), not winner-takes-all
+                for w_, j in js: FW[(i, j)] = ((w_ / sw_ if sw_ > 1e-12 else 1.0 / len(js)) if c['foot'] == 'soft' else (w_ if j == jb else 0.0), FWALL[(i, j)][1], w_)
         self.fwmap = FW
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
@@ -387,7 +388,8 @@ class Layer:
                     fw_ = (lambda i: FW[(i, j)][0] if (i, j) in FW else 1.0) if (c['foot'] and T.tid is not None) else (lambda i: 1.0)      # foot (v38g): an echo's body shares are weighted by the foot match
                     d['body'] = cand[q[1]]['x']; d['pi'] = q[0] * fw_(q[1]) if (c['FOOT_PI'] or fw_(q[1]) < c['FOOT_W']) else q[0]; own = [(pp * fw_(i), cand[i]['x']) for (i, jj), pp in PI.items() if jj == j]
                     d['dp'] = min(1.0, sum(pp * (1.0 if x['person'] and x['src'] == 'seg' else c['D_FAR'] if x['src'] == 'far' else c['D_SEG']) for pp, x in own))
-                    d['pp'] = min(1.0, sum(pp for pp, x in own if isp(x, T, z))) - 0.5 * min(1.0, sum(pp for pp, x in own if not x['person']))
+                    own_pp = [(pp, cand[i]['x']) for (i, jj), pp in PI.items() if jj == j] if c['foot'] == 'soft' else own      # soft: the person-naming evidence stays unweighted
+                    d['pp'] = min(1.0, sum(pp for pp, x in own_pp if isp(x, T, z))) - 0.5 * min(1.0, sum(pp for pp, x in own_pp if not x['person']))
                     if c['foot'] and T.tid is not None: d['fbw'] = max((fw_(i) for (i, jj), pp in PI.items() if jj == j and pp >= 0.05), default=0.0)
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
                 elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
@@ -470,6 +472,7 @@ class Layer:
             if fo:
                 if h is not None: zf_ = h.get('z_foot') or FF / max(h['_v'] - beta - view.v_h, 0.5); wh = self.foot_w(zf_, z); fbw = max(fbw, wh)
                 if dn is not None and dn['hit']: wd = self.foot_w(dn['z'], z); fbw = max(fbw, wd)
+                if c['foot'] == 'soft': wh = wd = 1.0                                       # soft: a hole / strip region is bound to one track, so its share is w / sum w = 1
                 if b is not None: fbw = max(fbw, d.get('fbw', 1.0 if b['cut'] else 0.0))
                 T.fbw = fbw; T.fw.append((bool(inview and not cues['occluded'] and self.foot_sig(z) <= c['FOOT_SMAX'] and (hit or not c['FOOT_HITONLY'])), fbw))      # FOOT_HITONLY: only pictures with a camera hit near the echo count (no hit is no look)
                 if os.environ.get('A30_FOOTLOG'):
@@ -700,7 +703,13 @@ class Layer:
             rng = T.s - odo; base = T.R if T.tid is not None else c['CAM_PRIOR']; L = base + T.cam - (c['INFRA_PEN'] if (T.infra or T.expl) else 0.0)
             if T.tid is None: L = min(L, lg(c['CAP_CAM']))
             elif c['echo_cap'] and T.il >= c['I_CTX'] and not T.was and not T.owner: L = min(L, lg(c['CAP_SW']))      # the middle form: an echo where the line shows a switch stays just under the alarm line until the camera has evidence of its own
-            T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-c['DOWN'], L - T.Lp)); pr = sg(T.Lp)
+            dn_ = c['DOWN']
+            if c['stab'] and T.Lp is not None:                                              # stab (v38s/v38h): the fall rate slows with stability, DOWN / (1 + n_stable / STAB_N); rises unchanged
+                dn_ = c['DOWN'] / (1.0 + getattr(T, 'nst', 0) / c['STAB_N'])
+            T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-dn_, L - T.Lp)); pr = sg(T.Lp)
+            if c['stab']:                                                                   # n_stable: pictures the confidence stayed within +-STAB_BAND of its anchor level; reset (new anchor) on a larger change
+                if getattr(T, 'anc', None) is not None and abs(pr - T.anc) <= c['STAB_BAND']: T.nst = getattr(T, 'nst', 0) + 1
+                else: T.anc = pr; T.nst = 0
             step = max(c['S_STEP_M'], c['S_STEP_R'] * max(rng, 0.0)); T.sp = T.s if T.sp is None else T.sp + min(step, max(-step, T.s - T.sp))
             gone = (T.tid is None or not T.rad['listed']) and (k - T.last) * 0.2 >= c['END_S']
             T.low = T.low + 1 if pr < c['REPORT_MIN'] else 0
