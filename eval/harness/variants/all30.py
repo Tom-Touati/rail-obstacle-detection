@@ -131,6 +131,10 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         'person' / a thing name as before, also inside a span. At a switch = the infrastructure map's tag OR a span of variants/span38.SpanMap
                         (our rail band at least 10 % wider than the recording's own nominal, accumulated on the line) within I_NEAR / I_BEYOND of the echo.
                         The tag is kept once set. No confidence term, no new smoothing. An echo outside any span: 'object' as before
+  nmap (v39)            'name verify' (the user's idea, variants/nmap39.py): a thing name voted by dino.txt (not 'person') at NM_MIN_S = 20 px per m and larger counts
+                        only if dino.txt's own patch map of that name has a region at the track's foot point with a plausible height and width in metres;
+                        else the vote goes to the thing name whose map does agree there, if any; else 'strict': no vote (the row stays 'object'), 'swap': the
+                        vote is kept. Off by default. The person class, ownership and the track count are not touched (offline tables: no separation)
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -148,7 +152,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, SEG_EVERY=1)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -160,7 +164,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -230,7 +234,7 @@ class Store30:
 
 class Layer:
     def __init__(self, V, c_, pk):
-        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.ms = {}; self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None); self.span = None
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.ms = {}; self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None); self.nmap = None; self.nm = collections.Counter(); self.span = None
         if c_['dino']:
             from variants import dino16 as D
             P = V.P; self.D = D; g_ = dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT); self.dmem = {}
@@ -507,10 +511,19 @@ class Layer:
             T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
         if todo:                                                                           # dino.txt on the plain crops, one batched call. Agent D's 'either' rule (dino18.two_step, RESULTS 18.5):
             t_ = time.perf_counter(); from variants import dtxt30                              # a thing name if the one softmax over things and backgrounds names a thing, OR the k-NN 'a thing' share
-            S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_ in todo])       # of the track's regions is persistent and at least Q_ON (then the best thing prompt); else no name
-            for (T, _, _, _), sc in zip(todo, S):
+            crops = [dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_ in todo]; S = self.txt(crops)       # of the track's regions is persistent and at least Q_ON (then the best thing prompt); else no name
+            for j, ((T, _, _, s_), sc) in enumerate(zip(todo, S)):
                 T.tx.append(sc); m_ = np.mean(T.tx, 0); lo, kb = self.txt.read(m_); one = self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else None
-                T.nh.append(one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)); T.nall.update([T.nh[-1]] if T.nh[-1] else [])
+                vote = one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)
+                if c['nmap'] and vote and vote != 'person' and s_ >= c['NM_MIN_S']:              # nmap (v39): the name must agree with dino.txt's own patch map of that name in this crop (location and shape)
+                    if self.nmap is None:
+                        from variants import nmap39
+                        self.nmap = nmap39.NameMap(self.txt.NAMES, (self.pk.get('sim') or {}).get('src'))
+                    P_ = self.txt.patches([crops[j]])[0]; ok, _ = self.nmap.check(P_, vote, s_); self.nm['asked'] += 1
+                    if ok is False:
+                        alt = self.nmap.other(P_, vote, s_); self.nm['swapped' if alt else 'refused'] += 1; T.nmv.append((k, vote, alt))
+                        vote = alt if alt else (None if c['nmap'] == 'strict' else vote)         # 'strict': an unconfirmed name is no vote (the row stays 'object'); 'swap': it is replaced only by a name whose map does agree
+                T.nh.append(vote); T.nall.update([T.nh[-1]] if T.nh[-1] else [])
             self.ms['a30_txt'] = 1e3 * (time.perf_counter() - t_); self.ms['a30_txt_crops'] = len(todo)
         if c['name']:
             for T in self.T:
@@ -661,6 +674,7 @@ class Layer:
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
             row['_ctx'] = dict(sigma_m=round(float((T.var + (c['SIG_CAM'] * max(T.sp - odo, 0.0)) ** 2) ** 0.5 if T.tid is None else T.var ** 0.5), 1), at_switch=bool(T.atsw or T.il >= c['I_CTX']), span=None if sp_ is None else [round(sp_['s0'] - odo, 1), round(sp_['s1'] - odo, 1), sp_['points']], explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind='ground change' if T.gc else T.knn[3] if T.knn and not T.knn[2] else None,
                                seen=[n for n, kk in T.seen.items() if kk == k])
+            if c['nmap']: row['_ctx']['nmap'] = [len(T.nmv), T.nmv[-1][1] if T.nmv else None, T.nmv[-1][2] if T.nmv else None]      # votes the name map refused so far; the last refused name and what it became
             rows.append(row)
         dead = [T for T in self.T if getattr(T, 'dead', False)]; self.T = keep + [T for T in dead if T not in keep]
         rows.sort(key=lambda r: -r['confidence']); return rows[:10]
