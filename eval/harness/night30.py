@@ -14,6 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from common import *
 import explain11 as X
+import ride_person_metric as M
 
 COVER = 1031.0
 AT = (900, 800, 700, 600, 500, 400, 300, 200, 100, 50, 20)
@@ -138,10 +139,28 @@ def echoes(folder, names):
     return '\n'.join(out)
 
 
+def compare(csv_path, rows_path):
+    """a live inject.py results.csv of the ride against the harness rows of the same version (eval30's ride.json or an explain11 run): pictures with identical rows
+    (id, class, sources, range to 0.01 m, confidence to 0.001), and what differs in the others"""
+    pk = package('ride'); A = M.from_csv(csv_path, pk); B = load(rows_path)['rows']; B = B['ride'] if isinstance(B, dict) else B; same = 0; diff = collections.Counter(); worst = 0.0; wr = 0.0; first = None
+    key = lambda r: (r['id'], r['class'], r['sources'], round(float(r['range_m']), 2), round(float(r['confidence']), 3))
+    for i, (a, b) in enumerate(zip(A, B)):
+        ka, kb = sorted(key(r) for r in a), sorted(key(r) for r in b)
+        if ka == kb: same += 1; continue
+        first = i if first is None else first; da, db = {k[0]: k for k in ka}, {k[0]: k for k in kb}
+        for q in set(da) | set(db):
+            if q not in da or q not in db: diff['row only in one'] += 1
+            elif da[q][1] != db[q][1]: diff['class'] += 1
+            elif da[q][2] != db[q][2]: diff['sources'] += 1
+            else: worst = max(worst, abs(da[q][4] - db[q][4])); wr = max(wr, abs(da[q][3] - db[q][3])); diff['confidence or range'] += da[q] != db[q]
+    return f"{same} of {len(A)} pictures have identical rows (live {sum(len(a) for a in A)} rows, harness {sum(len(b) for b in B)}); first different picture {first}; differences {dict(diff)}; largest confidence difference {worst:.3f}, largest range difference {wr:.2f} m"
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'picture':
         kw = dict(x.split('=', 1) for x in a[3:]); picture(a[1], a[2], [int(x) for x in kw.get('pictures', '120,230,330,400,450,520,560,620,680,720,750,777').split(',')])
+    elif a[0] == 'cmp': print(compare(a[1], a[2]))
     elif a[0] == 'echo': print(echoes(a[1], a[2:]))
     elif a[0] == 'x':
         kw = dict(x.split('=', 1) for x in a[2:]); print(ext(a[1], kw.get('split', 'DEV')))
