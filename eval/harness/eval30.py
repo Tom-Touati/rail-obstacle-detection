@@ -39,9 +39,9 @@ HELD_SRC = {'rg02a', 'rg02b', 'rg02', 'rg15', 'rg37', 'rgs34', 'rgs31', 'rg43', 
 CROSS = {'rg46': (17, 38), 'rg48': (17, 26), 'rg57a': (17, 21)}      # source pictures with a paved level crossing in view (by eye: step 16's 21-38 / 21-26, widened to 17 after looking at the core's false-alarm pictures: the paving is in view from source picture 17 in all three)
 UNLABELLED = {'rg12': (70, 10 ** 9)}                 # source pictures in which a real thing stands on the track that the truth does not hold: not counted for false alarms. rg12: a wheelchair stands ahead of the bicycle (seen far ahead in
                                                      # source picture 77 and near in 126-128, in the false-alarm pictures of v29_s9og and v29_s11q); the truth has the wheelchair only on the first approach
-SAME_PLACE = {'the yard track and turnout of recordings 11-14': {'rg11', 'rg12', 'rg13', 'rg14'}, 'the paved crossing of recordings 46 / 48 / 57': {'rg46', 'rg48', 'rg57a', 'rg57b'},        # agent D's finding (night 2): the same place in several recordings
+SAME_PLACE = {'the yard track and turnout of recordings 11-14': {'rg11', 'rg12', 'rg13', 'rg14'}, 'the stretch with the paved crossing of recordings 43 / 46 / 47 / 48 / 57 (DEV and HELD)': {'rg43', 'rg46', 'rg47', 'rg48', 'rg57a', 'rg57b'},        # agent D's findings (night 2): the same place in several recordings; HELD drives 43 and 47 are the DEV crossing's stretch
               'recording 05 (parts a-c, by name)': {'rg05', 'rg05a', 'rg05b', 'rg05c'}, 'recording 02 (parts a-b, by name)': {'rg02', 'rg02a', 'rg02b'}}
-ONE_EACH = "In the external data the box, the ladder, the branch, the gate and the wheelchair exist in ONE recording each (11, 14, 11, 57a, 12), the upright bicycle in one (12), the lying bicycle in one (13), and there is NO switch motor in any external recording; recordings 11-14 show the same yard track and turnout, 46 / 48 / 57a the same paved crossing."
+ONE_EACH = "In the external data the box, the ladder, the branch, the gate and the wheelchair exist in ONE recording each (11, 14, 11, 57a, 12), the upright bicycle in one (12), the lying bicycle in one (13), and there is NO switch motor in any external recording; recordings 11-14 show the same yard track and turnout, 46 / 48 / 57a the same paved crossing. The HELD drives 43 and 47 are the same stretch as 46 / 48 / 57a (same sand pile, wagons and paving; agent D's HELD read), so HELD holds NO crossing at an unseen place and the lying person of 43 lies on a stretch the DEV stores know. Whatever removes false alarms at the crossing or at the turnout (an infrastructure class, a store of 'track furniture', a threshold) is therefore place-bound: it is untested at an unseen crossing and at an unseen switch (the external switch results come from one turnout; with the crossing-paving entries taken out of the store, D measured that 86 % of those false pictures are called a thing)."
 PLACES = [('switch-2 echo', 1091.49, 'switch'), ('switch-1 echo', 932.86, 'switch'), ('motor cover', 1031.0, 'infrastructure'), ('road bridge', 895.0, 'infrastructure')]   # eval/labels/objects.json; cover: common.at_switch
 BANDS = [(0, 100), (100, 200), (200, 400), (400, 700), (700, 1e9)]
 GENERIC = {'unknown obstacle', 'obstacle', 'object', 'unknown', 'thing'}
@@ -855,7 +855,7 @@ def report(J, path):
     if not E: w('Not run.')
     else:
         w('Prepared files the version loads (from the variant\'s file list and switches):\n'); w('| file | bytes | samples from | note |'); w('|---|---|---|---|')
-        for a in E['artefacts']: w(f"| {a['file']} | {a['bytes']} | {', '.join(a.get('sources', [])) or a.get('meta', '')[:160] or '-'} | {('VIOLATION: ' + str(a['violation'])) if a.get('violation') else a.get('note', '')} |")
+        for a in E.get('artefacts', []): w(f"| {a['file']} | {a['bytes']} | {', '.join(a.get('sources', [])) or a.get('meta', '')[:160] or '-'} | {('VIOLATION: ' + str(a['violation'])) if a.get('violation') else a.get('note', '')} |")
         if E.get('store_sources') and X:
             grp = {}
             for t in X['things']: grp.setdefault(t['place_in_store'], set()).add(t['package'].split('~')[0])
@@ -865,6 +865,8 @@ def report(J, path):
             w(f"\nImage model of the store / evidence fit (by file name): {', '.join(E.get('dino_model_of_store_and_fit') or []) or 'no DINO store'}; model switches the run's modules had ({E.get('models_loaded_source')}): `{json.dumps(E.get('models_loaded'))}`.")
         c = E.get('causal'); w(f"\nCausality: " + ('not run' if not c else f"a separate run of the first {c['pictures']} ride pictures gives the same rows as the full run in {c['identical']} of {c['pictures']} pictures" + ('' if c['identical'] == c['pictures'] else f" (first difference at picture {c['first_difference']})") + '.'))
         w(f"\nSwitches of the variant: `{json.dumps(E['switches'], default=str)[:1500]}`\n")
+        for k_ in ('colour_lines', 'ride_specific_lines', 'ride_set_lines', 'tuned_lines', 'code_files'): E.setdefault(k_, [])
+        E.setdefault('switches', {})
         for title, key, cap in (('Code lines that mention a colour or clothing cue', 'colour_lines', 40), ('Code lines with ride-specific places or tables', 'ride_specific_lines', 40), ('Constants whose own comment names the ride, the workers or this line', 'ride_set_lines', 60),
                                 ('All module-level numbers of the version\'s code files, with the comment that says where each was set (first 120; all in eval30.json)', 'tuned_lines', 120)):
             w(f"{title}: {len(E[key])}"); [w(f"- `{x}`") for x in E[key][:cap]]; w('')
