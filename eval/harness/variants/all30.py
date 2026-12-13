@@ -75,7 +75,8 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
     SG_ON, SG_OFF       0.5, 0.2                              R: or the segmenter shows a piece that is not background on the track (running mean of its ownership)
     KNN_NAME, NAME_N, TXT_EVERY, TXT_MIN_S   0.6 of the votes; a name needs 4 of the last 6 votes; dino.txt every 3rd picture, from 8 px per m (dinotxt17.py's)
                         votes: dino.txt on the plain crop (mean of its last 6 scores; a class prompt must beat the background prompts), else the k-NN class
-    WAS                 0.5                                   R: a track that ever had this much object evidence is never called 'infrastructure' (an object on a switch stays an object)
+    WAS                 0.25                                  R: a track that ever had this much object evidence OF ITS OWN (running mean; a hole, a DINO region, or a body that is more likely its
+                        than not) is never called 'infrastructure': an object on a switch stays an object. A share of a body that several echoes could own does not count
 """
 import collections, json, math, os, time
 
@@ -85,7 +86,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.5, NEAR_M=40.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, NEAR_M=40.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, Q_N=5, Q_ON=0.8, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -97,7 +98,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0
 
 
 def seg_bodies(view, P, c_):
@@ -279,7 +280,9 @@ class Layer:
                 if clear: dm = -c['D_NEG']
                 dd = dp if dp > 0 else dm; a_ = c['ALPHA']
                 if inview or c['CAM_MAX'] * dd > T.cam: T.cam += a_ * (c['CAM_MAX'] * dd - T.cam)
-                T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl); T.was = T.was or T.cam >= c['WAS']
+                T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
+                mine = h is not None or (dn is not None and dn['hit'] and dp > 0) or (b is not None and pi >= 0.5)      # evidence that is this track's own (not a share of a body that several echoes could own)
+                T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or T.own >= c['WAS']
                 ps = 0.0
                 if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
                 if inview or ps > T.pl: T.pl += a_ * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
