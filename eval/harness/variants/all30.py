@@ -283,11 +283,15 @@ class Layer:
                 tot = min(1.0, sum(pp for (i, jj), pp in PI.items() if jj == j))               # is taken from the other tracks, and their share goes to the owners
                 if any(jj == j for (i, jj) in PI): T.pim += c['ALPHA'] * (tot - T.pim)
                 T.owner = T.pim >= c['PP_ON'] or (T.owner and T.pim >= c['PP_OFF'])
-            own_j = {j for j, (T, r, sr, z) in enumerate(vis) if T.owner}
-            for i in {i for (i, jj) in PI}:
-                mine_ = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj in own_j); rest = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj not in own_j)
-                if mine_ >= c['OWN_KEEP'] and rest > 0:
-                    for key in [key for key in PI if key[0] == i]: PI[key] = PI[key] * (mine_ + rest) / mine_ if key[1] in own_j else 0.0
+            claim = {}                                                                     # an owner claims ONE body: its most probable one, if the picture still gives it a share of at least OWN_KEEP
+            for j, (T, r, sr, z) in enumerate(vis):
+                if not T.owner: continue
+                q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None)
+                if q is not None and q[0] >= c['OWN_KEEP']: claim.setdefault(q[1], set()).add(j)
+            for i, js in claim.items():                                                    # a claimed body gives nothing to the other tracks; their share goes to its claimer(s)
+                mine_ = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj in js); rest = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj not in js)
+                if mine_ > 0 and rest > 0:
+                    for key in [key for key in PI if key[0] == i]: PI[key] = PI[key] * (mine_ + rest) / mine_ if key[1] in js else 0.0
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
                 q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None); d = frame.setdefault(T.id, {})
