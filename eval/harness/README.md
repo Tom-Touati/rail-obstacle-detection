@@ -125,9 +125,15 @@ and `variants/v29_s17k.py` (v29_s16 + dino.txt names); `dinotxt16.py roll | two`
 `TORCH_HOME=<folder with the dino.txt hub checkpoint>` and `ftfy` on the python path; one process per GPU (868 M parameters, fp16).
 
 Night 2 (branch exp/eval30; the 30-minute evaluation of one version):
-* `eval30.py VERSION [--out DIR] [--jobs 4] [--ride-only] [--no-latency] [--held] [--csv results.csv]`: plays the ride and a fixed DEV subset of the far packages
-  (25; `EXT` in the file) with the stored masks and the memo of `variants/cache10.py`, and writes `DIR/eval30.json`, `DIR/ERRORS.md` (findings ranked blocker / major /
-  minor, then A ride, B cleanliness of the output, C several objects, D external transfer, E rule checks, F latency), `DIR/errors.jpg` (the worst cases drawn on the
-  frames) and `DIR/latency.jpg` (stage graph, where a GPU is present). Rows are kept per version key in `E30_STORE` (default `X11_OUT/e30`), so a second call only
-  scores. Needs `HARNESS_DATA`, `SW_CACHE`, `SW_CACHE_RO` (several read-only stores, ':' separated), `X11_OUT`. `--held` reads the HELD subset instead (final candidates only).
-* `board2.py RUNS_DIR [ORDER...]`: `RUNS_DIR/BOARD2.md`, one line per version from the `eval30.json` files.
+* `eval30.py VERSION [--out DIR] [--jobs 4] [--ride-only] [--no-latency] [--held] [--score-only] [--rows DIR] [--latency-json FILE] [--csv results.csv]`: plays the ride and a
+  fixed DEV subset of the far packages (25; `EXT` in the file) with the stored masks and the memo of `variants/cache10.py`, and writes `DIR/eval30.json`, `DIR/ERRORS.md`
+  (findings ranked blocker / major / minor, then A ride, B cleanliness of the output, C several objects, D external transfer, E rule checks, F latency), `DIR/errors.jpg`
+  (the worst cases drawn on the frames) and `DIR/latency.jpg` (stage graph, where a GPU is present). Rows are kept per version key in `E30_STORE` (default `X11_OUT/e30`),
+  so a second call only scores. Needs `HARNESS_DATA`, `SW_CACHE`, `SW_CACHE_RO` (several read-only stores, ':' separated), `X11_OUT`.
+  `--held` reads the HELD subset instead (final candidates only, once). `--rows DIR` scores a stored rows folder as it is; `E30_HARNESS=<eval/harness of another clone>`
+  judges that clone's variants without writing into it; `--csv` scores an inject.py `results.csv` of the ride (ride sections only); `--latency-json` reports a latency
+  measured on the GPU machine (`eval30.py --latency VERSION DIR`) for rows played elsewhere.
+  What its checks are and where they differ from the earlier scripts (full false-alarm count beside the board's rule, 'lost within 200 m' from the first alarm inside
+  200 m, places shared between recordings and the store's leave-out rule, the model a run loaded, truth that jumps, unlabelled things): the head of the file and section D / E of any `ERRORS.md`.
+* `board2.py RUNS_DIR [ORDER...]`: `RUNS_DIR/BOARD2.md`, one line per run folder from the `eval30.json` files (verdicts in `RUNS_DIR/verdicts.json`).
+* `compare30.py OUT.jpg NAME=ROWS_DIR ... [sit=...] [scale=]`: the same pictures under several versions. `analysis30.py RUNS_DIR VERSION...`: the comparison table (markdown).
