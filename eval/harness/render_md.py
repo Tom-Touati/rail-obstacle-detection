@@ -44,7 +44,12 @@ def convert(md):
 
 if __name__ == '__main__':
     src, pdf = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); exe = sys.argv[3] if len(sys.argv) > 3 else r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+    if os.path.exists(pdf): os.remove(pdf)
     h = os.path.splitext(src)[0] + '.html'; open(h, 'w', encoding='utf-8').write(convert(open(src, encoding='utf-8').read()))
     subprocess.run([exe, '--headless=new', '--disable-gpu', '--no-pdf-header-footer', '--user-data-dir=' + os.path.join(os.environ.get('TEMP', '.'), 'render_md_profile'), '--print-to-pdf=' + pdf, 'file:///' + h.replace('\\', '/')], check=True, timeout=120)
+    import time
+    for _ in range(60):                                                                    # the browser may return before the file is written
+        if os.path.exists(pdf) and os.path.getsize(pdf) > 0: break
+        time.sleep(0.5)
     d = open(pdf, 'rb').read(); n = [int(x) for x in re.findall(rb'/Type\s*/Pages[^>]*?/Count\s+(\d+)', d)] or [int(x) for x in re.findall(rb'/Count\s+(\d+)', d)]
     print('pages:', max(n) if n else len(re.findall(rb'/Type\s*/Page[^s]', d)))
