@@ -128,7 +128,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.mute = False; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -586,7 +586,9 @@ class Layer:
                     continue
             keep.append(T)
             if getattr(T, 'dead', False) or not T.conf or pr < c['REPORT_MIN'] or T.sp - odo <= 0: continue
-            if c['prob'] and view is not None and T.sp - odo < c['NEAR_M'] and view.row_of(max(T.s - odo, 1.0)) >= view.H and T.cam <= c['I_CAM']: continue      # under the picture's lower edge, and the camera's last looks at the place were clear: nothing more can be said about it
+            if c['prob'] and view is not None and T.sp - odo < c['NEAR_M'] and view.row_of(max(T.s - odo, 1.0)) >= view.H and T.cam <= c['I_CAM']: T.mute = True      # under the picture's lower edge, and the camera's last looks at the place were clear: nothing more can be said about it
+            if T.mute:
+                T.mute = c['did_fix']; continue                                             # (did_fix: once silent it stays silent; v30j's switch-2 row came back for two pictures at 1.4 m)
             cam_on = T.pos >= (c['PP_SRC'] if c['prob'] else c['POS_SRC']) or T.infra or T.expl; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
             row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
