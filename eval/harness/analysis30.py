@@ -8,6 +8,10 @@ fm = lambda x, d=0: 'never' if x is None else f'{x:.{d}f}'
 def rows(J):
     r = J['ride']; h = r['headline']; X = J.get('external') or {}; S = X.get('summary', {}); E = J.get('rules') or {}; L = J.get('latency') or {}; out = []; a = lambda k, v: out.append((k, str(v)))
     a("ride: near / far worker classified 'person' at 1x (threshold)", f"{fm(h[1]['near_classified'])} / {fm(h[1]['far_classified'])} ({fm(h[1]['thr'], 2)})")
+    hf = r.get('headline_full_count')
+    if hf: a("ride: the same with the threshold matched on the FULL false-alarm count (every picture, the echo as the echo)", f"{fm(hf[1]['near_classified'])} / {fm(hf[1]['far_classified'])} ({fm(hf[1]['thr'], 2)})")
+    f1 = r['false_alarms'].get('1x', {}).get('all')
+    if f1: a('ride: false alarms at the own 1x threshold: events, s per min', f"{f1['events']}, {f1['s_per_min']}")
     a('ride: the same at 0.5x; at 2x', f"{fm(h[0]['near_classified'])} / {fm(h[0]['far_classified'])}; {fm(h[2]['near_classified'])} / {fm(h[2]['far_classified'])}")
     a('ride: near / far worker detected (lasting alarm) at 1x', f"{fm(h[1]['near_detected'])} / {fm(h[1]['far_detected'])}")
     a('ride: workers first row (any confidence), near / far', ' / '.join(fm(r['things'][w]['clean'].get('first_row_m')) for w in ('person_near', 'person_far')))
