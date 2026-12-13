@@ -163,6 +163,18 @@ sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
 
+SWSRC = os.environ.get('A30_swsrc', 'off')      # off | cam | map | both: the user's switch rule (night 2, m_swfix). Positions per package and picture (ranges, m) from
+_SWP = None                                      # A30_SWPOS (json {source: {package: {k: [ranges]}}}), made offline from CAUSAL sources: the stiff rail follower's accumulated
+                                                 # spans as of picture k (cam), OSM join points (map; external packages: labelled switch echoes as a STAND-IN map)
+
+
+def sw_positions(pk, k):
+    global _SWP
+    if _SWP is None: _SWP = json.load(open(os.environ['A30_SWPOS'], encoding='utf-8'))
+    srcs = ('cam', 'map') if SWSRC == 'both' else (SWSRC,)
+    return [q for s_ in srcs for q in _SWP.get(s_, {}).get(pk, {}).get(str(k), [])]
+
+
 class Tr:
     def __init__(self, i, s, var, k, odo):
         self.id, self.s, self.var, self.k0, self.odo0 = i, s, var, k, odo
@@ -686,6 +698,12 @@ class Layer:
                     else: cls_ = T.pcls
                 else: T.lown = 0; T.rk, T.pcls = rk_, cls_
             row = {'id': T.id, 'class': cls_, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
+            if SWSRC != 'off' and T.tid is not None and not getattr(T, 'swfree', False) and cls_ in ('object', 'object at switch'):      # A30_swsrc (user's switch rule, default off)
+                rg_ = T.sp - odo; P_ = sw_positions(self.pk.get('name'), self.k)
+                if any(abs(rg_ - q) <= max(10.0, 0.03 * rg_) for q in P_):
+                    c2 = 2 * sg(c['CAM_PRIOR'] + T.cam)
+                    if src == 'radar+camera' and c2 >= 0.5: T.swfree = True                      # the camera's own evidence reached 0.5: normal v38e logic from now on
+                    else: row['class'] = 'object at switch'; row['confidence'] = round(0.10 if src != 'radar+camera' else min(0.5, max(0.10, c2)), 3)
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
             row['_ctx'] = dict(sigma_m=round(float((T.var + (c['SIG_CAM'] * max(T.sp - odo, 0.0)) ** 2) ** 0.5 if T.tid is None else T.var ** 0.5), 1), at_switch=bool(T.atsw or T.il >= c['I_CTX']), cls_now=T.cls, span=None if sp_ is None else [round(sp_['s0'] - odo, 1), round(sp_['s1'] - odo, 1), sp_['points']], explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind='ground change' if T.gc else T.knn[3] if T.knn and not T.knn[2] else None,
                                seen=[n for n, kk in T.seen.items() if kk == k])
