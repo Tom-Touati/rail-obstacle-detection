@@ -191,6 +191,8 @@ def seg_bodies(view, P, c_):
 def far_bodies(far, view, objs, P, c_, sh):
     """every person peak of every far crop of this picture (as variants/order11.py finds them), one body per column"""
     import crop25 as C
+    if os.environ.get('A30_FARLOG'):                                                   # study exp/accum-text: one marker line per picture (the accumulator needs the picture clock)
+        with open(os.environ['A30_FARLOG'], 'a', encoding='utf-8') as fh: fh.write('{"frame": 1}\n')
     if far is None or not getattr(far, 'past', None): return []
     T = far.T['stack' if C.STACK else 'single']; rec = far.past[-1]; ob = {o['tid']: o for o in objs}; peaks = []; hps = []
     for tid, (f, m) in rec['maps'].items():
@@ -506,6 +508,11 @@ class Layer:
             # classes, with hysteresis
             if c['prob']:
                 T.person = T.pl >= c['PP_ON'] or (T.person and T.pl >= c['PP_OFF'])
+                if os.environ.get('A30_CROPDIR') and T.tid is not None and inview and s_px >= c['TXT_MIN_S'] and k % 2 == 0:      # study exp/accum-text B: the namer's crop of every echo every 2nd picture (measurement only)
+                    import cv2; from variants import dtxt30
+                    v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; cd_ = os.path.join(os.environ['A30_CROPDIR'], str(self.pk.get('name')))
+                    os.makedirs(cd_, exist_ok=True); fn_ = f'{k:04d}_{T.id}.png'; cv2.imwrite(os.path.join(cd_, fn_), dtxt30.cut(f['image'], u_, v_, s_px))
+                    with open(os.path.join(cd_, 'meta.jsonl'), 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(k=k, id=T.id, tid=T.tid, z=round(float(z), 1), atsw=bool(getattr(T, 'atsw', False)), cls=T.cls, fn=fn_)) + '\n')
                 if c['name'] and not T.person and T.mine == k:                          # step 2, the name of a track that has camera evidence of its own in this picture
                     if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (k + T.k0) % c['TXT_EVERY'] == 0:
                         v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))

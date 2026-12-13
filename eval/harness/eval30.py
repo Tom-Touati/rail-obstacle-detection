@@ -83,6 +83,7 @@ def play(version, d, names):
             from variants import cache10
             st0 = dict(cache10.STAT)
         except Exception: cache10 = None
+        if os.environ.get('A30_FARLOG'): open(os.environ['A30_FARLOG'], 'a', encoding='utf-8').write(json.dumps(dict(pk=name)) + '\n')
         x = R.play(pn, 0, n, 0); st = {k: v - st0[k] for k, v in cache10.STAT.items()} if cache10 else {}
         try:
             import torch
