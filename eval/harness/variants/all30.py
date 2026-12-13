@@ -102,6 +102,10 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   look (v31): A_MIN 0.003  a miss counts against kept evidence only for a detector that is STILL LOOKING at the place: the far crop looks at echoes 200-700 m ahead, so a
                         thing it showed (a lying person at 290-200 m) is not forgotten when it comes nearer and the far crop stops looking (A_MIN: 5 min); the whole-frame
                         pieces, the holes and the strip regions look all the way, so their misses count (K_HOLD). eval30: the lying person sagged under the alarm at 176-76 m
+  v32: LOOK_SHARE 0.3   a detector counts as one that 'gave the track its evidence' only with 30 % of its own-evidence pictures (v31a: any; one whole-frame piece
+                        among twelve far-crop pictures made the lying person's evidence forgettable again)
+       GC_VOTES 6       a band-wide ground change gives no object evidence at once, but is CALLED 'infrastructure' only after the namer has had 6 votes without a
+                        thing name (v31a: one 'infrastructure' row on the gate before its name arrived)
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -119,7 +123,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, look=False, A_MIN=0.003, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -131,7 +135,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.mute = False; self.srcs = set(); self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -395,13 +399,16 @@ class Layer:
                 if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
                 if c['hold'] and T.was and (dp <= 0 or (c['did_fix'] and c['CAM_MAX'] * dd < T.cam)) and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
-                    looking = not c['look'] or bool(T.srcs & {'seg', 'hole', 'dino'}) or ('far' in T.srcs and far_lo <= z <= far_hi)      # is a detector that gave this track its evidence still looking at the place?
+                    tot_ = max(1, sum(T.nsrc.values())); big = {q for q, n_ in T.nsrc.items() if n_ >= c['LOOK_SHARE'] * tot_} if c['LOOK_SHARE'] else T.srcs      # the detectors that gave this track a real share of its evidence
+                    looking = not c['look'] or bool(big & {'seg', 'hole', 'dino'}) or ('far' in big and far_lo <= z <= far_hi)      # is one of them still looking at the place?
                     if inview: T.cam += (c['A_MIN'] if not looking else max(c['A_HOLD'], 1.0 / (1.0 / a_ + c['K_HOLD'] * T.nown)) if c['K_HOLD'] else c['A_HOLD']) * (max(0.0, c['CAM_MAX'] * dd) - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
                 elif inview or c['CAM_MAX'] * dd > T.cam: T.cam += (c['A_UP'] if c['A_UP'] and c['CAM_MAX'] * dd > T.cam else a_) * (c['CAM_MAX'] * dd - T.cam)      # A_UP: evidence rises faster than it falls
                 T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
                 mine = h is not None or (dn is not None and dn['hit'] and dp > 0) or (b is not None and pi >= 0.5)      # evidence that is this track's own (not a share of a body that several echoes could own)
                 T.mine = k if mine and dd > 0 else T.mine; T.nown += 1 if mine and dd > 0 else 0
-                if mine and dd > 0: T.srcs |= ({b['src']} if b is not None and pi >= 0.5 else set()) | ({'hole'} if h is not None else set()) | ({'dino'} if dn is not None and dn['hit'] and dp > 0 else set())
+                if mine and dd > 0:
+                    new_ = ({b['src']} if b is not None and pi >= 0.5 else set()) | ({'hole'} if h is not None else set()) | ({'dino'} if dn is not None and dn['hit'] and dp > 0 else set()); T.srcs |= new_
+                    for q in new_: T.nsrc[q] = T.nsrc.get(q, 0) + 1
                 T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
                 ps = 0.0
                 if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
@@ -448,7 +455,7 @@ class Layer:
                         v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))
                     elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)
                 T.expl = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.expl and T.il >= c['I_OFF'] and T.cam <= 0.0))      # the echo is explained by infrastructure seen at its place: the confidence falls
-                T.infra = (T.expl and (not c['infra_pos'] or T.ik >= c['I_ON'])) or (T.gc and not T.was)                 # the CLASS says 'infrastructure' only when the camera itself named an infrastructure part there (the store's classes)
+                T.infra = (T.expl and (not c['infra_pos'] or T.ik >= c['I_ON'])) or (T.gc and not T.was and len(T.nh) >= c['GC_VOTES'])                 # the CLASS says 'infrastructure' only when the camera itself named an infrastructure part there (the store's classes)
             else:
                 T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
                 T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
