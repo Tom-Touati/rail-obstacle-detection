@@ -248,7 +248,9 @@ class Layer:
                 T = min(near, key=lambda x: abs(x.s - o['s_obj'])) if near else self.new(o['s_obj'], 0.1, odo, tid); T.tid = tid; self.by[tid] = T; T.conf = True
             ok = o['confirmed']; s_ = o['s_obj']
             if c['moving'] and not ok and listed and o['n'] >= P.CONFIRM_N and rt.meas:        # once a track, an echo that the radar still lists stays one although its ranges no longer fit a still thing
-                ok = True; s_ = float(np.median([m_[3] for m_ in rt.meas[-3:]]))               # (it moves, or its ranges are noisy): its place then follows the newest three measurements
+                ok = True; mm = rt.meas[-4:]; s_ = float(np.median([m_[3] for m_ in mm[-3:]]))   # (it moves, or its ranges are noisy): its place then follows the newest measurements
+                if c['did_fix'] and len(mm) >= 3 and mm[-1][0] > mm[0][0]:                        # a line through the last four, read at this picture's time (the median of three lags a moving thing by one report)
+                    a1, a0 = np.polyfit([(m_[0] - mm[-1][0]) / 1000.0 for m_ in mm], [m_[3] for m_ in mm], 1); s_ = float(a0 + a1 * min(2.0, max(0.0, (t - mm[-1][0]) / 1000.0)))
             T.rad = dict(s=s_, n=o['n'], stale=o['stale_s'], listed=listed, ok=ok)
         for T in self.T:
             if T.tid is None: continue
@@ -389,7 +391,7 @@ class Layer:
                 if clear: dm = -c['D_NEG']
                 if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
-                if c['hold'] and T.was and dp <= 0 and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
+                if c['hold'] and T.was and (dp <= 0 or (c['did_fix'] and c['CAM_MAX'] * dd < T.cam)) and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
                     if inview: T.cam += (max(c['A_HOLD'], 1.0 / (1.0 / a_ + c['K_HOLD'] * T.nown)) if c['K_HOLD'] else c['A_HOLD']) * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
                 elif inview or c['CAM_MAX'] * dd > T.cam: T.cam += (c['A_UP'] if c['A_UP'] and c['CAM_MAX'] * dd > T.cam else a_) * (c['CAM_MAX'] * dd - T.cam)      # A_UP: evidence rises faster than it falls
                 T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
