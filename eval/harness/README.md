@@ -135,3 +135,10 @@ Step 18 (night 2, branch exp/dino-night; the strip detector with several strides
   package (GPU), any detector spec on them (CPU, a minute per spec), region embeddings of one picture and averaged, dino.txt's own embeddings of the
   regions (GPU), the tables of 18.3 and 18.5, the store `out/step18/store18_v3.npz` (in git) and the evidence fit `out/step18/llr18_v3.json`, contact sheets
   and distance-grid pictures for the by-eye labels `infra18_labels.json`. `D18_A` = the folder with step 16's `a_<package>.npz` (the axis per picture).
+* `far18.py run | table | time` + `far18_x.json` (levels, a prepared artefact) + `variants/v29_s9og6.py`, `v29_s9og6s.py`, `v29_s9og8.py`, `v29_s9og4s.py`: the far crop's
+  second look at 6 x / 8 x beyond 400 m with levels taken at a fixed false rate on external person-free crops (RESULTS 18.10); uses step 12's `sr12.py`
+  (brought over from branch exp/far-sr with `sr12_models.py`, `sr12_study.py`, `variants/v29_s12*.py`). Needs `RG`, `RGTRUTH`, `OSDAR` as step 12 and `D18_A`.
+  In a variant: `far18.install(self, zoom=6, false_rate='0.05')` after `super().load()`.
+* Other options kept from the follow-ups (RESULTS 18.8): `D18_AXIS=carry|gate|smooth` for `dino18.py feat` (axis of the strip), spec options `foot=`, `blat=`,
+  term `nA-B`; `dino18.py regions ... trfrom=<folder>` (the same regions with another model's embeddings); `D18_HELD=1` allows `feat` on HELD packages;
+  `avg` / `two` take `store=<file>`; `D18_DEBUG=<folder>` dumps what the live detector is fed per picture.

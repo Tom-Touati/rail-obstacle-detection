@@ -120,13 +120,14 @@ def table(out, dst=None):
     for k in kinds + ['ALL']:
         v = {m: np.array([r['s'] for r in by(m, lambda r: neg(r) and zoomed(r) and (k == 'ALL' or r['kind'] == k))]) for m in METHODS}
         if len(v['bilinear']) >= 10: print(f"   {k:28s} {len(v['bilinear']):5d} | " + ' / '.join(f'{100 * np.mean(v[m] > f25):.1f}' for m in METHODS) + ' | ' + ', '.join(f'{np.percentile(v[m], 95):.4f} {np.percentile(v[m], 98):.4f}' for m in METHODS))
-    N_ = {m: {q: np.array([r[q] for r in by(m, lambda r: neg(r) and zoomed(r))]) for q in ('s', 'g', 'pp', 'gp')} for m in METHODS}
+    lneg = lambda r: neg(r) and zoomed(r) and r['kind'] != 'simulated beside a thing'      # the places beside the things of other data sets are not person-free for certain (stations): shown above, not used for the levels
+    N_ = {m: {q: np.array([r[q] for r in by(m, lneg)]) for q in ('s', 'g', 'pp', 'gp')} for m in METHODS}
     for fr in FALSE_RATES + ('far25',):
         lev[str(fr)] = {}
         for m in METHODS:
             f = float(np.mean(N_['bilinear']['s'] > f25)) if fr == 'far25' else fr
             lev[str(fr)][m] = dict(false_rate=round(f, 4), **{q: float(np.quantile(N_[m][q], 1 - f)) for q in ('s', 'g', 'pp', 'gp')})
-    print('\n== levels at a fixed false rate on ALL external person-free crops beyond 400 m (score s | any-thing score g | person piece px | any-thing piece px)')
+    print(f"\n== levels at a fixed false rate on the external person-free crops beyond 400 m (drives by kind, same-place crops, simulated copies; {len(N_['bilinear']['s'])} crops; score s | any-thing score g | person piece px | any-thing piece px)")
     for fr, d in lev.items(): print(f"   false rate {fr} ({100 * d['bilinear']['false_rate']:.1f} %): " + '; '.join(f"{ZOOM[m]} x: {d[m]['s']:.5f} | {d[m]['g']:.4f} | {d[m]['pp']:.0f} | {d[m]['gp']:.0f}" for m in METHODS))
     for fr in [str(x) for x in FALSE_RATES] + ['far25']:
         d = lev[fr]; print(f"\n== at false rate {fr} ({100 * d['bilinear']['false_rate']:.1f} % of the person-free crops): share found, 4 x / 6 x / 8 x, by apparent size; then AUC against the person-free crops of that size")
@@ -134,7 +135,7 @@ def table(out, dst=None):
                            ('SIMULATED far persons, score s', lambda r: r['target'] == 'person' and r['kind'] == 'simulated', 's'), ('SIMULATED far persons, person piece', lambda r: r['target'] == 'person' and r['kind'] == 'simulated', 'pp'),
                            ('SIMULATED far things, any-thing score g', lambda r: r['target'] == 'thing', 'g'), ('SIMULATED far things, any-thing piece', lambda r: r['target'] == 'thing', 'gp'), ('SIMULATED far things, person score s (a thing read as a person)', lambda r: r['target'] == 'thing', 's')):
             for lo, hi, lab in SIZE:
-                P = {m: np.array([r[q] for r in by(m, lambda r: sel(r) and lo <= r['hp'] < hi)]) for m in METHODS}; Ng = {m: np.array([r[q] for r in by(m, lambda r: neg(r) and lo <= r['hp'] < hi)]) for m in METHODS}
+                P = {m: np.array([r[q] for r in by(m, lambda r: sel(r) and lo <= r['hp'] < hi)]) for m in METHODS}; Ng = {m: np.array([r[q] for r in by(m, lambda r: neg(r) and r['kind'] != 'simulated beside a thing' and lo <= r['hp'] < hi)]) for m in METHODS}
                 if len(P['bilinear']) < 8: continue
                 print(f"   {nm:48s} {lab:44s} n {len(P['bilinear']):4d}: " + ' / '.join(f"{100 * np.mean(P[m] > d[m][q]):3.0f}" for m in METHODS) + ' %   AUC ' + ' / '.join(f'{auc(P[m], Ng[m]):.3f}' for m in METHODS) + f" (person-free {len(Ng['bilinear'])})")
     if fr and nm:
@@ -143,7 +144,7 @@ def table(out, dst=None):
             P = {m: np.array([r['g'] for r in by(m, lambda r: r['target'] == 'thing' and r['cls'] == c and 11.3 <= r['hp'] < 20)]) for m in METHODS}
             if len(P['bilinear']): print(f"   {c:14s} n {len(P['bilinear']):3d}: " + ' / '.join(f"{100 * np.mean(P[m] > lev['0.05'][m]['g']):3.0f}" for m in METHODS) + ' %')
     if dst:
-        save(dst, dict(note='far18.py table: levels of the far crop\'s readings per enlargement at a fixed false rate on external person-free crops beyond 400 m of our lens (clear / switch / parallel / crossing places of the external DEV drives of simx.py, the same-place crops of RailGoerl24 person pictures, places beside simulated far things); HELD recordings left out; nothing of the ride. s = crop25\'s person score, g = any-thing score, pp / gp = largest person / any-thing piece in source pixels. Seed of the simulated copies and of the selection: numpy RandomState(18).',
+        save(os.path.abspath(dst), dict(note='far18.py table: levels of the far crop\'s readings per enlargement at a fixed false rate on external person-free crops beyond 400 m of our lens (clear / switch / parallel / crossing places of the external DEV drives of simx.py, the same-place crops of RailGoerl24 person pictures, places beside simulated far things); HELD recordings left out; nothing of the ride. s = crop25\'s person score, g = any-thing score, pp / gp = largest person / any-thing piece in source pixels. Seed of the simulated copies and of the selection: numpy RandomState(18).',
                        zoom_min_z=sr12.ZOOM_MIN_Z, far25_level=f25, levels={fr: {str(ZOOM[m]): d[m] for m in METHODS} for fr, d in lev.items()}, crops=Q['n']), indent=1)
 
 
@@ -161,14 +162,17 @@ def timing(out):
 
 
 # ---------------------------------------------------------------- in a running variant
-def install(V, zoom=6, levels=None, false_rate='0.05', rail4=True):
+def install(V, zoom=6, levels=None, false_rate='0.05', rail4=True, scale=True):
     """the far crop's second look at `zoom` x for the echoes beyond sr12.ZOOM_MIN_Z (crop25 reads 96 x 96 source pixels at 4 x; here 64 at 6 x, 48 at 8 x,
     put back into the 96 x 96 map), the person score read at the level of far18_x.json for that enlargement (external data, fixed false rate) instead
-    of far25.json's; rail4: the 4 x crop is passed too and ITS rail map is kept for whoever reads it (variants/switch10.py, the all-objects line)."""
+    of far25.json's; rail4: the 4 x crop is passed too and ITS rail map is kept for whoever reads it (variants/switch10.py, the all-objects line).
+    scale: the level is applied by multiplying the enlarged crop's person map by far25's level / the new level, so that EVERY reader of the map
+    that compares a box mean with far25's level (crop25.evidence, order9 / order11, the all-objects line's far bodies) reads the new level
+    without knowing of it; scale=False patches crop25.evidence only."""
     import crop25 as C
     assert (C.N, C.SC, C.FX, C.FY) == (sr12.N, sr12.SC, sr12.FX, sr12.FY)
     if getattr(C.FarCrop, '_far18', None): return
-    L = load(levels if os.path.isabs(levels or '') else os.path.join(HERE, levels or 'far18_x.json'))['levels'][false_rate][str(zoom)]; enh = sr12.Enhancer(f'bilinear_x{zoom}'); orig = C.FarCrop.__call__; ev0 = C.FarCrop.evidence
+    L = load(levels if os.path.isabs(levels or '') else os.path.join(HERE, levels or 'far18_x.json'))['levels'][false_rate][str(zoom)]; enh = sr12.Enhancer(f'bilinear_x{zoom}') if zoom != sr12.SC else None; orig = C.FarCrop.__call__; ev0 = C.FarCrop.evidence
 
     class Net:
         def __init__(s, inner, far): s.inner, s.far = inner, far
@@ -177,12 +181,14 @@ def install(V, zoom=6, levels=None, false_rate='0.05', rail4=True):
         def __call__(s, crops):
             image, view, objs = s.far._far18_ctx; near = sorted((o for o in objs if o['confirmed'] and C.Z_MIN <= o['z_cam'] <= C.Z_MAX), key=lambda o: o['z_cam'])[:C.MAX_TRACKS]; assert len(near) == len(crops)
             far = [k for k, o in enumerate(near) if o['z_cam'] >= sr12.ZOOM_MIN_Z]; out = np.array(s.inner(crops), copy=True); keep = {a: list(getattr(s.inner, a)) for a in ('rail10', 'per10', 'obj10') if getattr(s.inner, a, None) is not None}
-            if far:                                                                        # a second pass for the echoes beyond 400 m: the same place at `zoom` x; its person (and any-object) map replaces the 4 x one, the 4 x rail map stays
+            if far and zoom == sr12.SC and scale:                                          # no larger crop, only the external level for the echoes beyond 400 m
+                for k in far: out[k] = out[k] * (s.far.T['stack' if C.STACK else 'single']['threshold'] / L['s'])
+            elif far:                                                                      # a second pass for the echoes beyond 400 m: the same place at `zoom` x; its person (and any-object) map replaces the 4 x one, the 4 x rail map stays
                 zc = []
                 for k in far: v = view.row_of(near[k]['z_cam']); zc.append(enh.crop([(image, (view.centre_at(v)[0], v), near[k]['z_cam'])]))
                 zm = s.inner(zc)
                 for j, k in enumerate(far):
-                    out[k] = enh.back(np.asarray(zm[j]), near[k]['z_cam'])
+                    out[k] = enh.back(np.asarray(zm[j]), near[k]['z_cam']) * (s.far.T['stack' if C.STACK else 'single']['threshold'] / L['s'] if scale else 1.0)
                     for a in ('per10', 'obj10'):
                         if a in keep and getattr(s.inner, a, None) is not None and getattr(s.inner, a)[j] is not None: keep[a][k] = enh.back(np.asarray(getattr(s.inner, a)[j]), near[k]['z_cam'])
                     if not rail4 and 'rail10' in keep: keep['rail10'][k] = enh.back(np.asarray(s.inner.rail10[j]), near[k]['z_cam'])
@@ -196,7 +202,7 @@ def install(V, zoom=6, levels=None, false_rate='0.05', rail4=True):
 
     def evidence(self, tid, Z, view):
         e = ev0(self, tid, Z, view)
-        if Z >= sr12.ZOOM_MIN_Z:
+        if Z >= sr12.ZOOM_MIN_Z and not scale:
             T = self.T['stack' if C.STACK else 'single']; k = next((i for i, hi in enumerate(T['bin_hi']) if Z < hi), len(T['bin_hi']) - 1); e['term'] = T['term'][k] if e['score'] > L['s'] else 0.0
         return e
     C.FarCrop.__call__ = call; C.FarCrop.evidence = evidence; C.FarCrop._far18 = zoom

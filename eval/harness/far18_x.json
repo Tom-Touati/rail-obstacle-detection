@@ -1,0 +1,86 @@
+{
+ "note": "far18.py table: levels of the far crop's readings per enlargement at a fixed false rate on external person-free crops beyond 400 m of our lens (clear / switch / parallel / crossing places of the external DEV drives of simx.py, the same-place crops of RailGoerl24 person pictures, places beside simulated far things); HELD recordings left out; nothing of the ride. s = crop25's person score, g = any-thing score, pp / gp = largest person / any-thing piece in source pixels. Seed of the simulated copies and of the selection: numpy RandomState(18).",
+ "zoom_min_z": 400.0,
+ "far25_level": 0.002944884356111288,
+ "levels": {
+  "0.05": {
+   "4": {
+    "false_rate": 0.05,
+    "s": 0.02526299999999995,
+    "g": 0.4347109999999995,
+    "pp": 0.0,
+    "gp": 1539.7999999999938
+   },
+   "6": {
+    "false_rate": 0.05,
+    "s": 0.03156,
+    "g": 0.3761449999999998,
+    "pp": 0.0,
+    "gp": 509.0
+   },
+   "8": {
+    "false_rate": 0.05,
+    "s": 0.04977899999999997,
+    "g": 0.44598999999999966,
+    "pp": 0.0,
+    "gp": 458.6999999999998
+   }
+  },
+  "0.02": {
+   "4": {
+    "false_rate": 0.02,
+    "s": 0.11901439999999773,
+    "g": 0.8318839999999978,
+    "pp": 0.0,
+    "gp": 5296.639999999996
+   },
+   "6": {
+    "false_rate": 0.02,
+    "s": 0.12820999999999855,
+    "g": 0.8295919999999978,
+    "pp": 0.0,
+    "gp": 1294.2799999999966
+   },
+   "8": {
+    "false_rate": 0.02,
+    "s": 0.130256399999999,
+    "g": 0.7674812,
+    "pp": 0.0,
+    "gp": 910.6799999999998
+   }
+  },
+  "far25": {
+   "4": {
+    "false_rate": 0.1621,
+    "s": 0.0029248642075395217,
+    "g": 0.10699134171057965,
+    "pp": 0.0,
+    "gp": 0.0
+   },
+   "6": {
+    "false_rate": 0.1621,
+    "s": 0.0044232428050263485,
+    "g": 0.1607759424402108,
+    "pp": 0.0,
+    "gp": 0.0
+   },
+   "8": {
+    "false_rate": 0.1621,
+    "s": 0.00789,
+    "g": 0.1901464856100527,
+    "pp": 0.0,
+    "gp": 0.0
+   }
+  }
+ },
+ "crops": {
+  "real persons": 819,
+  "same-place crops": 677,
+  "simulated persons": 296,
+  "simulated things": 388,
+  "drive parallel": 418,
+  "drive switch": 1398,
+  "drive crossing": 97,
+  "drive plain": 761
+ }
+}
