@@ -647,14 +647,14 @@ COLS = {'person': (60, 60, 255), 'infra': (255, 220, 0), 'generic': (0, 220, 255
 TW, TH = 640, 400
 
 
-def tile(img_path, geo, rows, truths, title, lines, zfocus=None):
+def tile(img_path, geo, rows, truths, title, lines, zfocus=None, zmin_fixed=None):
     """one picture tile: the frame (zoomed on the track's far end when the rows are far), every row as a bar across the track at its range, truth ticks at the left"""
     import cv2
     im = cv2.imread(img_path)
     if im is None: im = np.zeros((720, 1280, 3), np.uint8)
     if im.shape[1] != 1280: im = cv2.resize(im, (1280, 720))
     vh, u0, FF, f = geo['V_H'], geo['U_VP'], geo['F_FOOT'], geo.get('F_PX', 4655.0); zs = [r['range_m'] for r in rows] + [z for _, z in truths] + ([zfocus] if zfocus else []); zs = [z for z in zs if z and z > 3]
-    zmin = max(min(zs), 12.0) if zs else 40.0; vmax = min(719.0, vh + FF / zmin); hgt = max(90.0, (vmax - vh) / 0.62); hgt = min(hgt, 720.0); wid = hgt * TW / TH
+    zmin = max(min(zs), 12.0) if zs else 40.0; zmin = zmin_fixed or zmin; vmax = min(719.0, vh + FF / zmin); hgt = max(90.0, (vmax - vh) / 0.62); hgt = min(hgt, 720.0); wid = hgt * TW / TH
     y0 = min(max(0.0, vh - 0.30 * hgt), 720.0 - hgt); x0 = min(max(0.0, u0 - wid / 2), 1280.0 - wid) if wid < 1280 else 0.0; k = TH / hgt
     M = np.float32([[k, 0, -x0 * k], [0, k, -y0 * k]]); t = cv2.warpAffine(im, M, (TW, TH), flags=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA, borderMode=cv2.BORDER_CONSTANT)
     P = lambda u, v: (int((u - x0) * k), int((v - y0) * k)); used = {0: [], 1: []}; FONT = cv2.FONT_HERSHEY_SIMPLEX

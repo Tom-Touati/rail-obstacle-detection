@@ -31,10 +31,11 @@ if __name__ == '__main__':
         if pn == 'ride': tr = [(o['name'].replace('person_', '') + (' worker' if o['cls'] == 'person' else ''), dist(pk, o, f)) for o in pk['objects']] + [(nm, p - f['odo']) for nm, p, _ in E.PLACES[:3]]
         else: tr = [(o['cls'] + (' lying' if o['kind'] == 'object' and o['cls'] == 'person' else ''), o['z'].get(str(i))) for o in pk['objects']] + [(e['kind'] + ' echo', e['z'].get(str(i))) for e in pk.get('echoes', [])]
         tr = [(a, z) for a, z in tr if z and z > 5]; tiles = []
+        zall = [z for _, z in tr if z > 20] + [r['range_m'] for _, d in V for r in ((get(d, pn) or [[]] * (i + 1))[i] if i < len(get(d, pn) or []) else []) if r['range_m'] > 12]; zfix = max(min(zall), 12.0) if zall else None      # one window for every version
         for name, d in V:
             R = get(d, pn)
             if R is None or i >= len(R): t = np.zeros((E.TH + 33, E.TW, 3), np.uint8); cv2.putText(t, f'{name}: {pn} not run', (8, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 1, cv2.LINE_AA)
-            else: t = E.tile(f['img'], geo, R[i], tr, f'{name}: {pn} picture {i}', [NOTE.get(s, s) + (f'; {len(R[i])} rows' if R[i] else '; NO ROW')], zfocus=min((z for _, z in tr), default=None) if not R[i] else None)
+            else: t = E.tile(f['img'], geo, R[i], tr, f'{name}: {pn} picture {i}', [NOTE.get(s, s) + (f'; {len(R[i])} rows' if R[i] else '; NO ROW')], zmin_fixed=zfix)
             tiles.append(t)
         h = max(t.shape[0] for t in tiles); rows.append(np.concatenate([np.concatenate([np.concatenate([t, np.zeros((h - t.shape[0], E.TW, 3), np.uint8)], 0), np.zeros((h, 4, 3), np.uint8)], 1) for t in tiles], 1))
     im = np.concatenate([np.concatenate([r, np.zeros((4, r.shape[1], 3), np.uint8)], 0) for r in rows], 0)
