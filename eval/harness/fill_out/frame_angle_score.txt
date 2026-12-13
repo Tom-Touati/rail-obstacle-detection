@@ -1,0 +1,30 @@
+## line TUNING
+  ride       ride A (switch 1)          tip 826 other 789: not found
+  ride       ride B (crossover)         tip 975 other 1033: start 1014 (+39), end 1036 (+3), 5 pictures, side -1, first within 10 m never  [1 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: not found
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1143 (+52), end 1126 (-24), 5 pictures, side -1, first within 10 m never  [1 clusters]
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: not found
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: not found
+TUNING: found 2/6; ends within 10 m 1/12; false 0 in 2.68 km (0.0/km): ride 0/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 0/0.52 km, x_rg55_A 0/0.50 km
+## line VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: not found
+  x_rg48_A   false: 489-501 (8)
+  x_rg54_A   recording 54 turnout       tip 625 other 500: not found
+  x_rg46_A   false: 54-73 (10)
+VALIDATION: found 0/2; ends within 10 m 0/4; false 2 in 4.28 km (0.5/km): x_rg48_A 1/0.59 km, x_rg54_A 0/1.07 km, x_rg46_A 1/0.48 km, x_rg57a_A 0/2.13 km
+## curve TUNING
+  ride       ride A (switch 1)          tip 826 other 789: not found
+  ride       ride B (crossover)         tip 975 other 1033: start 981 (+6), end 1020 (-13), 16 pictures, side -1, first within 10 m 44 m ahead  [2 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: not found
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1148 (+57), end 1161 (+11), 6 pictures, side +1, first within 10 m never  [1 clusters]
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: start 184 (-61), end 140 (-10), 7 pictures, side +1, first within 10 m never  [1 clusters]
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: start 336 (-59), end 278 (-7), 7 pictures, side +1, first within 10 m never  [1 clusters]
+TUNING: found 4/6; ends within 10 m 2/12; false 0 in 2.68 km (0.0/km): ride 0/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 0/0.52 km, x_rg55_A 0/0.50 km
+## curve VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: not found
+  x_rg48_A   false: 477-504 (5)
+  x_rg54_A   recording 54 turnout       tip 625 other 500: start 547 (-78), end 490 (-10), 21 pictures, side +1, first within 10 m never  [1 clusters]
+  x_rg54_A   false: 1092-1038 (9)
+  x_rg46_A   false: 33-72 (12)
+  x_rg57a_A  false: 1245-1185 (5), 1344-1288 (13), 1931-1876 (7)
+VALIDATION: found 1/2; ends within 10 m 0/4; false 6 in 4.28 km (1.4/km): x_rg48_A 1/0.59 km, x_rg54_A 1/1.07 km, x_rg46_A 1/0.48 km, x_rg57a_A 3/2.13 km
