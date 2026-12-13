@@ -199,9 +199,12 @@ class Dino18(D.Dino):
 
 class Store18:
     """the k-NN store of dino18.py store (fields X, y, classes, n_things, src, pn, pix, kind) or step 16's file (X, y, src): k nearest by cosine,
-    similarity-weighted votes -> (class, its share, share of the votes for ANY thing class); .last = dict(votes per class, best not-a-thing class)"""
+    similarity-weighted votes -> (class, its share, share of the votes for ANY thing class); .last = dict(votes per class, best not-a-thing class).
+    leave = the recording being played: its entries are left out, and with the new file every entry of its PLACE."""
     def __init__(self, path, leave=None, k=10):
-        z = np.load(path, allow_pickle=True); keep = np.array([q != leave for q in z['src']]); self.X = z['X'].astype(np.float32)[keep]; self.y = z['y'][keep]; self.k = k
+        z = np.load(path, allow_pickle=True); keep = np.array([q != leave for q in z['src']])
+        if 'place' in z and leave is not None and not keep.all(): keep = z['place'] != z['place'][~keep][0]          # the played recording's whole PLACE leaves the store (recordings of the same stretch of track: 18.3), as in the study
+        self.X = z['X'].astype(np.float32)[keep]; self.y = z['y'][keep]; self.k = k
         self.classes = [str(c) for c in z['classes']] if 'classes' in z else list(D.KCLS); self.nt = int(z['n_things']) if 'n_things' in z else len(D.KCLS) - 2; self.last = None
 
     def __call__(self, v):

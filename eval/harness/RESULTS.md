@@ -1868,7 +1868,13 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 * The same for camera-only THING rows of the core (thing_range; v29_s18b against v29_s18a on box, branch, wheelchair, two bicycles, ladder
   without radar): no thing earlier, the wheelchair's lasting detection lost (56 m -> never), range errors of the core's thing rows stay at +3
   to +10 %: not used. The strip regions of things lie beside the by-eye labels (16.2); for things the range question is open.
-  S18R
+* Full run of the evaluator (ride + 25 external packages, the same evaluator copy; core v29_s9og | v29_s18k | v29_s18r): ride workers 444 / 409 m
+  at 1 x, 5 false-alarm events and 1.23 s per minute at 0.30 in all three; external persons WITHOUT radar classified (= detected) from
+  117 | 117 | **218 m** (median of 2: walk 05a real 105 -> 182 m, walk 60 far copy 130 -> 254 m; the latter is also no longer lost at 145 m);
+  persons with radar 376 m and with a competing echo 374 m in all three; things 8/9 at 57 | 58 | 58 m with radar and 57 m without;
+  false-alarm seconds per minute with radar 0.60 | 0.68 | 0.68, competing echo 0 | 0.37 | 0.37, no radar 0.93 in all three; things lost within
+  200 m 5 | 6 | 5 of 26. Nothing else moves.
+  S18R2
 * Caveat: the strip's foot constant (1.2 patch rows for DINOv3) was set in step 16 on these DEV labels, which are by eye; the range gain on DEV
   is therefore partly by construction. Independent support: the HELD detector table of 18.7 (walks 02a and 15, other places: range +0.5 %,
   86 % of the track-pictures within max(5 m, 3 %)). A HELD run of the system rows (eval30 --held, v29_s18r against v29_s18k) would settle it
