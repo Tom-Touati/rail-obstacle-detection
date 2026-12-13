@@ -1,0 +1,8 @@
+{
+ "burst": 4, "need": 3, "alarm": 0.3,
+ "step": 1.2, "max_samples": 8, "bisect": 3, "guards": 2, "seed": 20261211,
+ "warm": 80, "first_px": 8.0, "near_m": 40.0,
+ "ride_speed_kmh": 31.0, "budget_ms": 200.0,
+ "switch_zone_m": [70.0, 25.0], "switch_view_m": 400.0,
+ "baseline": "v29", "reference": "v16"
+}

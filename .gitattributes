@@ -4,3 +4,7 @@ eval/out/vision_compare_prereg.md -text
 runs/** -text
 eval/out/vision_compare_deviations.md -text
 reviews/eval_audit.md text eol=crlf
+
+# Submission files are hashed by evaluate.py: keep their bytes.
+results.csv -text
+results.csv.run.json -text
