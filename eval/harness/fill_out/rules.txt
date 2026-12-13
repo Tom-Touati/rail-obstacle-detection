@@ -1,0 +1,62 @@
+input     rule     | TUNING (ride, 13, 05a, 55) | VALIDATION (48, 54; 46, 57a)
+filled    jump     | 4/6 found, |start| 11 m, |end| 8 m, loc inside -, false 1 (0.4/km) | 0/2 found, |start| - m, |end| - m, loc inside -, false 3 (0.7/km)
+unfilled  jump     | 3/6 found, |start| 9 m, |end| 8 m, loc inside -, false 1 (0.4/km) | 0/2 found, |start| - m, |end| - m, loc inside -, false 3 (0.7/km)
+width     jump     | 6/6 found, |start| 10 m, |end| 9 m, loc inside -, false 1 (0.4/km) | 0/2 found, |start| - m, |end| - m, loc inside -, false 4 (1.0/km)
+filled    peak150  | 5/6 found, |start| 15 m, |end| 24 m, loc inside 4/6, false 4 (1.2/km) | 0/2 found, |start| - m, |end| - m, loc inside 0/2, false 9 (2.0/km)
+unfilled  peak150  | 4/6 found, |start| 14 m, |end| 60 m, loc inside 4/6, false 3 (0.9/km) | 0/2 found, |start| - m, |end| - m, loc inside 0/2, false 9 (2.0/km)
+width     peak150  | 4/6 found, |start| 11 m, |end| 59 m, loc inside 4/6, false 3 (0.9/km) | 0/2 found, |start| - m, |end| - m, loc inside 0/2, false 12 (2.6/km)
+filled    peak200  | 5/6 found, |start| 15 m, |end| 24 m, loc inside 4/6, false 4 (1.2/km) | 1/2 found, |start| 6 m, |end| 116 m, loc inside 1/2, false 11 (2.4/km)
+unfilled  peak200  | 4/6 found, |start| 14 m, |end| 60 m, loc inside 4/6, false 4 (1.2/km) | 1/2 found, |start| 4 m, |end| 116 m, loc inside 1/2, false 11 (2.4/km)
+width     peak200  | 4/6 found, |start| 11 m, |end| 59 m, loc inside 4/6, false 3 (0.9/km) | 1/2 found, |start| 4 m, |end| 121 m, loc inside 1/2, false 13 (2.8/km)
+
+== filled jump
+  ride       ride A (switch 1)              780-818 loc None
+  ride       ride B (crossover)             988-1022 loc None
+  ride       ride C (switch 2 zone)         MISSED
+  ride       ride D (turnout the workers st 1120-1158 loc None
+  ride       false 1 in 1.22 km: 62-78
+  x_rg13_A   yard turnout, pass 1           142-238 loc None
+  x_rg13_A   yard turnout, pass 2           MISSED
+  x_rg13_A   false 0 in 0.43 km: 
+  x_rg05a_A  false 0 in 0.52 km: 
+  x_rg55_A   false 0 in 0.51 km: 
+  x_rg48_A   turnout at the start of record MISSED
+  x_rg48_A   false 0 in 0.58 km: 
+  x_rg54_A   recording 54 turnout           MISSED
+  x_rg54_A   false 1 in 1.07 km: 295-390
+  x_rg46_A   false 0 in 0.48 km: 
+  x_rg57a_A  false 2 in 2.12 km: 1555-1582 1868-1970
+== filled peak150
+  ride       ride A (switch 1)              804-804 loc 803.75
+  ride       ride B (crossover)             1009-1009 loc 1008.75
+  ride       ride C (switch 2 zone)         MISSED
+  ride       ride D (turnout the workers st 1126-1126 loc 1126.25
+  ride       false 1 in 1.25 km: 69-69
+  x_rg13_A   yard turnout, pass 1           149-149 loc 148.75
+  x_rg13_A   yard turnout, pass 2           289-289 loc 288.75
+  x_rg13_A   false 1 in 0.55 km: 546-559
+  x_rg05a_A  false 1 in 0.84 km: 806-869
+  x_rg55_A   false 1 in 0.65 km: 649-649
+  x_rg48_A   turnout at the start of record MISSED
+  x_rg48_A   false 1 in 0.62 km: 651-651
+  x_rg54_A   recording 54 turnout           MISSED
+  x_rg54_A   false 2 in 1.20 km: 306-306 1039-1039
+  x_rg46_A   false 1 in 0.55 km: 534-534
+  x_rg57a_A  false 5 in 2.24 km: 326-386 549-549 1564-1564 1876-1876 2071-2071
+== filled peak200
+  ride       ride A (switch 1)              804-804 loc 803.75
+  ride       ride B (crossover)             1009-1009 loc 1008.75
+  ride       ride C (switch 2 zone)         MISSED
+  ride       ride D (turnout the workers st 1126-1126 loc 1126.25
+  ride       false 1 in 1.25 km: 69-69
+  x_rg13_A   yard turnout, pass 1           149-149 loc 148.75
+  x_rg13_A   yard turnout, pass 2           289-289 loc 288.75
+  x_rg13_A   false 1 in 0.55 km: 546-559
+  x_rg05a_A  false 1 in 0.84 km: 806-869
+  x_rg55_A   false 1 in 0.65 km: 649-649
+  x_rg48_A   turnout at the start of record MISSED
+  x_rg48_A   false 1 in 0.62 km: 651-651
+  x_rg54_A   recording 54 turnout           494-509 loc 501.25
+  x_rg54_A   false 2 in 1.20 km: 306-306 1039-1039
+  x_rg46_A   false 1 in 0.55 km: 534-534
+  x_rg57a_A  false 7 in 2.24 km: 41-201 326-386 549-549 1564-1564 1876-1876 2071-2071 2121-2259
