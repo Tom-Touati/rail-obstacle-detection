@@ -354,6 +354,9 @@ class Layer:
                     else: ui.add(i)
         t_ = time.perf_counter()
         if c['imap']: self.infra_map(view, odo_exp)
+        if os.environ.get('A30_SPANLOG'):
+            from variants import span38
+            with open(os.environ['A30_SPANLOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, i=f.get('index'), odo=round(odo_exp, 2), vh=round(float(view.v_h), 2), prof=span38.profile(view, P))) + '\n')
         self.ms['a30_imap'] = 1e3 * (time.perf_counter() - t_); t_ = time.perf_counter()
         # 4 the strip detector's regions, in metres
         dets = self.dino(f, view, odo_exp) if self.det is not None else []
