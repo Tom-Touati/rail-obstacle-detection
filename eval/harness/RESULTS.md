@@ -1745,11 +1745,12 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 **18.9 Prepared artefacts of this step, and what was not run**
 * `out/step18/store18_v3.npz` (18.4), `out/step18/llr18_v3.json` (evidence fit: LLR = 8.08 x share - 5.73, the share alone: with mean Z and the
   picture count the leave-one-place-out AUC is 0.749 against 0.947 for the share; the fit's own pooled leave-one-place-out AUC is 0.78, i.e.
-  its offset moves between places), `infra18_labels.json` (by-eye labels). Models as step 16 (DINOv3 ViT-S/16 under Meta's DINOv3 licence;
+  its offset moves between places), `infra18_labels.json` (by-eye labels), `far18_x.json` (18.10: the far crop's levels per enlargement and
+  external false rate; not used by any kept version). Models as step 16 (DINOv3 ViT-S/16 under Meta's DINOv3 licence;
   dino.txt). Constants set on DEV: the before-only term's level 5 (the lowest of 3 / 4 / 5 with no false track on the ride and 0.4 per minute
   alone; DEV includes the ride as a report: this one number was chosen with the ride's false tracks in view), the either rule's level 0.9, navg 5.
   Reasoned, not tuned: strides in rows, the 'any' join, 12 of 15 columns for band-wide.
-* Not run: DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
+* Not run: the external part for the far crop's 4 x form with the external level (v29_s9og4s; its ride row is in 18.10); DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
   a live inject.py run; the robustness suite; matched-false-rate comparisons for favg and ViT-B; a second labeller for the by-eye labels.
 
 
