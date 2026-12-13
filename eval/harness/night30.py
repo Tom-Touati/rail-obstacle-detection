@@ -73,7 +73,7 @@ def picture(out, name, pics):
     vh, uvp, ff, fpx = cal['vanishing_point_px']['v'], cal['vanishing_point_px']['u'], cal['f_times_h_four_foot_ballast']['value'], cal['f_px']['value']; tiles = []
     col = {'person': (60, 60, 255), 'object': (0, 200, 255), 'infrastructure': (200, 160, 60)}; LOG = [json.loads(l) for l in open(os.environ['A30_LOG'], encoding='utf-8')] if os.environ.get('A30_LOG') else None
     for i in pics:
-        im = cv2.imread(F[i]['img']); rows = R[i]; far = max([r['range_m'] for r in rows], default=0) > 250
+        im = cv2.imread(os.path.join(os.environ['PIC_FRAMES'], sorted(os.listdir(os.environ['PIC_FRAMES']))[i]) if os.environ.get('PIC_FRAMES') else F[i]['img']); rows = R[i];      # PIC_FRAMES: the frames folder of a stressed copy of the ride  far = max([r['range_m'] for r in rows], default=0) > 250
         x0, y0, k = (uvp - 160, vh - 60, 4.0) if far else (0, 0, 1.0)
         t = cv2.resize(im[int(y0):int(y0 + 720 / k), int(x0):int(x0 + 1280 / k)], (1280, 720), interpolation=cv2.INTER_CUBIC) if far else im.copy()
         for b in (LOG[i]['bod'] if LOG else []):                                             # the picture's bodies (all30's log): box, and the id of the track that took it
