@@ -4,8 +4,9 @@ Everything else is the same in the three: one track per thing in track coordinat
 running means weighted by ownership, ownership kept once decided; names from the segmenter's person label and dino.txt (agent D's either rule, D's store of external
 DEV regions); D's one-sided strip term and band-wide flag; far-crop person level from external data beyond 400 m (0.025); kept evidence forgotten in proportion to
 how long it was gathered, and only against a detector that is still looking (look=True, new in v31). Every number: the head of variants/all30.py.
-v36a = v32a + LOOK_SHARE 0.3 and GC_VOTES 6 (two findings of eval30 on v32a: the lying person's kept evidence, one 'infrastructure' row on a gate).
-v36a = v32a + dfoot='person' (agent D): a camera-only person track takes its place from the strip region's foot range."""
+v32a = v31a + LOOK_SHARE 0.3 and GC_VOTES 6 (two findings of eval30 on v31a: the lying person's kept evidence, one 'infrastructure' row on a gate).
+v36a = v32a + dfoot='person' (agent D): a camera-only person track takes its place from the strip region's foot range; SIG_CAM 0.07 (the stated
+range sigma of camera-only rows in the side data). Developed AFTER agent E's one HELD read of v32a-c; evaluated on the ride and external DEV only."""
 import hashlib, json, os
 
 from variants.compose import Composite
@@ -18,7 +19,7 @@ class Variant(Composite):
     masks, track = 'own', True
     env = {**Composite.env, 'V25_CROP': '1', 'D16_MODEL': 'v3'}
     stages = {**Composite.stages, 'farcrop': ['crop25.FarCrop.__call__']}
-    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, FAR_Z=400.0, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True, look=True, LOOK_SHARE=0.3, GC_VOTES=6, dfoot='person')
+    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, FAR_Z=400.0, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True, look=True, LOOK_SHARE=0.3, GC_VOTES=6, dfoot='person', SIG_CAM=0.07)
 
     def extra_files(self):
         r = os.path.dirname(HERE); return super().extra_files() + [os.path.join(HERE, 'all30.py'), os.path.join(HERE, 'dino16.py'), os.path.join(HERE, 'dtxt30.py'), os.path.join(r, 'out/step18/store18_v3.npz'), os.path.join(HERE, 'dino18.py'), os.path.join(r, 'out/step18/llr18_v3.json'), os.path.join(r, 'out/step16/store_v3.npz')]

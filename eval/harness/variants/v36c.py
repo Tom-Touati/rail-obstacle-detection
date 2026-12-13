@@ -7,7 +7,8 @@ running means weighted by ownership, ownership kept once decided; names from the
 DEV regions); D's one-sided strip term and band-wide flag; far-crop person level from external data beyond 400 m (0.025); kept evidence forgotten in proportion to
 how long it was gathered, and only against a detector that is still looking (look=True, new in v31). Every number: the head of variants/all30.py.
 v36c = v32c + LOOK_SHARE 0.3 and GC_VOTES 6 (two findings of eval30 on v32a: the lying person's kept evidence, one 'infrastructure' row on a gate).
-v36c = v32c + dfoot='person' (agent D): a camera-only person track takes its place from the strip region's foot range."""
+v36c = v32c + dfoot='person' (agent D): a camera-only person track takes its place from the strip region's foot range; SIG_CAM 0.07 (the stated
+range sigma of camera-only rows in the side data). Developed AFTER agent E's one HELD read of v32a-c; evaluated on the ride and external DEV only."""
 import hashlib, json, os
 
 from variants.compose import Composite
