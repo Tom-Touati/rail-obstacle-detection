@@ -9,7 +9,9 @@ import os, sys
 import numpy as np
 
 RS2MAP = np.array([13, 15, 3, 12, 45, 27, 19, 12, 55, 58, 30, 29, 29], np.uint8)
-RS_RAIL, RS_TRACK = 3, 7
+RS_RAIL, RS_TRACK, RS_HUMAN = 3, 7, 6
+KEEP = os.environ.get('RS19_KEEP') == '1'   # v41j round 2: keep the 'human' argmax mask and the rail-head (class 3) probability of the last picture in LAST
+LAST = {}
 FAST = os.environ.get('RS19_FAST', '1') == '1'   # low-resolution einsum (default); 0 = upsample the 100 query masks first, as the Mapillary segmenter does
 
 
@@ -41,6 +43,8 @@ class RS19Segmenter:
             else:
                 mk = F.interpolate(o.masks_queries_logits.float(), size=x.shape[-2:], mode='bilinear', align_corners=False)[..., :H, :W].sigmoid()
                 seg = torch.einsum('bqc,bqhw->bchw', cls, mk)[0]
-            labels = self.lut[seg.argmax(0)].cpu().numpy()
+            am = seg.argmax(0); labels = self.lut[am].cpu().numpy()
             rail = ((seg[RS_RAIL] + seg[RS_TRACK]).clamp(0, 1) * 255).round().to(torch.uint8).cpu().numpy()
+            if KEEP:                                                         # v41j round 2: RailSem19 'human' pieces and the rail-head class kept for the variant
+                LAST.update(human=(am == RS_HUMAN).cpu().numpy(), railc=(seg[RS_RAIL].clamp(0, 1) * 255).round().to(torch.uint8).cpu().numpy(), n=LAST.get('n', 0) + 1)
         return labels, rail

@@ -3,7 +3,7 @@ camera-only output gate of eval/rail_models/fix_v41i.py (a camera-only row only 
 image row). Study only (RailSem19 weights CC BY-NC-SA 4.0, non-commercial).
     python inject.py --solution eval/harness/live/perception_v41j.py --package <ride> --out <folder>/results.csv"""
 import os, sys
-os.environ.setdefault('V30_VARIANT', 'v41j'); os.environ.setdefault('RS19_HYBRID', '1'); os.environ.setdefault('RS19_NOHUMAN', '1')
+os.environ.setdefault('V30_VARIANT', 'v41j'); os.environ.setdefault('RS19_HYBRID', '1'); os.environ.setdefault('RS19_NOHUMAN', '1'); os.environ.setdefault('RS19_KEEP', '1')      # RS19_KEEP (round 2): the RailSem19 'human' mask and rail-head class for variants/v41j
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'rail_models'))
 from perception_v41e import Perception as _P  # noqa: E402
 import fix_v41i  # noqa: E402

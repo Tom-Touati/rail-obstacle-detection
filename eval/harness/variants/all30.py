@@ -158,7 +158,7 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
     WAS                 0.25                                  R: a track that ever had this much object evidence OF ITS OWN (running mean; a hole, a DINO region, or a body that is more likely its
                         than not) is never called 'infrastructure': an object on a switch stays an object. A share of a body that several echoes could own does not count
 """
-import collections, json, math, os, time
+import collections, json, math, os, sys, time
 
 import numpy as np
 
@@ -166,7 +166,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1, EDGE_PX=0.0, foot_route=False, sw2=False, SW2_N=5, SW2_K=3, SW2_FAR=0.025)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1, EDGE_PX=0.0, foot_route=False, sw2=False, SW2_N=5, SW2_K=3, SW2_FAR=0.025, hconf=False, HC_FAR=0.025, HC_ZMIN=200.0, hole_rails=False, RAIL_HALF_M=0.7535, span_edge=False, FOOT_P=1.0)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -318,8 +318,10 @@ class Layer:
         if view is None: return self.publish(odo, None, {})
         # 2 camera candidates
         bod = seg_bodies(view, P, c) if c['seg'] else []
+        fb_ = far_bodies(getattr(p, 'far', None), view, objs, P, c, sh) if c['far'] else []
+        if c['hconf']: bod += self.human_bodies(view, P, fb_, getattr(p, 'far', None), bod)       # v41j r2: RailSem19 'human' pieces confirmed by the far crop's Mapillary person map
         if c['far']:
-            for b in far_bodies(getattr(p, 'far', None), view, objs, P, c, sh):
+            for b in fb_:
                 m = next((x for x in bod if x['person'] and abs(x['u'] - b['u']) < 0.35 * max(x['h'], b['h']) and min(x['v'], b['v']) - max(x['top'], b['top']) > 0.5 * min(x['h'], b['h'])), None)
                 if m is None: bod.append(b)
                 else: m['far'] = True
@@ -378,8 +380,8 @@ class Layer:
                     if T.tid is not None: FWALL[(i, j)] = (self.foot_w(zf, z), zf)
             for i in {i for (i, j) in FWALL}:
                 js = [(FWALL[(i, j)][0], j) for (ii, j) in FWALL if ii == i]; jb = max(js)[1]
-                sw_ = sum(w_ for w_, j in js)                                              # foot='soft' (v38h): the body is shared among the echoes in proportion to w (w_j / sum w), not winner-takes-all
-                for w_, j in js: FW[(i, j)] = ((w_ / sw_ if sw_ > 1e-12 else 1.0 / len(js)) if c['foot'] == 'soft' else (w_ if j == jb else 0.0), FWALL[(i, j)][1], w_)
+                fp_ = c['FOOT_P']; sw_ = sum(w_ ** fp_ for w_, j in js)                  # foot='soft' (v38h): the body is shared among the echoes in proportion to w (w_j / sum w), not winner-takes-all; FOOT_P (v41j round 2b, given by the user): w^p / sum w^p
+                for w_, j in js: FW[(i, j)] = ((w_ ** fp_ / sw_ if sw_ > 1e-12 else 1.0 / len(js)) if c['foot'] == 'soft' else (w_ if j == jb else 0.0), FWALL[(i, j)][1], w_)
         self.fwmap = FW
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
@@ -405,7 +407,7 @@ class Layer:
         if c['imap']: self.infra_map(view, odo_exp)
         if c['swname'] or os.environ.get('A30_SPANLOG'):
             from variants import span38
-            pr_ = span38.profile(view, P, neigh=bool(os.environ.get('A30_SPANLOG')))
+            pr_ = span38.profile(view, P, neigh=bool(os.environ.get('A30_SPANLOG')), edge_px=c['EDGE_PX'] if c['span_edge'] else 0.0)
             if c['swname']:
                 if self.span is None: self.span = span38.SpanMap(W0=P.RAIL_BAND_W, CELL=c['I_CELL'], SHAPE=c['span_shape'])
                 self.span.update(pr_, odo_exp)
@@ -439,6 +441,7 @@ class Layer:
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
             if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT'] or not x.get('on', False)): continue          # (a far-crop peak or a piece beyond the followed rail band has no reliable place across the track)
             if a['kind'] == 'hole' and not x.get('steady'): continue
+            if c['hole_rails'] and a['kind'] == 'hole' and not self.cuts_rails(x, getattr(p, 'blob', None)): continue      # v41j r2: a camera-only hole must cut both running rails (RailSem19 rail-head class)
             if c['foot_route'] and any(T_.tid is not None and T_.rad is not None and T_.rad['listed'] and abs(z - z_) <= self.foot_sig(z_) for T_, r_, sr_, z_ in vis): continue      # v41j: a candidate whose foot is within sigma of a listed echo is that echo's evidence, never a new track
             if c['merge'] and a['kind'] == 'hole':                                            # a hole inside an echo's range interval is that echo's (3 sigmas; the plain gate above is 2)
                 e_ = [(abs(a['v'] - r - beta) / (sh * sh + a['sig'] ** 2 + sr_ * sr_ + (c['OFF_M'] * FF / (z_ * z_)) ** 2) ** 0.5, T_) for T_, r, sr_, z_ in vis if T_.tid is not None and 'hole' not in frame.get(T_.id, {})]
@@ -678,6 +681,55 @@ class Layer:
             if i in ui or key in got: continue
             ui.add(i); got[key] = cand[i]
         return got, ui, beta, PI
+
+    def human_bodies(self, view, P, fb, far, bod):
+        """v41j round 2 (hconf): RailSem19 'human' pieces of the whole frame as person bodies, ONLY where the far crop's Mapillary person map confirms them:
+        the piece's foot range within sigma = max(5 m, 2 Z^2 / F) of a far-crop person peak above HC_FAR (0.025, the far crop's external level; this or the
+        previous picture) whose column is within 0.35 x the larger height (the existing seg/far merge rule), or a far-crop person-map value above HC_FAR inside
+        the piece's box (the far crop's maps exist only for echoes at 200-700 m). Nearer than HC_ZMIN (200 m, the far crop's lower limit) a piece would need
+        RailSem19's own external level, which was not measured: there it never counts (the whole-frame RailSem19 'human' is off below 200 m)."""
+        import cv2
+        rs = sys.modules.get('rs19_seg'); L = getattr(rs, 'LAST', {}) if rs is not None else {}; hm = L.get('human')
+        prev = getattr(self, '_fb_prev', []); self._fb_prev = [(b['Z'], b['u'], b['h']) for b in fb if b.get('score', 0.0) >= self.c['HC_FAR']]
+        if hm is None or not hm.any(): return []
+        n, lab, st, _ = cv2.connectedComponentsWithStats(hm.astype(np.uint8), connectivity=8); out = []
+        rec = far.past[-1] if (far is not None and getattr(far, 'past', None)) else None
+        import crop25 as C
+        for k in range(1, n):
+            x0, y0, w, h, area = [int(q) for q in st[k]]
+            if area < 4: continue
+            v = float(y0 + h - 1); Z = view.range_of_row(v)
+            if not np.isfinite(Z) or Z < self.c['HC_ZMIN']: continue
+            u = x0 + 0.5 * w; uc, on = view.centre_at(v); lat = (u - uc) * Z / P.F_PX
+            if abs(lat) > P.CORRIDOR_HALF_M or h * Z / P.F_PX > self.c['MAX_H_M']: continue
+            sig = max(5.0, 2.0 * Z * Z / P.F_PX)
+            ok = any(abs(Z - Zf) <= sig and abs(u - uf) < 0.35 * max(h, hf) for Zf, uf, hf in self._fb_prev + prev)
+            if not ok and rec is not None:
+                for f, m in rec['maps'].values():
+                    if m is None: continue
+                    xa, xb = int(x0 - f[0] + C.FX), int(x0 + w - f[0] + C.FX); ya, yb = int(y0 - f[1] + C.FY), int(y0 + h - f[1] + C.FY)
+                    xa, ya = max(xa, 0), max(ya, 0); xb, yb = min(xb, m.shape[1]), min(yb, m.shape[0])
+                    if xb > xa and yb > ya and float(m[ya:yb, xa:xb].max()) > self.c['HC_FAR']: ok = True; break
+            if not ok: continue
+            out.append(dict(u=float(u), v=v, top=float(y0), h=float(h), w=float(w), Z=float(Z), lat=float(lat), person=True, src='seg', cut=False, sig=self.c['LOC_SEG'], on=bool(on), rs19h=True))
+        self.nh_conf = getattr(self, 'nh_conf', 0) + len(out)
+        return out
+
+    def cuts_rails(self, h, blob):
+        """v41j round 2 (hole_rails): a hole cuts BOTH running rails when, on at least half of its foot rows (the lower quarter, at least 2 rows), the RailSem19
+        rail-head class (3) is below 0.5 at both rail lines, +-RAIL_HALF_M (0.7535 m = half the 1.435 m gauge + half a 72 mm head; standard gauge) from the
+        followed centre, read in a +-max(2 px, 5 cm) window. Only the track fill missing (a crossover rail, a ballast edge) is not enough."""
+        rs = sys.modules.get('rs19_seg'); rc = getattr(rs, 'LAST', {}).get('railc') if rs is not None else None
+        if rc is None or blob is None or getattr(blob, 'ax', None) is None or not h.get('reg'): return True
+        ax = blob.ax; rr = sorted(h['reg']); b = rr[-1]; foot = [r for r in rr if r >= b - max(2, len(rr) // 4)]; W = rc.shape[1]; cut = 0
+        for r in foot:
+            k = self.V.P.F_PX / ax.Z[r]; d = max(2, int(round(0.05 * k))); both = True
+            for sgn in (-1, 1):
+                x = int(round(ax.u[r] + sgn * self.c['RAIL_HALF_M'] * k))
+                if not (0 <= x < W): both = False; break
+                if rc[r, max(0, x - d):min(W, x + d + 1)].max() >= 128: both = False; break
+            cut += both
+        return cut >= 0.5 * len(foot)
 
     def infra_map(self, view, odo):
         """infrastructure seen in the rail mask, kept on the LINE (cells of I_CELL m): our own piece of rail mask is at least I_WEDGE x one track wide in the cell

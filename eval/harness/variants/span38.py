@@ -7,7 +7,7 @@ import json, math, os
 import numpy as np
 
 
-def profile(view, P, step_m=0.5, neigh=True):
+def profile(view, P, step_m=0.5, neigh=True, edge_px=0.0):
     """[[z, own width m, gap left m, width left m, gap right m, width right m], ...] far to near, one row per step_m of range at most"""
     out = []; last = None; rail = view.rail; W = rail.shape[1]
     for v in range(int(view.v_h) + 3, view.H):
@@ -16,7 +16,7 @@ def profile(view, P, step_m=0.5, neigh=True):
         z = P.F_TIMES_H / (v - view.v_h)
         if last is not None and last - z < step_m: continue
         last = z; k = z / P.F_PX; c = view.centre[v]; a = int(round(c - w / 2.0)); b = a + int(round(w)); row = rail[v]
-        if not neigh: out.append([round(z, 1), round(w * k, 2)]); continue                                   # (the span map reads range and width only)
+        if not neigh: out.append([round(z, 1), round(max(w - edge_px, 0.0) * k, 2)]); continue                    # edge_px (v41j r2): the segmenter's constant mask-edge width removed first (the span map reads range and width only)
         gl = wl = gr = wr = -1.0
         i = a - 1
         while i >= 0 and not row[i]: i -= 1
