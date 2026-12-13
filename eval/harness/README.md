@@ -130,7 +130,8 @@ Step 18 (night 2, branch exp/dino-night; the strip detector with several strides
   `Store18` (the k-NN store with provenance), `install(V, table, spec, navg, store=...)` = `dino16.install` with this detector, the track-averaged embedding
   and '_d18' on its rows; `two_step(...)` = the class word of a candidate in two steps.
 * `variants/dinotxt18.py` (step 17's dino.txt namer with the two-step word for strip candidates); rows `variants/v29_s18.py` (v29_s16 + the detector),
-  `variants/v29_s18k.py` (+ the rebuilt store, its evidence fit, dino.txt names in two steps).
+  `variants/v29_s18k.py` (+ the rebuilt store, its evidence fit, dino.txt names in two steps), `variants/v29_s18r.py` (+ the candidate's evidence and range
+  for the core's camera-only person row: RESULTS 18.11; `v29_s18p`, `v29_s18a`, `v29_s18b` are its study rows).
 * `dino18.py feat | table | sweep | picture | regions | dtx | avg | two | store | llr | sheet | grid` (see its head): the strip's patch embeddings stored once per
   package (GPU), any detector spec on them (CPU, a minute per spec), region embeddings of one picture and averaged, dino.txt's own embeddings of the
   regions (GPU), the tables of 18.3 and 18.5, the store `out/step18/store18_v3.npz` (in git) and the evidence fit `out/step18/llr18_v3.json`, contact sheets

@@ -1752,7 +1752,7 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   dino.txt). Constants set on DEV: the before-only term's level 5 (the lowest of 3 / 4 / 5 with no false track on the ride and 0.4 per minute
   alone; DEV includes the ride as a report: this one number was chosen with the ride's false tracks in view), the either rule's level 0.9, navg 5.
   Reasoned, not tuned: strides in rows, the 'any' join, 12 of 15 columns for band-wide.
-* Not run: the external part for the far crop's 4 x form with the external level (v29_s9og4s; its ride row is in 18.10); DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
+* Not run: DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
   a live inject.py run; the robustness suite; matched-false-rate comparisons for favg and ViT-B; a second labeller for the by-eye labels.
 
 
@@ -1816,6 +1816,10 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   0.93 without; wrong 'person' events per minute 0.33 / 0.31 / 0.17 in both. Per thing: the standing clip rgs29 is classified lastingly from
   554 m with the core and 529 m with 6 x (25 m LATER); walks 05a (real and far copy) and 60 unchanged (235, 245, 506 m); the gate of rg57a
   carries 'person' in 74 alarm pictures with the core and 61 with 6 x.
+* The external level alone at 4 x (v29_s9og4s; no second pass), external part: persons with radar 4/4, median 364 m against 376 m (the standing
+  clip rgs29 554 -> 484 m, 70 m later; the walks unchanged), competing echo and no radar unchanged; things unchanged; wrong 'person' events
+  with radar 0.33 -> 0.20 per minute, the gate 'person' in 74 -> 53 alarm pictures; false-alarm seconds unchanged. A stricter, external level
+  buys fewer wrong 'person' names at the price of the one far standing person: a trade, not a gain.
 * **Verdict by the rule of TRANSFER.md: ride-only.** The ride's near worker gains 33 m, the external set gains nothing (one clip loses 25 m),
   false alarms unchanged on both, wrong 'person' pictures slightly fewer on both (ride 12 + 14 -> 8 + 12, gate 74 -> 61). The external table
   says where a gain could be (real persons of 14-17 px), but no external sequence of the evaluator has its lasting classification decided in
@@ -1839,3 +1843,33 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   compares a box mean with far25's level (crop25, the order rules, the all-objects line's far bodies) reads the external level without a
   change; the rail map stays the 4 x crop's. `far18_x.json` is a prepared artefact (what: levels per enlargement and false rate; from: the
   external sets above; how: `far18.py run`, `table`; seed 18).
+
+
+**18.11 Why the strip candidates gave nothing in the system, and the change that makes them count** (`variants/dino18.install(fuse_person='range')`,
+`variants/v29_s18r.py`; `variants/v29_s18a.py`, `v29_s18b.py` are the same without the dino.txt namer)
+* Looked up in the rows of v29_s18k on the walking person without radar (x_rg05a_A~n; detector table: confirmed track from 215 m): the live
+  detector confirms the same tracks as the study (97 pictures), but from 225 m on the core has its own camera row 'person' at the place,
+  step 16's rule leaves a core person row alone, and that row's range is 4-7 % long (the lower edge of the segmenter's person blob is not the
+  foot): 206.0 m in truth is reported as 219.7 m, 154.4 as 162.7, 102.8 as 105.8. Outside max(5 m, 3 %) until about 105 m, so the
+  evaluator's 'detected from 105 m' was a range error, not a missing detection.
+* Change: a camera-only person row of the core at a confirmed strip candidate's place takes the candidate's evidence term (if positive) and
+  the candidate's range (the foot of the strip region). Radar-backed rows are not touched. Played singly, without radar, threshold 0.44
+  (lasting detection = lasting 'person'; rows near the thing: median range error, share within 3 %):
+
+| | v29_s18k | v29_s18r |
+|---|---|---|
+| walking person rg05a, real pixels | 105 m; +4.8 %, 24 % | **182 m** (first alarm 215 m); -2.4 %, 54 % |
+| walking person rg60, far copy | 130 m; +5.0 %, 27 % | **254 m**; -0.2 %, 64 % |
+| lying person rg48 | 88 m; +3.5 %, 37 % | 88 m; -2.1 %, 30 % |
+| lying person rg46 | 56 m; -8.9 % | 56 m; -8.9 % |
+| alarm rows elsewhere in the four packages | 0 / 30 / 9 / 9 | 0 / 28 / 9 / 9 |
+
+* The evidence term alone (v29_s18p: no range) changes nothing: 105 and 130 m. The range is what was missing.
+* The same for camera-only THING rows of the core (thing_range; v29_s18b against v29_s18a on box, branch, wheelchair, two bicycles, ladder
+  without radar): no thing earlier, the wheelchair's lasting detection lost (56 m -> never), range errors of the core's thing rows stay at +3
+  to +10 %: not used. The strip regions of things lie beside the by-eye labels (16.2); for things the range question is open.
+  S18R
+* Caveat: the strip's foot constant (1.2 patch rows for DINOv3) was set in step 16 on these DEV labels, which are by eye; the range gain on DEV
+  is therefore partly by construction. Independent support: the HELD detector table of 18.7 (walks 02a and 15, other places: range +0.5 %,
+  86 % of the track-pictures within max(5 m, 3 %)). A HELD run of the system rows (eval30 --held, v29_s18r against v29_s18k) would settle it
+  and was not made: HELD was read once.

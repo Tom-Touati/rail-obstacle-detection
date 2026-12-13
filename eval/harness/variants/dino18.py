@@ -209,7 +209,7 @@ class Store18:
         self.last = dict(votes=w / t, infra=self.classes[self.nt + int(w[self.nt:].argmax())]); return self.classes[k], float(w[k] / t), float(w[:self.nt].sum() / t)
 
 
-def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True, fuse_person=False):
+def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True, fuse_person=False, thing_range=False):
     """step 16's parallel branch (variants/dino16.install: same arguments, same rows, same evidence fit) with three changes:
       detector   Multi(spec) on the strip's patch embeddings (default: step 16's term + the before-only term at its own level);
       store      Store18 (the file of dino18.py store, or step 16's); the embedding it is asked with is the mean of the track's last `navg`
@@ -275,6 +275,7 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
             if r0 is not None:
                 if name and r0['class'] in ('obstacle', 'unknown obstacle'): r0['class'] = name; r0['_d16n'] = t['src']
                 if fuse and e > 0: r0['confidence'] = round(sg(lg(float(r0['confidence'])) + e), 3)
+                if thing_range and e > 0 and 'radar' not in r0['sources']: r0['_rng0'] = r0['range_m']; r0['range_m'] = round(float(rng), 2)      # 18.11 (tried): the candidate's range for a camera-only thing row of the core as well
                 continue
             rows.append({'id': f"{'d' if t['src'] == 'dino' else 'z'}{t['id']}", 'class': name or 'unknown obstacle', 'range_m': round(float(rng), 2), 'confidence': round(sg(P_.PRIOR_LOGODDS + e + ec), 3), 'sources': 'camera', 'lateral_m': round(float(t['lat']), 2),
                          '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], '_d18': dict(thing=round(float(np.mean(st['q'])), 3) if st.get('q') else None, knn=st.get('k') and st['k'][0], infra=st.get('infra'), n=t['n'], wide=(t['reg'] or {}).get('wide')), **({'_el': t['el']} if t['el'] is not None and getattr(V, 'keep_el', False) else {}), **({'_cp': True} if name == 'person' else {})})
