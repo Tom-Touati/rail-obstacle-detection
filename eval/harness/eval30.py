@@ -833,11 +833,12 @@ def main():
     ap.add_argument('--csv', help='an inject.py results.csv of the ride instead of playing (ride sections only)'); ap.add_argument('--force', action='store_true'); a = ap.parse_args(); t0 = time.time(); log = []; D = []
     out = a.out or os.path.join(STORE, 'report', a.version + ('_HELD' if a.held else '')); os.makedirs(out, exist_ok=True); J = dict(version=a.version, made=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), held=a.held, machine=f"{os.cpu_count()} cores", log=log)
     ext = [] if (a.ride_only or a.csv) else [p for p in (HELD if a.held else EXT) if os.path.exists(os.path.join(DATA, 'packages', p + '.json'))]
+    if os.environ.get('E30_ONLY'): ext = [p for p in ext if p in os.environ['E30_ONLY'].split(',')]      # v41j metrics: a subset of the external packages (ablations)
     if a.csv:
         import ride_person_metric as M
         J['key'] = 'csv:' + hashlib.sha256(open(a.csv, 'rb').read()).hexdigest()[:12]; R = M.from_csv(a.csv, package('ride')); rowsof = lambda pn: R if pn == 'ride' else None; J['cached'] = True; J['seconds_play'] = 0.0; d = None
     else:
-        J['key'] = key = version_key(a.version); d = os.path.join(STORE, 'rows', key); want = ['ride', f'ride@{PREFIX}'] + ext; todo = [p for p in want if a.force or not os.path.exists(os.path.join(d, p + '.json'))]; J['cached'] = not todo
+        J['key'] = key = version_key(a.version); d = os.path.join(STORE, 'rows', key); want = ['ride'] + ([] if os.environ.get('E30_NOPREFIX') == '1' else [f'ride@{PREFIX}']) + ext; todo = [p for p in want if a.force or not os.path.exists(os.path.join(d, p + '.json'))]; J['cached'] = not todo
         t = time.time(); run_jobs(a.version, d, todo, a.jobs, log); J['seconds_play'] = round(time.time() - t, 1); tp = os.path.join(d, 'timing.json')
         if todo: save(tp, (load(tp) if os.path.exists(tp) else []) + [dict(when=time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()), seconds=J['seconds_play'], packages=len(todo), pictures=sum(len(package(p.split('@')[0])['frames']) if '@' not in p else int(p.split('@')[1]) for p in todo), jobs=a.jobs, cores=os.cpu_count(), load_average=round(os.getloadavg()[0], 1))])
         J['play_runs'] = load(tp) if os.path.exists(tp) else []

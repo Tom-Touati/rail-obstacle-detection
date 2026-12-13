@@ -693,7 +693,7 @@ class Layer:
         prev = getattr(self, '_fb_prev', []); self._fb_prev = [(b['Z'], b['u'], b['h']) for b in fb if b.get('score', 0.0) >= self.c['HC_FAR']]
         if hm is None or not hm.any(): return []
         n, lab, st, _ = cv2.connectedComponentsWithStats(hm.astype(np.uint8), connectivity=8); out = []
-        rec = far.past[-1] if (far is not None and getattr(far, 'past', None)) else None
+        rec = far.past[-1] if (far is not None and getattr(far, 'past', None) and self.c['far']) else None      # far=False (ablation): no far-crop map at all
         import crop25 as C
         for k in range(1, n):
             x0, y0, w, h, area = [int(q) for q in st[k]]
