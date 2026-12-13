@@ -8,6 +8,7 @@ import importlib, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); H = os.path.dirname(HERE)
 sys.path.insert(0, H)
 os.environ.setdefault('HARNESS_THREADS', 'all')
+os.environ.setdefault('DTXT_EAGER', '1')
 FINAL = os.environ.get('V30_VARIANT', 'v30d')
 
 

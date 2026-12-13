@@ -11,23 +11,42 @@ import numpy as np
 
 class Txt:
     def __init__(self):
-        import torch
         import dinotxt16 as DT
-        self.t = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'; self.NAMES = DT.NAMES; self.TEXT = DT.TEXT; self.nc = len(DT.NAMES)
+        self.NAMES = DT.NAMES; self.TEXT = DT.TEXT; self.nc = len(DT.NAMES); self.m = None; self._scale = None
+        self.dir = os.environ.get('SW_CACHE'); self.ro = [os.path.expanduser(p) for p in os.environ.get('SW_CACHE_RO', '').split(':') if p]; self.stat = dict(hit=0, miss=0)
+        if os.environ.get('DTXT_EAGER') == '1': self.load()                                   # a live run loads the model in the constructor, not in a picture
+
+    def load(self):
+        """the model, on the first crop that is not in the store (a replay from the store never loads it); the text tower is dropped after the prompts are encoded"""
+        if self.m is not None: return
+        import torch
+        self.t = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
         self.m = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14_reg4_dinotxt_tet1280d20h24l').to(self.dev).eval()
         sys.path.insert(0, os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'))
         from dinov2.hub.text.tokenizer import Tokenizer
-        vp = os.path.expanduser(os.environ.get('DTXT_VOCAB') or os.path.join(torch.hub.get_dir(), 'bpe_simple_vocab_16e6.txt.gz'))              # the tokenizer's vocabulary: fetched once from the model's own address, then read from the hub folder
+        vp = os.path.expanduser(os.environ.get('DTXT_VOCAB') or os.path.join(torch.hub.get_dir(), 'bpe_simple_vocab_16e6.txt.gz'))      # the tokenizer's vocabulary: fetched once from the model's own address, then read from disk
         if not os.path.exists(vp):
             import requests
             r = requests.get('https://dl.fbaipublicfiles.com/dinov2/thirdparty/bpe_simple_vocab_16e6.txt.gz'); r.raise_for_status(); open(vp, 'wb').write(r.content)
         import io
-        tok = Tokenizer(vocab_path=io.BytesIO(open(vp, 'rb').read())).tokenize(DT.TEXT).to(self.dev)
+        tok = Tokenizer(vocab_path=io.BytesIO(open(vp, 'rb').read())).tokenize(self.TEXT).to(self.dev)
         with torch.no_grad(): T = self.m.encode_text(tok).float()
-        self.Tc = torch.nn.functional.normalize(T, dim=-1); self.scale = float(self.m.logit_scale.exp())
+        self.Tc = torch.nn.functional.normalize(T, dim=-1); self._scale = float(self.m.logit_scale.exp())
+        try: self.m.text_model = None; import gc; gc.collect()
+        except Exception: pass
         if self.dev == 'cuda': self.m = self.m.half()
         self.mean = torch.tensor([0.485, 0.456, 0.406], device=self.dev).view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device=self.dev).view(1, 3, 1, 1)
-        self.dir = os.environ.get('SW_CACHE'); self.ro = [os.path.expanduser(p) for p in os.environ.get('SW_CACHE_RO', '').split(':') if p]; self.stat = dict(hit=0, miss=0)
+        if self.dir: os.makedirs(os.path.join(self.dir, 'dtxt'), exist_ok=True); open(os.path.join(self.dir, 'dtxt', 'scale.txt'), 'w', encoding='utf-8').write(repr(self._scale))
+
+    @property
+    def scale(self):
+        """the model's own temperature (kept beside the stored scores, so that a replay from the store does not load the model for it)"""
+        if self._scale is None:
+            for d in ([self.dir] if self.dir else []) + self.ro:
+                q = os.path.join(d, 'dtxt', 'scale.txt')
+                if os.path.exists(q): self._scale = float(open(q, encoding='utf-8').read()); break
+            else: self.load()
+        return self._scale
 
     def _net(self, crops):
         t = self.t; x = t.from_numpy(np.ascontiguousarray(np.stack(crops)[..., ::-1])).to(self.dev).permute(0, 3, 1, 2).float() / 255.0; x = (x - self.mean) / self.std
@@ -45,6 +64,7 @@ class Txt:
                 if os.path.exists(q): out[i] = np.load(q).astype(np.float32); break
         todo = [i for i, o in enumerate(out) if o is None]; self.stat['hit'] += len(crops) - len(todo); self.stat['miss'] += len(todo)
         if todo:
+            self.load()
             for i, s in zip(todo, self._net([crops[i] for i in todo])):
                 out[i] = s.astype(np.float32)
                 if self.dir: q = os.path.join(self.dir, P[i]); os.makedirs(os.path.dirname(q), exist_ok=True); tmp = f'{q}.{os.getpid()}.tmp.npy'; np.save(tmp, s.astype(np.float16)); os.replace(tmp, q)
