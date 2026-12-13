@@ -39,6 +39,9 @@ HELD_SRC = {'rg02a', 'rg02b', 'rg02', 'rg15', 'rg37', 'rgs34', 'rgs31', 'rg43', 
 CROSS = {'rg46': (17, 38), 'rg48': (17, 26), 'rg57a': (17, 21)}      # source pictures with a paved level crossing in view (by eye: step 16's 21-38 / 21-26, widened to 17 after looking at the core's false-alarm pictures: the paving is in view from source picture 17 in all three)
 UNLABELLED = {'rg12': (70, 10 ** 9)}                 # source pictures in which a real thing stands on the track that the truth does not hold: not counted for false alarms. rg12: a wheelchair stands ahead of the bicycle (seen far ahead in
                                                      # source picture 77 and near in 126-128, in the false-alarm pictures of v29_s9og and v29_s11q); the truth has the wheelchair only on the first approach
+SAME_PLACE = {'the yard track and turnout of recordings 11-14': {'rg11', 'rg12', 'rg13', 'rg14'}, 'the paved crossing of recordings 46 / 48 / 57': {'rg46', 'rg48', 'rg57a', 'rg57b'},        # agent D's finding (night 2): the same place in several recordings
+              'recording 05 (parts a-c, by name)': {'rg05', 'rg05a', 'rg05b', 'rg05c'}, 'recording 02 (parts a-b, by name)': {'rg02', 'rg02a', 'rg02b'}}
+ONE_EACH = "In the external data the box, the ladder, the branch, the gate and the wheelchair exist in ONE recording each (11, 14, 11, 57a, 12), the upright bicycle in one (12), the lying bicycle in one (13), and there is NO switch motor in any external recording; recordings 11-14 show the same yard track and turnout, 46 / 48 / 57a the same paved crossing."
 PLACES = [('switch-2 echo', 1091.49, 'switch'), ('switch-1 echo', 932.86, 'switch'), ('motor cover', 1031.0, 'infrastructure'), ('road bridge', 895.0, 'infrastructure')]   # eval/labels/objects.json; cover: common.at_switch
 BANDS = [(0, 100), (100, 200), (200, 400), (400, 700), (700, 1e9)]
 GENERIC = {'unknown obstacle', 'obstacle', 'object', 'unknown', 'thing'}
@@ -352,7 +355,9 @@ def ride(R, D, log):
             c, dd = clean(name, sq, odo, real=False); places[name]['clean'] = c; D += dd
     out['places'] = places
     out['false_alarms'], out['fa_events'], out['minutes'] = fa_table(K, R, n)
-    out['format'] = format_checks(R, D); out['sources'] = source_checks(pk, R, K, D, {o['name'] for o in pk['objects']})
+    out['format'] = format_checks(R, D); out['sources'] = source_checks(pk, R, K, D, {o['name'] for o in pk['objects']}); real = {o['name'] for o in pk['objects']}
+    nr = [(i, r, k) for i in range(n) for r, k in zip(R[i], K[i]) if r['range_m'] < NEAR_M]; out['format']['nearer_than_28m'].update(on_a_labelled_thing=sum(k in real for _, _, k in nr), on_other=dict(collections.Counter(k for _, _, k in nr if k not in real)),
+                                                                                                                                   other_alarm_rows=sum(conf(r) >= 0.3 for _, r, k in nr if k not in real), other_frames=runs({i for i, _, k in nr if k not in real}))
     # C: several objects
     prim = {nm: {i: max(rows, key=conf) for i, z, rows in seq if rows} for nm, seq in seqs.items()}; A, B, T = prim.get('person_near', {}), prim.get('person_far', {}), prim.get('tripod', {})
     st2 = max(min(A, default=n), min(B, default=n)); st3 = max(st2, min(T, default=n))                    # from the picture in which the last of them has its first row
@@ -395,7 +400,14 @@ def xzone(pk, f):
     c = CROSS.get(pk['sim']['src']); return 'crossing' if c and c[0] <= f.get('src', -1) <= c[1] else f.get('zone', 'unlabelled')
 
 
-def xscore(pn, R, thr, D):
+def place_of(src, store):
+    """(place name, whether a version's store holds this place): none = the version has no store with a source list | other = another recording of the same place is
+    in the store (leaving the played recording out does not remove the place) | own = only the played recording itself | no = the place is not in the store"""
+    name, grp = next(((n, g) for n, g in SAME_PLACE.items() if src in g), (src, {src}))
+    return name, ('none' if not store else 'other' if (grp - {src}) & set(store) else 'own' if src in store else 'no')
+
+
+def xscore(pn, R, thr, D, store=()):
     """one external package at one threshold -> (things, package figures). As quickx.score / dino16.sys_score, plus wrong names, infrastructure names on a real thing,
     false alarms by zone in events and seconds, and the cleanliness of each thing's rows."""
     import ride_person_metric as M
@@ -431,7 +443,7 @@ def xscore(pn, R, thr, D):
             if run > 5 and zz <= 200.0 and lost is None: lost = (i, round(zz))
         wn = collections.Counter(m['class'] for h, m in zip(det, best) if h and m['class'] != o['cls'] and m['class'] not in GENERIC)
         nm = f"{pn} {o['cls']}{' (lying)' if o['kind'] == 'object' and o['cls'] == 'person' else ''}"; c, dd = clean(nm, list(zip(idx, z, rr)), odo)          # the lines go to eval30.json only; the findings get one line per kind of defect (external())
-        things.append(dict(package=pn, cond=cond, name=o['name'], cls=o['cls'], kind=o['kind'], lying=o['w'] > 1.5 * o['h'], pixels='real' if all(F[i].get('kind', 'real') == 'real' for i in idx) else 'simulated', from_m=round(z[0]), to_m=round(z[-1]),
+        things.append(dict(package=pn, cond=cond, place=place_of(pk['sim']['src'], store)[0], place_in_store=place_of(pk['sim']['src'], store)[1], name=o['name'], cls=o['cls'], kind=o['kind'], lying=o['w'] > 1.5 * o['h'], pixels='real' if all(F[i].get('kind', 'real') == 'real' for i in idx) else 'simulated', from_m=round(z[0]), to_m=round(z[-1]),
                            detected_m=d, first_alarm_m=next((round(zz) for h, zz in zip(det, z) if h), None), first_row_m=next((round(zz) for m, zz in zip(best, z) if m is not None), None), classified_m=M.lasting(cl, z)[0],
                            first_named_m=next((round(zz) for h, zz in zip(cl, z) if h), None), alarm_share=round(float(np.mean(det)), 2), names_at_alarm=dict(collections.Counter(m['class'] for h, m in zip(det, best) if h).most_common()),
                            wrong_names=dict(wn), lost200_frame=lost, class_changes=c.get('class_changes', 0), id_switches=c.get('id_switches', 0), duplicate_pictures=c.get('duplicate_pictures', 0), conf_drops=c.get('conf_drops', 0), conf_jumps=c.get('conf_jumps', 0),
@@ -442,13 +454,19 @@ def xscore(pn, R, thr, D):
     return things, P
 
 
-def external(rowsof, names, thr, D, log):
+def external(rowsof, names, thr, D, log, store=()):
     T, P = [], []
     for pn in names:
         R = rowsof(pn)
         if R is None: log.append(f'external: {pn} not run'); continue
-        t, p = xscore(pn, R, thr, D); T += t; P.append(p)
-    out = dict(thr=thr, things=T, packages=P, summary={})
+        t, p = xscore(pn, R, thr, D, store); T += t; P.append(p)
+    out = dict(thr=thr, things=T, packages=P, summary={}, store_sources=sorted(store), by_place={})
+    for cond, lab in (('', 'radar'), ('~g', 'competing echo'), ('~n', 'no radar')):         # the same figures apart for things whose place is / is not in the version's store
+        for kind, lab2 in (('person', 'persons'), ('object', 'objects')):
+            for st in ('other', 'own', 'no', 'none'):
+                k = [t for t in T if t['cond'] == cond and t['kind'] == kind and t['place_in_store'] == st]
+                if k: out['by_place'].setdefault(lab, {}).setdefault(lab2, {})[st] = dict(n=len(k), detected=sum(t['detected_m'] is not None for t in k), detected_median_m=round(statistics.median(t['detected_m'] or 0 for t in k)), classified=sum(t['classified_m'] is not None for t in k),
+                                                                                             classified_median_m=round(statistics.median(t['classified_m'] or 0 for t in k)), things=[f"{t['package']} {t['cls']}" for t in k])
     for cond, lab in (('', 'radar'), ('~g', 'competing echo'), ('~n', 'no radar')):
         tt = [t for t in T if t['cond'] == cond]; pp = [p for p in P if p['cond'] == cond]
         if not pp: continue
@@ -532,7 +550,7 @@ def rule_checks(version, D):
                 if re.search(r'\bride\b', a['meta']): a['note'] = 'its own description names the ride'
         except Exception as e: a['note'] = f'unreadable: {e}'
         arts.append(a)
-    out['artefacts'] = arts; col, spec, tuned, rs = [], [], [], []
+    out['artefacts'] = arts; col, spec, tuned, rs = [], [], [], []; out['store_sources'] = sorted({x for a in arts for x in a.get('sources', [])})
     for p in code:
         rel = os.path.relpath(p, REPO).replace(os.sep, '/'); doc = False
         for k, line in enumerate(open(p, encoding='utf-8', errors='replace').read().splitlines(), 1):
@@ -724,7 +742,8 @@ def findings(J, D):
         if d['0.30']['detected_m'] is None: a('major' if t['cls'] != 'person' else 'blocker', f"ride: the {nm} never reaches a lasting alarm at 0.30 (first row at {t['clean']['first_row_m']:.0f} m; classes {t['clean']['classes']})")
         elif t['cls'] != 'person' and d['0.30']['detected_m'] < 200: a('major', f"ride: the {nm} is lastingly alarmed from {d['0.30']['detected_m']:.0f} m only (first row {t['clean']['first_row_m']:.0f} m)")
     fmt = r['format']
-    if fmt['nearer_than_28m']['rows']: a('major' if fmt['nearer_than_28m']['alarm_rows'] and any(not re.fullmatch(r'r\d+', i) for i in fmt['nearer_than_28m']['ids']) else 'minor', f"ride: {fmt['nearer_than_28m']['rows']} rows nearer than the visible track (28 m), down to {fmt['nearer_than_28m']['min_m']} m (pictures {fmt['nearer_than_28m']['frames']})")
+    nr = fmt['nearer_than_28m']
+    if nr.get('on_other'): a('major' if nr['other_alarm_rows'] else 'minor', f"ride: {sum(nr['on_other'].values())} rows nearer than the visible track (28 m) on something that is no labelled thing ({nr['on_other']}; {nr['other_alarm_rows']} at alarm level; pictures {nr['other_frames']}), down to {nr['min_m']} m")
     if fmt['beyond_1000m']['rows']: a('minor', f"ride: {fmt['beyond_1000m']['rows']} rows beyond 1000 m, up to {fmt['beyond_1000m']['max_m']} m (pictures {fmt['beyond_1000m']['frames']})")
     X = J.get('external')
     if X:
@@ -735,6 +754,9 @@ def findings(J, D):
             z = s['zones']['all']
             if z['fa_s_per_min'] and z['fa_s_per_min'] > 1.0: a('major', f"external ({lab}): {z['fa_s_per_min']:.2f} false-alarm s per minute over {z['minutes']} min (" + ', '.join(f"{k} {v['fa_s_per_min']}" for k, v in s['zones'].items() if k != 'all') + ')')
             if z['wrong_person_per_min'] and z['wrong_person_per_min'] > 0.3: a('major', f"external ({lab}): {z['wrong_person_per_min']:.2f} wrong 'person' events per minute")
+    if X and X.get('store_sources'):
+        ob = [t for t in X['things'] if t['kind'] == 'object']; leak = [t for t in ob if t['place_in_store'] == 'other']
+        if leak: a('major', f"external: {len(leak)} of {len(ob)} object results are at a place the version's store also holds through another recording (recordings 11-14 one yard turnout, 46 / 48 / 57a one crossing): they are not place-independent" + ('; no object of the subset is at a place absent from the store' if not any(t['place_in_store'] == 'no' for t in ob) else ''))
     E = J.get('rules', {})
     c = E.get('causal')
     if c and c.get('identical') is not None and c['identical'] < c['pictures']: a('blocker', f"not causal: a run of the first {c['pictures']} pictures differs from the full run in {c['pictures'] - c['identical']} pictures (first at {c.get('first_difference')})")
@@ -781,7 +803,7 @@ def report(J, path):
         if p.get('rows'): w(f"\nRows on {nm if nm == 'nothing' else 'a real thing at the wrong distance (misplaced)'}: {p['rows']} ({p['alarm_rows']} at alarm level; classes {p['alarm_classes']}), ids {p['ids']}, pictures {p['frames']}.")
     w('\n## B. Cleanliness of the output\n'); f = r['format']
     w(f"{f['rows']} rows; rows per picture {f['rows_per_picture']} (max {f['max_rows']}); classes {f['classes']}; sources {f['sources']}.")
-    w(f"Rows nearer than 28 m: {f['nearer_than_28m']['rows']} ({f['nearer_than_28m']['alarm_rows']} at alarm level; ids {f['nearer_than_28m']['ids']}). Rows beyond 1000 m: {f['beyond_1000m']['rows']} (ids {f['beyond_1000m']['ids']}).")
+    w(f"Rows nearer than 28 m (below the picture's lower edge): {f['nearer_than_28m']['rows']}, of them {f['nearer_than_28m'].get('on_a_labelled_thing', '?')} on a labelled thing (a worker the train stops in front of: wanted) and {sum(f['nearer_than_28m'].get('on_other', {}).values())} on something else {f['nearer_than_28m'].get('on_other', {})} ({f['nearer_than_28m']['alarm_rows']} at alarm level in all; ids {f['nearer_than_28m']['ids']}). Rows beyond 1000 m: {f['beyond_1000m']['rows']} (ids {f['beyond_1000m']['ids']}).")
     s = r['sources']; w(f"Sources: radar named with no radar track at the row's place {s['radar_named_without_track']}; radar left out on a freshly measured track {s['radar_left_out']}; camera named beyond 700 m {s['camera_named_beyond_700m']}; camera named under 28 m {s['camera_named_under_28m']}; ids in the file {s['ids']} ({s.get('ids_never_on_a_radar_track', '?')} never on a radar track; {s['short_lived_ids']} of them live 1-2 pictures).\n")
     w('| object | pictures with a row / in view | class changes (settle s) | confidence: jumps > 0.2, drops >= 0.1 (largest), pictures falling | range step vs odometer: sd, max m | id switches (ids) | duplicate pictures | gaps > 1 s / short | missing at the end |'); w('|---|---|---|---|---|---|---|---|---|')
     for nm, t in list(r['things'].items()) + [(k, p) for k, p in r['places'].items() if 'clean' in p]:
@@ -804,6 +826,16 @@ def report(J, path):
         for lab, s in X['summary'].items():
             p, o = s.get('persons'), s.get('objects'); g = lambda d, k: '-' if not d else f"{d[k]}/{d['n']}, {d[k + '_median_m']}"
             w(f"| {lab} | {g(p, 'detected')} | {g(p, 'classified')} | {g(o, 'detected')} | {'-' if not o else str(o['classified']) + '/' + str(o['n'])} | {(p or {}).get('wrong_named', 0) + (o or {}).get('wrong_named', 0)} | {(p or {}).get('lost_within_200m', 0) + (o or {}).get('lost_within_200m', 0)} | {s['infra_on_real']} |")
+        w('\n' + ONE_EACH)
+        ST = dict(other='another recording of the same place is in the store', own='only the played recording itself is in the store', no='the place is NOT in the store', none='the version has no store with a source list')
+        if X.get('store_sources'):
+            w(f"\nThe version's stores hold samples of: {', '.join(X['store_sources'])}. A store that leaves the played recording out still holds the PLACE when another recording of the same place is in it, so those results are not place-independent. The same figures apart:\n")
+            w('| radar | kind | place and store | n | alarmed (lasting) n, median m | classified n, median m | things |'); w('|---|---|---|---|---|---|---|')
+            for lab, bk in X['by_place'].items():
+                for kind, bs in bk.items():
+                    for st, b in bs.items(): w(f"| {lab} | {kind} | {ST[st]} | {b['n']} | {b['detected']}, {b['detected_median_m']} | {b['classified']}, {b['classified_median_m']} | {', '.join(b['things'])} |")
+            if not any(st == 'no' for bk in X['by_place'].values() for bs in bk.values() for st in bs): w("\n**No thing of this subset stands at a place that is absent from the store: none of the external object results of this version is place-independent.**")
+        else: w("\nThis version loads no store with a source list; whether its tables and thresholds (section E) were set on recordings of the same places cannot be told from the files beyond what their descriptions say.")
         nc = {p['package']: p['pictures_not_counted'] for p in X['packages'] if p.get('pictures_not_counted')}
         w("\nFalse alarms per minute by zone (events, seconds; wrong 'person' events). An alarm row counts as false when no labelled thing, bystander or simulated echo lies within max(15 m, 10 %) of it; rows nearer than a downscaled picture's lower edge are not counted" + (f"; pictures not counted because an unlabelled real thing stands on the track: {nc}" if nc else '') + '.\n'); zs = sorted({z for s in X['summary'].values() for z in s['zones']} - {'all'}) + ['all']; w('| radar | ' + ' | '.join(f"{z}" for z in zs) + ' |'); w('|---|' + '---|' * len(zs))
         for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
@@ -815,6 +847,11 @@ def report(J, path):
     else:
         w('Prepared files the version loads (from the variant\'s file list and switches):\n'); w('| file | bytes | samples from | note |'); w('|---|---|---|---|')
         for a in E['artefacts']: w(f"| {a['file']} | {a['bytes']} | {', '.join(a.get('sources', [])) or a.get('meta', '')[:160] or '-'} | {('VIOLATION: ' + str(a['violation'])) if a.get('violation') else a.get('note', '')} |")
+        if E.get('store_sources') and X:
+            grp = {}
+            for t in X['things']: grp.setdefault(t['place_in_store'], set()).add(t['package'].split('~')[0])
+            w(f"\nStores and places: the stores hold {', '.join(E['store_sources'])}. External packages of this evaluation whose PLACE is in the store through another recording: {', '.join(sorted(grp.get('other', []))) or 'none'}; only through their own recording: {', '.join(sorted(grp.get('own', []))) or 'none'}; place not in the store: {', '.join(sorted(grp.get('no', []))) or 'none'}. " + ONE_EACH)
+        else: w('\n' + ONE_EACH)
         c = E.get('causal'); w(f"\nCausality: " + ('not run' if not c else f"a separate run of the first {c['pictures']} ride pictures gives the same rows as the full run in {c['identical']} of {c['pictures']} pictures" + ('' if c['identical'] == c['pictures'] else f" (first difference at picture {c['first_difference']})") + '.'))
         w(f"\nSwitches of the variant: `{json.dumps(E['switches'], default=str)[:1500]}`\n")
         for title, key, cap in (('Code lines that mention a colour or clothing cue', 'colour_lines', 40), ('Code lines with ride-specific places or tables', 'ride_specific_lines', 40), ('Constants whose own comment names the ride, the workers or this line', 'ride_set_lines', 60),
@@ -881,13 +918,16 @@ def main():
         if MS.get('far_miss') or MS.get('clip_miss'): log.append(f"network outputs not in the store and computed in this run on {'/'.join(J['play_device'])}: {MS.get('far_miss', 0)} far crops, {MS.get('clip_miss', 0)} CLIP crops (read from the store: {MS.get('far_hit', 0)}, {MS.get('clip_hit', 0)})")
         ms = P['ride']['ms']; keys = sorted({k for m in ms for k in m}); J['play_ms'] = {k: round(float(np.median([m.get(k, 0.0) for m in ms if isinstance(m.get(k, 0.0), (int, float))])), 1) for k in keys}; J['play_seconds'] = {pn: (P[pn] or {}).get('seconds') for pn in P}
     J['ride'], K, seqs = ride(R, D, log)
-    if ext: J['external'] = external(rowsof, ext, J['ride']['thr_1x'], D, log)
+    if not a.csv:
+        try: J['rules'] = rule_checks(a.version, D)
+        except Exception as e: log.append(f'rule checks failed: {e!r}')
+    if ext: J['external'] = external(rowsof, ext, J['ride']['thr_1x'], D, log, (J.get('rules') or {}).get('store_sources', ()))
     if not a.csv:
         try:
-            J['rules'] = rule_checks(a.version, D); Rp = rowsof(f'ride@{PREFIX}')
+            Rp = rowsof(f'ride@{PREFIX}')
             if Rp is not None:
-                same = [json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True) for x, y in zip(Rp, R)]; J['rules']['causal'] = dict(pictures=len(Rp), identical=sum(same), first_difference=next((i for i, s in enumerate(same) if not s), None))
-        except Exception as e: log.append(f'rule checks failed: {e!r}')
+                same = [json.dumps(x, sort_keys=True) == json.dumps(y, sort_keys=True) for x, y in zip(Rp, R)]; J.setdefault('rules', {})['causal'] = dict(pictures=len(Rp), identical=sum(same), first_difference=next((i for i, s in enumerate(same) if not s), None))
+        except Exception as e: log.append(f'causality check failed: {e!r}')
         lp = os.path.join(d, 'latency.json')
         if not a.no_latency and not a.held:
             import shutil
