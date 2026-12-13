@@ -1,0 +1,402 @@
+{
+ "v41j": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 424.942,
+  "thr": 0.48,
+  "near_det_1x": 473.976,
+  "far_det_1x": 438.375,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 330.7700000000001,
+  "tripod_030": 930.3690000000001,
+  "ms": 730.6,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "object": 203,
+    "person": 362
+   },
+   "person_far": {
+    "object": 310,
+    "person": 315,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 688,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "a_foot": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 426.6120000000001,
+  "thr": 0.59,
+  "near_det_1x": 505.9269999999999,
+  "far_det_1x": 519.0630000000001,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 329.1,
+  "tripod_030": 930.3690000000001,
+  "ms": 440.1,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "object": 203,
+    "person": 362
+   },
+   "person_far": {
+    "object": 309,
+    "person": 316,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 622,
+    "tripod": 110,
+    "barrier": 18
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "b_hconf": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 424.942,
+  "thr": 0.47,
+  "near_det_1x": 475.6669999999999,
+  "far_det_1x": 513.989,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 332.47400000000005,
+  "tripod_030": 930.3690000000001,
+  "ms": 768.6,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "object": 233,
+    "person": 332
+   },
+   "person_far": {
+    "object": 310,
+    "person": 306,
+    "tripod": 20
+   },
+   "tripod": {
+    "object": 688,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "c_holerails": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 359.159,
+  "far_person": 419.909,
+  "thr": 0.63,
+  "near_det_1x": 359.159,
+  "far_det_1x": 419.909,
+  "fa_events": [
+   3,
+   3,
+   6
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 327.422,
+  "tripod_030": 930.3690000000001,
+  "ms": 218.0,
+  "cam_only_rows": 200,
+  "cam_only_030": 119,
+  "words": {
+   "person_near": {
+    "object": 214,
+    "person": 362
+   },
+   "person_far": {
+    "object": 310,
+    "person": 315,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 688,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "d_edge": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 424.942,
+  "thr": 0.48,
+  "near_det_1x": 473.976,
+  "far_det_1x": 438.375,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 330.7700000000001,
+  "tripod_030": 930.3690000000001,
+  "ms": 215.8,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "empty switch": 102,
+    "object on switch": 101,
+    "person": 362
+   },
+   "person_far": {
+    "empty switch": 173,
+    "object on switch": 137,
+    "person": 315,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 36,
+    "empty switch": 252,
+    "object on switch": 400,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "empty switch": 4,
+    "object on switch": 313
+   },
+   "switch-1 echo": {
+    "empty switch": 61
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "e_far": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": null,
+  "far_person": 46.05300000000011,
+  "thr": 0.47,
+  "near_det_1x": 152.41199999999992,
+  "far_det_1x": 73.5,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 24.99,
+  "tripod_1x": 330.7700000000001,
+  "tripod_030": 930.3690000000001,
+  "ms": 834.1,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "object": 565
+   },
+   "person_far": {
+    "object": 595,
+    "person": 24,
+    "tripod": 17
+   },
+   "tripod": {
+    "object": 682,
+    "barrier": 24,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "f_dino": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 424.942,
+  "thr": 0.48,
+  "near_det_1x": 473.976,
+  "far_det_1x": 438.375,
+  "fa_events": [
+   2,
+   0,
+   2
+  ],
+  "fa_s_per_min": 24.45,
+  "tripod_1x": 330.7700000000001,
+  "tripod_030": 930.3690000000001,
+  "ms": 124.0,
+  "cam_only_rows": 0,
+  "cam_only_030": 0,
+  "words": {
+   "person_near": {
+    "object": 203,
+    "person": 362
+   },
+   "person_far": {
+    "object": 310,
+    "person": 315,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 688,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 317
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 33
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "g_swsafe": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 460.52099999999996,
+  "far_person": 424.942,
+  "thr": 0.47,
+  "near_det_1x": 475.6669999999999,
+  "far_det_1x": 513.989,
+  "fa_events": [
+   2,
+   1,
+   3
+  ],
+  "fa_s_per_min": 22.44,
+  "tripod_1x": 332.47400000000005,
+  "tripod_030": 930.3690000000001,
+  "ms": 452.2,
+  "cam_only_rows": 54,
+  "cam_only_030": 7,
+  "words": {
+   "person_near": {
+    "object": 203,
+    "person": 362
+   },
+   "person_far": {
+    "object": 310,
+    "person": 315,
+    "tripod": 11
+   },
+   "tripod": {
+    "object": 688,
+    "barrier": 18,
+    "tripod": 44
+   },
+   "switch-2 echo": {
+    "object": 294
+   },
+   "switch-1 echo": {
+    "object": 28,
+    "empty switch": 14
+   }
+  },
+  "wrong_person_rows": 0
+ },
+ "h_v38i": {
+  "near_alarm": 783.5,
+  "far_alarm": 926.1,
+  "near_person": 452.10699999999997,
+  "far_person": 385.14300000000003,
+  "thr": 0.52,
+  "near_det_1x": 468.9269999999999,
+  "far_det_1x": 392.01200000000006,
+  "fa_events": [
+   2,
+   0,
+   2
+  ],
+  "fa_s_per_min": 24.45,
+  "tripod_1x": 249.64400000000012,
+  "tripod_030": 930.3690000000001,
+  "ms": 183.8,
+  "cam_only_rows": 0,
+  "cam_only_030": 0,
+  "words": {
+   "person_near": {
+    "object": 98,
+    "object at switch": 110,
+    "person": 357
+   },
+   "person_far": {
+    "object": 231,
+    "object at switch": 107,
+    "person": 298
+   },
+   "tripod": {
+    "object": 712,
+    "tripod": 38
+   },
+   "switch-2 echo": {
+    "object at switch": 282,
+    "switch (nothing seen)": 35
+   },
+   "switch-1 echo": {
+    "object at switch": 34,
+    "switch (nothing seen)": 27
+   }
+  },
+  "wrong_person_rows": 0
+ }
+}

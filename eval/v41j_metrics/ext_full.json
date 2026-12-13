@@ -1,0 +1,1755 @@
+{
+ "things": [
+  {
+   "package": "x_rg05a_A",
+   "thing": "x_rg05a_A_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 423,
+    "detected_m": 422.72,
+    "classified_m": 415.84,
+    "first_named_m": 416,
+    "names_at_alarm": {
+     "person": 214,
+     "object": 4
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 419,
+    "detected_m": 419.28,
+    "classified_m": 414.12,
+    "first_named_m": 414,
+    "names_at_alarm": {
+     "person": 213,
+     "object": 3
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg05a_A~n",
+   "thing": "x_rg05a_A_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 144,
+    "detected_m": 144.08,
+    "classified_m": 144.08,
+    "first_named_m": 144,
+    "names_at_alarm": {
+     "person": 56
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 177,
+    "detected_m": 176.76,
+    "classified_m": 173.32,
+    "first_named_m": 173,
+    "names_at_alarm": {
+     "person": 73,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg05a_B",
+   "thing": "x_rg05a_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 696,
+    "detected_m": 695.53,
+    "classified_m": 681.78,
+    "first_named_m": 682,
+    "names_at_alarm": {
+     "person": 340,
+     "object": 8
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 696,
+    "detected_m": 695.53,
+    "classified_m": 681.78,
+    "first_named_m": 682,
+    "names_at_alarm": {
+     "person": 340,
+     "object": 8
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg05a_B~g",
+   "thing": "x_rg05a_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 732,
+    "detected_m": 731.65,
+    "classified_m": 451.3,
+    "first_named_m": 451,
+    "names_at_alarm": {
+     "person": 206,
+     "object": 163
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 726,
+    "detected_m": 726.49,
+    "classified_m": 533.86,
+    "first_named_m": 534,
+    "names_at_alarm": {
+     "person": 254,
+     "object": 112
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "classified_m"
+   ]
+  },
+  {
+   "package": "x_rg60_B",
+   "thing": "x_rg60_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 782,
+    "detected_m": 697.26,
+    "classified_m": 681.77,
+    "first_named_m": 682,
+    "names_at_alarm": {
+     "person": 373,
+     "object": 27
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 795,
+    "detected_m": 795.29,
+    "classified_m": 681.77,
+    "first_named_m": 682,
+    "names_at_alarm": {
+     "person": 373,
+     "object at switch": 66
+    },
+    "wrong_names": {
+     "object at switch": 66
+    },
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {
+    "object at switch": [
+     802,
+     684,
+     70
+    ]
+   },
+   "worse": [
+    "detected_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg60_B~g",
+   "thing": "x_rg60_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 745,
+    "detected_m": 745.42,
+    "classified_m": 698.98,
+    "first_named_m": 699,
+    "names_at_alarm": {
+     "person": 383,
+     "object": 27
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 720,
+    "detected_m": 719.61,
+    "classified_m": 695.54,
+    "first_named_m": 696,
+    "names_at_alarm": {
+     "person": 381,
+     "object at switch": 14
+    },
+    "wrong_names": {
+     "object at switch": 14
+    },
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {
+    "object at switch": [
+     802,
+     697,
+     62
+    ]
+   },
+   "worse": []
+  },
+  {
+   "package": "x_rg60_B~n",
+   "thing": "x_rg60_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 180,
+    "detected_m": 179.53,
+    "classified_m": 179.53,
+    "first_named_m": 180,
+    "names_at_alarm": {
+     "person": 81
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 241,
+    "detected_m": 241.45,
+    "classified_m": 238.01,
+    "first_named_m": 238,
+    "names_at_alarm": {
+     "person": 115,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rgs29_B",
+   "thing": "x_rgs29_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 692,
+    "detected_m": 692.09,
+    "classified_m": 678.33,
+    "first_named_m": 678,
+    "names_at_alarm": {
+     "person": 226,
+     "object": 8
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 692,
+    "detected_m": 692.09,
+    "classified_m": 678.33,
+    "first_named_m": 678,
+    "names_at_alarm": {
+     "person": 226,
+     "object at switch": 8
+    },
+    "wrong_names": {
+     "object at switch": 8
+    },
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {
+    "object at switch": [
+     790,
+     680,
+     65
+    ]
+   },
+   "worse": []
+  },
+  {
+   "package": "x_rg11_A",
+   "thing": "x_rg11_A_branch",
+   "cls": "branch",
+   "lying": true,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {
+    "empty switch": [
+     144,
+     1,
+     84
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     144,
+     44,
+     59
+    ],
+    "switch (nothing seen)": [
+     43,
+     1,
+     25
+    ]
+   },
+   "worse": []
+  },
+  {
+   "package": "x_rg11_A",
+   "thing": "x_rg11_A_box_on_rail",
+   "cls": "box",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 118,
+    "detected_m": 52.58,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object on switch": 23,
+     "empty switch": 7
+    },
+    "wrong_names": {
+     "empty switch": 7,
+     "object on switch": 23
+    },
+    "lost200_frame": [
+     87,
+     59
+    ]
+   },
+   "old": {
+    "first_alarm_m": 99,
+    "detected_m": 52.58,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object on switch": 20,
+     "object at switch": 1
+    },
+    "wrong_names": {
+     "object at switch": 1,
+     "object on switch": 20
+    },
+    "lost200_frame": [
+     87,
+     59
+    ]
+   },
+   "words_new": {
+    "empty switch": [
+     194,
+     104,
+     51
+    ],
+    "object on switch": [
+     101,
+     18,
+     36
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     194,
+     97,
+     54
+    ],
+    "object on switch": [
+     95,
+     23,
+     30
+    ]
+   },
+   "worse": []
+  },
+  {
+   "package": "x_rg11_A~n",
+   "thing": "x_rg11_A_branch",
+   "cls": "branch",
+   "lying": true,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg11_A~n",
+   "thing": "x_rg11_A_box_on_rail",
+   "cls": "box",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 78,
+    "detected_m": 42.26,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object": 17
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 86,
+    "detected_m": 43.98,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object": 10
+    },
+    "wrong_names": {},
+    "lost200_frame": [
+     82,
+     52
+    ]
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg12_A",
+   "thing": "x_rg12_A_wheelchair",
+   "cls": "wheelchair",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 100,
+    "detected_m": 100.23,
+    "classified_m": 83.03,
+    "first_named_m": 83,
+    "names_at_alarm": {
+     "wheelchair": 26,
+     "empty switch": 10
+    },
+    "wrong_names": {
+     "empty switch": 10
+    },
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 95,
+    "detected_m": 95.07,
+    "classified_m": 88.19,
+    "first_named_m": 88,
+    "names_at_alarm": {
+     "wheelchair": 29,
+     "object at switch": 4
+    },
+    "wrong_names": {
+     "object at switch": 4
+    },
+    "lost200_frame": null
+   },
+   "words_new": {
+    "empty switch": [
+     112,
+     85,
+     17
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     112,
+     90,
+     14
+    ]
+   },
+   "worse": [
+    "classified_m"
+   ]
+  },
+  {
+   "package": "x_rg12_A",
+   "thing": "x_rg12_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 179,
+    "detected_m": 84.1,
+    "classified_m": 53.14,
+    "first_named_m": 53,
+    "names_at_alarm": {
+     "empty switch": 44,
+     "object on switch": 15,
+     "bicycle": 8
+    },
+    "wrong_names": {
+     "empty switch": 44,
+     "object on switch": 15
+    },
+    "lost200_frame": [
+     69,
+     91
+    ]
+   },
+   "old": {
+    "first_alarm_m": 150,
+    "detected_m": 84.1,
+    "classified_m": 84.1,
+    "first_named_m": 84,
+    "names_at_alarm": {
+     "bicycle": 26,
+     "object at switch": 24
+    },
+    "wrong_names": {
+     "object at switch": 24
+    },
+    "lost200_frame": [
+     69,
+     91
+    ]
+   },
+   "words_new": {
+    "empty switch": [
+     194,
+     81,
+     53
+    ],
+    "object on switch": [
+     79,
+     55,
+     15
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     194,
+     97,
+     50
+    ]
+   },
+   "worse": [
+    "classified_m"
+   ]
+  },
+  {
+   "package": "x_rg12_A~n",
+   "thing": "x_rg12_A_wheelchair",
+   "cls": "wheelchair",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 57,
+    "detected_m": 57.23,
+    "classified_m": 50.35,
+    "first_named_m": 50,
+    "names_at_alarm": {
+     "wheelchair": 7,
+     "object": 4
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 43,
+    "detected_m": 43.47,
+    "classified_m": 43.47,
+    "first_named_m": 43,
+    "names_at_alarm": {
+     "wheelchair": 3
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg12_A~n",
+   "thing": "x_rg12_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 82,
+    "detected_m": 41.1,
+    "classified_m": 41.1,
+    "first_named_m": 79,
+    "names_at_alarm": {
+     "object": 2,
+     "bicycle": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": [
+     82,
+     69
+    ]
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg13_A",
+   "thing": "x_rg13_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 65,
+    "detected_m": 65.13,
+    "classified_m": 47.93,
+    "first_named_m": 48,
+    "names_at_alarm": {
+     "object on switch": 9,
+     "bicycle": 5,
+     "empty switch": 1
+    },
+    "wrong_names": {
+     "empty switch": 1,
+     "object on switch": 9
+    },
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 67,
+    "detected_m": 66.85,
+    "classified_m": 53.09,
+    "first_named_m": 53,
+    "names_at_alarm": {
+     "bicycle": 8,
+     "object on switch": 7,
+     "object at switch": 1
+    },
+    "wrong_names": {
+     "object at switch": 1,
+     "object on switch": 7
+    },
+    "lost200_frame": null
+   },
+   "words_new": {
+    "empty switch": [
+     201,
+     65,
+     80
+    ],
+    "object on switch": [
+     63,
+     50,
+     9
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     201,
+     67,
+     79
+    ],
+    "object on switch": [
+     65,
+     55,
+     7
+    ]
+   },
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg13_A~n",
+   "thing": "x_rg13_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 44,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": 44,
+    "names_at_alarm": {
+     "bicycle": 1
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 50,
+    "detected_m": 49.65,
+    "classified_m": 49.65,
+    "first_named_m": 50,
+    "names_at_alarm": {
+     "bicycle": 6
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg14_A",
+   "thing": "x_rg14_A_ladder",
+   "cls": "ladder",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 45,
+    "detected_m": 45.33,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "empty switch": 3,
+     "object on switch": 1
+    },
+    "wrong_names": {
+     "empty switch": 3,
+     "object on switch": 1
+    },
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 66,
+    "detected_m": 65.97,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object at switch": 16
+    },
+    "wrong_names": {
+     "object at switch": 16
+    },
+    "lost200_frame": null
+   },
+   "words_new": {
+    "empty switch": [
+     136,
+     42,
+     56
+    ],
+    "object on switch": [
+     40,
+     21,
+     12
+    ]
+   },
+   "words_old": {
+    "object at switch": [
+     136,
+     38,
+     58
+    ],
+    "object on switch": [
+     37,
+     14,
+     14
+    ]
+   },
+   "worse": [
+    "detected_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg14_A~n",
+   "thing": "x_rg14_A_ladder",
+   "cls": "ladder",
+   "lying": true,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg46_A",
+   "thing": "x_rg46_A_person_lying",
+   "cls": "person",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 248,
+    "detected_m": 236.3,
+    "classified_m": 212.22,
+    "first_named_m": 212,
+    "names_at_alarm": {
+     "person": 101,
+     "object": 15
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 284,
+    "detected_m": 232.86,
+    "classified_m": 53.98,
+    "first_named_m": 54,
+    "names_at_alarm": {
+     "object at switch": 94,
+     "object on switch": 12,
+     "person": 9
+    },
+    "wrong_names": {
+     "object at switch": 94,
+     "object on switch": 12
+    },
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {
+    "object at switch": [
+     295,
+     76,
+     128
+    ],
+    "object on switch": [
+     75,
+     56,
+     12
+    ]
+   },
+   "worse": [
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg46_A~n",
+   "thing": "x_rg46_A_person_lying",
+   "cls": "person",
+   "lying": true,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 42,
+    "detected_m": 41.94,
+    "classified_m": 41.94,
+    "first_named_m": 42,
+    "names_at_alarm": {
+     "person": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg48_A",
+   "thing": "x_rg48_A_person_lying",
+   "cls": "person",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 384,
+    "detected_m": 383.89,
+    "classified_m": 339.17,
+    "first_named_m": 339,
+    "names_at_alarm": {
+     "person": 174,
+     "object": 26
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 389,
+    "detected_m": 389.05,
+    "classified_m": 368.41,
+    "first_named_m": 368,
+    "names_at_alarm": {
+     "person": 191,
+     "object": 12
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg48_A~n",
+   "thing": "x_rg48_A_person_lying",
+   "cls": "person",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 91,
+    "detected_m": 91.49,
+    "classified_m": 86.33,
+    "first_named_m": 86,
+    "names_at_alarm": {
+     "person": 27,
+     "object": 3
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 73,
+    "detected_m": 72.57,
+    "classified_m": 69.13,
+    "first_named_m": 69,
+    "names_at_alarm": {
+     "person": 17,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg57a_A",
+   "thing": "x_rg57a_A_gate",
+   "cls": "gate",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 634,
+    "detected_m": 513.88,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {
+     "object": 161,
+     "person": 134
+    },
+    "wrong_names": {
+     "person": 134
+    },
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 622,
+    "detected_m": 574.08,
+    "classified_m": 40.88,
+    "first_named_m": 41,
+    "names_at_alarm": {
+     "object": 181,
+     "person": 142,
+     "gate": 1
+    },
+    "wrong_names": {
+     "person": 142
+    },
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m"
+   ]
+  },
+  {
+   "package": "x_rg57a_A~n",
+   "thing": "x_rg57a_A_gate",
+   "cls": "gate",
+   "lying": true,
+   "new": {
+    "first_alarm_m": 48,
+    "detected_m": 47.76,
+    "classified_m": 47.76,
+    "first_named_m": 48,
+    "names_at_alarm": {
+     "gate": 5
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 110,
+    "detected_m": 109.68,
+    "classified_m": 109.68,
+    "first_named_m": 110,
+    "names_at_alarm": {
+     "gate": 41
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "detected_m",
+    "classified_m",
+    "first_alarm_m"
+   ]
+  }
+ ],
+ "packages": [
+  {
+   "package": "x_rg05a_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg05a_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg05a_B",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg05a_B~g",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg60_B",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg60_B~g",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 2,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg60_B~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 6,
+    "fa_s": 42.8,
+    "wrong_person": 6,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rgs29_B",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg11_A",
+   "new": {
+    "fa_events": 2,
+    "fa_s": 1.2,
+    "wrong_person": 1,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 2,
+    "fa_s": 1.2,
+    "wrong_person": 1,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg11_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg12_A",
+   "new": {
+    "fa_events": 1,
+    "fa_s": 0.2,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 2,
+    "fa_s": 3.2,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg12_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 1,
+    "fa_s": 4.2,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg13_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg13_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg14_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg14_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg46_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg46_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg48_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg48_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg57a_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 1,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 1,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg57a_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg54_A",
+   "new": {
+    "fa_events": 1,
+    "fa_s": 7.8,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 1,
+    "fa_s": 5.8,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg54_A~n",
+   "new": {
+    "fa_events": 1,
+    "fa_s": 7.8,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 1,
+    "fa_s": 6.2,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg55_A",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  }
+ ],
+ "summary_new": {
+  "radar": {
+   "persons": {
+    "n": 4,
+    "detected": 4,
+    "detected_median_m": 694,
+    "classified": 4,
+    "classified_median_m": 680,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 9,
+    "detected": 8,
+    "detected_median_m": 84,
+    "classified": 5,
+    "classified_median_m": 48,
+    "wrong_named": 6,
+    "lost_within_200m": 2
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.3,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 3.1,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 5.4,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.19
+    },
+    "switch": {
+     "minutes": 5.5,
+     "fa_events_per_min": 0.73,
+     "fa_s_per_min": 1.68,
+     "wrong_person_per_min": 0.18
+    },
+    "unlabelled": {
+     "minutes": 1.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 15.4,
+     "fa_events_per_min": 0.26,
+     "fa_s_per_min": 0.6,
+     "wrong_person_per_min": 0.13
+    }
+   },
+   "infra_on_real": 0
+  },
+  "competing echo": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 739,
+    "classified": 2,
+    "classified_median_m": 575,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "zones": {
+    "parallel": {
+     "minutes": 1.7,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 1.6,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 3.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    }
+   },
+   "infra_on_real": 0
+  },
+  "no radar": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 162,
+    "classified": 2,
+    "classified_median_m": 162,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 9,
+    "detected": 4,
+    "detected_median_m": 0,
+    "classified": 3,
+    "classified_median_m": 0,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.3,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 2.3,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 3.8,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "switch": {
+     "minutes": 5.5,
+     "fa_events_per_min": 0.18,
+     "fa_s_per_min": 1.42,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 12.0,
+     "fa_events_per_min": 0.08,
+     "fa_s_per_min": 0.65,
+     "wrong_person_per_min": 0.0
+    }
+   },
+   "infra_on_real": 0
+  }
+ },
+ "summary_old": {
+  "radar": {
+   "persons": {
+    "n": 4,
+    "detected": 4,
+    "detected_median_m": 694,
+    "classified": 4,
+    "classified_median_m": 680,
+    "wrong_named": 2,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 9,
+    "detected": 8,
+    "detected_median_m": 84,
+    "classified": 6,
+    "classified_median_m": 53,
+    "wrong_named": 7,
+    "lost_within_200m": 2
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.3,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 3.1,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 5.4,
+     "fa_events_per_min": 0.19,
+     "fa_s_per_min": 1.07,
+     "wrong_person_per_min": 0.19
+    },
+    "switch": {
+     "minutes": 5.5,
+     "fa_events_per_min": 0.73,
+     "fa_s_per_min": 0.8,
+     "wrong_person_per_min": 0.18
+    },
+    "unlabelled": {
+     "minutes": 1.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 15.4,
+     "fa_events_per_min": 0.32,
+     "fa_s_per_min": 0.66,
+     "wrong_person_per_min": 0.13
+    }
+   },
+   "infra_on_real": 0
+  },
+  "competing echo": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 723,
+    "classified": 2,
+    "classified_median_m": 615,
+    "wrong_named": 1,
+    "lost_within_200m": 0
+   },
+   "zones": {
+    "parallel": {
+     "minutes": 1.7,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 1.2
+    },
+    "plain": {
+     "minutes": 1.6,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 3.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.62
+    }
+   },
+   "infra_on_real": 0
+  },
+  "no radar": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 209,
+    "classified": 2,
+    "classified_median_m": 206,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 9,
+    "detected": 7,
+    "detected_median_m": 43,
+    "classified": 6,
+    "classified_median_m": 42,
+    "wrong_named": 0,
+    "lost_within_200m": 2
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.3,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 2.3,
+     "fa_events_per_min": 2.59,
+     "fa_s_per_min": 18.5,
+     "wrong_person_per_min": 2.59
+    },
+    "plain": {
+     "minutes": 3.8,
+     "fa_events_per_min": 0.26,
+     "fa_s_per_min": 1.61,
+     "wrong_person_per_min": 0.0
+    },
+    "switch": {
+     "minutes": 5.5,
+     "fa_events_per_min": 0.18,
+     "fa_s_per_min": 0.77,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 12.0,
+     "fa_events_per_min": 0.67,
+     "fa_s_per_min": 4.45,
+     "wrong_person_per_min": 0.5
+    }
+   },
+   "infra_on_real": 0
+  }
+ },
+ "thr": [
+  0.48,
+  0.52
+ ]
+}

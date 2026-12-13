@@ -1,0 +1,376 @@
+{
+ "things": [
+  {
+   "package": "x_rg05a_A~n",
+   "thing": "x_rg05a_A_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 144,
+    "detected_m": 144.08,
+    "classified_m": 144.08,
+    "first_named_m": 144,
+    "names_at_alarm": {
+     "person": 56
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 144,
+    "detected_m": 144.08,
+    "classified_m": 144.08,
+    "first_named_m": 144,
+    "names_at_alarm": {
+     "person": 56
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg60_B~n",
+   "thing": "x_rg60_B_person",
+   "cls": "person",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 180,
+    "detected_m": 179.53,
+    "classified_m": 179.53,
+    "first_named_m": 180,
+    "names_at_alarm": {
+     "person": 81
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 180,
+    "detected_m": 179.53,
+    "classified_m": 179.53,
+    "first_named_m": 180,
+    "names_at_alarm": {
+     "person": 81
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg12_A~n",
+   "thing": "x_rg12_A_wheelchair",
+   "cls": "wheelchair",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 61,
+    "detected_m": 60.67,
+    "classified_m": 60.67,
+    "first_named_m": 61,
+    "names_at_alarm": {
+     "wheelchair": 13
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 57,
+    "detected_m": 57.23,
+    "classified_m": 50.35,
+    "first_named_m": 50,
+    "names_at_alarm": {
+     "wheelchair": 7,
+     "object": 4
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg12_A~n",
+   "thing": "x_rg12_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": 51,
+    "detected_m": 51.42,
+    "classified_m": 51.42,
+    "first_named_m": 51,
+    "names_at_alarm": {
+     "bicycle": 7
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  },
+  {
+   "package": "x_rg13_A~n",
+   "thing": "x_rg13_A_bicycle",
+   "cls": "bicycle",
+   "lying": false,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": 44,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": 44,
+    "names_at_alarm": {
+     "bicycle": 1
+    },
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": [
+    "first_alarm_m"
+   ]
+  },
+  {
+   "package": "x_rg46_A~n",
+   "thing": "x_rg46_A_person_lying",
+   "cls": "person",
+   "lying": true,
+   "new": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "old": {
+    "first_alarm_m": null,
+    "detected_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null
+   },
+   "words_new": {},
+   "words_old": {},
+   "worse": []
+  }
+ ],
+ "packages": [
+  {
+   "package": "x_rg05a_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg60_B~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg12_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg13_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  },
+  {
+   "package": "x_rg46_A~n",
+   "new": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   },
+   "old": {
+    "fa_events": 0,
+    "fa_s": 0,
+    "wrong_person": 0,
+    "infra_on_real": 0
+   }
+  }
+ ],
+ "summary_new": {
+  "no radar": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 162,
+    "classified": 2,
+    "classified_median_m": 162,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 4,
+    "detected": 2,
+    "detected_median_m": 26,
+    "classified": 2,
+    "classified_median_m": 26,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 1.7,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 0.9,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "switch": {
+     "minutes": 1.6,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 4.4,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    }
+   },
+   "infra_on_real": 0
+  }
+ },
+ "summary_old": {
+  "no radar": {
+   "persons": {
+    "n": 2,
+    "detected": 2,
+    "detected_median_m": 162,
+    "classified": 2,
+    "classified_median_m": 162,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "objects": {
+    "n": 4,
+    "detected": 1,
+    "detected_median_m": 0,
+    "classified": 1,
+    "classified_median_m": 0,
+    "wrong_named": 0,
+    "lost_within_200m": 0
+   },
+   "zones": {
+    "crossing": {
+     "minutes": 0.2,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "parallel": {
+     "minutes": 1.7,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "plain": {
+     "minutes": 0.9,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "switch": {
+     "minutes": 1.6,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    },
+    "all": {
+     "minutes": 4.4,
+     "fa_events_per_min": 0.0,
+     "fa_s_per_min": 0.0,
+     "wrong_person_per_min": 0.0
+    }
+   },
+   "infra_on_real": 0
+  }
+ },
+ "thr": [
+  0.63,
+  0.48
+ ]
+}
