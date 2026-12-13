@@ -69,7 +69,7 @@ def ride(name):
 
 def picture(out, name, pics):
     import cv2
-    pk = package('ride'); R = load(os.path.join(X.OUT, name + '.json'))['rows']['ride']; F = pk['frames']; cal = load(os.path.join(REPO, 'solution_v26', 'calibration.json'))
+    pk = package('ride'); R = M.from_csv(name, pk) if name.endswith('.csv') else load(name if name.endswith('.json') else os.path.join(X.OUT, name + '.json'))['rows']; R = R['ride'] if isinstance(R, dict) else R; F = pk['frames']; cal = load(os.path.join(REPO, 'solution_v26', 'calibration.json'))
     vh, uvp, ff, fpx = cal['vanishing_point_px']['v'], cal['vanishing_point_px']['u'], cal['f_times_h_four_foot_ballast']['value'], cal['f_px']['value']; tiles = []
     col = {'person': (60, 60, 255), 'object': (0, 200, 255), 'infrastructure': (200, 160, 60)}; LOG = [json.loads(l) for l in open(os.environ['A30_LOG'], encoding='utf-8')] if os.environ.get('A30_LOG') else None
     for i in pics:
@@ -84,7 +84,7 @@ def picture(out, name, pics):
             if 0 <= Y_ < 720: cv2.line(t, (X_ - 60, Y_), (X_ + 60, Y_), c, 2); cv2.putText(t, r['id'], (X_ + 66, Y_ + 6), cv2.FONT_HERSHEY_SIMPLEX, 0.7, c, 2, cv2.LINE_AA)
             s = f"{r['id']} {r['class']} {r['range_m']:.0f} m  {r['confidence']:.2f}  {r['sources']}" + ('  [at switch]' if r.get('_ctx', {}).get('at_switch') else '')
             cv2.putText(t, s, (12, 64 + 30 * n), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 5, cv2.LINE_AA); cv2.putText(t, s, (12, 64 + 30 * n), cv2.FONT_HERSHEY_SIMPLEX, 0.8, c, 2, cv2.LINE_AA)
-        h = f"picture {i}  t {0.2 * i:.0f} s" + ('  (x4 zoom at the track end)' if far else ''); cv2.putText(t, h, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5, cv2.LINE_AA); cv2.putText(t, h, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
+        h = f"{os.environ.get('PIC_TITLE', '')}  picture {i}  t {0.2 * i:.0f} s" + ('  (x4 zoom at the track end)' if far else ''); cv2.putText(t, h, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5, cv2.LINE_AA); cv2.putText(t, h, (12, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2, cv2.LINE_AA)
         tiles.append(cv2.resize(t, (800, 450), interpolation=cv2.INTER_AREA))
     while len(tiles) % 3: tiles.append(np.zeros_like(tiles[0]))
     cv2.imwrite(out, np.vstack([np.hstack(tiles[j:j + 3]) for j in range(0, len(tiles), 3)]), [cv2.IMWRITE_JPEG_QUALITY, 88]); print(out)
