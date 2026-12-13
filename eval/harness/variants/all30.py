@@ -177,7 +177,7 @@ class Store30:
 
 class Layer:
     def __init__(self, V, c_, pk):
-        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
+        self.V, self.c, self.pk = V, c_, pk; self.T = []; self.by = {}; self.nid = 0; self.rn = {}; self.k = -1; self.det = None; self.uc = None; self.ctx = []; self.b0 = 0.0; self.dev = collections.deque(maxlen=50); self.ms = {}; self.IW = {}; self.near_echo = set(); self.echo_j = set(); self.txt = getattr(V, '_txt', None)
         if c_['dino']:
             from variants import dino16 as D
             P = V.P; self.D = D; g_ = dict(V_H=P.V_H, U_VP=P.U_VP, F_PX=P.F_PX, F_FOOT=P.F_FOOT); self.dmem = {}
@@ -211,7 +211,7 @@ class Layer:
 
     # ------------------------------------------------------------------ one picture
     def step(self, f, dbg, view):
-        V, c = self.V, self.c; P = V.P; p = V.p; self.k += 1; k = self.k; self.ctx = []
+        V, c = self.V, self.c; P = V.P; p = V.p; self.k += 1; k = self.k; self.ctx = []; self.ms = {}
         if dbg is None or not p.ego.ready(): return []
         t = int(f['time_ms']); odo = dbg['odo']; odo_exp = p.ego.odo_at(t - P.FRAME_LATENCY_MS); sh = float(P.HORIZON_SD_PX); FF = P.F_FOOT
         # 1 radar echoes -> tracks
@@ -249,7 +249,7 @@ class Layer:
             z = T.s - odo_exp
             if z <= 1.0: continue
             vis.append((T, view.row_of(z), (T.var ** 0.5) * FF / (z * z), z))
-        got, ui, beta, PI = self.associate(cand, vis, view, sh)
+        t_ = time.perf_counter(); got, ui, beta, PI = self.associate(cand, vis, view, sh); self.ms['a30_assign'] = 1e3 * (time.perf_counter() - t_)
         if os.environ.get('A30_LOG'):
             with open(os.environ['A30_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, odo=round(odo_exp, 2), vh=round(float(view.v_h), 2), hw=view.horizon_from_width(), pitch=p.ego.pitch_at(t - P.FRAME_LATENCY_MS), tr=[[T.id, T.tid, round(float(r), 2), round(float(z), 1)] for T, r, sr, z in vis],
                                                                                                   bod=[[round(b['v'], 2), b['src'], int(b['person']), round(b['h'], 1), round(b['u'], 1), int(bool(b.get('far'))), round(b['w'], 1), next((vis[j][0].id for (j, kd), a in got.items() if a['x'] is b), None)] for b in bod], beta=beta, b0=round(self.b0, 2), sh=round(getattr(self, 'sh', sh), 2), hol=[[round(h['_v'], 2), int(bool(h.get('steady')))] for h in holes])) + '\n')
@@ -273,7 +273,9 @@ class Layer:
                         free = all(any(pp >= 0.5 and ii != i for (ii, jj), pp in PI.items() if jj == j) for j in self.echo_j if abs(a['v'] - vis[j][1]) <= 3 * (sh * sh + a['sig'] ** 2) ** 0.5 + 3 * vis[j][2])
                     if free: ui.discard(i)
                     else: ui.add(i)
+        t_ = time.perf_counter()
         if c['imap']: self.infra_map(view, odo_exp)
+        self.ms['a30_imap'] = 1e3 * (time.perf_counter() - t_); t_ = time.perf_counter()
         # 4 the strip detector's regions, in metres
         dets = self.dino(f, view, odo_exp) if self.det is not None else []
         for d in dets:
@@ -285,6 +287,7 @@ class Layer:
                 if T is None: T = self.new(s, sd * sd, odo); T.conf = True; T.lat = d['lat']
                 T.did = d['id']
             frame.setdefault(T.id, {})['dino'] = d; d['_s'] = s; d['_sd'] = sd
+        self.ms['a30_dino'] = 1e3 * (time.perf_counter() - t_)
         # 5 candidates no track took open camera-only tracks
         ax = getattr(getattr(p, 'blob', None), 'ax', None)
         for i, a in enumerate(cand):
@@ -372,11 +375,12 @@ class Layer:
                 T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
             T.cls = 'person' if T.person else 'infrastructure' if T.infra else 'object'
         if todo:                                                                           # dino.txt on the plain crops, one batched call. Agent D's 'either' rule (dino18.two_step, RESULTS 18.5):
-            from variants import dtxt30                                                        # a thing name if the one softmax over things and backgrounds names a thing, OR the k-NN 'a thing' share
+            t_ = time.perf_counter(); from variants import dtxt30                              # a thing name if the one softmax over things and backgrounds names a thing, OR the k-NN 'a thing' share
             S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_ in todo])       # of the track's regions is persistent and at least Q_ON (then the best thing prompt); else no name
             for (T, _, _, _), sc in zip(todo, S):
                 T.tx.append(sc); m_ = np.mean(T.tx, 0); lo, kb = self.txt.read(m_); one = self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else None
                 T.nh.append(one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None))
+            self.ms['a30_txt'] = 1e3 * (time.perf_counter() - t_); self.ms['a30_txt_crops'] = len(todo)
         if c['name']:
             for T in self.T:
                 if T.person: continue
@@ -556,5 +560,5 @@ def install(V, **kw):
     V.start = start; f0 = V.frame
 
     def frame(f):
-        _, ms = f0(f); t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms['total'] = round(ms['total'] + d, 2); return rows, ms
+        _, ms = f0(f); t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms.update({a: round(b, 2) for a, b in V._a30.ms.items()}); ms['total'] = round(ms['total'] + d, 2); return rows, ms
     V.frame = frame
