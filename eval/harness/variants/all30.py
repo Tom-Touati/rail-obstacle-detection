@@ -112,6 +112,10 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   v34: OWN_STRONG       the revisable rule of v33 applies to owners that became owners while only one body was in view; an owner that earned its ownership in
                         pictures with two or more bodies (same running mean >= PP_ON over those pictures) keeps its body at OWN_KEEP as before. v33 alone let the
                         switch-2 echo collect again on the clear ride (alarm-level pictures 134 -> 185)
+  dfoot (v36)           'person': a camera-only track whose body is a person-labelled piece takes its place from the strip region's FOOT range when a region stands
+                        there (agent D: the lower edge of the segmenter's person piece reads 4-7 % long). Measured here (eval30, no radar): walking persons in the
+                        tolerance from 166 / 248 m for 69 / 121 pictures against 80 / 248 m for 19 / 50. For every body (dfoot=True, v35a) the wheelchair and the
+                        upright bicycle got worse (43 -> 23 m, an id change), so it is limited to person pieces
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -445,7 +449,7 @@ class Layer:
             elif h is not None and T.lat is None: T.lat = h['lat']
             if c['prob'] and b is not None and d.get('pi', 1.0) < 0.5: b = None                 # a body that is probably another track's does not move this one
             if T.tid is None and (b is not None or h is not None or dn is not None):          # a camera-only place: Kalman on the foot-row ranges (a still thing)
-                if (b is not None or h is not None) and not (c['dfoot'] and dn is not None and dn['hit']):      # dfoot (agent D): where a strip region stands on the track its FOOT range is taken, not the lower edge of a segmenter piece (4-7 % long)
+                if (b is not None or h is not None) and not (c['dfoot'] and dn is not None and dn['hit'] and (c['dfoot'] != 'person' or (b is not None and b['person']))):      # dfoot (agent D): where a strip region stands on the track its FOOT range is taken, not the lower edge of a segmenter piece (4-7 % long)
                     a = b if b is not None else h; v = a['v'] if b is not None else a['_v']; zz = FF / max(v - beta - view.v_h, 0.5); r = (((sh * sh + (b['sig'] if b is not None else c['LOC_HOLE']) ** 2) ** 0.5) * zz * zz / FF) ** 2; m = odo_exp + zz
                     if b is not None and b['cut']: m = None
                 else: m = dn['_s']; r = dn['_sd'] ** 2
