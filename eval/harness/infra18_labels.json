@@ -1,5 +1,5 @@
 {
- "note": "By eye, one labeller (the agent, 2026-12-13), external RailGoerl24 DEV recordings only. events: 'package#track' of the false confirmed tracks of the spec any:c2-8+b2-8 (tag r18) in switch / crossing zones of drives, from contact sheets (dino18.py sheet): what the region lies on; 'unlabelled thing' = a real thing without a label (the closed yard gate at 220-234 m), left out of the store and of the false counts; 'wheelchair' = the labelled wheelchair seen at a range its label does not give. places: [place on the line in the package's own metres (odometer + distance), metres right of the axis, class, width m, height m] of switch parts read from pictures with a distance grid (dino18.py grid): one turnout of the yard, seen in recordings 11, 12, 13, 14; frog and check rail about +-5 m, the points / blades are placed 16 and 22 m beyond the frog from the picture and are about +-10 m; the half-size copies (_B) take 2 x place - 1.5 (their pictures are the same, shrunk). No point machine or motor lies inside the strip in these recordings (the yard has hand levers beside the track).",
+ "note": "By eye, one labeller (the agent, 2026-12-13), external RailGoerl24 DEV recordings only. events: 'package#track' of the false confirmed tracks of the spec any:c2-8+b2-8 (tag r18) in switch / crossing zones of drives, from contact sheets (dino18.py sheet): what the region lies on; 'unlabelled thing' = a real thing without a label (the closed yard gate at 220-234 m), left out of the store and of the false counts; 'wheelchair' = the labelled wheelchair seen at a range its label does not give. places: [place on the line in the package's own metres (odometer + distance), metres right of the axis, class, width m, height m] of switch parts read from pictures with a distance grid (dino18.py grid): one turnout of the yard, seen in recordings 11, 12, 13, 14; frog and check rail about +-5 m; the closure rails 16 and 22 m beyond the frog; the points / blades 52 and 60 m beyond it, about +-10 m (all in the package's metres, which are our-lens metres, not metres on the ground). The projected boxes were looked at once (dino18.py grid draws them) and the points moved from the closure rails to the blades after that look; the half-size copies (_B) take 2 x place - 1.5 (their pictures are the same, shrunk). No point machine or motor lies inside the strip in these recordings (the yard has hand levers beside the track).",
  "events": {
   "x_rg12_A#32": "wheelchair",
   "x_rg12_A#35": "wheelchair",
@@ -73,12 +73,26 @@
    [
     92.5,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     98.5,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    128.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    136.5,
     0.0,
     "switch points or blade",
     1.6,
@@ -110,12 +124,26 @@
    [
     183.5,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     195.5,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    255.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    271.5,
     0.0,
     "switch points or blade",
     1.6,
@@ -147,12 +175,26 @@
    [
     148.0,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     154.0,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    184.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    192.0,
     0.0,
     "switch points or blade",
     1.6,
@@ -184,12 +226,26 @@
    [
     294.5,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     306.5,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    366.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    382.5,
     0.0,
     "switch points or blade",
     1.6,
@@ -221,12 +277,26 @@
    [
     121.0,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     127.0,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    157.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    165.0,
     0.0,
     "switch points or blade",
     1.6,
@@ -258,12 +328,26 @@
    [
     240.5,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     252.5,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    312.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    328.5,
     0.0,
     "switch points or blade",
     1.6,
@@ -295,12 +379,26 @@
    [
     174.0,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     180.0,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    210.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    218.0,
     0.0,
     "switch points or blade",
     1.6,
@@ -346,12 +444,26 @@
    [
     346.5,
     0.0,
-    "switch points or blade",
+    "switch closure rails",
     1.6,
     0.3
    ],
    [
     358.5,
+    0.0,
+    "switch closure rails",
+    1.6,
+    0.3
+   ],
+   [
+    418.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    434.5,
     0.0,
     "switch points or blade",
     1.6,

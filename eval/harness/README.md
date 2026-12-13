@@ -123,3 +123,15 @@ Step 16 (branch exp/dino-detector; a class-agnostic DINO detector on the straigh
 Step 17 (half done; dino.txt as the namer in the system): `variants/dinotxt17.py` (the wrapper: class word only), rows `variants/v29_s17n.py` (core + dino.txt names)
 and `variants/v29_s17k.py` (v29_s16 + dino.txt names); `dinotxt16.py roll | two` (smoothed log-odds per track; the name in two steps). They need
 `TORCH_HOME=<folder with the dino.txt hub checkpoint>` and `ftfy` on the python path; one process per GPU (868 M parameters, fp16).
+
+Step 18 (night 2, branch exp/dino-night; the strip detector with several strides, averaged embeddings, the store rebuilt, the name in two steps; RESULTS.md step 18):
+* `variants/dino18.py`: `Multi(g, spec)` = step 16's detector fed with the strip's patch embeddings; a spec joins terms (`cA-B` both sides, `bA-B` before
+  only, `mL` strip memory), e.g. the default `any:c2-8+b2-8@5`; options `lev=K` (level horizon proportional to the distance), `favg=N`, `grow=`, `zt=`.
+  `Store18` (the k-NN store with provenance), `install(V, table, spec, navg, store=...)` = `dino16.install` with this detector, the track-averaged embedding
+  and '_d18' on its rows; `two_step(...)` = the class word of a candidate in two steps.
+* `variants/dinotxt18.py` (step 17's dino.txt namer with the two-step word for strip candidates); rows `variants/v29_s18.py` (v29_s16 + the detector),
+  `variants/v29_s18k.py` (+ the rebuilt store, its evidence fit, dino.txt names in two steps).
+* `dino18.py feat | table | sweep | picture | regions | dtx | avg | two | store | llr | sheet | grid` (see its head): the strip's patch embeddings stored once per
+  package (GPU), any detector spec on them (CPU, a minute per spec), region embeddings of one picture and averaged, dino.txt's own embeddings of the
+  regions (GPU), the tables of 18.3 and 18.5, the store `out/step18/store18_v3.npz` (in git) and the evidence fit `out/step18/llr18_v3.json`, contact sheets
+  and distance-grid pictures for the by-eye labels `infra18_labels.json`. `D18_A` = the folder with step 16's `a_<package>.npz` (the axis per picture).

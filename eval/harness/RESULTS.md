@@ -1487,9 +1487,9 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 * In a running variant (`variants/v29_s18.py` = v29_s16 with `dino18.install(..., spec='any:c2-8+b2-8@5')`): it runs in quickx (x_rg12_A~n: 59 s);
   system rows of the evaluator: 18.6.
 
-**18.3 Embeddings averaged over several pictures** (`dino18.py regions`, `avg`, `dtx`, `two`; tables `out/step18/avg_r18b.txt`, `two_r18b.txt`)
+**18.3 Embeddings averaged over several pictures** (`dino18.py regions`, `avg`, `dtx`, `two`; tables `out/step18/avg_r18c.txt`, `two_r18c.txt`)
 * Regions: every confirmed track of 'any: c2-8 + b2-8' (both at Z 3, so that the weak ones are in) and the patches under every labelled thing's
-  box, in every picture; 16,305 regions. Two averages over the last N = 3 / 5 / 9 pictures, weighted by size: **registered** = the same cells
+  box, in every picture, and the by-eye infrastructure places; 18,392 regions. Two averages over the last N = 3 / 5 / 9 pictures, weighted by size: **registered** = the same cells
   shifted by ln(distance then / distance now) rows in the stored strips (the strip keeps a thing's shape in rows at every distance, so this
   registers flat and upright things alike); **own regions** = the mean of the track's own last N region embeddings. The store holds
   single-picture embeddings. Test with the test region's PLACE left out of the store: recordings 11-14 show the same yard track with the same
@@ -1500,30 +1500,32 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 | | 1 picture | registered 3 / 5 / 9 | own regions 3 / 5 / 9 |
 |---|---|---|---|
 | all things, place left out | 0.920 | 0.925 / 0.922 / 0.919 | 0.929 / 0.932 / **0.937** |
-| persons (1,097) | 0.937 | 0.945 / 0.946 / 0.945 | 0.944 / 0.948 / 0.952 |
-| non-person objects (503) | 0.884 | 0.883 / 0.872 / 0.864 | 0.896 / 0.897 / 0.905 |
-| persons 12-20 / 20-40 / 40-80 / 80+ px per m | 0.941 / 0.901 / 0.973 / 0.974 | (5) 0.946 / 0.914 / 0.980 / 0.989 | (5) 0.950 / 0.914 / 0.983 / 0.992 |
-| objects 20-40 / 40-80 / 80+ px per m | 0.875 / 0.886 / 0.887 | (5) 0.873 / 0.858 / 0.891 | (5) 0.890 / 0.898 / 0.899 |
-| all things, only the RECORDING left out (step 16's rule) | 0.988 | 0.989 / 0.991 / 0.990 | 0.988 / 0.989 / 0.989 |
+| persons (1,097) | 0.936 | 0.945 / 0.946 / 0.944 | 0.944 / 0.948 / 0.952 |
+| non-person objects (503) | 0.883 | 0.882 / 0.871 / 0.863 | 0.896 / 0.896 / 0.905 |
+| persons 12-20 / 20-40 / 40-80 / 80+ px per m | 0.940 / 0.901 / 0.973 / 0.974 | (5) 0.946 / 0.914 / 0.980 / 0.989 | (5) 0.949 / 0.914 / 0.983 / 0.992 |
+| objects 20-40 / 40-80 / 80+ px per m | 0.875 / 0.887 / 0.885 | (5) 0.873 / 0.859 / 0.887 | (5) 0.890 / 0.898 / 0.897 |
+| all things, only the RECORDING left out (step 16's rule) | 0.987 | 0.989 / 0.991 / 0.990 | 0.988 / 0.988 / 0.988 |
 
   The mean of the track's own regions gains 0.01-0.02 at every size; the registered mean gains for persons and loses for objects (the label
   boxes of box and ladder lie beside the thing, and a region that grows or moves between pictures is not the same cells). With only the
-  recording left out the share is 0.988 for one picture: that figure (and step 16's 0.92-0.94 on fewer false tracks) is helped by the same
-  place being in the store. False tracks called a thing at share 0.5: 31 % (place out), 3 % (recording out); things called a thing 92 %.
+  recording left out the share is 0.987 for one picture: that figure (and step 16's 0.92-0.94 on fewer false tracks) is helped by the same
+  place being in the store. False tracks called a thing at share 0.5: 31 % (place out; 3 % with only the recording out, measured before the closure-rail entries were
+  added); things called a thing 92 %.
 * k-NN class right, % (1 picture -> own regions 9): place left out: persons 78 -> 79 (8-12 px per m 100, 12-20: 92 -> 94, 20-40: 76 -> 78, 40-80:
   68 -> 69, 80+: 45), non-person objects 0 (no class is in two places). Package left out (the other-size copy and the other recordings of the place
-  stay): persons 98, bicycle 97 -> 98, wheelchair 76 -> 86, box 81 -> 90, ladder 10 -> 0 (the detector marks it in 20 pictures), gate 0.
+  stay): persons 98, bicycle 97, wheelchair 76 -> 86, box 81 -> 90, ladder 10 -> 0 (the detector marks it in 20 pictures), gate 0.
 * Label boxes of things (found or not) against person-sized boxes on clear places, place left out, AUC by size 4-8 / 8-12 / 12-20 / 20-40 /
-  40-80 / 80+ px per m: persons 0.844 / 0.890 / 0.788 / 0.852 / 0.918 / 0.979 for one picture, own regions 9: 0.856 / 0.900 / 0.782 / 0.850 / 0.900 /
-  0.977; non-person objects 0.15 / 0.57 / 0.48 / 0.35 / 0.49 / 0.84 (their label boxes lie beside the things, and no other place has such a thing):
+  40-80 / 80+ px per m: persons 0.844 / 0.889 / 0.777 / 0.850 / 0.917 / 0.982 for one picture, own regions 9: 0.856 / 0.900 / 0.774 / 0.850 / 0.900 /
+  0.980; non-person objects 0.15 / 0.57 / 0.48 / 0.35 / 0.49 / 0.86 (their label boxes lie beside the things, and no other place has such a thing):
   averaging changes nothing there.
 * The ride at its labelled places (whole store; workers' boxes against boxes at the two switch echoes, the motor cover and clear places): AUC
-  1 picture -> own regions 9 at 35-150 m 0.753 -> 0.784, 150-385 m 0.675 -> 0.757, 385-500 m 0.558 -> 0.648, 500-700 m 0.461 -> 0.463, 700-950 m
-  0.613 -> 0.759. Called a thing at share 0.5 (1 picture): workers 96 / 60 / 76 / 97 / 100 %, tripod 79 / 50 / 71 / 92 / 100 %, echoes and cover 57 /
-  32 / 76 / 99 / 100 %, clear boxes 12 / 69 / 78 / 17 / 17 %. So on the ride the share does not separate a far worker from a switch echo: beyond
+  1 picture -> own regions 9 at 35-150 m 0.789 -> 0.813, 150-385 m 0.709 -> 0.814, 385-500 m 0.558 -> 0.648, 500-700 m 0.461 -> 0.463, 700-950 m
+  0.613 -> 0.759. Called a thing at share 0.5 (1 picture): workers 96 / 60 / 76 / 97 / 100 %, tripod 79 / 50 / 71 / 92 / 100 %, echoes and cover 54 /
+  26 / 76 / 99 / 100 %, clear boxes 11 / 69 / 78 / 17 / 17 %. (Before the switch-part entries were in the store: 0.753 and 0.675 at 35-150 and
+  150-385 m, echoes and cover 57 / 32 %: the infrastructure classes help where the ride's switch parts are large enough.) So on the ride the share does not separate a far worker from a switch echo: beyond
   385 m everything on the track is 'a thing' to this store (its far entries are simulated walkers), and averaging moves the ranking by
   0.0-0.15 without changing that.
-* (iii) dino.txt's name from embeddings averaged over the track's last N scored pictures (7,631 crops; patches inside the ring, in brackets the
+* (iii) dino.txt's name from embeddings averaged over the track's last N scored pictures (7,625 crops; patches inside the ring, in brackets the
   whole crop; one softmax over things and backgrounds; 1 -> 3 -> 5 -> 9 pictures): persons 63 (75) -> 64 (76) -> 64 (76) -> 65 (75) %, by size
   12-20: 57, 20-40: 60 -> 65, 40-80: 70 -> 69, 80+: 70; bicycle 91 -> 89; wheelchair 98 -> 100; box 10 -> 3; ladder 85 -> 95 -> 100 -> 100;
   gate 98. False regions given a thing name: switch / crossing zones 1 -> 0 % (whole crop 11 -> 9), elsewhere 4 -> 7 % (15 -> 9), ride 5 -> 4 %.
@@ -1549,17 +1551,18 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 * Step 16's stores (`out/step16/store_v2.npz`, `store_v3.npz`; NOT in git: `*.npz` is ignored, they exist only on the GPU server) were read:
   1,994 and 2,302 entries, sources rg05a, rg05c, rg11, rg12, rg13, rg14, rg46, rg48, rg54, rg55, rg57a, rg60, rgs29 = external RailGoerl24 DEV
   recordings only; no ride entry, no HELD recording. They carry no mark for simulated pixels and no infrastructure classes.
-* The new store, **a prepared artefact**: 2,877 region embeddings (384 numbers, float16, unit length) of DINOv3 ViT-S/16 patch embeddings of the
+* The new store, **a prepared artefact**: 3,304 region embeddings (384 numbers, float16, unit length) of DINOv3 ViT-S/16 patch embeddings of the
   straightened strip. From: the 21 external DEV far packages (RailGoerl24 recordings above; `_A` = own pixels read as our lens, marked
-  'real', 1,249 entries; `_B` half-size copies and simulated approaches, marked 'simulated', 1,628). Never the ride (asserted in the code),
+  'real', 1,393 entries; `_B` half-size copies and simulated approaches, marked 'simulated', 1,911). Never the ride (asserted in the code),
   never a HELD package (they are not loaded). How: (1) `dino18.py feat` (strip + model, the axis of step 16); (2) `dino18.py regions` with the
   detector 'any: c2-8 + b2-8' at Z 3: every 3rd picture of a confirmed track, every 5th picture of a labelled thing's box, every 10th
   person-sized box on a clear place of a drive (two per fifth picture, log-uniform in distance, numpy default_rng seeded with crc32 of the
   package name); (3) class = the label's class for things; for a false track 'crossing paving' / 'track furniture' / 'clear track' by zone,
   or the by-eye class of its event; (4) by-eye labels `infra18_labels.json` (one labeller, 2026-12-13, contact sheets `dino18.py sheet` and
-  distance-grid pictures `dino18.py grid`): 46 false events named; the frog, the check rail and the points of the yard's turnout as places in
-  recordings 11-14 (frog and check rail about +-5 m, the points +-10 m); a concrete slab between the rails of rg12 as 'crossing paving'.
-  Fields: X, y, classes (15), n_things (7), src, place, pn, pix, kind, i, s. Nothing is fitted; k = 10, cosine, similarity-weighted votes.
+  distance-grid pictures `dino18.py grid`): 46 false events named; the frog, the check rail, the closure rails and the points of the yard's
+  turnout as places in recordings 11-14 (frog and check rail about +-5 m, the points +-10 m; the projected boxes were looked at once and the
+  points moved from the closure rails to the blades after that look); a concrete slab between the rails of rg12 as 'crossing paving'.
+  Fields: X, y, classes (16), n_things (7), src, place, pn, pix, kind, i, s. Nothing is fitted; k = 10, cosine, similarity-weighted votes.
 
 | class | entries | real / simulated | tracks / label boxes / clear boxes | recordings |
 |---|---|---|---|---|
@@ -1573,7 +1576,8 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 | clear track | 273 | 234 / 39 | 20 / 0 / 253 | 9 recordings |
 | track furniture (false tracks in switch zones without a by-eye class) | 9 | 9 / 0 | 9 / 0 / 0 | rg54 |
 | crossing paving | 214 | 129 / 85 | 204 / 10 / 0 | rg46 73, rg48 87, rg57a 44, rg12 10 |
-| switch points or blade | 323 | 111 / 212 | 0 / 323 / 0 | rg11 73, rg12 109, rg13 90, rg14 51 |
+| switch points or blade | 427 | 144 / 283 | 0 / 427 / 0 | rg11 99, rg12 134, rg13 117, rg14 77 |
+| switch closure rails | 323 | 111 / 212 | 0 / 323 / 0 | rg11 73, rg12 109, rg13 90, rg14 51 |
 | switch frog | 135 | 48 / 87 | 2 / 133 / 0 | rg11 29, rg12 47, rg13 38, rg14 19, rg57a 2 |
 | check rail | 278 | 96 / 182 | 0 / 278 / 0 | rg11 61, rg12 97, rg13 79, rg14 41 |
 
@@ -1581,12 +1585,12 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   12-150 px per metre, not the variety: no other external recording on the machines has such a thing; the pasted scenes are ride pixels and
   are not used). The switch parts are ONE turnout seen in four recordings and the paving ONE crossing seen in three. No point machine or
   motor lies inside the strip in these recordings (hand levers beside the track): that class is empty, the ride's motor cover has no like.
-  The by-eye places were not checked by a second look at their projected boxes.
-* Effect of the classes (thing-or-not AUC on confirmed tracks, 1 picture): with only the recording left out 0.988 (step 16's store on its
+  The by-eye places were looked at once as projected boxes (frog and check rail lie on their parts in recordings 11 and 14); no second labeller.
+* Effect of the classes (thing-or-not AUC on confirmed tracks, 1 picture): with only the recording left out 0.987 (step 16's store on its
   own, smaller set of tracks: 0.92-0.94); with the place left out 0.920. In v29_s18 on x_rg12_A~n the branch's false-alarm seconds at 0.44 go
-  7.4 -> 3.2 with this store in place of step 16's (one package, its own recording left out).
+  7.4 -> 3.2 with this store in place of step 16's (one package, its own recording left out; run with the store before the closure-rail entries).
 
-**18.5 The name in two steps** (`dino18.py two`; `out/step18/two_r18b.txt`; picture `runs/night2/d_avg_embeddings.jpg`)
+**18.5 The name in two steps** (`dino18.py two`; `out/step18/two_r18c.txt`; picture `runs/night2/d_avg_embeddings.jpg`)
 * Step 17.3 left it at: two steps name ladder 81 -> 96 % and persons 60 -> 92 %, but 41 % of the false regions at switches get a thing name.
   Here: confirmed tracks of the sensitive detector (1,585 track-pictures at things, 655 false in switch / crossing zones, 54 false elsewhere,
   ride: 81 on nothing, 33 on a worker); k-NN share from the new store with the test region's PLACE left out; dino.txt's embedding of the ring
@@ -1596,11 +1600,11 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
 |---|---|---|---|---|---|---|---|---|---|---|
 | one softmax, 1 picture (step 17's namer) | 63 | 91 | 98 | 10 | 85 | 98 | 1 | 4 | 5 | 79 |
 | one softmax, mean of 5 | 64 | 90 | 100 | 5 | 100 | 98 | 0 | 7 | 4 | 76 |
-| two steps, k-NN share of 1 picture >= 0.5 (step 17.3's rule) | 94 | 85 | 100 | 35 | 75 | 50 | 32 | 20 | 93 | 94 |
-| the same >= 0.8 / 0.9 / 0.95 | 90 / 87 / 84 | 64 / 50 / 35 | 97 / 93 / 86 | 31 / 30 / 29 | 45 / 20 / 10 | 15 / 0 / 0 | 14 / 6 / 1 | 13 / 11 / 11 | 62 / 31 / 19 | 79 / 79 / 73 |
-| two steps, share of the mean of 5 own regions >= 0.5 / 0.8 / 0.9 | 95 / 92 / 89 | 88 / 69 / 45 | 100 | 34 / 31 / 31 | 85 / 35 / 0 | 38 / 15 / 0 | 33 / 14 / 6 | 17 / 13 / 11 | 90 / 62 / 19 | 100 / 85 / 73 |
-| two steps, share (mean of 5), mean over the track so far >= 0.5 / 0.8 / 0.9 / 0.95 | 97 / 93 / 87 / 82 | 90 / 71 / 61 / 29 | 100 | 42 / 33 / 27 / 21 | 65 / 0 / 0 / 0 | 33 / 0 / 0 / 0 | 37 / 9 / 2 / 1 | 15 / 6 / 0 / 0 | 85 / 78 / 17 / 14 | 100 / 88 / 73 / 70 |
-| **either: one softmax names a thing, OR that share >= 0.8** | 96 | 91 | 100 | 33 | 100 | 98 | 9 | 13 | 78 | 100 |
+| two steps, k-NN share of 1 picture >= 0.5 (step 17.3's rule) | 94 | 85 | 100 | 35 | 75 | 50 | 32 | 19 | 90 | 94 |
+| the same >= 0.8 / 0.9 / 0.95 | 90 / 87 / 84 | 64 / 50 / 35 | 97 / 93 / 86 | 31 / 30 / 29 | 45 / 20 / 10 | 10 / 0 / 0 | 14 / 6 / 1 | 13 / 11 / 11 | 52 / 27 / 17 | 79 / 79 / 73 |
+| two steps, share of the mean of 5 own regions >= 0.5 / 0.8 / 0.9 | 95 / 92 / 89 | 88 / 69 / 45 | 100 | 34 / 31 / 31 | 85 / 35 / 0 | 38 / 12 / 0 | 33 / 14 / 6 | 17 / 13 / 11 | 90 / 57 / 19 | 100 / 85 / 73 |
+| two steps, share (mean of 5), mean over the track so far >= 0.5 / 0.8 / 0.9 / 0.95 | 97 / 93 / 87 / 82 | 90 / 71 / 61 / 29 | 100 | 42 / 33 / 27 / 21 | 65 / 0 / 0 / 0 | 33 / 0 / 0 / 0 | 37 / 9 / 2 / 1 | 15 / 6 / 0 / 0 | 85 / 63 / 17 / 14 | 100 / 88 / 73 / 70 |
+| **either: one softmax names a thing, OR that share >= 0.8** | 96 | 91 | 100 | 33 | 100 | 98 | 9 | 13 | 63 | 100 |
 | **either ... >= 0.9** | **96** | 91 | 100 | **27** | **100** | 98 | **3** | 7 | 17 | **100** |
 | either ... >= 0.95 | 95 | 91 | 100 | 22 | 100 | 98 | 1 | 7 | 14 | 100 |
 

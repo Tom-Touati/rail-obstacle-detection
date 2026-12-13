@@ -1,28 +1,28 @@
-== r18b: 16305 regions; store 2877 entries: person 1030, switch points or blade 323, check rail 278, clear track 273, crossing paving 214, bicycle 201, switch frog 135, gate 109, box 103, ladder 80, wheelchair 74, branch 48, track furniture 9
+== r18c: 18392 regions; store 3304 entries: person 1030, switch points or blade 427, switch closure rails 323, check rail 278, clear track 273, crossing paving 214, bicycle 201, switch frog 135, gate 109, box 103, ladder 80, wheelchair 74, branch 48, track furniture 9
 -- confirmed tracks, external: AUC of the thing share, things (1600 track-pictures) against false tracks of drives (709); store without the test region's PLACE (recordings of the same stretch of track leave together); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
-   (leave one RECORDING out) n  1600: 0.988 | 0.989 | 0.991 | 0.990 | 0.988 | 0.989 | 0.989   <- step 16's rule; the same crossing and the same turnout are in several recordings
+   (leave one RECORDING out) n  1600: 0.987 | 0.989 | 0.991 | 0.990 | 0.988 | 0.988 | 0.988   <- step 16's rule; the same crossing and the same turnout are in several recordings
    all things               n  1600: 0.920 | 0.925 | 0.922 | 0.919 | 0.929 | 0.932 | 0.937
-   persons                  n  1097: 0.937 | 0.945 | 0.946 | 0.945 | 0.944 | 0.948 | 0.952
-   non-person objects       n   503: 0.884 | 0.883 | 0.872 | 0.864 | 0.896 | 0.897 | 0.905
-   persons 8-12 px/m        n    48: 0.975 | 0.974 | 0.971 | 0.976 | 0.975 | 0.977 | 0.977
-   persons 12-20 px/m       n   332: 0.941 | 0.946 | 0.946 | 0.943 | 0.949 | 0.950 | 0.953
+   persons                  n  1097: 0.936 | 0.945 | 0.946 | 0.944 | 0.944 | 0.948 | 0.952
+   non-person objects       n   503: 0.883 | 0.882 | 0.871 | 0.863 | 0.896 | 0.896 | 0.905
+   persons 8-12 px/m        n    48: 0.975 | 0.974 | 0.970 | 0.976 | 0.975 | 0.977 | 0.977
+   persons 12-20 px/m       n   332: 0.940 | 0.946 | 0.946 | 0.943 | 0.947 | 0.949 | 0.953
    persons 20-40 px/m       n   405: 0.901 | 0.911 | 0.914 | 0.913 | 0.908 | 0.914 | 0.921
-   persons 40-80 px/m       n   229: 0.973 | 0.980 | 0.980 | 0.980 | 0.979 | 0.983 | 0.984
+   persons 40-80 px/m       n   229: 0.973 | 0.981 | 0.980 | 0.980 | 0.979 | 0.983 | 0.984
    persons 80+ px/m         n    83: 0.974 | 0.986 | 0.989 | 0.987 | 0.989 | 0.992 | 0.991
    objects 20-40 px/m       n   123: 0.875 | 0.884 | 0.873 | 0.865 | 0.889 | 0.890 | 0.898
-   objects 40-80 px/m       n   231: 0.886 | 0.875 | 0.858 | 0.858 | 0.897 | 0.898 | 0.912
-   objects 80+ px/m         n   149: 0.887 | 0.894 | 0.891 | 0.874 | 0.901 | 0.899 | 0.900
-   false tracks called a thing (share >= 0.5), %: 30.7 | 31.2 | 31.3 | 31.5 | 33.0 | 32.0 | 31.6; things called a thing: 92.4 | 92.2 | 91.6 | 90.8 | 93.1 | 93.1 | 93.7
+   objects 40-80 px/m       n   231: 0.887 | 0.876 | 0.859 | 0.858 | 0.897 | 0.898 | 0.912
+   objects 80+ px/m         n   149: 0.885 | 0.892 | 0.887 | 0.870 | 0.900 | 0.897 | 0.899
+   false tracks called a thing (share >= 0.5), %: 30.6 | 31.2 | 31.3 | 31.5 | 33.0 | 32.0 | 31.6; things called a thing: 92.3 | 92.1 | 91.6 | 90.8 | 93.1 | 93.0 | 93.7
 -- right class of the k-NN on confirmed tracks, % (leave one place out); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
    persons 8-12             n    48: 100 |  98 |  96 | 100 | 100 | 100 | 100
-   persons 12-20            n   332:  92 |  92 |  91 |  91 |  93 |  93 |  94
+   persons 12-20            n   332:  92 |  92 |  91 |  91 |  93 |  92 |  94
    persons 20-40            n   405:  76 |  77 |  77 |  77 |  77 |  77 |  78
    persons 40-80            n   229:  68 |  69 |  68 |  68 |  69 |  69 |  69
    persons 80+              n    83:  45 |  45 |  45 |  45 |  45 |  45 |  45
    objects 20-40            n   123:   0 |   0 |   0 |   0 |   0 |   0 |   0
    objects 40-80            n   231:   0 |   0 |   0 |   0 |   0 |   0 |   0
    objects 80+              n   149:   0 |   0 |   0 |   0 |   0 |   0 |   0
-   person                   n  1097:  78 |  78 |  78 |  78 |  78 |  79 |  79
+   person                   n  1097:  78 |  78 |  78 |  78 |  78 |  78 |  79
    bicycle                  n   214:   0 |   0 |   0 |   0 |   0 |   0 |   0
    wheelchair               n   108:   0 |   0 |   0 |   0 |   0 |   0 |   0
    box                      n   109:   0 |   0 |   0 |   0 |   0 |   0 |   0
@@ -34,33 +34,33 @@
    persons 20-40            n   405: 100 | 100 | 100 | 100 | 100 | 100 | 100
    persons 40-80            n   229:  99 |  99 |  99 |  99 |  99 |  99 |  99
    persons 80+              n    83:  94 |  94 |  94 |  94 |  94 |  94 |  94
-   objects 20-40            n   123:  72 |  73 |  72 |  73 |  73 |  73 |  73
-   objects 40-80            n   231:  87 |  91 |  91 |  89 |  90 |  92 |  92
-   objects 80+              n   149:  60 |  62 |  66 |  63 |  61 |  62 |  65
+   objects 20-40            n   123:  72 |  72 |  71 |  70 |  72 |  72 |  72
+   objects 40-80            n   231:  87 |  90 |  91 |  87 |  90 |  92 |  92
+   objects 80+              n   149:  60 |  62 |  64 |  62 |  61 |  62 |  65
    person                   n  1097:  98 |  98 |  97 |  98 |  98 |  98 |  98
-   bicycle                  n   214:  97 |  99 | 100 | 100 |  98 |  98 |  98
+   bicycle                  n   214:  97 |  97 |  97 |  96 |  97 |  97 |  97
    wheelchair               n   108:  76 |  82 |  82 |  78 |  81 |  84 |  86
    box                      n   109:  81 |  85 |  86 |  83 |  85 |  87 |  90
    ladder                   n    20:  10 |   0 |  10 |   0 |   0 |   0 |   0
    gate                     n    52:   0 |   0 |   0 |   0 |   0 |   0 |   0
--- label boxes (every labelled thing in view, found or not: 5536) against person-sized boxes on clear places of drives (1410), by size; AUC, then right class % (leave one place out); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
+-- label boxes (every labelled thing in view, found or not: 5536) against person-sized boxes on clear places of drives (1393), by size; AUC, then right class % (leave one place out); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
    persons  4-8    n   641 /  172: 0.844 | 0.845 | 0.846 | 0.847 | 0.849 | 0.852 | 0.856   class:  95 |  95 |  95 |  95 |  96 |  97 |  99
-   persons  8-12   n   826 /  194: 0.890 | 0.893 | 0.894 | 0.897 | 0.893 | 0.894 | 0.900   class:  92 |  93 |  93 |  94 |  93 |  93 |  95
-   persons  12-20  n   855 /  232: 0.788 | 0.784 | 0.781 | 0.778 | 0.786 | 0.784 | 0.782   class:  70 |  71 |  71 |  71 |  71 |  71 |  71
-   persons  20-40  n   607 /  273: 0.852 | 0.852 | 0.846 | 0.847 | 0.849 | 0.846 | 0.850   class:  54 |  53 |  52 |  52 |  53 |  53 |  54
-   persons  40-80  n   281 /  297: 0.918 | 0.906 | 0.906 | 0.904 | 0.908 | 0.908 | 0.900   class:  41 |  41 |  41 |  40 |  41 |  41 |  41
-   persons  80+    n   106 /  242: 0.979 | 0.978 | 0.987 | 0.980 | 0.984 | 0.986 | 0.977   class:  47 |  47 |  47 |  47 |  47 |  47 |  47
+   persons  8-12   n   826 /  194: 0.889 | 0.893 | 0.894 | 0.897 | 0.892 | 0.894 | 0.900   class:  92 |  93 |  93 |  94 |  93 |  93 |  95
+   persons  12-20  n   855 /  231: 0.777 | 0.776 | 0.773 | 0.771 | 0.777 | 0.775 | 0.774   class:  70 |  71 |  70 |  70 |  71 |  71 |  70
+   persons  20-40  n   607 /  272: 0.850 | 0.849 | 0.844 | 0.846 | 0.848 | 0.845 | 0.850   class:  54 |  53 |  52 |  52 |  53 |  53 |  54
+   persons  40-80  n   281 /  287: 0.917 | 0.906 | 0.905 | 0.904 | 0.908 | 0.907 | 0.900   class:  41 |  41 |  41 |  40 |  41 |  41 |  41
+   persons  80+    n   106 /  237: 0.982 | 0.981 | 0.988 | 0.982 | 0.986 | 0.989 | 0.980   class:  47 |  47 |  47 |  47 |  47 |  47 |  47
    objects  4-8    n   128 /  172: 0.154 | 0.154 | 0.154 | 0.154 | 0.154 | 0.151 | 0.149   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
    objects  8-12   n   209 /  194: 0.574 | 0.575 | 0.575 | 0.577 | 0.571 | 0.572 | 0.572   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
-   objects  12-20  n   500 /  232: 0.477 | 0.486 | 0.488 | 0.496 | 0.486 | 0.491 | 0.503   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
-   objects  20-40  n   727 /  273: 0.350 | 0.356 | 0.365 | 0.364 | 0.345 | 0.346 | 0.348   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
-   objects  40-80  n   446 /  297: 0.490 | 0.477 | 0.477 | 0.471 | 0.467 | 0.459 | 0.443   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
-   objects  80+    n   210 /  242: 0.842 | 0.837 | 0.813 | 0.768 | 0.815 | 0.810 | 0.774   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
+   objects  12-20  n   500 /  231: 0.478 | 0.486 | 0.488 | 0.496 | 0.487 | 0.491 | 0.503   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
+   objects  20-40  n   727 /  272: 0.349 | 0.356 | 0.365 | 0.366 | 0.345 | 0.346 | 0.349   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
+   objects  40-80  n   446 /  287: 0.486 | 0.476 | 0.472 | 0.468 | 0.464 | 0.455 | 0.439   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
+   objects  80+    n   210 /  237: 0.856 | 0.850 | 0.822 | 0.778 | 0.829 | 0.824 | 0.789   class:   0 |   0 |   0 |   0 |   0 |   0 |   0
 -- the ride (report; whole store): label boxes of the workers against the boxes at the switch echoes, the motor cover and clear places, by distance; each cell: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
-    35-150 m (workers 214, tripod 87, echoes + cover 246, clear 107): AUC workers against echoes + cover + clear 0.753 | 0.778 | 0.778 | 0.785 | 0.774 | 0.782 | 0.784
-             called a thing %: workers 96 | 96 | 96 | 94 | 97 | 99 | 99; tripod 79 | 78 | 77 | 77 | 79 | 77 | 76; echoes + cover 57 | 53 | 51 | 48 | 53 | 50 | 49; clear 12 | 11 | 10 | 7 | 12 | 12 | 12; workers named person 31 | 25 | 21 | 18 | 26 | 22 | 20
-   150-385 m (workers 340, tripod 158, echoes + cover 475, clear 42): AUC workers against echoes + cover + clear 0.675 | 0.685 | 0.686 | 0.693 | 0.721 | 0.739 | 0.757
-             called a thing %: workers 60 | 59 | 60 | 59 | 61 | 63 | 65; tripod 50 | 51 | 51 | 51 | 51 | 53 | 52; echoes + cover 32 | 31 | 31 | 29 | 26 | 29 | 31; clear 69 | 69 | 69 | 69 | 69 | 69 | 69; workers named person 1 | 1 | 1 | 1 | 1 | 0 | 0
+    35-150 m (workers 214, tripod 87, echoes + cover 246, clear 107): AUC workers against echoes + cover + clear 0.789 | 0.800 | 0.810 | 0.816 | 0.805 | 0.813 | 0.813
+             called a thing %: workers 96 | 96 | 96 | 94 | 97 | 99 | 99; tripod 79 | 78 | 77 | 77 | 79 | 77 | 76; echoes + cover 54 | 52 | 50 | 48 | 52 | 49 | 49; clear 11 | 10 | 9 | 7 | 11 | 11 | 11; workers named person 31 | 25 | 21 | 18 | 26 | 22 | 20
+   150-385 m (workers 340, tripod 158, echoes + cover 475, clear 42): AUC workers against echoes + cover + clear 0.709 | 0.728 | 0.727 | 0.736 | 0.767 | 0.788 | 0.814
+             called a thing %: workers 60 | 59 | 60 | 59 | 61 | 63 | 65; tripod 50 | 51 | 51 | 51 | 51 | 53 | 52; echoes + cover 26 | 23 | 24 | 22 | 19 | 20 | 19; clear 69 | 69 | 69 | 69 | 69 | 69 | 69; workers named person 1 | 1 | 1 | 1 | 1 | 0 | 0
    385-500 m (workers 142, tripod 93, echoes + cover 205, clear 9): AUC workers against echoes + cover + clear 0.558 | 0.571 | 0.573 | 0.574 | 0.603 | 0.629 | 0.648
              called a thing %: workers 76 | 76 | 76 | 76 | 79 | 82 | 87; tripod 71 | 71 | 71 | 71 | 69 | 74 | 80; echoes + cover 76 | 77 | 77 | 77 | 80 | 82 | 77; clear 78 | 78 | 78 | 78 | 78 | 78 | 78; workers named person 0 | 0 | 0 | 0 | 0 | 0 | 0
    500-700 m (workers 238, tripod 119, echoes + cover 356, clear 6): AUC workers against echoes + cover + clear 0.461 | 0.461 | 0.461 | 0.461 | 0.464 | 0.466 | 0.463

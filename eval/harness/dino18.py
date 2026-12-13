@@ -28,11 +28,32 @@ def dev_packages(od):
     return [n for n in have if S16.SPLIT(n) == 'DEV']
 
 
+def smooth_axis(m, g, deg=2, delta=0.3):
+    """D18_AXIS=smooth: our track's centre per picture row as a smooth curve instead of the mask's own centre line. The centre line of
+    region.centre_line (rows where the mask shows one whole track) is turned into metres across at its distance, x(z) = (u - u_vp) z / F, and a
+    polynomial of degree `deg` in z is fitted with Huber weights (delta metres); rows hidden by a thing or merged at a switch then follow the
+    curve of the rows before and beyond them instead of jumping. None if fewer than 20 rows show the track."""
+    from variants import region as RG
+    vh, F, FF, uvp = g['V_H'], g['F_PX'], g['F_FOOT'], g['U_VP']; u = RG.centre_line(m, vh, uvp, F / FF); v = np.arange(len(u), dtype=np.float64); ok = np.isfinite(u) & (v > vh + 6)
+    if ok.sum() < 20: return None
+    z = FF / (v[ok] - vh); x = (u[ok] - uvp) * z / F; zn = z / 100.0; A = np.stack([zn ** k for k in range(deg + 1)], 1); w = np.ones(len(x))
+    for _ in range(8): c = np.linalg.lstsq(A * w[:, None], x * w, rcond=None)[0]; r = np.abs(x - A @ c); w = np.sqrt(np.where(r <= delta, 1.0, delta / np.maximum(r, 1e-9)))
+    out = np.full(len(u), np.nan); vv = v > vh + 6; zz = FF / (v[vv] - vh); far = z.max(); zc_ = np.minimum(zz, far) / 100.0; xs = sum(c[k] * zc_ ** k for k in range(deg + 1)); out[vv] = uvp + xs * F / zz      # beyond the farthest row that shows the track the curve is held (in metres across)
+    idx = np.arange(len(out)); okk = np.isfinite(out); return np.interp(idx, idx[okk], out[okk]).astype(np.float32)
+
+
 def feat(od, names):
     Dn = D.Dino()
     for pn in names:
         assert S16.SPLIT(pn) == 'DEV', pn + ' is not a DEV package'
         pk = package(pn); g = pk.get('geometry') or S16.RIDE_G; geo = D.geometry(g); U = {q['i']: q['uc'] for q in np.load(os.path.join(A_DIR, f'a_{pn}.npz'), allow_pickle=True)['frames']}; X = []; C = []; I = []; t0 = time.perf_counter()
+        if os.environ.get('D18_AXIS') == 'smooth':                                         # the previous picture's mask as in step 16, but its centre as a smooth curve
+            prev = None; U2 = {}
+            for f in pk['frames']:
+                m = S16.mask(f); c = smooth_axis(m, g, int(os.environ.get('D18_DEG', '2'))) if m is not None else None
+                if f['i'] in U: U2[f['i']] = prev if prev is not None else (c if c is not None else U[f['i']])
+                prev = c if c is not None else prev
+            U = U2; np.save(os.path.join(od, f'u_{D.MODEL}_{pn}.npy'), np.stack([U[i] for i in sorted(U)])); save(os.path.join(od, f'u_{D.MODEL}_{pn}.json'), sorted(U))
         for f in pk['frames']:
             if f['i'] not in U: continue
             im = cv2.imread(f['img'])
@@ -45,7 +66,8 @@ def feat(od, names):
 
 def stored(od, pn):
     """(picture numbers, embeddings (N, rows, 15, 384) float16 memory-mapped, axis per picture, geometry)"""
-    m = load(os.path.join(od, f'f_{D.MODEL}_{pn}.json')); U = {q['i']: q['uc'] for q in np.load(os.path.join(A_DIR, f'a_{pn}.npz'), allow_pickle=True)['frames']}
+    m = load(os.path.join(od, f'f_{D.MODEL}_{pn}.json')); pu = os.path.join(od, f'u_{D.MODEL}_{pn}.npy')
+    U = dict(zip(load(pu[:-4] + '.json'), np.load(pu))) if os.path.exists(pu) else {q['i']: q['uc'] for q in np.load(os.path.join(A_DIR, f'a_{pn}.npz'), allow_pickle=True)['frames']}      # this folder's own axis (D18_AXIS=smooth) or step 16's
     return m['i'], np.load(os.path.join(od, f'f_{D.MODEL}_{pn}.npy'), mmap_mode='r'), U, m['g']
 
 
@@ -207,7 +229,7 @@ def dtx(od, tag, every_label=2, batch=8):
 
 
 # ---------------------------------------------------------------- k-NN on the regions: store rules, leave-one-recording-out, averaged embeddings
-THINGS = D.KCLS[:7]; INFRA18 = ['track furniture', 'clear track', 'crossing paving', 'switch points or blade', 'switch frog', 'point machine or cover', 'check rail', 'ballast or vegetation']
+THINGS = D.KCLS[:7]; INFRA18 = ['track furniture', 'clear track', 'crossing paving', 'switch points or blade', 'switch frog', 'point machine or cover', 'check rail', 'ballast or vegetation', 'switch closure rails']
 K18 = THINGS + INFRA18; SB = ['4-8', '8-12', '12-20', '20-40', '40-80', '80+']
 from variants.naming import sbin
 
@@ -465,12 +487,47 @@ def grid(od, dst, names, per_pk=3, step_m=45.0):
                 u = float(uc[int(v)]); cv2.line(im, (int(u - 2.5 * s_), int(v)), (int(u + 2.5 * s_), int(v)), (0, 255, 255), 1)
                 for x in (-1, 1): cv2.line(im, (int(u + x * s_), int(v) - 3), (int(u + x * s_), int(v) + 3), (0, 0, 255), 1)
                 cv2.putText(im, str(z), (int(u + 2.5 * s_) + 3, int(v) + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (0, 255, 255), 1, cv2.LINE_AA)
+            for o in places(pn):                                                           # the by-eye places as they are projected (a check of infra18_labels.json)
+                z = o['s'] - f['odo']; v = g['V_H'] + g['F_FOOT'] / max(z, 1e-3); s_ = g['F_PX'] / max(z, 1e-3)
+                if z > 25 and v < 719: u = float(uc[int(v)]) + o['lat'] * s_; cv2.rectangle(im, (int(u - o['w'] * s_ / 2), int(v - max(o['h'] * s_, 3))), (int(u + o['w'] * s_ / 2), int(v)), (255, 0, 255), 1); cv2.putText(im, o['cls'].split()[-1][:5], (int(u + o['w'] * s_ / 2) + 2, int(v)), cv2.FONT_HERSHEY_SIMPLEX, 0.33, (255, 0, 255), 1, cv2.LINE_AA)
             v0 = int(max(0, g['V_H'] + g['F_FOOT'] / 150.0 - 25)); uc0 = int(np.clip(uc[min(719, v0 + 200)], 400, 880)); C = im[v0:720, uc0 - 400:uc0 + 400]; C = cv2.resize(C, None, fx=1.25, fy=1.25, interpolation=cv2.INTER_CUBIC)
             cv2.putText(C, f"{pn} picture {f['i']} odo {f['odo']:.0f} m", (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA); tiles.append(C)
     h = max(t.shape[0] for t in tiles); tiles = [np.pad(t, ((0, h - t.shape[0]), (0, 4), (0, 0))) for t in tiles]
     for q in range(0, len(tiles), 4):
         T = tiles[q:q + 4]; T += [np.zeros_like(T[0])] * (-len(T) % 2); cv2.imwrite(dst.replace('.jpg', f'_{q // 4}.jpg'), np.concatenate([np.concatenate(T[k:k + 2], 1) for k in range(0, len(T), 2)], 0), [cv2.IMWRITE_JPEG_QUALITY, 90])
     print(len(tiles), 'pictures')
+
+
+def fit_llr(od, tag, out, use=(2,)):
+    """the evidence term of a confirmed track for dino18.install, refitted on the step-18 tracks and store (same form and file layout as step 16's
+    dino16.py llr): LLR = w . (mean Z capped at 15, ln pictures seen capped at 100, k-NN 'a thing' share) + b; logistic, equal class weights,
+    a number whose weight comes out negative is left out. The share is what install() uses: the k-NN on the mean of the track's last 5 region
+    embeddings, averaged over the track so far, from a store WITHOUT the region's place. Positives: track-pictures at a labelled thing; negatives:
+    false tracks of drives. Prints the leave-one-place-out AUC.
+    use = which of the three numbers enter. All three: leave-one-place-out AUC 0.749 against 0.947 for the share alone (a paved crossing gives long,
+    strong false tracks: what Z and the picture count say in one place is wrong in the next), so the default is the share alone."""
+    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}; nt = len(THINGS)
+    T = [r for r in R if r['kind'] == 'track' and r['src'] != 'ride']; kt = np.array([r['k'] for r in T]); v = knn(V['own regions 5'][kt], T, V['1 picture'][st], ys, srcs, leave='place'); q = causal_mean(v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9), T)
+    drive = {pn: package(pn)['sim']['kind'] == 'drive' for pn in {r['pn'] for r in T}}; F = []; y = []; pl = []
+    for r, qq in zip(T, q):
+        if r['cls'] in THINGS: F.append(D.feats(r['zs'], r['n'], qq)); y.append(1); pl.append(r['place'])
+        elif not r['cls'] and not r['near'] and not r['sim'] and drive[r['pn']]: F.append(D.feats(r['zs'], r['n'], qq)); y.append(0); pl.append(r['place'])
+    F = np.array(F); y = np.array(y); pl = np.array(pl)
+    def fit0(X_, y_):
+        A = np.c_[X_, np.ones(len(X_))]; w = np.zeros(A.shape[1]); sw = np.where(y_ == 1, 0.5 / max(y_.sum(), 1), 0.5 / max((1 - y_).sum(), 1)) * len(y_)
+        for _ in range(50):
+            p_ = 1 / (1 + np.exp(-np.clip(A @ w, -30, 30))); H = (A * (sw * p_ * (1 - p_))[:, None]).T @ A + 1e-3 * np.eye(len(w)); w = w + np.linalg.solve(H, A.T @ (sw * (y_ - p_)) - 1e-3 * w)
+        return w
+    def fit(X_, y_):
+        on = list(use); w = fit0(X_[:, on], y_)
+        while len(on) and w[:-1].min() < 0: on.pop(int(np.argmin(w[:-1]))); w = fit0(X_[:, on], y_) if on else np.zeros(1)
+        full = np.zeros(X_.shape[1] + 1); full[on] = w[:-1]; full[-1] = w[-1]; return full
+    sc = np.zeros(len(y))
+    for g_ in sorted(set(pl)): w = fit(F[pl != g_], y[pl != g_]); sc[pl == g_] = np.c_[F[pl == g_], np.ones((pl == g_).sum())] @ w
+    w = fit(F, y); a_ = lambda x: round(auc(x[y == 1], x[y == 0]), 3)
+    T_ = dict(note='variants/dino18.py install: evidence term of a confirmed track, LLR = w . (mean Z capped at 15, ln pictures seen capped at 100, k-NN share for a thing) + b; logistic fit, equal class weights, no negative weight; positives = every track-picture at a labelled thing, negatives = false tracks of drives; tracks of any:c2-8+b2-8 (Z 3) on the external DEV far packages (real and simulated pixels), no ride, no HELD; the share = k-NN on the mean of the track\'s last 5 region embeddings, mean over the track so far, store out/step18/store18_v3.npz without the region\'s place',
+              model='v3', use=list(use), w=[round(float(x), 4) for x in w[:-1]], b=round(float(w[-1]), 4), n=[int(y.sum()), int((1 - y).sum())], auc_leave_one_place_out=a_(sc), auc_Z_alone=a_(F[:, 0]), auc_pictures_alone=a_(F[:, 1]), auc_knn_alone=a_(F[:, 2]))
+    save(out, T_, indent=1); print(json.dumps(T_, indent=1))
 
 
 if __name__ == '__main__':
@@ -486,4 +543,5 @@ if __name__ == '__main__':
     elif cmd == 'sheet': sheet(od, kw['tag'], rest[0], int(kw.get('per', 48)), int(kw.get('hw', 150)), kw['only'].split(',') if 'only' in kw else None, int(kw.get('n', 8)))
     elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'), pic=kw.get('pic'))
     elif cmd == 'grid': grid(od, rest[0], kw['pk'].split(','), int(kw.get('per', 3)), float(kw.get('step', 45)))
+    elif cmd == 'llr': fit_llr(od, kw['tag'], rest[0], tuple(int(x) for x in kw.get('use', '2').split(',')))
     elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'])
