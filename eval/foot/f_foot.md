@@ -94,8 +94,16 @@ So v38g2 = v38f words + v38g confidence.
 ## Time
 The weighting is a few exp() per body and echo per picture. The track and evidence layer (all30 minus dino and imap) has a median of 6.5 ms for v38g vs 10.0 ms for v38f's earlier run; the CPU is shared and the loads were different, so this is no measurable change. No live run was made.
 
-## eval30
-See the last line of this file. It was run only if the cap allowed.
+## eval30 of v38g (once, harness; `v38g_e30/ERRORS.md`, `v38g_e30/eval30.json`)
+- **Findings: 2 blockers, 12 major, 9 minor.** v38e had 1 / 12 / 13.
+- **B1 'not causal' is an artefact of how this run was set up.** I seeded eval30's row cache with my own rows, which were played with `A30_oevlog=true`. Those rows carry an extra side-data field `oev5` that the 470-picture run lacks. Ignoring `_ctx`, the two runs agree in all 470 pictures. Real count: **1 blocker** (B2).
+- **B2 is v38e's blocker, slightly moved:** the box of 11 is lost at 59 m (v38e 56 m) and the bicycle of 12 at 91 m (v38e 86 m).
+- **Headline (fixed false-alarm threshold).** Near / far worker classified from **403 / 380 m at threshold 0.56** (v38e 452 / 385 m at 0.68). The threshold drops because r2 is lower, but the workers' 1x classification gets worse.
+- Other headline figures:
+  - tripod 930 m;
+  - external objects 8/9 at 84 m;
+  - persons 680 / 630 / 206 m;
+  - ride: 2 false-alarm events, 24.45 s per minute at 0.30.
 
 ## Recommendation
 - **Do not adopt v38g's word rule.** It names every real thing at a switch outside the ride 'switch (nothing seen)' for long stretches, and it brings the branch's word forward from 43 m to 137 m. The ride gain (r2 'switch (nothing seen)' from 352 m) does not pay for that. With hits only (v38g2) the word adds nothing over v38f.
