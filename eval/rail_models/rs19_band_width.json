@@ -1,0 +1,13 @@
+{
+ "W_m": 1.5922,
+ "c_px": 10.313,
+ "row_noise_px": 1.181,
+ "W_sd_over_frames": 0.0503,
+ "n_frames": 150,
+ "W_q10_q90": [
+  1.5705,
+  1.6068
+ ],
+ "method": "Label-free measurement of the RailSem19 segmenter's OWN rail-band width, made exactly as solution/band_width.json was made for the\nMapillary segmenter (eval/fit_band_width.py): ride frames 0-449 every 3rd, the solution's band follower (camera.FrameView, rail >= 128),\nrows ~40-350 m, w(v) = f * W / Z + c fitted per frame, robust median over frames. Uses no labels, no evaluate.py.\nAlso writes the per-frame W for the Mapillary-free comparison. Output: eval/rail_models/rs19_band_width.json (a prepared artefact of v41j).\n    RS19_M2F=~/night_p2/dl/m2f python rs19_band_width.py RIDE_PACKAGE_DIR",
+ "licence": "RailSem19 Mask2Former weights: CC BY-NC-SA 4.0 (non-commercial)"
+}

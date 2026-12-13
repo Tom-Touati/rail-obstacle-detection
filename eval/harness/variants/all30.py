@@ -166,7 +166,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1, EDGE_PX=0.0, foot_route=False, sw2=False, SW2_N=5, SW2_K=3, SW2_FAR=0.025)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -178,7 +178,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1; self.clr = collections.deque(maxlen=16); self.swn = False; self.oev = collections.deque(maxlen=16); self.onw = False; self.fw = collections.deque(maxlen=16); self.fbw = 0.0; self.fswn = False
+        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1; self.clr = collections.deque(maxlen=16); self.swn = False; self.oev = collections.deque(maxlen=16); self.onw = False; self.fw = collections.deque(maxlen=16); self.fbw = 0.0; self.fswn = False; self.fq = collections.deque(maxlen=16)
 
 
 def seg_bodies(view, P, c_):
@@ -391,6 +391,7 @@ class Layer:
                     own_pp = [(pp, cand[i]['x']) for (i, jj), pp in PI.items() if jj == j] if c['foot'] == 'soft' else own      # soft: the person-naming evidence stays unweighted
                     d['pp'] = min(1.0, sum(pp for pp, x in own_pp if isp(x, T, z))) - 0.5 * min(1.0, sum(pp for pp, x in own_pp if not x['person']))
                     if c['foot'] and T.tid is not None: d['fbw'] = max((fw_(i) for (i, jj), pp in PI.items() if jj == j and pp >= 0.05), default=0.0)
+                    if c['sw2'] and T.tid is not None: d['fq'] = max((FW[(i, j)][2] for (i, jj), pp in PI.items() if jj == j and pp >= 0.05 and (i, j) in FW and (cand[i]['x']['src'] != 'far' or cand[i]['x'].get('score', 0.0) >= c['SW2_FAR'])), default=0.0)      # v41j: raw foot weight of a body above its detector's external level
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
                 elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
             for i, a in enumerate(cand):                                                    # a body may open a camera-only track when it is probably nobody's, and, if it stands inside an echo's
@@ -438,6 +439,7 @@ class Layer:
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
             if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT'] or not x.get('on', False)): continue          # (a far-crop peak or a piece beyond the followed rail band has no reliable place across the track)
             if a['kind'] == 'hole' and not x.get('steady'): continue
+            if c['foot_route'] and any(T_.tid is not None and T_.rad is not None and T_.rad['listed'] and abs(z - z_) <= self.foot_sig(z_) for T_, r_, sr_, z_ in vis): continue      # v41j: a candidate whose foot is within sigma of a listed echo is that echo's evidence, never a new track
             if c['merge'] and a['kind'] == 'hole':                                            # a hole inside an echo's range interval is that echo's (3 sigmas; the plain gate above is 2)
                 e_ = [(abs(a['v'] - r - beta) / (sh * sh + a['sig'] ** 2 + sr_ * sr_ + (c['OFF_M'] * FF / (z_ * z_)) ** 2) ** 0.5, T_) for T_, r, sr_, z_ in vis if T_.tid is not None and 'hole' not in frame.get(T_.id, {})]
                 e_ = [q for q in e_ if q[0] <= 3.0]
@@ -474,6 +476,11 @@ class Layer:
                 if dn is not None and dn['hit']: wd = self.foot_w(dn['z'], z); fbw = max(fbw, wd)
                 if c['foot'] == 'soft': wh = wd = 1.0                                       # soft: a hole / strip region is bound to one track, so its share is w / sum w = 1
                 if b is not None: fbw = max(fbw, d.get('fbw', 1.0 if b['cut'] else 0.0))
+                if c['sw2']:                                                                # v41j: a high-confidence detection foot-matched to the echo in this picture (raw w >= FOOT_W)
+                    q_ = d.get('fq', 0.0) if b is not None else 0.0
+                    if h is not None and h.get('steady'): q_ = max(q_, self.foot_w(h.get('z_foot') or FF / max(h['_v'] - beta - view.v_h, 0.5), z))
+                    if dn is not None and dn['hit']: q_ = max(q_, self.foot_w(dn['z'], z))
+                    T.fq.append(q_ >= c['FOOT_W'])
                 T.fbw = fbw; T.fw.append((bool(inview and not cues['occluded'] and self.foot_sig(z) <= c['FOOT_SMAX'] and (hit or not c['FOOT_HITONLY'])), fbw))      # FOOT_HITONLY: only pictures with a camera hit near the echo count (no hit is no look)
                 if os.environ.get('A30_FOOTLOG'):
                     hl = [['body', round(FW[k_][1], 1), round(FW[k_][2], 3), round(FW[k_][0], 3), round(PI.get(k_, 0.0), 3), cand[k_[0]]['x']['src'], int(cand[k_[0]]['x']['person'])] for k_ in FW if vis[k_[1]][0] is T and PI.get(k_, 0.0) >= 0.05]
@@ -679,7 +686,8 @@ class Layer:
         the rails part beyond it)."""
         c = self.c; P = self.V.P; w = view.width; ok = np.isfinite(w) & (w >= c['I_MINPX']); rows = np.nonzero(ok)[0]; rows = rows[rows > view.v_h + 2]
         if len(rows) < 10: return
-        dv = rows - view.v_h; z = P.F_TIMES_H / dv; wm = w[rows] * z / P.F_PX; cell = ((odo + z) // c['I_CELL']).astype(int); W = {}
+        dv = rows - view.v_h; z = P.F_TIMES_H / dv; wm = np.maximum(w[rows] - c['EDGE_PX'], 0.0) * z / P.F_PX;      # EDGE_PX (v41j): the band's constant mask-edge width (px), measured label-free per segmenter
+        cell = ((odo + z) // c['I_CELL']).astype(int); W = {}
         for q, x in zip(cell, wm): W.setdefault(int(q), []).append(float(x))
         W = {q: float(np.median(x)) for q, x in W.items()}; qs = sorted(W)
         if len(qs) > 1:                                                                    # a far row covers several cells: the cells between two rows take the nearer row's width
@@ -731,22 +739,25 @@ class Layer:
                 if T.cls in ('object', 'infrastructure') and T.atsw:
                     T.swc = 'switch' if ((T.expl or T.infra) and not T.was) else None if T.was else T.swc      # 'switch' only by the clear-look rule (explained); kept, unless the track earns camera evidence of its own
                     cls_ = T.swc or 'object at switch'
-                    if c['swword'] and cls_ == 'object at switch':                              # v38f: the camera had a close, clear look at the place and saw nothing there (the confidence is not touched)
+                    if c['sw2']:                                                            # v41j: exactly two switch words; 'object on switch' once a foot-matched high-confidence detection holds on SW2_K of the last SW2_N pictures (kept)
+                        rec_ = list(T.fq)[-c['SW2_N']:]; T.onw = T.onw or sum(rec_) >= c['SW2_K']
+                        cls_ = 'object on switch' if T.onw else 'empty switch'
+                    if c['swword'] and not c['sw2'] and cls_ == 'object at switch':                              # v38f: the camera had a close, clear look at the place and saw nothing there (the confidence is not touched)
                         rec_ = list(T.clr)[-c['SWW_N']:]
                         T.swn = T.swn or (T.sp - odo <= c['SWW_R'] and len(rec_) == c['SWW_N'] and sum(rec_) >= c['SWW_K'] and not T.was and not cam_on)
                         if T.swn: cls_ = 'switch (nothing seen)'
-                    if c['swword_foot'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38g: no foot-matched camera evidence (best w < FOOT_W) on SWW_K of the last SWW_N pictures in which the camera resolves the place (sigma <= FOOT_SMAX)
+                    if c['swword_foot'] and not c['sw2'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38g: no foot-matched camera evidence (best w < FOOT_W) on SWW_K of the last SWW_N pictures in which the camera resolves the place (sigma <= FOOT_SMAX)
                         rec_ = list(T.fw)[-c['SWW_N']:]
                         if not T.fswn and self.foot_sig(T.s - odo) <= c['FOOT_SMAX'] and len(rec_) == c['SWW_N'] and sum(1 for r_, w_ in rec_ if r_ and w_ < c['FOOT_W']) >= c['SWW_K']: T.fswn = True
                         if T.fswn:
                             cls_ = 'switch (nothing seen)'
                             if sum(1 for r_, w_ in rec_ if w_ >= c['FOOT_W']) >= c['ONSW_K']: T.onw = True      # foot-matched evidence appears later: the word moves forward
-                    if c['onsw'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38f: the camera has object evidence of its own at the echo's place on ONSW_K of the last ONSW_N pictures (wins over 'switch (nothing seen)')
+                    if c['onsw'] and not c['sw2'] and cls_ in ('object at switch', 'switch (nothing seen)'):    # v38f: the camera has object evidence of its own at the echo's place on ONSW_K of the last ONSW_N pictures (wins over 'switch (nothing seen)')
                         qi_ = ('hit', 'mine', 'dino').index(c['ONSW_Q']); rec_ = [x[qi_] for x in list(T.oev)[-c['ONSW_N']:]]
                         T.onw = T.onw or (len(rec_) == c['ONSW_N'] and sum(rec_) >= c['ONSW_K'])
                         if T.onw: cls_ = 'object on switch'
             if c['swname']:                                                                 # the class word never steps back: object -> object at switch -> person / a thing name / switch. A final word is replaced only
-                rk_ = 0 if cls_ == 'object' else 1 if cls_ == 'object at switch' else 1.5 if cls_ in ('switch (nothing seen)', 'object on switch') else 2          # by another final word (the side data keeps this picture's own class as cls_now). Only 'switch' is given up, when the track
+                rk_ = 0 if cls_ == 'object' else 1 if cls_ == 'object at switch' else 1.5 if cls_ in ('switch (nothing seen)', 'object on switch') else 1 if cls_ == 'empty switch' else 2          # by another final word (the side data keeps this picture's own class as cls_now). Only 'switch' is given up, when the track
                 if rk_ < T.rk and not (T.pcls == 'switch' and T.was):                             # earns camera evidence of its own (a thing is never left as 'switch')
                     T.lown += 1
                     if c['BACK_N'] and T.nback == 0 and T.lown >= c['BACK_N'] and self.V.P.F_PX / max(T.s - odo, 1.0) >= c['S_NEG']: T.nback = 1; T.rk, T.pcls = rk_, cls_      # BACK_N: ONE withdrawal per track, after BACK_N pictures in a row without the word's evidence, at a range where the camera resolves a thing
