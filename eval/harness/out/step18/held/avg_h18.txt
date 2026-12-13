@@ -1,0 +1,26 @@
+== h18: 3276 regions; store 3304 entries (file out/step18/store18_v3.npz: no region of these packages is in it): person 1030, switch points or blade 427, switch closure rails 323, check rail 278, clear track 273, crossing paving 214, bicycle 201, switch frog 135, gate 109, box 103, ladder 80, wheelchair 74, branch 48, track furniture 9
+-- confirmed tracks, external: AUC of the thing share, things (322 track-pictures) against false tracks of drives (220); store without the test region's PLACE (recordings of the same stretch of track leave together); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
+   (leave one RECORDING out) n   322: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000   <- step 16's rule; the same crossing and the same turnout are in several recordings
+   all things               n   322: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000
+   persons                  n   322: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000
+   persons 20-40 px/m       n   146: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000
+   persons 40-80 px/m       n   113: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000
+   persons 80+ px/m         n    57: 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000
+   false tracks called a thing (share >= 0.5), %: 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0; things called a thing: 99.4 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0
+-- right class of the k-NN on confirmed tracks, % (leave one place out); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
+   persons 20-40            n   146: 100 | 100 | 100 | 100 | 100 | 100 | 100
+   persons 40-80            n   113:  95 |  98 | 100 | 100 |  97 |  96 |  95
+   persons 80+              n    57:  91 |  95 |  96 | 100 |  89 |  89 |  89
+   person                   n   322:  97 |  98 |  99 | 100 |  97 |  97 |  96
+-- right class of the k-NN on confirmed tracks, % (leave one package out (the other-size copy and the other recordings of the place stay in the store)); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
+   persons 20-40            n   146: 100 | 100 | 100 | 100 | 100 | 100 | 100
+   persons 40-80            n   113:  95 |  98 | 100 | 100 |  97 |  96 |  95
+   persons 80+              n    57:  91 |  95 |  96 | 100 |  89 |  89 |  89
+   person                   n   322:  97 |  98 |  99 | 100 |  97 |  97 |  96
+-- label boxes (every labelled thing in view, found or not: 2421) against person-sized boxes on clear places of drives (260), by size; AUC, then right class % (leave one place out); columns: 1 picture | registered 3 | registered 5 | registered 9 | own regions 3 | own regions 5 | own regions 9
+   persons  4-8    n   575 /   32: 0.999 | 0.999 | 0.999 | 0.999 | 1.000 | 1.000 | 1.000   class: 100 | 100 | 100 | 100 | 100 | 100 | 100
+   persons  8-12   n   641 /   30: 0.999 | 0.999 | 0.999 | 0.999 | 1.000 | 1.000 | 1.000   class: 100 | 100 | 100 | 100 | 100 | 100 | 100
+   persons  12-20  n   533 /   46: 0.831 | 0.831 | 0.831 | 0.830 | 0.831 | 0.833 | 0.832   class:  99 | 100 | 100 | 100 | 100 | 100 | 100
+   persons  20-40  n   403 /   37: 0.782 | 0.771 | 0.779 | 0.765 | 0.786 | 0.785 | 0.787   class:  90 |  90 |  89 |  90 |  91 |  91 |  92
+   persons  40-80  n   187 /   60: 0.911 | 0.900 | 0.889 | 0.867 | 0.911 | 0.908 | 0.905   class:  91 |  90 |  88 |  87 |  91 |  91 |  90
+   persons  80+    n    82 /   55: 0.984 | 0.982 | 0.979 | 0.964 | 0.988 | 0.991 | 0.994   class:  96 |  96 |  98 |  98 |  96 |  98 |  99

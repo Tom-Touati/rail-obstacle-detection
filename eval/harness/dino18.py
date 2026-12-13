@@ -42,11 +42,74 @@ def smooth_axis(m, g, deg=2, delta=0.3):
     idx = np.arange(len(out)); okk = np.isfinite(out); return np.interp(idx, idx[okk], out[okk]).astype(np.float32)
 
 
+def gated_axis(m, g, win=1.6, gate_m=0.15, gate_px=2.0, lost=2.0):
+    """D18_AXIS=gate: our track's centre followed from the train outward as a physical line. The mask's centre line (region.centre_line) in metres
+    across, x(z); going from near to far every row is predicted by a straight line fitted to the ACCEPTED rows between z / win and z; a row
+    whose own value lies within gate_m + gate_px pixels of that takes its own value and is accepted, any other row (hidden, merged at a switch,
+    stepped aside where a thing hides a rail) takes the prediction. After `lost` x the distance without an accepted row the mask's value is
+    taken again. A track cannot step sideways: a step in the centre line is the mask, not the track. None if fewer than 20 rows show it."""
+    from variants import region as RG
+    vh, F, FF, uvp = g['V_H'], g['F_PX'], g['F_FOOT'], g['U_VP']; u = RG.centre_line(m, vh, uvp, F / FF); H = len(u); v = np.arange(H, dtype=np.float64); ok = np.isfinite(u) & (v > vh + 6)
+    if ok.sum() < 20: return None
+    out = np.full(H, np.nan); az = []; ax_ = []; n_rep = 0
+    for r in range(H - 1, int(vh) + 6, -1):
+        z = FF / (r - vh); xm = (u[r] - uvp) * z / F if np.isfinite(u[r]) else None
+        if len(az) < 12: xp = None
+        else:
+            a = np.array(az); b = np.array(ax_); k = a >= z / win
+            if k.sum() < 8 or a[-1] < z / lost: xp = None                                  # too little behind, or nothing accepted for a long stretch: take the mask again
+            else: c = np.polyfit(a[k], b[k], 1); xp = float(np.polyval(c, z))
+        if xm is not None and (xp is None or abs(xm - xp) <= gate_m + gate_px * z / F): x = xm; az.append(z); ax_.append(xm)
+        elif xp is not None: x = xp; n_rep += 1
+        else: continue
+        out[r] = uvp + x * F / z
+    idx = np.arange(H); okk = np.isfinite(out)
+    return np.interp(idx, idx[okk], out[okk]).astype(np.float32) if okk.sum() >= 20 else None
+
+
+class AxisCarry:
+    """D18_AXIS=carry: our track's centre carried through the rows where the mask does not show it, from the stretch seen before + the odometer.
+    The centre line of every mask (region.centre_line) is kept as metres across by PLACE on the line (odometer + distance). Between two pictures
+    the centre of a fixed place changes only by a + b x distance in the camera's frame (a sideways shift and a turn of the train: exact for a
+    rigid track and small angles), so the stored line is fitted to the new mask's centre line with those two numbers (Huber), and a row whose
+    own value is missing or more than TAU(z) = 0.25 m + 2 px off the fitted line takes the carried value. A switch where the mask's centre
+    really steps stays as it was first seen. predict(odo) gives the axis for the NEXT picture from the masks so far (causal, as step 16 uses the
+    previous picture's axis, here read at the places' new rows)."""
+    def __init__(self, g): self.g = g; self.S = np.zeros(0); self.X = np.zeros(0); self.n = [0, 0]
+
+    def update(self, m, odo):
+        from variants import region as RG
+        g = self.g; vh, F, FF, uvp = g['V_H'], g['F_PX'], g['F_FOOT'], g['U_VP']; u = RG.centre_line(m, vh, uvp, F / FF); v = np.arange(len(u), dtype=np.float64); rows = v > vh + 6
+        z = FF / (v[rows] - vh); x = (u[rows] - uvp) * z / F; s_ = odo + z; ok = np.isfinite(x)
+        if ok.sum() < 20: return False
+        if len(self.S) >= 20:
+            pred = np.where((s_ >= self.S[0]) & (s_ <= self.S[-1]), np.interp(s_, self.S, self.X), np.nan); both = ok & np.isfinite(pred)
+            if both.sum() >= 20:
+                A = np.stack([np.ones(both.sum()), z[both] / 100.0], 1); d = x[both] - pred[both]; w = np.ones(len(d))
+                for _ in range(8): c = np.linalg.lstsq(A * w[:, None], d * w, rcond=None)[0]; r = np.abs(d - A @ c); w = np.sqrt(np.where(r <= 0.15, 1.0, 0.15 / np.maximum(r, 1e-9)))
+                car = pred + c[0] + c[1] * z / 100.0; bad = np.isfinite(car) & (~ok | (np.abs(x - car) > 0.25 + 2.0 * z / F)); self.n[0] += int(bad.sum()); self.n[1] += int(np.isfinite(car).sum()); x = np.where(bad, car, x); ok = np.isfinite(x)
+                far = self.S > s_[ok].max(); self.S, self.X = self.S[far], self.X[far] + c[0] + c[1] * (self.S[far] - odo) / 100.0          # what lies beyond this picture's farthest row is kept, in the new frame
+            else: self.S, self.X = np.zeros(0), np.zeros(0)
+        o = np.argsort(s_[ok]); self.S = np.concatenate([s_[ok][o], self.S]); self.X = np.concatenate([x[ok][o], self.X]); return True
+
+    def predict(self, odo, H=720):
+        if len(self.S) < 20: return None
+        g = self.g; vh, F, FF, uvp = g['V_H'], g['F_PX'], g['F_FOOT'], g['U_VP']; v = np.arange(H, dtype=np.float64); rows = v > vh + 6; z = FF / (v[rows] - vh); s_ = odo + z
+        x = np.interp(s_, self.S, self.X); out = np.full(H, np.nan); out[rows] = uvp + x * F / z; idx = np.arange(H); ok = np.isfinite(out); return np.interp(idx, idx[ok], out[ok]).astype(np.float32)      # nearer than the stored stretch / beyond it: the end values are held (np.interp)
+
+
 def feat(od, names):
     Dn = D.Dino()
     for pn in names:
-        assert S16.SPLIT(pn) == 'DEV', pn + ' is not a DEV package'
+        assert S16.SPLIT(pn) == 'DEV' or os.environ.get('D18_HELD') == '1', pn + ' is not a DEV package (HELD is read only when told to: D18_HELD=1)'
         pk = package(pn); g = pk.get('geometry') or S16.RIDE_G; geo = D.geometry(g); U = {q['i']: q['uc'] for q in np.load(os.path.join(A_DIR, f'a_{pn}.npz'), allow_pickle=True)['frames']}; X = []; C = []; I = []; t0 = time.perf_counter()
+        if os.environ.get('D18_AXIS') == 'gate':                                           # the previous picture's mask as in step 16, its centre followed as a line that cannot step sideways
+            prev = None; U2 = {}
+            for f in pk['frames']:
+                m = S16.mask(f); c = gated_axis(m, g) if m is not None else None
+                if f['i'] in U: U2[f['i']] = prev if prev is not None else (c if c is not None else U[f['i']])
+                prev = c if c is not None else prev
+            U = U2; np.save(os.path.join(od, f'u_{D.MODEL}_{pn}.npy'), np.stack([U[i] for i in sorted(U)])); save(os.path.join(od, f'u_{D.MODEL}_{pn}.json'), sorted(U))
         if os.environ.get('D18_AXIS') == 'smooth':                                         # the previous picture's mask as in step 16, but its centre as a smooth curve
             prev = None; U2 = {}
             for f in pk['frames']:
@@ -54,6 +117,13 @@ def feat(od, names):
                 if f['i'] in U: U2[f['i']] = prev if prev is not None else (c if c is not None else U[f['i']])
                 prev = c if c is not None else prev
             U = U2; np.save(os.path.join(od, f'u_{D.MODEL}_{pn}.npy'), np.stack([U[i] for i in sorted(U)])); save(os.path.join(od, f'u_{D.MODEL}_{pn}.json'), sorted(U))
+        if os.environ.get('D18_AXIS') == 'carry':
+            ax = AxisCarry(g); U2 = {}
+            for f in pk['frames']:
+                if f['i'] in U: c = ax.predict(f['odo']); U2[f['i']] = c if c is not None else U[f['i']]
+                m = S16.mask(f)
+                if m is not None: ax.update(m, f['odo'])
+            U = U2; np.save(os.path.join(od, f'u_{D.MODEL}_{pn}.npy'), np.stack([U[i] for i in sorted(U)])); save(os.path.join(od, f'u_{D.MODEL}_{pn}.json'), sorted(U)); print(pn, f'axis carried: {ax.n[0]} of {ax.n[1]} rows replaced', flush=True)
         for f in pk['frames']:
             if f['i'] not in U: continue
             im = cv2.imread(f['img'])
@@ -81,7 +151,7 @@ def tracks(od, pn, spec, keep=None):
             on = min((h for h in th if abs(h['z'] - t['z']) <= S16.tol(h['z'])), key=lambda h: (h['kind'] == 'people', abs(h['z'] - t['z'])), default=None); near = any(abs(h['z'] - t['z']) <= 2 * S16.tol(h['z']) for h in th)
             el = det.ellipse(t['reg'], uc) if t['reg'] is not None else None
             rows.append(dict(id=t['id'], z=round(t['z'], 1), lat=round(t['lat'], 2), zs=round(t['zs'], 2), s=round(t['s'], 1), n=t['n'], w_m=round(t['w_m'], 2), h_m=round(t['h_m'], 2), el=el, on=on and on['name'], near=near, zone=S16.zone(pn, pk, f, t['z']),
-                             cells=t['reg']['cells'].tolist() if t['reg'] is not None else None))
+                             cells=t['reg']['cells'].tolist() if t['reg'] is not None else None, wide=t['reg'].get('wide') if t['reg'] is not None else None, deep=t['reg'].get('deep') if t['reg'] is not None else None))
         sc = f.get('scale', 1.0); zmin = z0 if sc >= 0.9 else 1.15 * z0 / sc
         for t in rows: t['sim'] = t['z'] < zmin
         out.append(dict(i=i, odo=f['odo'], kind=f.get('kind', 'real'), zone=S16.zone(pn, pk, f, 60.0), zmin=zmin, th=th, tr=rows))
@@ -96,7 +166,7 @@ def table(od, spec, names, tag=None):
     finally: S16.tracks = orig
 
 
-LAB = dict(c='both sides', b='before only', y='beyond only', m='memory, lag')
+LAB = dict(c='both sides', b='before only', y='beyond only', m='memory, lag', n='before, same column')
 
 
 def picture(od, dst, spec, cases, hh=440, show=None):
@@ -148,15 +218,16 @@ def box_el(bx):
 NREG = (3, 5, 9); CLEAR_EVERY = 5
 
 
-def regions(od, spec, names, tag):
+def regions(od, spec, names, tag, trfrom=None):
     """per package: the region-mean patch embedding of every confirmed track's region (kind 'track', every picture) and of the patches under every
     labelled thing's box (kind 'label'; things the detector need not mark), for this picture alone and averaged over the last N = 3 / 5 / 9 pictures
     with the region REGISTERED at its foot: the strip is locally isotropic, so a thing keeps its shape in patch rows at every distance and the same
     cells shifted by ln(distance then / distance now) / rho rows show the same thing (flat or upright); weights = its size then (1 / distance).
+    trfrom = the tracks of another folder (the same regions with another model's embeddings).
     -> OD/<tag>/reg_<package>.npz: X (n, 4, 384) float16 = [single, reg 3, reg 5, reg 9], each the mean of unit patch vectors (not renormalised), recs"""
     sub = os.path.join(od, tag); os.makedirs(sub, exist_ok=True)
     for pn in names:
-        r = tracks(od, pn, spec); save(os.path.join(sub, f'tr_{pn}.json'), r); I, X, U, g = stored(od, pn); geo = D.geometry(g); pk = package(pn); Fr = {f['i']: f for f in pk['frames']}; src = 'ride' if pn == 'ride' else pk['sim']['src']
+        r = load(os.path.join(trfrom, f'tr_{pn}.json')) if trfrom else tracks(od, pn, spec); save(os.path.join(sub, f'tr_{pn}.json'), r); I, X, U, g = stored(od, pn); geo = D.geometry(g); pk = package(pn); Fr = {f['i']: f for f in pk['frames']}; src = 'ride' if pn == 'ride' else pk['sim']['src']
         det = D.Detector(g); rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES); nr = det.nr; hist = []; E = []; recs = []; ex = (ride_extra(pk) if pn == 'ride' else []) + places(pn); rng = np.random.default_rng(zlib.crc32(pn.encode()))
         for n, fr in enumerate(r['frames']):
             Fq = X[n].astype(np.float32); f = Fr[fr['i']]; uc = U[fr['i']]; it = []; ths = list(fr['th'])
@@ -300,15 +371,22 @@ def variants(X, R):
     V = collections.OrderedDict([('1 picture', X[:, 0])] + [(f'registered {N}', X[:, 1 + n]) for n, N in enumerate(NREG)] + [(f'own regions {N}', track_mean(X[:, 0], R, N)) for N in NREG]); return collections.OrderedDict((k, unit(v)) for k, v in V.items())
 
 
-def avg(od, tag):
+def store_of(V, R, sub, store=None):
+    """(X, y, {src, pn, place}) of the k-NN store: the loaded regions' own store entries (study, leave-out by place), or a store FILE (for
+    packages that are not in it, e.g. HELD: nothing is left out then)"""
+    if store: z = np.load(store); assert [str(c) for c in z['classes']] == K18; return z['X'].astype(np.float32), z['y'], {q: z[q] for q in ('src', 'pn', 'place')}
+    st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; return V['1 picture'][st], np.array([K18.index(klabel(R[k], sub)) for k in st]), {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}
+
+
+def avg(od, tag, store=None):
     """part b (ii): the k-NN 'a thing' share and the k-NN class on embeddings of one picture against embeddings averaged over 3 / 5 / 9 pictures
     (registered at the foot; or the mean of the track's own regions). Store = single-picture embeddings (what a run would load), leave one recording out."""
-    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}
-    print(f'== {tag}: {len(R)} regions; store {len(st)} entries: ' + ', '.join(f'{c} {n}' for c, n in collections.Counter(K18[y] for y in ys).most_common())); nt = len(THINGS)
+    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); Xs, ys, srcs = store_of(V, R, sub, store)
+    print(f'== {tag}: {len(R)} regions; store {len(ys)} entries' + (f' (file {store}: no region of these packages is in it)' if store else '') + ': ' + ', '.join(f'{c} {n}' for c, n in collections.Counter(K18[y] for y in ys).most_common())); nt = len(THINGS)
     drive = {pn: pn != 'ride' and package(pn)['sim']['kind'] == 'drive' for pn in {r['pn'] for r in R}}
-    T = {k: knn(v, R, V['1 picture'][st], ys, srcs, leave='place') for k, v in V.items()}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in T.items()}; cls = {k: v.argmax(1) for k, v in T.items()}
-    TS = {k: knn(v, R, V['1 picture'][st], ys, srcs) for k, v in V.items()}; share_s = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in TS.items()}
-    TP = {k: knn(v, R, V['1 picture'][st], ys, srcs, leave='pn') for k, v in V.items()}; clsp = {k: v.argmax(1) for k, v in TP.items()}
+    T = {k: knn(v, R, Xs, ys, srcs, leave='place') for k, v in V.items()}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in T.items()}; cls = {k: v.argmax(1) for k, v in T.items()}
+    TS = {k: knn(v, R, Xs, ys, srcs) for k, v in V.items()}; share_s = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in TS.items()}
+    TP = {k: knn(v, R, Xs, ys, srcs, leave='pn') for k, v in V.items()}; clsp = {k: v.argmax(1) for k, v in TP.items()}
     ext = [r for r in R if r['src'] != 'ride']; pos = [r for r in ext if r['kind'] == 'track' and r['cls'] in THINGS]; neg = [r for r in ext if r['kind'] == 'track' and not r['cls'] and not r['near'] and not r['sim'] and drive[r['pn']]]
     ks = lambda Q: np.array([r['k'] for r in Q], int); head = ' | '.join(V)
     print(f'-- confirmed tracks, external: AUC of the thing share, things ({len(pos)} track-pictures) against false tracks of drives ({len(neg)}); store without the test region\'s PLACE (recordings of the same stretch of track leave together); columns: {head}')
@@ -353,12 +431,12 @@ def store(od, tag, out):
         if Q: print(f"   {K18[c]:24s} | {len(Q):5d} | {sum(r['pix'] == 'real' for r in Q)} / {sum(r['pix'] != 'real' for r in Q)} | {sum(r['kind'] == 'track' for r in Q)} / {sum(r['kind'] == 'label' for r in Q)} / {sum(r['kind'] == 'clear' for r in Q)} | {', '.join(f'{a} ({b})' for a, b in sorted(collections.Counter(r['src'] for r in Q).items()))} | {np.percentile([r['s'] for r in Q], 5):.0f} - {np.median([r['s'] for r in Q]):.0f} - {np.percentile([r['s'] for r in Q], 95):.0f}")
 
 
-def sheet(od, tag, dst, per=48, hw=150, only=None, n=8):
+def sheet(od, tag, dst, per=48, hw=150, only=None, n=8, anyzone=False):
     """contact sheets of the false confirmed tracks of external drives in switch zones and at crossings, one tile per event (its middle picture, 7 m
     around the region, the region's ellipse in red, 'package#track' as the key) -> for the by-eye sub-classes of infra18_labels.json"""
     X, R = load_regions(od, tag); ev = collections.OrderedDict()
     for r in R:
-        if r['kind'] == 'track' and r['src'] != 'ride' and not r['cls'] and not r['near'] and not r['sim'] and ('switch' in r['zone'] or 'crossing' in r['zone']) and package(r['pn'])['sim']['kind'] == 'drive': ev.setdefault((r['pn'], r['id']), []).append(r)
+        if r['kind'] == 'track' and r['src'] != 'ride' and not r['cls'] and not r['near'] and not r['sim'] and (anyzone or 'switch' in r['zone'] or 'crossing' in r['zone']) and package(r['pn'])['sim']['kind'] == 'drive': ev.setdefault((r['pn'], r['id']), []).append(r)
     tiles = []
     for (pn, tid), v in ev.items():
         if only and f'{pn[2:]}#{tid}' not in only: continue
@@ -391,16 +469,16 @@ def causal_mean(x, Q):
     return out
 
 
-def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None, pic=None):
+def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None, pic=None, store=None):
     """parts b (iii, iv) and d on the regions that have a dino.txt embedding (dtx): names from one softmax over things + backgrounds against the name
     in two steps (thing or not from the k-NN share, then dino.txt among thing names or among infrastructure names), each with embeddings of one
     picture or averaged over the last 3 / 5 / 9 scored pictures; the trade-off of the thing-or-not rule."""
-    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}; nt = len(THINGS)
+    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); Xs, ys, srcs = store_of(V, R, sub, store); nt = len(THINGS)
     z = np.load(os.path.join(od, dtag or tag, 'dtx.npz')); tx = json.loads(str(z['text'])); NM = tx['NAMES']; nc = len(NM); INF = tx['INFRA']; kq = np.array(z['k'], int)
     if dtag and dtag != tag: Ro = load_regions(od, dtag)[1]; byk = {r['key']: r['k'] for r in R}; ok = np.array([Ro[k]['key'] in byk for k in kq]); kq = np.array([byk[Ro[k]['key']] for k in kq[ok]], int)      # the embeddings were made on another tag's regions (same tracks): matched by package, picture, track; a few clear boxes of that tag are gone
     else: ok = np.ones(len(kq), bool)
     Q = [R[k] for k in kq]
-    vote = {k: knn(V[k][kq], Q, V['1 picture'][st], ys, srcs, leave='place') for k in ('1 picture', 'registered 5', 'own regions 5')}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in vote.items()}
+    vote = {k: knn(V[k][kq], Q, Xs, ys, srcs, leave='place') for k in ('1 picture', 'registered 5', 'own regions 5')}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in vote.items()}
     kinf = [K18[nt + int(a)] for a in vote['own regions 5'][:, nt:].argmax(1)]
     Er = z['Q'].astype(np.float32)[ok]; Ec = z['E'].astype(np.float32)[ok]; AV = collections.OrderedDict([(1, (Er, Ec))] + [(N, (own_mean(Er, Q, N, R), own_mean(Ec, Q, N, R))) for N in NREG])
     SR = {N: unit(a) @ z['Tp'].T for N, (a, b) in AV.items()}; SC = {N: unit(b) @ z['Tc'].T for N, (a, b) in AV.items()}; XR = {N: unit(a) @ z['Xp'].T for N, (a, b) in AV.items()}
@@ -538,10 +616,10 @@ if __name__ == '__main__':
         for sp in rest: table(od, sp, kw['pk'].split(',') if 'pk' in kw else dev_packages(od))
     elif cmd == 'picture': picture(od, rest[0], rest[1], rest[2:], show=kw.get('show'))
     elif cmd == 'dtx': dtx(od, kw['tag'], int(kw.get('every', 2)))
-    elif cmd == 'avg': avg(od, kw['tag'])
+    elif cmd == 'avg': avg(od, kw['tag'], kw.get('store'))
     elif cmd == 'store': store(od, kw['tag'], rest[0])
-    elif cmd == 'sheet': sheet(od, kw['tag'], rest[0], int(kw.get('per', 48)), int(kw.get('hw', 150)), kw['only'].split(',') if 'only' in kw else None, int(kw.get('n', 8)))
-    elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'), pic=kw.get('pic'))
+    elif cmd == 'sheet': sheet(od, kw['tag'], rest[0], int(kw.get('per', 48)), int(kw.get('hw', 150)), kw['only'].split(',') if 'only' in kw else None, int(kw.get('n', 8)), kw.get('all') == '1')
+    elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'), pic=kw.get('pic'), store=kw.get('store'))
     elif cmd == 'grid': grid(od, rest[0], kw['pk'].split(','), int(kw.get('per', 3)), float(kw.get('step', 45)))
     elif cmd == 'llr': fit_llr(od, kw['tag'], rest[0], tuple(int(x) for x in kw.get('use', '2').split(',')))
-    elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'])
+    elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'], os.path.expanduser(kw['trfrom']) if 'trfrom' in kw else None)

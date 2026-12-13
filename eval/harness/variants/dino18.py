@@ -10,7 +10,8 @@ A 'stride in metres' is therefore given here as the upright height it clears (ro
 Terms of a spec (joined by '+', each with its own running level and place mean exactly as step 16):
   cA-B   continuity, both directions: 1 - largest cosine to the patches A..B rows before or beyond (either side explains), sideways shift up
          to 1 + rows / 3 columns (proportional to the stride: a diverging switch rail is followed). c2-8 = step 16.
-  bA-B   the same, only the rows BEFORE the patch (nearer to the train);  yA-B  only the rows BEYOND it.
+  bA-B   the same, only the rows BEFORE the patch (nearer to the train);  yA-B  only the rows BEYOND it;  nA-B  before only and the SAME column
+         only (no sideways shift: a thing lying along a rail is not explained by the rail beside it; switch rails are then not followed).
   A term may carry its own level: 'b2-8@5' is hot at Z >= 5 while the others use the common one (zt, default step 16's 3).
   mL     strip memory as the longest stride: 1 - largest cosine to what the SAME strip cell (row +-1, column +-1: the same distance and the
          same place across the track) showed in the last MEM_K stored strips that are at least L rows of travel old (the place seen then
@@ -21,7 +22,8 @@ Combination (prefix 'max:' | 'min:' | 'k2:' | 'any:'): the region is cut from ma
   its own regions and a later term's region is dropped where it touches an earlier term's (so regions of different terms do not merge).
 Options after ';' : lev=K the level of a row reads the last max(50 m, K x its distance) metres (see Level; 0 = step 16's 50 m), grow=Z a hot region
   takes the neighbouring patches down to this lower Z along (hysteresis), rail=0 keeps regions one patch wide and long (step 16 drops them as
-  rail-like), zt=<Z level>, minp=<patches>, favg=N the patch embeddings are averaged over the last N pictures on their place before the terms.
+  rail-like), foot=Z the region's foot row is searched downward from its lowest row while the patch below stays above Z in any term (at most
+  footn rows; the region's cells stay), zt=<Z level>, minp=<patches>, favg=N the patch embeddings are averaged over the last N pictures on their place before the terms.
     Multi(g, 'max:c2-8+c8-14+m3').step_feats(F, odo)   F = (rows, 15, d) unit patch embeddings of the strip (Dino.feats), odo in metres
 Nothing here knows a class, a person's size or a colour. Constants: see the measurements in RESULTS.md step 18."""
 import json, math, os, time
@@ -106,7 +108,7 @@ _Base = D.Detector                                                              
 class Multi(_Base):
     def __init__(self, g, spec):
         super().__init__(g); self.comb, self.terms, self.opt = parse(spec); self.lev = [Level(self, float(self.opt.get('lev', 0))) for _ in self.terms]; self.masks = {}; self.mem = CellMemory() if any(t[0] == 'm' for t in self.terms) else None
-        self.grow = float(self.opt.get('grow', 0)); self.favg = int(self.opt.get('favg', 1)); self.fh = []
+        self.blat = int(self.opt.get('blat', -1)); self.footz = float(self.opt.get('foot', 0)); self.footn = int(self.opt.get('footn', 10)); self.grow = float(self.opt.get('grow', 0)); self.favg = int(self.opt.get('favg', 1)); self.fh = []
         self.rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES)                                # ln of the distance ratio of neighbouring patch rows
         self.zt = float(self.opt.get('zt', D.ZT)); self.minp = int(self.opt.get('minp', D.MIN_PATCH)); self.rail = self.opt.get('rail', '1') == '1'; self.Zs = []
 
@@ -114,8 +116,9 @@ class Multi(_Base):
         k = (kind, a, b, nr, nc)
         if k not in self.masks:
             dk = np.arange(nr)[None, :] - np.arange(nr)[:, None]; ad = np.abs(dk); dj = np.abs(np.arange(nc)[:, None] - np.arange(nc)[None, :])          # dk > 0: the other row is nearer to the train (row 0 = far)
-            ok = (ad >= a) & (ad <= b) & ((dk > 0) if kind == 'b' else (dk < 0) if kind == 'y' else True)
-            self.masks[k] = (ok[:, None, :, None] & (dj[None, :, None, :] <= (1 + ad // 3)[:, None, :, None])).reshape(nr * nc, nr * nc)
+            ok = (ad >= a) & (ad <= b) & ((dk > 0) if kind in 'bn' else (dk < 0) if kind == 'y' else True)
+            lat = np.zeros_like(ad) if kind == 'n' else 1 + ad // 3 if kind != 'b' or self.blat < 0 else np.minimum(1 + ad // 3, self.blat)          # blat=N: the before-only term looks at most N columns sideways (two things side by side then do not explain each other)
+            self.masks[k] = (ok[:, None, :, None] & (dj[None, :, None, :] <= lat[:, None, :, None])).reshape(nr * nc, nr * nc)
         return self.masks[k]
 
     def averaged(self, F, odo):
@@ -169,7 +172,18 @@ class Multi(_Base):
             j0, i0, w, h, area = st[k]
             if area < self.minp or (self.rail and w == 1 and h > 3): continue
             if abs((j0 + w / 2 - D.NC / 2) * D.PM) > D.CLEAR_M: continue
-            ii, jj = np.nonzero(lab == k); out.append(dict(i0=int(i0), i1=int(i0 + h), j0=int(j0), j1=int(j0 + w), n=int(area), zmax=float(Z[ii, jj].max()), zmean=float(Z[ii, jj].mean()), cells=np.stack([ii, jj], 1)))
+            ii, jj = np.nonzero(lab == k); i1 = int(i0 + h)
+            if self.footz > 0:                                                             # foot search: from the region's lowest row downward while the patch below (same columns) stays above the lower level in ANY term
+                Zm = np.max(self.Zs, 0) if self.Zs else Z; cols = np.unique(jj[ii == ii.max()])
+                while i1 < Z.shape[0] and i1 - (i0 + h) < self.footn and Zm[i1, cols].max() >= self.footz: i1 += 1
+            Zm_ = np.max(self.Zs, 0) if self.Zs else Z; band = Zm_[max(0, int(i0 + h) - 2):int(i0 + h) + 1].max(0)          # the region's lowest two rows and the row below: how much of the strip's WIDTH is at least half hot there (a change of the ground across the whole band, e.g. the edge of a paved crossing, against a thing)
+            out.append(dict(i0=int(i0), i1=i1, j0=int(j0), j1=int(j0 + w), n=int(area), zmax=float(Z[ii, jj].max()), zmean=float(Z[ii, jj].mean()), cells=np.stack([ii, jj], 1), wide=int((band >= 0.5 * self.zt).sum())))
+            deep = 0; i_ = min(int(i0 + h), Z.shape[0] - 1)                                # ... and for how many rows upward from there the band stays wide (flat paving: one or two rows; a gate or barrier across the track: its height)
+            while i_ >= 0 and (Zm_[i_] >= 0.5 * self.zt).sum() >= 10: deep += 1; i_ -= 1
+            if deep == 0:
+                i_ = min(int(i0 + h), Z.shape[0] - 1) - 1
+                while i_ >= 0 and (Zm_[i_] >= 0.5 * self.zt).sum() >= 10: deep += 1; i_ -= 1
+            out[-1]['deep'] = deep
         return out
 
 
@@ -201,7 +215,8 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
       store      Store18 (the file of dino18.py store, or step 16's); the embedding it is asked with is the mean of the track's last `navg`
                  region embeddings weighted by size (18.3: thing-or-not AUC 0.920 -> 0.932 with the place left out); navg=1 = step 16;
       rows       every new row also carries '_d18' = dict(thing = mean k-NN 'a thing' share over the track so far, knn = the k-NN's class,
-                 infra = the store's best not-a-thing class, n = pictures seen): what the two-step name of 18.5 reads (two_step below)."""
+                 infra = the store's best not-a-thing class, n = pictures seen, wide = how many of the strip's 15 columns are at least half hot at
+                 the region's foot rows: 12 or more = a change across the whole band, 18.8): what the two-step name of 18.5 reads (two_step below)."""
 
     import json, time
     from variants import highlight as HL, conf7
@@ -254,7 +269,7 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
                 if fuse and e > 0: r0['confidence'] = round(sg(lg(float(r0['confidence'])) + e), 3)
                 continue
             rows.append({'id': f"{'d' if t['src'] == 'dino' else 'z'}{t['id']}", 'class': name or 'unknown obstacle', 'range_m': round(float(rng), 2), 'confidence': round(sg(P_.PRIOR_LOGODDS + e + ec), 3), 'sources': 'camera', 'lateral_m': round(float(t['lat']), 2),
-                         '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], '_d18': dict(thing=round(float(np.mean(st['q'])), 3) if st.get('q') else None, knn=st.get('k') and st['k'][0], infra=st.get('infra'), n=t['n']), **({'_el': t['el']} if t['el'] is not None and getattr(V, 'keep_el', False) else {}), **({'_cp': True} if name == 'person' else {})})
+                         '_d16': [t['src'], round(float(t.get('zs', 0.0)), 2), round(e, 2), round(ec, 2), st.get('k')], '_d18': dict(thing=round(float(np.mean(st['q'])), 3) if st.get('q') else None, knn=st.get('k') and st['k'][0], infra=st.get('infra'), n=t['n'], wide=(t['reg'] or {}).get('wide')), **({'_el': t['el']} if t['el'] is not None and getattr(V, 'keep_el', False) else {}), **({'_cp': True} if name == 'person' else {})})
         while len(rows) > 10:                                                               # the assignment's limit: the least confident new row goes first
             d = [r for r in rows if '_d16' in r]
             if not d: break
