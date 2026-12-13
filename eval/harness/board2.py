@@ -17,5 +17,6 @@ if __name__ == '__main__':
          'Defects = findings of ERRORS.md (B blocker, M major, m minor). Latency = live on the T4 (summed median, critical path as wired). Details: <version>/ERRORS.md, errors.jpg.', '',
          '| version | near / far classified at 1x | other objects on the ride | external objects found | external persons | false alarms | defects | latency | verdict |', '|---|---|---|---|---|---|---|---|---|']
     for n in names:
-        line = J[n]['board_line'].rstrip().rstrip('|').rstrip(); L.append(f"{line} {V.get(n, '')} |")
+        line = J[n]['board_line'].rstrip().rstrip('|').rstrip(); line = f'| {n} |' + line.split('|', 2)[2]                       # the folder's name: one version can have several runs (live run, other store rule, stress copy)
+        L.append(f"{line} {V.get(n, V.get(J[n]['version'], '') if n.startswith(('live_', 'stress_')) else '')} |")
     open(os.path.join(d, 'BOARD2.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n'); print('\n'.join(L))
