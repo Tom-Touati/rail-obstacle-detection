@@ -946,6 +946,8 @@ def report(J, path):
     E = J.get('rules'); w('\n## E. Rule checks\n')
     if not E: w('Not run.')
     else:
+        for k_ in ('colour_lines', 'ride_specific_lines', 'ride_set_lines', 'tuned_lines', 'code_files'): E.setdefault(k_, [])
+        E.setdefault('switches', {})
         w('Prepared files the version loads (from the variant\'s file list and switches):\n'); w('| file | bytes | samples from | note |'); w('|---|---|---|---|')
         for a in E.get('artefacts', []): w(f"| {a['file']} | {a['bytes']} | {', '.join(a.get('sources', [])) or a.get('meta', '')[:160] or '-'} | {('VIOLATION: ' + str(a['violation'])) if a.get('violation') else a.get('note', '')} |")
         if E.get('store_sources') and X:
@@ -957,8 +959,6 @@ def report(J, path):
             w(f"\nImage model of the store / evidence fit (by file name): {', '.join(E.get('dino_model_of_store_and_fit') or []) or 'no DINO store'}; model switches the run's modules had ({E.get('models_loaded_source')}): `{json.dumps(E.get('models_loaded'))}`.")
         c = E.get('causal'); w(f"\nCausality: " + ('not run' if not c else f"a separate run of the first {c['pictures']} ride pictures gives the same rows as the full run in {c['identical']} of {c['pictures']} pictures" + ('' if c['identical'] == c['pictures'] else f" (first difference at picture {c['first_difference']})") + '.'))
         w(f"\nSwitches of the variant: `{json.dumps(E['switches'], default=str)[:1500]}`\n")
-        for k_ in ('colour_lines', 'ride_specific_lines', 'ride_set_lines', 'tuned_lines', 'code_files'): E.setdefault(k_, [])
-        E.setdefault('switches', {})
         for title, key, cap in (('Code lines that mention a colour or clothing cue', 'colour_lines', 40), ('Code lines with ride-specific places or tables', 'ride_specific_lines', 40), ('Constants whose own comment names the ride, the workers or this line', 'ride_set_lines', 60),
                                 ('All module-level numbers of the version\'s code files, with the comment that says where each was set (first 120; all in eval30.json)', 'tuned_lines', 120)):
             w(f"{title}: {len(E[key])}"); [w(f"- `{x}`") for x in E[key][:cap]]; w('')
