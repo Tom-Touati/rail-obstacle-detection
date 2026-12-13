@@ -109,6 +109,9 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   v33: OWN_KEEP2 0.5    ownership is REVISABLE: in a picture with two or more bodies an owner keeps its body only if that picture gives it at least half (their
                         gaps decide); with one body the kept owner still fills in (OWN_KEEP 0.2). The fog run of v31d: the first single body was owned by the echo in
                         front and never given back when the second body appeared
+  v34: OWN_STRONG       the revisable rule of v33 applies to owners that became owners while only one body was in view; an owner that earned its ownership in
+                        pictures with two or more bodies (same running mean >= PP_ON over those pictures) keeps its body at OWN_KEEP as before. v33 alone let the
+                        switch-2 echo collect again on the clear ride (alarm-level pictures 134 -> 185)
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -126,7 +129,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -138,7 +141,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -294,17 +297,20 @@ class Layer:
         for (j, kind), a in got.items():
             T = vis[j][0]; d = frame.setdefault(T.id, {}); d[kind] = a['x']
             if kind == 'body' and a['x'].get('hole') is not None: d['hole'] = a['x']['hole']
+        kpic = len({i for (i, jj) in PI})
         if c['prob'] and c['decide']:                                                      # ownership, once decided, is kept: a track whose share of the bodies has been clearly more likely than not
             for j, (T, r, sr, z) in enumerate(vis):                                        # (running mean >= PP_ON, until it falls under PP_OFF) is an owner; a body that the picture gives mostly to owners
                 tot = min(1.0, sum(pp for (i, jj), pp in PI.items() if jj == j))               # is taken from the other tracks, and their share goes to the owners
                 if any(jj == j for (i, jj) in PI): T.pim += c['ALPHA'] * (tot - T.pim)
                 T.owner = T.pim >= c['PP_ON'] or (T.owner and T.pim >= c['PP_OFF'])
+                if kpic >= 2 and any(jj == j for (i, jj) in PI): T.pim2 += c['ALPHA'] * (tot - T.pim2)      # the same mean over pictures with two or more bodies only (their gaps anchor the assignment)
+                T.strong = T.owner and (T.strong or T.pim2 >= c['PP_ON'])                   # an owner that earned its ownership in such pictures
             keep_ = c['OWN_KEEP'] if len({i for (i, jj) in PI}) <= 1 or not c['OWN_KEEP2'] else c['OWN_KEEP2']      # kept ownership fills in when the picture cannot decide (one body); with two or more bodies their gaps decide
             claim = {}                                                                     # an owner claims ONE body: its most probable one, if the picture still gives it a share of at least OWN_KEEP
             for j, (T, r, sr, z) in enumerate(vis):
                 if not T.owner: continue
                 q = max(((pp, i) for (i, jj), pp in PI.items() if jj == j), default=None)
-                if q is not None and q[0] >= keep_: claim.setdefault(q[1], set()).add(j)
+                if q is not None and q[0] >= (c['OWN_KEEP'] if (T.strong and c['OWN_STRONG']) else keep_): claim.setdefault(q[1], set()).add(j)
             for i, js in claim.items():                                                    # a claimed body gives nothing to the other tracks; their share goes to its claimer(s)
                 mine_ = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj in js); rest = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj not in js)
                 if mine_ > 0 and rest > 0:
