@@ -90,6 +90,11 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   wide (v30o): WIDE_COLS  12 of the strip's 15 columns        agent D (external DEV, place-free): a strip region that is hot across the band at its foot rows is a ground change (paved
                         crossing: 93-96 % of its track-pictures; persons 1-4 %, bicycle / wheelchair 0 %, box 6 %, ladder 15 %, a gate across the track 100 %).
                         With no thing name on the track it gives no object evidence and the class is 'infrastructure' (side data: ground change); with a name it stays the thing
+  v30o: moving          an echo that was a track and is still listed stays radar-backed when its ranges stop fitting a still thing (place = median of its last 3 measurements)
+        OWN_KEEP 0.2    an owner keeps a body while the picture gives it at least this share (v30j: 0.5; the competing echo collected the body in stretches and was named 'person')
+        K_HOLD 2        the kept evidence is forgotten over 2 pictures per picture of own evidence (plus ALPHA's 2 s; at most A_HOLD's 20 s): 12 pictures of a piece are
+                        forgotten in 7 s, a person seen for 10 s in the far crop is kept for the 15 s until the near detectors take over (R; the two external cases)
+        dbody           a strip region at the range (one patch row) and side of a body is that body's owner's (the walker's region went to the echo 50 m in front)
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -107,7 +112,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, A_UP=0.0, wide=False, WIDE_COLS=12, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -119,7 +124,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.wd = 0.0; self.gc = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -237,7 +242,10 @@ class Layer:
                 if not (o['confirmed'] and listed) or o['s_obj'] - odo <= 0: continue
                 near = [x for x in self.T if x.tid is None and abs(x.s - o['s_obj']) <= c['GATE'] * max(3.0, x.var ** 0.5)]      # a camera-only track at this place takes the echo and keeps its id
                 T = min(near, key=lambda x: abs(x.s - o['s_obj'])) if near else self.new(o['s_obj'], 0.1, odo, tid); T.tid = tid; self.by[tid] = T; T.conf = True
-            T.rad = dict(s=o['s_obj'], n=o['n'], stale=o['stale_s'], listed=listed, ok=o['confirmed'])
+            ok = o['confirmed']; s_ = o['s_obj']
+            if c['moving'] and not ok and listed and o['n'] >= P.CONFIRM_N and rt.meas:        # once a track, an echo that the radar still lists stays one although its ranges no longer fit a still thing
+                ok = True; s_ = float(np.median([m_[3] for m_ in rt.meas[-3:]]))               # (it moves, or its ranges are noisy): its place then follows the newest three measurements
+            T.rad = dict(s=s_, n=o['n'], stale=o['stale_s'], listed=listed, ok=ok)
         for T in self.T:
             if T.tid is None: continue
             r = T.rad
@@ -278,7 +286,7 @@ class Layer:
             own_j = {j for j, (T, r, sr, z) in enumerate(vis) if T.owner}
             for i in {i for (i, jj) in PI}:
                 mine_ = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj in own_j); rest = sum(pp for (ii, jj), pp in PI.items() if ii == i and jj not in own_j)
-                if mine_ >= 0.5 and rest > 0:
+                if mine_ >= c['OWN_KEEP'] and rest > 0:
                     for key in [key for key in PI if key[0] == i]: PI[key] = PI[key] * (mine_ + rest) / mine_ if key[1] in own_j else 0.0
         if c['prob']:                                                                      # every track gets its most probable body with that probability; a body probably nobody's may open a track
             for j, (T, r, sr, z) in enumerate(vis):
@@ -304,6 +312,10 @@ class Layer:
         for d in dets:
             s = odo_exp + d['z']; sd = max(c['DINO_MIN_M'], c['DINO_SIG'] * d['z']); T = next((x for x in self.T if x.did == d['id']), None)
             if T is not None and abs(T.s - s) > 2 * c['GATE'] * (sd * sd + T.var) ** 0.5: T.did = None; T = None
+            if T is None and c['dbody']:                                                    # the region lies where a body of this picture stands (same range within a patch row, same side): it is that body's owner's
+                for T_, r_, sr_, z_ in vis:
+                    b_ = frame.get(T_.id, {}).get('body')
+                    if b_ is not None and not b_['cut'] and frame[T_.id].get('pi', 1.0) >= 0.5 and T_.did is None and abs(FF / max(b_['v'] - beta - view.v_h, 0.5) - d['z']) <= max(3.0, 0.15 * d['z']) and abs(b_['lat'] - d['lat']) <= 1.0: T = T_; T.did = d['id']; break
             if T is None:
                 near = [x for x in self.T if x.did is None and abs(x.s - s) <= (3.0 if c['open2'] and x.tid is not None else c['GATE']) * (sd * sd + x.var) ** 0.5 and (x.lat is None or x.tid is not None or abs(x.lat - d['lat']) <= 1.0)]
                 T = min(near, key=lambda x: abs(x.s - s)) if near else None
@@ -366,11 +378,11 @@ class Layer:
                 if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
                 if c['hold'] and T.was and dp <= 0 and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
-                    if inview: T.cam += c['A_HOLD'] * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
+                    if inview: T.cam += (max(c['A_HOLD'], 1.0 / (1.0 / a_ + c['K_HOLD'] * T.nown)) if c['K_HOLD'] else c['A_HOLD']) * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
                 elif inview or c['CAM_MAX'] * dd > T.cam: T.cam += (c['A_UP'] if c['A_UP'] and c['CAM_MAX'] * dd > T.cam else a_) * (c['CAM_MAX'] * dd - T.cam)      # A_UP: evidence rises faster than it falls
                 T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
                 mine = h is not None or (dn is not None and dn['hit'] and dp > 0) or (b is not None and pi >= 0.5)      # evidence that is this track's own (not a share of a body that several echoes could own)
-                T.mine = k if mine and dd > 0 else T.mine; T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
+                T.mine = k if mine and dd > 0 else T.mine; T.nown += 1 if mine and dd > 0 else 0; T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
                 ps = 0.0
                 if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
                 if inview or ps > T.pl: T.pl += (c['A_HOLD'] if c['merge'] and c['hold'] and T.was and b is None else a_) * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
