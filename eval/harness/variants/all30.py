@@ -95,6 +95,10 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
         K_HOLD 2        the kept evidence is forgotten over 2 pictures per picture of own evidence (plus ALPHA's 2 s; at most A_HOLD's 20 s): 12 pictures of a piece are
                         forgotten in 7 s, a person seen for 10 s in the far crop is kept for the 15 s until the near detectors take over (R; the two external cases)
         dbody           a strip region at the range (one patch row) and side of a body is that body's owner's (the walker's region went to the echo 50 m in front)
+  echo_cap (v30t): CAP_SW 0.28   the MIDDLE form between the low radar-only prior and echo-first: an echo rises to 0.40 by itself EXCEPT where the infrastructure map on
+                        the line shows a switch at its place (at_switch): there it is held at 0.28, just under the 0.30 alarm line, as 'object', until the track has camera
+                        evidence of its own (WAS) or owns a body (owner). What it gives up: a thing lying or standing at a switch is alarmed only when the camera resolves
+                        it (on the ride the two workers stand on a turnout: alarm from where their bodies are owned, about 480 m, instead of 3 s after the echo)
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -112,7 +116,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -570,6 +574,7 @@ class Layer:
         for T in self.T:
             rng = T.s - odo; base = T.R if T.tid is not None else c['CAM_PRIOR']; L = base + T.cam - (c['INFRA_PEN'] if (T.infra or T.expl) else 0.0)
             if T.tid is None: L = min(L, lg(c['CAP_CAM']))
+            elif c['echo_cap'] and T.il >= c['I_CTX'] and not T.was and not T.owner: L = min(L, lg(c['CAP_SW']))      # the middle form: an echo where the line shows a switch stays just under the alarm line until the camera has evidence of its own
             T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-c['DOWN'], L - T.Lp)); pr = sg(T.Lp)
             step = max(c['S_STEP_M'], c['S_STEP_R'] * max(rng, 0.0)); T.sp = T.s if T.sp is None else T.sp + min(step, max(-step, T.s - T.sp))
             gone = (T.tid is None or not T.rad['listed']) and (k - T.last) * 0.2 >= c['END_S']
