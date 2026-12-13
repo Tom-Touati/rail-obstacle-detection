@@ -1,0 +1,114 @@
+x_rg46_A c11|none only in v38i
+x_rg46_A~n c12|none only in v38i
+x_rg46_A~n c12|person_lying:person only in v38j
+x_rg46_A~n c13|person_lying:person only in v38i
+REAL things (alarm / person / last68 / s50 / dips):
+  x_rg05a_A      r0|person:person                   426.43/414.31/414.31/43.2/0  ->  426.43/414.31/414.31/43.2/0
+  x_rg05a_A~n    c5|person:person                   175.82/171.5/165.71/15.0/0  ->  175.82/171.5/165.71/15.0/0
+  x_rg05a_B      c2|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B      c3|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B      c4|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B      r0|person:person                   778.21/681.75/690.35/69.6/0  ->  778.21/681.75/690.35/69.6/0
+  x_rg05a_B~g    c2|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B~g    c3|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B~g    c4|person:person                   None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg05a_B~g    r0|person:person                   772.83/533.99/544.31/73.4/0  ->  772.83/533.99/549.47/73.4/0  CHANGED
+  x_rg11_A       c1|box_on_rail:box                 48.05/None/None/0.6/0  ->  48.05/None/None/0.6/0
+  x_rg11_A       c2|box_on_rail:box                 None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg11_A       c3|box_on_rail:box                 None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg11_A       c4|box_on_rail:box                 None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg11_A       r1|box_on_rail:box                 174.47/None/93.67/12.4/1  ->  174.47/None/93.67/12.4/1
+  x_rg11_A~n     c2|box_on_rail:box                 50.07/None/None/5.2/0  ->  50.07/None/None/5.2/0  CHANGED
+  x_rg11_A~n     c3|box_on_rail:box                 46.58/None/None/4.6/0  ->  46.58/None/None/4.6/0  CHANGED
+  x_rg12_A       c6|bicycle:bicycle                 75.87/None/46.85/5.0/0  ->  75.87/None/46.85/5.0/0
+  x_rg12_A       r0|wheelchair:wheelchair           102.18/None/91.86/11.4/0  ->  102.18/None/91.86/11.4/0
+  x_rg12_A       r1|bicycle:bicycle                 180.68/None/139.12/18.2/1  ->  180.68/None/139.12/19.0/0  CHANGED
+  x_rg12_A~n     c2|wheelchair:wheelchair           88.56/None/None/9.2/1  ->  88.56/None/None/9.6/0  CHANGED
+  x_rg12_A~n     c5|wheelchair:wheelchair           22.58/None/None/0.0/1  ->  22.58/None/None/0.0/1  CHANGED
+  x_rg12_A~n     c6|bicycle:bicycle                 88.68/None/None/0.8/0  ->  88.68/None/None/0.8/0
+  x_rg12_A~n     c8|bicycle:bicycle                 76.7/None/None/8.0/1  ->  76.7/None/None/8.0/0  CHANGED
+  x_rg12_A~n     c9|bicycle:bicycle                 72.42/None/None/6.8/2  ->  72.42/None/None/6.8/0  CHANGED
+  x_rg13_A       r0|bicycle:bicycle                 182.08/None/61.74/7.8/0  ->  182.08/None/61.74/7.8/0
+  x_rg13_A~n     c1|bicycle:bicycle                 66.68/None/None/4.0/1  ->  66.68/None/None/4.8/0  CHANGED
+  x_rg13_A~n     c2|bicycle:bicycle                 49.64/None/None/3.8/0  ->  49.64/None/None/3.8/0
+  x_rg14_A       c2|ladder:ladder                   26.7/None/None/0.0/0  ->  26.7/None/None/0.0/0
+  x_rg14_A       r0|ladder:ladder                   136.57/None/55.57/6.2/0  ->  136.57/None/55.57/6.2/0
+  x_rg14_A~n     c1|ladder:ladder                   52.37/None/None/2.2/0  ->  52.37/None/None/2.2/0
+  x_rg14_A~n     c3|ladder:ladder                   26.75/None/None/0.0/0  ->  26.75/None/None/0.0/0  CHANGED
+  x_rg46_A       r0|person_lying:person             294.79/54.07/217.43/25.6/2  ->  294.79/54.07/217.43/26.8/2  CHANGED
+  x_rg48_A       r0|person_lying:person             402.82/368.37/377.02/43.8/0  ->  402.82/368.37/380.46/43.8/0  CHANGED
+  x_rg48_A~n     c8|person_lying:person             81.99/71.06/64.25/7.0/0  ->  81.99/71.06/64.25/7.0/0
+  x_rg48_A~n     c9|person_lying:person             29.89/21.1/None/0.6/0  ->  29.89/21.1/None/1.0/0  CHANGED
+  x_rg57a_A      c13|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg57a_A      c14|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg57a_A      c15|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg57a_A      c16|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg57a_A      c17|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg57a_A      r0|gate:gate                       641.13/285.07/567.26/67.4/3  ->  641.13/285.07/567.26/69.4/2  CHANGED
+  x_rg57a_A~n    c13|gate:gate                      128.17/None/None/11.2/0  ->  128.17/None/None/11.2/0  CHANGED
+  x_rg57a_A~n    c14|gate:gate                      None/None/None/0.0/1  ->  None/None/None/0.0/0  CHANGED
+  x_rg57a_A~n    c15|gate:gate                      None/None/None/0.0/0  ->  None/None/None/0.0/0
+  x_rg60_B       r0|person:person                   800.44/681.79/784.97/87.8/0  ->  800.44/681.79/784.97/87.8/0
+  x_rg60_B~g     r0|person:person                   781.23/695.71/702.59/79.4/0  ->  781.23/695.71/702.59/79.4/0
+  x_rg60_B~n     c6|person:person                   248.36/240.03/234.23/23.4/0  ->  248.36/240.03/234.23/23.4/0
+  x_rgs29_B      r0|person:person                   769.22/678.09/686.69/46.8/1  ->  769.22/678.09/686.69/46.8/0  CHANGED
+EMPTY / WRONG echoes (peak, s30 / s50 / s68, dips):
+  x_rg05a_A~n    c6|none                            0.751 13.2/13.2/0.8 d1  ->  0.751 13.2/13.2/0.8 d1
+  x_rg05a_B~g    r1|none                            0.549 83.2/19.8/0.0 d1  ->  0.549 83.2/21.2/0.0 d0  CHANGED
+  x_rg11_A       r0|branch:branch                   0.479 14.4/0.0/0.0 d0  ->  0.479 14.4/0.0/0.0 d0
+  x_rg11_A       r2|sw0:switch                      0.898 27.0/26.6/25.8 d1  ->  0.898 27.0/26.6/25.8 d1
+  x_rg11_A~n     c1|none                            0.559 5.8/2.2/0.0 d1  ->  0.559 6.6/3.6/0.0 d1  CHANGED
+  x_rg12_A       c11|none                           0.799 3.8/3.0/2.0 d0  ->  0.799 3.8/3.0/2.0 d0
+  x_rg12_A~n     c12|none                           0.831 12.8/5.2/4.2 d2  ->  0.831 13.4/5.2/4.2 d1  CHANGED
+  x_rg13_A       c4|sw0:switch                      0.523 0.4/0.2/0.0 d0  ->  0.524 0.4/0.2/0.0 d0  CHANGED
+  x_rg46_A       c10|none                           0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c1|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c5|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c6|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c8|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A       c9|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c10|none                           0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c11|none                           0.109 0.0/0.0/0.0 d0  ->  0.805 6.0/5.2/3.4 d0  CHANGED
+  x_rg46_A~n     c1|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c5|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c6|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c8|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg46_A~n     c9|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A       c1|none                            0.119 0.0/0.0/0.0 d0  ->  0.119 0.0/0.0/0.0 d0
+  x_rg48_A       c2|none                            0.338 1.2/0.0/0.0 d0  ->  0.338 2.4/0.0/0.0 d0  CHANGED
+  x_rg48_A       c3|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A       c4|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A       c5|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A       c6|none                            0.117 0.0/0.0/0.0 d0  ->  0.117 0.0/0.0/0.0 d0
+  x_rg48_A       c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A~n     c1|none                            0.119 0.0/0.0/0.0 d0  ->  0.119 0.0/0.0/0.0 d0
+  x_rg48_A~n     c2|none                            0.338 1.2/0.0/0.0 d0  ->  0.338 2.4/0.0/0.0 d0  CHANGED
+  x_rg48_A~n     c3|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A~n     c4|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A~n     c5|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg48_A~n     c6|none                            0.117 0.0/0.0/0.0 d0  ->  0.117 0.0/0.0/0.0 d0
+  x_rg48_A~n     c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg54_A       c4|none                            0.648 12.8/6.2/0.0 d1  ->  0.648 15.0/8.0/0.0 d0  CHANGED
+  x_rg54_A       r0|sw0:switch                      0.762 66.8/26.0/5.4 d3  ->  0.762 66.8/28.4/10.4 d2  CHANGED
+  x_rg54_A~n     c5|none                            0.661 13.4/6.6/0.0 d1  ->  0.661 15.4/8.4/0.0 d0  CHANGED
+  x_rg57a_A      c10|none                           0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A      c11|none                           0.158 0.0/0.0/0.0 d0  ->  0.158 0.0/0.0/0.0 d0
+  x_rg57a_A      c2|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A      c3|none                            0.169 0.0/0.0/0.0 d0  ->  0.169 0.0/0.0/0.0 d0
+  x_rg57a_A      c4|none                            0.124 0.0/0.0/0.0 d0  ->  0.124 0.0/0.0/0.0 d0
+  x_rg57a_A      c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A      c8|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A      c9|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c10|none                           0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c11|none                           0.158 0.0/0.0/0.0 d1  ->  0.158 0.0/0.0/0.0 d0  CHANGED
+  x_rg57a_A~n    c2|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c3|none                            0.169 0.0/0.0/0.0 d0  ->  0.169 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c4|none                            0.124 0.0/0.0/0.0 d0  ->  0.124 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c7|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c8|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg57a_A~n    c9|none                            0.109 0.0/0.0/0.0 d0  ->  0.109 0.0/0.0/0.0 d0
+  x_rg60_B~g     r1|none                            0.878 91.2/68.6/20.4 d6  ->  0.878 91.2/75.2/24.4 d3  CHANGED
+  x_rg60_B~n     c1|none                            0.85 53.0/53.0/53.0 d1  ->  0.85 53.0/53.0/53.0 d1
+real things losing the alarm or getting person later: 0

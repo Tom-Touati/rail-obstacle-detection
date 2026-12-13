@@ -1,0 +1,8 @@
+REAL things (alarm / person / last68 / s50 / dips):
+EMPTY / WRONG echoes (peak, s30 / s50 / s68, dips):
+  ride           r0|none                            0.946 147.8/32.4/31.0 d2  ->  0.946 147.8/33.4/31.0 d1  CHANGED
+  ride           r1|none                            0.965 124.8/62.8/59.2 d1  ->  0.965 124.8/64.6/59.2 d0  CHANGED
+  ride           r2|none                            0.525 101.0/2.0/0.0 d6  ->  0.525 101.0/5.8/0.0 d4  CHANGED
+  ride           r3|none                            0.973 110.8/74.4/70.0 d0  ->  0.973 110.8/75.2/70.2 d0  CHANGED
+  ride           r4|none                            0.431 9.8/0.0/0.0 d0  ->  0.431 9.8/0.0/0.0 d0
+real things losing the alarm or getting person later: 0

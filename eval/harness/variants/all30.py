@@ -46,6 +46,9 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   HITS, WIN, STAND, MOVE   6 of 8 pictures, 10 standing, 1 x tolerance    D (dino16.py's confirmation rule, set on external DEV)
   MIN_OPEN_PX           8 px                                 the harness's 'first sight' size: a smaller piece cannot open a track of its own
   UP, DOWN              0.6, 0.06 log-odds per picture       R: 0.5 -> 0.27 takes 3.4 s, a rise of 2 takes 0.8 s
+  ema, EMA_TAU, EMA_DT  off, 2 s, 0.2 s (v38j: on)           R: asymmetric EMA on the published log-odds. Rises unchanged (follow the target, at most UP);
+                                                            falls L += a (target - L), a = 1 - exp(-EMA_DT / EMA_TAU) = 0.095 per picture, still at most DOWN.
+                                                            tau = 2 s: a person stepping off the track takes 1-2 s, so a real departure shows within ~2 s
   S_STEP                max(0.5 m, 2 % of the range) per picture   R
   REPORT_MIN, END_S     0.05, 3 s                            R: rows under 0.05 are not written (v30a / v30b: 0.10)
   CAP_CAM               0.85                                 R: a camera-only row never reaches the confidence radar + camera can
@@ -165,7 +168,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, ema=False, EMA_TAU=2.0, EMA_DT=0.2,SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -706,7 +709,10 @@ class Layer:
             dn_ = c['DOWN']
             if c['stab'] and T.Lp is not None:                                              # stab (v38s/v38h): the fall rate slows with stability, DOWN / (1 + n_stable / STAB_N); rises unchanged
                 dn_ = c['DOWN'] / (1.0 + getattr(T, 'nst', 0) / c['STAB_N'])
-            T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-dn_, L - T.Lp)); pr = sg(T.Lp)
+            if c['ema'] and T.Lp is not None and L < T.Lp:                                   # ema (v38j): falls are an EMA, a = 1 - exp(-dt / tau), still at most DOWN; rises unchanged
+                T.Lp = T.Lp + max(-dn_, (1.0 - math.exp(-c['EMA_DT'] / c['EMA_TAU'])) * (L - T.Lp)); pr = sg(T.Lp)
+            else:
+                T.Lp = L if T.Lp is None else T.Lp + min(c['UP'], max(-dn_, L - T.Lp)); pr = sg(T.Lp)
             if c['stab']:                                                                   # n_stable: pictures the confidence stayed within +-STAB_BAND of its anchor level; reset (new anchor) on a larger change
                 if getattr(T, 'anc', None) is not None and abs(pr - T.anc) <= c['STAB_BAND']: T.nst = getattr(T, 'nst', 0) + 1
                 else: T.anc = pr; T.nst = 0
