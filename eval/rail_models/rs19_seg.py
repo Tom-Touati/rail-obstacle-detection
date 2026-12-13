@@ -1,0 +1,35 @@
+"""Drop-in replacement of the solution's Mapillary Mask2Former (camera.M2FSegmenter) by the RailSem19 Mask2Former (exp/rail-models, v41e).
+Same call: seg(frame) -> (labels uint8 in MAPILLARY class ids, rail uint8 0-255). RailSem19 classes mapped to the Mapillary ids the pipeline reads:
+human -> 19 Person, rail_raised_rail_embedded + tram_track_rail_track -> 12 Rail Track (the band), on_rails -> 58 On Rails, car_truck -> 55 Car,
+road 13, sidewalk 15, construction_fence 3 Fence, pole/traffic light/sign 45 Pole, sky 27, vegetation 30, trackbed + background/terrain 29 Terrain.
+rail = (P(rail) + P(rail track)) * 255. Weights: RS19_M2F (default ~/night_p2/dl/m2f), see eval/rail_models/README.md (licence)."""
+import os, sys
+import numpy as np
+
+RS2MAP = np.array([13, 15, 3, 12, 45, 27, 19, 12, 55, 58, 30, 29, 29], np.uint8)
+RS_RAIL, RS_TRACK = 3, 7
+
+
+class RS19Segmenter:
+    def __init__(self):
+        import torch
+        from transformers import Mask2FormerForUniversalSegmentation
+        self.torch = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        m = Mask2FormerForUniversalSegmentation.from_pretrained(os.path.expanduser(os.environ.get('RS19_M2F', '~/night_p2/dl/m2f'))).to(self.dev).eval()
+        self.model = m.half() if self.dev == 'cuda' else m
+        self.mean = torch.tensor([0.485, 0.456, 0.406], device=self.dev).view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device=self.dev).view(1, 3, 1, 1)
+        self.lut = torch.tensor(RS2MAP, device=self.dev)
+        print('[perception] segmenter: RailSem19 Mask2Former on %s' % self.dev, file=sys.stderr)
+
+    def __call__(self, frame):
+        torch = self.torch; F = torch.nn.functional; img = frame['image']; H, W = img.shape[:2]
+        with torch.no_grad():
+            x = torch.from_numpy(np.ascontiguousarray(img[:, :, ::-1])).to(self.dev).permute(2, 0, 1)[None].float() / 255.
+            x = (x - self.mean) / self.std; ph = (32 - H % 32) % 32; pw = (32 - W % 32) % 32; x = F.pad(x, (0, pw, 0, ph))
+            o = self.model(pixel_values=x.half() if self.dev == 'cuda' else x)
+            cls = o.class_queries_logits.float().softmax(-1)[..., :-1]
+            mk = F.interpolate(o.masks_queries_logits.float(), size=x.shape[-2:], mode='bilinear', align_corners=False)[..., :H, :W].sigmoid()
+            seg = torch.einsum('bqc,bqhw->bchw', cls, mk)[0]
+            labels = self.lut[seg.argmax(0)].cpu().numpy()
+            rail = ((seg[RS_RAIL] + seg[RS_TRACK]).clamp(0, 1) * 255).round().to(torch.uint8).cpu().numpy()
+        return labels, rail
