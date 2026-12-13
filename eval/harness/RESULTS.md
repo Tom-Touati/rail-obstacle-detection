@@ -1399,3 +1399,34 @@ motor, point machine, check rail, level crossing paving, clear railway track) ->
 with dino.txt in the loop (measured apart: 22-34 ms per 224 px crop on a shared T4, batch 1, fp16), the live inject.py run, the two step-17
 pictures, the tiles inside the system. dino.txt in four processes beside the other networks filled the T4's memory once (one study run failed
 and was repeated): its 868 M parameters need fp16 and one process.
+
+
+## Rail following from the bottom up, then branches (rail_follow.py, 13 Dec 2026)
+
+Our two main rails form one pair path in the strip of our track (rails39.Mosaic, band centre smoothed along the range). Dynamic
+programming runs over 1 m blocks of the bright-ridge score. The gauge (constant in the strip) is chosen on the far band 55-125 m ahead and
+kept by a causal per-recording history. Gaps are bridged on the path, and each row is refined to the nearest ridge within 2 cells (median
+over 3 m). Branches: other ridges are traced, and lines that split from / merge into a main rail at 1:5-1:80 make a switch (rails39.switch_rails
+on offsets normalised by the local gauge between the followed rails). START = meeting point. END = an arc d = s^2/2R fitted to the outermost
+switch rail, reaching 3.5 m. Accumulated as in rails39.RailSpans (>= 3 looks). Two choices were set on tuning only: F_ARC=1 and F_OUT=0.6
+(0.3 gave 2 false spans on x_rg55). Scored by score39.py, run with `python rail_follow.py OUT PKG...`.
+
+Main rails followed (both rails seen in >= 40 % of every 5 m window, gaps <= 10 m), median / share of pictures >= 100 m:
+ride 249 m / 90 %, x_rg13 266 / 94 %, x_rg05a 300 / 99 %, x_rg55 207 / 95 %; held out: x_rg48 199 / 88 %, x_rg54 128 / 95 %,
+x_rg46 183 / 90 %, x_rg57a 193 / 87 %. By eye they are on the rails at 40-200 m, but wander in the nearest 10-20 m in the yard and on 48 / 54.
+The reach measure only checks for a ridge at the path, so it is an upper bound.
+
+| switch | tips err | end err | from (tips / end) |
+|---|---|---|---|
+| ride A / C / D | not found | - | - |
+| ride B | +9.9 | -17.1 | - / - |
+| yard pass 1 | -11.2 | +0.3 | - / 117 m |
+| yard pass 2 | +1.6 | +3.9 | 189 / 79 m |
+| VALIDATION x_rg48 (tips only) | not found | - | - |
+| VALIDATION x_rg54 | not found | - | - |
+
+False spans on no labelled switch: x_rg05a 0, x_rg55 0 (tuning); x_rg48 18 in 0.47 km, x_rg54 8 in 0.95 km, x_rg46 12 in 0.36 km, x_rg57a 38 in
+2.0 km (held out). The branch step does not transfer: on held-out recordings the followed main rails pick up many short ridges that touch
+them at shallow angles (rail flanks, joints, check rails, neighbouring tracks' rails at the corridor edge). Verdict: 10 m is not reached on validation.
+Before the validation run, one validation frame (x_rg54 k200) was looked at by eye while debugging the main-rail follower. A validation run
+started too early was stopped, and its output was deleted unseen. Picture: runs/night2/e_rail_follow.jpg in the assignment folder.
