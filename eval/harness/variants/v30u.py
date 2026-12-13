@@ -1,6 +1,7 @@
 """Night 2, v30u = v30r (the LOW-PRIOR form, see variants/v30r.py) with the far crop's person level from agent D's external study: FAR_T = 0.025 = the level
 that 5 % of external person-free 4x crops exceed (plain, switch and crossing places of the RailGoerl24 DEV recordings). v30r's 0.0024 was the 99th percentile of
-ONE clear external recording (218 crops) and, like the solution's 0.0029, lets through 16 % of external person-free crops beyond 400 m. See variants/all30.py."""
+ONE clear external recording (218 crops) and, like the solution's 0.0029, lets through 16 % of external person-free crops beyond 400 m. The level is used where D measured it, for echoes beyond 400 m
+(FAR_Z); nearer, the solution's 0.0029 stays: on the clear external recording it is exceeded in 0-2 % of the crops at 200-400 m. See variants/all30.py."""
 import hashlib, json, os
 
 from variants.compose import Composite
@@ -13,7 +14,7 @@ class Variant(Composite):
     masks, track = 'own', True
     env = {**Composite.env, 'V25_CROP': '1', 'D16_MODEL': 'v3'}
     stages = {**Composite.stages, 'farcrop': ['crop25.FarCrop.__call__']}
-    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True)
+    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, FAR_Z=400.0, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True)
 
     def extra_files(self):
         r = os.path.dirname(HERE); return super().extra_files() + [os.path.join(HERE, 'all30.py'), os.path.join(HERE, 'dino16.py'), os.path.join(HERE, 'dtxt30.py'), os.path.join(r, 'out/step18/store18_v3.npz'), os.path.join(HERE, 'dino18.py'), os.path.join(r, 'out/step18/llr18_v3.json'), os.path.join(r, 'out/step16/store_v3.npz')]
