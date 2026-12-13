@@ -17,6 +17,7 @@ class Variant(S16):
         return super().version() + '-' + ''.join(c if c.isalnum() else '_' for c in str(sorted(self.dino18.items())))
 
     def load(self, seg='none'):
+        os.environ.update(self.env)                                                    # D16_MODEL must be set BEFORE variants.dino16 is first imported (it reads the model at import; base.load sets the env only inside super().load)
         from variants import dino16, dino18
         inst = dino16.install; dino16.install = lambda V, **kw: dino18.install(V, **kw, **self.dino18)       # v29_s16.load calls dino16.install(self, **self.dino16)
         try: super().load(seg)
