@@ -357,11 +357,13 @@ class Layer:
             if c['prob'] and (hit or clear or (inview and not cues['occluded'])):               # v30c: every sum is a running mean (ALPHA) of a per-picture score; a body counts with the probability that it is this track's
                 pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0; a_ = c['ALPHA']
                 if b is not None: dp = d['dp'] if 'dp' in d else pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
+                dpb = dp
                 if h is not None: dp = max(dp, c['D_HOLE'] if h.get('steady') else c['D_HOLE_T'])
                 if c['wide'] and dn is not None and dn['hit']: T.wd += a_ * ((1.0 if dn['wide'] else 0.0) - T.wd)
                 T.gc = c['wide'] and T.wd >= 0.5 and not T.person and T.name is None          # a ground change across the whole band with no thing name (a paved crossing): not an object
                 if dn is not None and dn['hit'] and not T.gc: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
                 if clear: dm = -c['D_NEG']
+                if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
                 if c['hold'] and T.was and dp <= 0 and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
                     if inview: T.cam += c['A_HOLD'] * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
