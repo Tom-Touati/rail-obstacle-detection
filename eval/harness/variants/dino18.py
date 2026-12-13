@@ -206,7 +206,9 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
     import json, time
     from variants import highlight as HL, conf7
     from variants.naming import sbin
+    if os.environ.get('D16_MODEL', 'v2') != D.MODEL: raise RuntimeError(f"variants.dino16 was imported with D16_MODEL={D.MODEL} before the variant's environment was set ({os.environ.get('D16_MODEL')}): import it after os.environ.update(self.env)")
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = json.load(open(os.path.join(root, table), encoding='utf-8'))
+    if T.get('model') and T['model'] != D.MODEL: raise RuntimeError(f"the evidence fit {table} is for DINO{T['model']}, the detector runs DINO{D.MODEL}")
     TC = json.load(open(os.path.join(root, V.conf7['table']), encoding='utf-8')) if getattr(V, 'conf7', None) else None
     dn = Dino18(); f0 = V.frame; S = {}; lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4)); sg = lambda x: 1 / (1 + math.exp(-x))
 
@@ -220,6 +222,8 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
         if uc is None or img is None or img.shape[0] < 100: return rows, ms
         odo = V.p.ego.odo_at(f['time_ms']) if V.p.ego.ready() else 0.0; spd = V.p.ego.speed() if V.p.ego.ready() else 0.0; TR = []
         A = dn(D.strip(img, uc, det.g, (det.v, det.s, det.nr))); TR = det.step(A, odo)
+        if os.environ.get('D18_DEBUG'):                                                    # what the detector was fed, per picture (to compare a live run with the stored embeddings)
+            S['n'] = S.get('n', 0) + 1; np.savez(os.path.join(os.environ['D18_DEBUG'], f"{getattr(V, '_pkname', 'pk')}_{S['n']:04d}.npz"), odo=odo, uc=uc, F=A.astype(np.float16), t=f.get('time_ms', 0), shape=np.array(img.shape), nz=int((det.Z >= det.zt).sum()), ntr=len(TR), ntent=len(det.tracks))
         for t in TR:
             t['el'] = det.ellipse(t['reg'], uc) if t['reg'] is not None else None; t['key'] = t['id']; t['src'] = 'dino'
             if store and t['reg'] is not None and dn.F is not None:                    # the region's own embedding against the store: costs nothing more (the features are there)
