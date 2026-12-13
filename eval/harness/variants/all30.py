@@ -77,6 +77,8 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
     NAVG                the store is asked with the mean of the track's last 5 region embeddings, weighted by size (D: thing-or-not AUC 0.920 -> 0.937); 1 = step 16
     k-NN infrastructure the store's not-a-thing classes other than clear track / ballast (switch points or blade, frog, check rail, point machine, crossing paving) with
                         half of the votes count as infrastructure evidence at the place (I_KNN) and are written to the side data (infra_kind), never to the class
+  open2 (from v30d)     a DINO region within 3 sigmas of an echo's place is that echo's (2 sigmas for camera-only tracks); a piece opens a camera-only track only if
+                        BOTH track axes (the segmenter view's centre line and the rail-hole layer's fitted axis) put it inside OPEN_LAT (bystanders on a parallel track)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
   echo_first (v30g): the user's rule 'detect by an echo OR by a detector with good confidence': R_AT, R_STEP, R_CAP = -1.4, +0.25, -0.4 (p 0.20 at confirmation,
@@ -93,7 +95,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -275,17 +277,21 @@ class Layer:
             s = odo_exp + d['z']; sd = max(c['DINO_MIN_M'], c['DINO_SIG'] * d['z']); T = next((x for x in self.T if x.did == d['id']), None)
             if T is not None and abs(T.s - s) > 2 * c['GATE'] * (sd * sd + T.var) ** 0.5: T.did = None; T = None
             if T is None:
-                near = [x for x in self.T if x.did is None and abs(x.s - s) <= c['GATE'] * (sd * sd + x.var) ** 0.5 and (x.lat is None or x.tid is not None or abs(x.lat - d['lat']) <= 1.0)]
+                near = [x for x in self.T if x.did is None and abs(x.s - s) <= (3.0 if c['open2'] and x.tid is not None else c['GATE']) * (sd * sd + x.var) ** 0.5 and (x.lat is None or x.tid is not None or abs(x.lat - d['lat']) <= 1.0)]
                 T = min(near, key=lambda x: abs(x.s - s)) if near else None
                 if T is None: T = self.new(s, sd * sd, odo); T.conf = True; T.lat = d['lat']
                 T.did = d['id']
             frame.setdefault(T.id, {})['dino'] = d; d['_s'] = s; d['_sd'] = sd
         # 5 candidates no track took open camera-only tracks
+        ax = getattr(getattr(p, 'blob', None), 'ax', None)
         for i, a in enumerate(cand):
             if i in ui or a['cut']: continue
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
             if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT'] or not x.get('on', False)): continue          # (a far-crop peak or a piece beyond the followed rail band has no reliable place across the track)
             if a['kind'] == 'hole' and not x.get('steady'): continue
+            if c['open2'] and a['kind'] == 'body' and ax is not None:                          # the second track axis (the rail-hole layer's fit) must also put the piece inside the gauge
+                u2 = float(ax.u[int(min(max(x['v'], 0), ax.H - 1))])
+                if np.isfinite(u2) and abs((x['u'] - u2) * x['Z'] / P.F_PX) > c['OPEN_LAT']: continue
             sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
             if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
         # 6 evidence
