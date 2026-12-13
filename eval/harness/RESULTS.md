@@ -1653,11 +1653,13 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   the store's persistent share is at most 0.1, else 'unknown obstacle' (offline, place left out: 0-2 % of the track-pictures at real things
   would be called infrastructure, 22 % of the false ones in switch / crossing zones and 54 % elsewhere); NOT replayed in the system.
 * So in the system the step-18 parts leave the ride and the evaluator's distances as the core's and add 0.1-0.4 false-alarm seconds per
-  minute outside. The camera-only reach of 18.2 (persons 215-290 m, upright bicycle 72 m) does not turn into earlier lasting detections there.
-  One reason is structural and was not seen before: a strip candidate's range is known to one patch row = 14.5 % of the distance (18.2: half
-  of the tracks within 2.1-2.4 % of the label, 31 % within the assignment's max(5 m, 3 %) on DEV), so beyond about 40 m a strip row falls
-  inside the scoring tolerance only by chance. A foot refinement in picture pixels after the strip has found the place is the missing piece;
-  not built.
+  minute outside. The camera-only reach of 18.2 (persons 215-290 m) does not turn into earlier lasting detections there. Why, looked up in
+  the rows (18.11): the live detector confirms the same tracks as the study (x_rg05a_A: 97 pictures with a confirmed track in both, patch
+  cosine 1.000), but where the core already has a camera row of a person at the place the branch adds nothing (step 16's rule: a core person
+  row is left alone), and that core row's own range is 4-7 % long, outside the assignment's max(5 m, 3 %), until about 105 m. A first guess
+  written here earlier, that a strip candidate's range is only known to a patch row (14.5 %), was wrong: the track's place is a median over
+  its pictures, and 74 % of the track-pictures at labelled things lie within max(5 m, 3 %) of the label (71 % beyond 60 m; `dino18.py foot`);
+  a pixel-level search for the foot made it worse (41-52 %) and is not used.
 
 **18.7 HELD, read once** (13 Dec, after the fix; the default detector on the 9 HELD far packages, then the second stage with the rebuilt store;
 `out/step18/held/`; step 16's detector on the same stored embeddings beside it)

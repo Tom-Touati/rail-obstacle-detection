@@ -613,6 +613,30 @@ def fit_llr(od, tag, out, use=(2,)):
     save(out, T_, indent=1); print(json.dumps(T_, indent=1))
 
 
+def foot(od, tag, fracs=(0.3, 0.5, 0.7)):
+    """does a pixel-precise foot (variants/dino18.refine_foot) bring a strip candidate's range inside the assignment's tolerance? Confirmed tracks at
+    labelled things of the external packages (labels by eye), every 2nd picture: range error against the label with the patch-row foot (step 16's
+    constant) and with the refined foot."""
+    X, R = load_regions(od, tag); Q = [r for r in R if r['kind'] == 'track' and r['cls'] in THINGS and r['src'] != 'ride' and r['on'] and r['on'] not in ('by eye', 'bystander') and r['i'] % 2 == 0]
+    res = collections.defaultdict(list); cur = None
+    for r in sorted(Q, key=lambda r: (r['pn'], r['i'])):
+        if cur != r['pn']:
+            cur = r['pn']; pk = package(cur); Fr = {f['i']: f for f in pk['frames']}; I, _, U, g = stored(od, cur); det = D.Detector(g); TR = {(fr['i'], t['id']): (t, fr) for fr in load(os.path.join(od, tag, f'tr_{cur}.json'))['frames'] for t in fr['tr']}
+        t, fr = TR[(r['i'], r['id'])]; th = next((h for h in fr['th'] if h['name'] == r['on']), None)
+        if th is None or t['cells'] is None: continue
+        c = np.array(t['cells']); reg = dict(i0=int(c[:, 0].min()), i1=int(c[:, 0].max()) + 1, j0=int(c[:, 1].min()), j1=int(c[:, 1].max()) + 1)
+        im = cv2.imread(Fr[r['i']]['img']); im = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im; st = D.strip(im, U[r['i']], g, (det.v, det.s, det.nr)); zl = th['z']
+        res['patch row'].append((t['z'] - zl) / zl)
+        for fq in fracs:
+            y = M.refine_foot(st, reg, frac=fq); z = g['F_FOOT'] / max(1e-3, float(det.v[int(np.clip(y, 0, len(det.v) - 1))]) - g['V_H']) if y is not None else t['z']
+            res[f'refined, {fq}'].append((z - zl) / zl)
+        res['cls'].append(r['cls']); res['zl'].append(zl)
+    zl = np.array(res['zl']); cl = np.array(res['cls']); print(f'{len(zl)} track-pictures at labelled things; range against the label: median %, half within +- % of the median, share within max(5 m, 3 %) | the same beyond 60 m | by class: share within the tolerance')
+    for k in ['patch row'] + [f'refined, {fq}' for fq in fracs]:
+        e = np.array(res[k]); ok = np.abs(e) * zl <= np.maximum(5.0, 0.03 * zl); far = zl > 60
+        print(f"   {k:14s}: {100 * np.median(e):+5.1f} %, {100 * np.median(np.abs(e - np.median(e))):4.1f} %, {100 * ok.mean():3.0f} % | {100 * np.median(e[far]):+5.1f} %, {100 * np.median(np.abs(e[far] - np.median(e[far]))):4.1f} %, {100 * ok[far].mean():3.0f} % (n {far.sum()}) | " + ', '.join(f'{c_} {100 * ok[cl == c_].mean():.0f}' for c_ in sorted(set(cl))))
+
+
 if __name__ == '__main__':
     cmd, od = sys.argv[1], os.path.expanduser(sys.argv[2]); os.makedirs(od, exist_ok=True); kw = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a and a.split('=')[0].isidentifier()); rest = [a for a in sys.argv[3:] if not ('=' in a and a.split('=')[0].isidentifier())]
     if cmd == 'feat': feat(od, rest)
@@ -627,4 +651,5 @@ if __name__ == '__main__':
     elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'), pic=kw.get('pic'), store=kw.get('store'))
     elif cmd == 'grid': grid(od, rest[0], kw['pk'].split(','), int(kw.get('per', 3)), float(kw.get('step', 45)))
     elif cmd == 'llr': fit_llr(od, kw['tag'], rest[0], tuple(int(x) for x in kw.get('use', '2').split(',')))
+    elif cmd == 'foot': foot(od, kw['tag'])
     elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'], os.path.expanduser(kw['trfrom']) if 'trfrom' in kw else None)

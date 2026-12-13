@@ -209,14 +209,16 @@ class Store18:
         self.last = dict(votes=w / t, infra=self.classes[self.nt + int(w[self.nt:].argmax())]); return self.classes[k], float(w[k] / t), float(w[:self.nt].sum() / t)
 
 
-def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True):
+def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, store=None, clip_conf=True, fuse_person=False):
     """step 16's parallel branch (variants/dino16.install: same arguments, same rows, same evidence fit) with three changes:
       detector   Multi(spec) on the strip's patch embeddings (default: step 16's term + the before-only term at its own level);
       store      Store18 (the file of dino18.py store, or step 16's); the embedding it is asked with is the mean of the track's last `navg`
                  region embeddings weighted by size (18.3: thing-or-not AUC 0.920 -> 0.932 with the place left out); navg=1 = step 16;
       rows       every new row also carries '_d18' = dict(thing = mean k-NN 'a thing' share over the track so far, knn = the k-NN's class,
                  infra = the store's best not-a-thing class, n = pictures seen, wide = how many of the strip's 15 columns are at least half hot at
-                 the region's foot rows: 12 or more = a change across the whole band, 18.8): what the two-step name of 18.5 reads (two_step below)."""
+                 the region's foot rows: 12 or more = a change across the whole band, 18.8): what the two-step name of 18.5 reads (two_step below).
+    fuse_person: the evidence term is also added to a camera-only PERSON row of the core at the candidate's place (18.11); 'range': the row
+    also takes the candidate's range."""
 
     import json, time
     from variants import highlight as HL, conf7
@@ -247,7 +249,13 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
         t1 = time.perf_counter(); new = []; todo = []
         for t in TR:
             rng = t['z'] - spd * P_.FRAME_LATENCY_MS / 1000.0; near = [r for r in rows if abs(r['range_m'] - rng) <= max(5.0, D.TOL_R * rng)]; r0 = min(near, key=lambda r: abs(r['range_m'] - rng)) if near else None
-            if r0 is not None and r0['class'] == 'person': continue
+            if r0 is not None and r0['class'] == 'person':
+                if fuse_person and 'radar' not in r0['sources']:                              # 18.11: a camera-only person row of the core at a strip candidate's place gets the candidate's evidence too (step 16 left person rows alone)
+                    q_ = S['mem'].get(t['key'], {}).get('q'); e_ = D.llr(T, t['zs'], t['n'], float(np.mean(q_)) if q_ else 0.5 if store else None)
+                    if e_ > 0:
+                        r0['confidence'] = round(sg(lg(float(r0['confidence'])) + e_), 3); r0['_d18p'] = round(e_, 2)
+                        if fuse_person == 'range': r0['_rng0'] = r0['range_m']; r0['range_m'] = round(float(rng), 2)      # ... and the candidate's range (the foot of the strip region) in place of the person blob's lower edge
+                continue
             st = S['mem'].setdefault(t['key'], dict(e=None, e2=None, p2=None, o=None, u=None, seen=0)); st['seen'] += 1
             if t['el'] is not None and (st['e'] is None or (st['seen'] + hash(t['key'])) % every == 0):
                 bx = D.crop_box(t['el'], t['s']); c = HL.cut(img, bx); todo.append((t, st, c, D.ring(c, bx, t['el'])))
@@ -276,6 +284,19 @@ def install(V, table, spec=DEFAULT, navg=5, kappa=0.5, every=3, fuse=False, stor
             rows.remove(min(d, key=lambda r: r['confidence']))
         t2 = time.perf_counter(); ms['dino'] = round(1e3 * (t1 - t0), 2); ms['dino_name'] = round(1e3 * (t2 - t1), 2); ms['total'] = round(ms['total'] + 1e3 * (t2 - t0), 2); return rows, ms
     V.frame = frame
+
+
+def refine_foot(st, reg, frac=0.5, up=1.5, down=1.0, ref=1.5):
+    """the foot row of a region at PIXEL precision. A region's foot is known to one patch row = 14.5 % of the distance; a strip pixel is 0.9 %.
+    In the region's columns the mean colour (Lab) of every strip pixel row is compared with the ground just before the region (the `ref` patch
+    rows below it); from the bottom of a window (`up` patch rows above the region's lower edge to `down` below it) upward, the first row whose
+    difference exceeds `frac` of the window's largest difference is the foot. -> strip pixel row (float) or None (flat window: no edge)."""
+    import cv2
+    P = D.P; H = st.shape[0]; x0, x1 = reg['j0'] * P, reg['j1'] * P; y0 = int(max(0, (reg['i1'] - up) * P)); y1 = int(min(H, (reg['i1'] + down) * P)); r0, r1 = int(min(H - 1, (reg['i1'] + down) * P)), int(min(H, (reg['i1'] + down + ref) * P))
+    if y1 - y0 < 4 or r1 - r0 < 4: return None
+    lab = cv2.cvtColor(st[:, x0:x1], cv2.COLOR_BGR2LAB).astype(np.float32).mean(1); g = np.median(lab[r0:r1], 0); d = np.linalg.norm(lab[y0:y1] - g, axis=1); d = np.convolve(d, np.ones(3) / 3, mode='same')
+    if d.max() < 6.0: return None                                                          # nothing in the window differs from the ground before it (Lab units)
+    k = np.nonzero(d >= frac * d.max())[0]; return float(y0 + k.max() + 1)
 
 
 def two_step(thing, one_step, best_thing, level=0.9, infra=None, low=0.1):
