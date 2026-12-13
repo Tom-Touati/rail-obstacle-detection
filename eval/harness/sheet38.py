@@ -1,7 +1,7 @@
 """contact sheet with a distance grid in LINE coordinates (odometer m): python sheet38.py SPANLOG PACKAGE OUT.jpg odo1,odo2,..."""
-import json, sys, cv2, numpy as np
+import json, os, sys, cv2, numpy as np
 log, pkn, out, odos = sys.argv[1:5]
-pk = json.load(open('/home/ubuntu/night_b/data/packages/%s.json' % pkn)); FTH = pk.get('geometry', {}).get('F_TIMES_H', 10572.0); UVP = pk.get('geometry', {}).get('U_VP', 670.0)
+pk = json.load(open(os.path.join(os.environ['HARNESS_DATA'], 'packages', pkn + '.json'))); FTH = pk.get('geometry', {}).get('F_TIMES_H', 10572.0); UVP = pk.get('geometry', {}).get('U_VP', 670.0)
 L = [json.loads(l) for l in open(log)]; F = pk['frames']; panels = []
 for o in map(float, odos.split(',')):
     e = min(L, key=lambda e: abs(e['odo'] - o)); f = F[e['k']]; im = cv2.imread(f['img']); vh = e['vh']; odo = e['odo']

@@ -1,6 +1,7 @@
+"""Switch spans against the by-eye labels (switch_spans.json), from the profile logs of a run with A30_SPANLOG (span_d0_<package>.jsonl in the working folder): python span38_eval.py [T]"""
 import json, sys, numpy as np
-import span38
-LAB = json.load(open('labels.json', encoding='utf-8'))
+sys.path.insert(0, 'variants'); import span38
+LAB = json.load(open('switch_spans.json', encoding='utf-8'))
 def run(pkn, T=0.10, zmax=400):
     M = span38.SpanMap(T=T); H = []
     for l in open('span_d0_%s.jsonl' % pkn, encoding='utf-8'):

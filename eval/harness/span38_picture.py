@@ -1,9 +1,9 @@
-import json, sys, cv2, numpy as np
+import json, os, sys, cv2, numpy as np
 T = json.load(open(sys.argv[1])); LAB = json.load(open(sys.argv[2])); panels = []
 JOBS = [('ride', 0, 730), ('ride', 1, 915), ('ride', 2, 995), ('ride', 3, 1045), ('x_rg13_A', 1, 235), ('x_rg54_A', 0, 440)]
 for pkn, i, o in JOBS:
-    pk = json.load(open('/home/ubuntu/night_b/data/packages/%s.json' % pkn)); FTH = pk.get('geometry', {}).get('F_TIMES_H', 10572.0); UVP = pk.get('geometry', {}).get('U_VP', 670.0)
-    L = [json.loads(l) for l in open('/home/ubuntu/night_s/log/span_d0_%s.jsonl' % pkn)]; e = min(L, key=lambda e: abs(e['odo'] - o)); f = pk['frames'][e['k']]; im = cv2.imread(f['img']); vh = e['vh']; odo = e['odo']
+    pk = json.load(open(os.path.join(os.environ['HARNESS_DATA'], 'packages', pkn + '.json'))); FTH = pk.get('geometry', {}).get('F_TIMES_H', 10572.0); UVP = pk.get('geometry', {}).get('U_VP', 670.0)
+    L = [json.loads(l) for l in open(os.path.join(os.environ.get('SPAN_LOGS', '.'), 'span_d0_%s.jsonl' % pkn))]; e = min(L, key=lambda e: abs(e['odo'] - o)); f = pk['frames'][e['k']]; im = cv2.imread(f['img']); vh = e['vh']; odo = e['odo']
     y0 = int(vh - 8); x0 = int(UVP - 330); S = 1.5; crop = cv2.resize(im[y0:y0 + 335, max(0, x0):x0 + 660], None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC); W = crop.shape[1]
     row = lambda s: int((vh + FTH / max(s - odo, 1.0) - y0) * S)
     sw = LAB[pkn]['switches'][i]; r = T[pkn]['switches'][i]
