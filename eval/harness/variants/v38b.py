@@ -1,5 +1,6 @@
 """Night 2, v38b = v36b + swname=True (the class word of an echo at a switch: 'object at switch' -> 'switch' / 'person' / a thing name; switch spans from
-variants/span38.py; no change of any confidence). Below: v36b's own head.
+variants/span38.py; no change of any confidence) + nmap='swap' (branch exp/name-verify, v39c: a dino.txt thing name must agree with its own patch map, else it is
+replaced by a name whose map agrees; ride rows identical to v36b's in that branch's check). Below: v36b's own head.
 Night 2, v36b: the ECHO-FIRST form of the all-objects pipeline (variants/all30.py), one of three for the user's choice (v36a low prior, v36b echo-first,
 v36c middle): a confirmed echo rises above the alarm line by itself (p 0.20 at confirmation, 0.40 after 4 more reports); it is lowered only by a switch seen on the
 line at its place together with clear looks at a size at which the camera resolves flat things (about 50 m). Cost: an empty switch's echo is at alarm level until then.
@@ -22,10 +23,10 @@ class Variant(Composite):
     masks, track = 'own', True
     env = {**Composite.env, 'V25_CROP': '1', 'D16_MODEL': 'v3'}
     stages = {**Composite.stages, 'farcrop': ['crop25.FarCrop.__call__']}
-    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, FAR_Z=400.0, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True, look=True, LOOK_SHARE=0.3, GC_VOTES=6, dfoot='person', swname=True, echo_first=True, R_AT=-1.4, R_STEP=0.25, R_CAP=-0.4)
+    all30 = dict(DOWN=0.12, name=True, txt=True, NAVG=5, dino_store='out/step18/store18_v3.npz', dino_table='out/step18/llr18_v3.json', dino_spec='any:c2-8+b2-8@5', hold=True, merge=True, decide=True, FAR_T=0.025, FAR_Z=400.0, moving=True, OWN_KEEP=0.2, K_HOLD=2.0, dbody=True, wide=True, did_fix=True, look=True, LOOK_SHARE=0.3, GC_VOTES=6, dfoot='person', swname=True, nmap='swap', echo_first=True, R_AT=-1.4, R_STEP=0.25, R_CAP=-0.4)
 
     def extra_files(self):
-        r = os.path.dirname(HERE); return super().extra_files() + [os.path.join(HERE, 'all30.py'), os.path.join(HERE, 'span38.py'), os.path.join(HERE, 'dino16.py'), os.path.join(HERE, 'dtxt30.py'), os.path.join(r, 'out/step18/store18_v3.npz'), os.path.join(HERE, 'dino18.py'), os.path.join(r, 'out/step18/llr18_v3.json'), os.path.join(r, 'out/step16/store_v3.npz')]
+        r = os.path.dirname(HERE); return super().extra_files() + [os.path.join(HERE, 'all30.py'), os.path.join(HERE, 'span38.py'), os.path.join(HERE, 'nmap39.py'), os.path.join(r, 'out/step39/namemap_levels.json'), os.path.join(HERE, 'dino16.py'), os.path.join(HERE, 'dtxt30.py'), os.path.join(r, 'out/step18/store18_v3.npz'), os.path.join(HERE, 'dino18.py'), os.path.join(r, 'out/step18/llr18_v3.json'), os.path.join(r, 'out/step16/store_v3.npz')]
 
     def version(self):
         k = json.dumps(self.all30, sort_keys=True) + str(sorted((a, b) for a, b in os.environ.items() if a.startswith(('A30_', 'D16_')) and a not in ('D16_CACHE', 'D16_V3', 'A30_STORE')))
