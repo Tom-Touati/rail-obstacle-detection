@@ -98,5 +98,19 @@
    ]
   ],
   "note": "sheet x57.jpg: plain curved track with a paved crossing at about 205-235 m; a turnout on the NEIGHBOURING track at 60-100 m; 700-900 m: parallel tracks left, a siding with a buffer stop right. The rest of the 2.0 km was not looked at. Looked at AFTER the detector was frozen and after its span list for this package had been seen."
+ },
+ "x_rg48_A": {
+  "role": "validation (fresh: labelled before any detector output for this package was seen)",
+  "switches": [
+   {
+    "name": "turnout at the start of recording 48 (a track joins from the right)",
+    "s0": 33,
+    "s1": 98,
+    "points_at": "s1",
+    "facing": false,
+    "diverges": "right track joins",
+    "note": "blade tips by the lever at 98 +-10 m (panels odo 5 and 50 read 90 and 103); frog at about 47 m; the clear end lies before the first picture's view (the tracks still overlap at 33 m, the nearest visible place), so only the POINTS end can be scored"
+   }
+  ]
  }
 }
