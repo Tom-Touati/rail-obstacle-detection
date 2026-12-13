@@ -135,6 +135,10 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         only if dino.txt's own patch map of that name has a region at the track's foot point with a plausible height and width in metres;
                         else the vote goes to the thing name whose map does agree there, if any; else 'strict': no vote (the row stays 'object'), 'swap': the
                         vote is kept. Off by default. The person class, ownership and the track count are not touched (offline tables: no separation)
+  swword (v38f)         wording only: an echo whose word is 'object at switch' becomes 'switch (nothing seen)' once the camera had a close, clear look at its place and found
+    SWW_R, SWW_N, SWW_K   nothing: reported range <= SWW_R (150 m) and, on SWW_K (4) of the last SWW_N (5) pictures, the existing clear look of step 6 (in view, no hit, s_px >= S_FLAT,
+                        within the mask's reach, not occluded, gap < 0.3) as computed BEFORE sw_safe drops it, and no camera support (not 'was', sources not radar+camera).
+                        GIVEN by the user (150 m, 4 of 5), not tuned. Kept once set. Order: object -> object at switch -> switch (nothing seen) -> final word. No confidence term
   sw_safe (v38c)        an echo that the radar still lists and measures is never 'explained' by clear looks and not lowered by them: no INFRA_PEN, no clear-look term, never 'switch'. Why: the branch on the yard turnout of
                         recording 11 (no camera stage sees it) was explained away at 38-22 m. Cost: an empty switch echo keeps its level and the word 'object at switch' to the end
   span_shape (v38e)     the span's ends from the SHAPE of the width profile (per-cell medians; the jump where the tracks part, the taper to the blade tips; spans seen
@@ -157,7 +161,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, SWW_R=150.0, SWW_N=5, SWW_K=4, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -170,7 +174,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.nmv = []; self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.atsw = False; self.swc = None; self.rk = 0; self.pcls = 'object'; self.lown = 0; self.nback = 0; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1; self.clr = collections.deque(maxlen=16); self.swn = False
 
 
 def seg_bodies(view, P, c_):
@@ -440,6 +444,7 @@ class Layer:
             if h is not None: e += c['E_HOLE'] if h.get('steady') else c['E_HOLE_T']; hit = True; T.seen['hole'] = k
             if dn is not None and dn['hit']: e += c['E_DINO'] * dn['llr']; hit = True; T.seen['dino'] = k; T.knn = dn['knn']
             clear = inview and not hit and s_px >= (c['S_FLAT'] if c['echo_first'] and T.tid is not None else c['S_NEG']) and z <= cues['reach_m'] and not cues['occluded'] and cues['gap'] is not None and cues['gap'] < 0.3
+            T.clr.append(clear)                                                             # swword (v38f): the clear look as computed BEFORE sw_safe drops it (wording only, no confidence term)
             if clear and c['sw_safe'] and T.tid is not None and T.rad['listed'] and T.rad['ok']: clear = False      # v38c: clear looks do not lower an echo the radar still reports (no camera stage sees a thin branch)
             if clear: e += c['E_NEG']
             flat = clear and s_px >= c['S_FLAT']
@@ -678,8 +683,12 @@ class Layer:
                 if T.cls in ('object', 'infrastructure') and T.atsw:
                     T.swc = 'switch' if ((T.expl or T.infra) and not T.was) else None if T.was else T.swc      # 'switch' only by the clear-look rule (explained); kept, unless the track earns camera evidence of its own
                     cls_ = T.swc or 'object at switch'
+                    if c['swword'] and cls_ == 'object at switch':                              # v38f: the camera had a close, clear look at the place and saw nothing there (the confidence is not touched)
+                        rec_ = list(T.clr)[-c['SWW_N']:]
+                        T.swn = T.swn or (T.sp - odo <= c['SWW_R'] and len(rec_) == c['SWW_N'] and sum(rec_) >= c['SWW_K'] and not T.was and not cam_on)
+                        if T.swn: cls_ = 'switch (nothing seen)'
             if c['swname']:                                                                 # the class word never steps back: object -> object at switch -> person / a thing name / switch. A final word is replaced only
-                rk_ = 0 if cls_ == 'object' else 1 if cls_ == 'object at switch' else 2          # by another final word (the side data keeps this picture's own class as cls_now). Only 'switch' is given up, when the track
+                rk_ = 0 if cls_ == 'object' else 1 if cls_ == 'object at switch' else 1.5 if cls_ == 'switch (nothing seen)' else 2          # by another final word (the side data keeps this picture's own class as cls_now). Only 'switch' is given up, when the track
                 if rk_ < T.rk and not (T.pcls == 'switch' and T.was):                             # earns camera evidence of its own (a thing is never left as 'switch')
                     T.lown += 1
                     if c['BACK_N'] and T.nback == 0 and T.lown >= c['BACK_N'] and self.V.P.F_PX / max(T.s - odo, 1.0) >= c['S_NEG']: T.nback = 1; T.rk, T.pcls = rk_, cls_      # BACK_N: ONE withdrawal per track, after BACK_N pictures in a row without the word's evidence, at a range where the camera resolves a thing
