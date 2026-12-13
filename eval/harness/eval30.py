@@ -53,6 +53,21 @@ band = lambda z: next((f'{a}+' if b > 1e8 else f'{a}-{b}') for a, b in BANDS if 
 fm = lambda x, d=0: 'never' if x is None else f'{x:.{d}f}'
 
 
+def sig_of(r):
+    """the row's own stated range uncertainty (m), where the version gives one in its side data (agent B's rows: _ctx.sigma_m)"""
+    v = r.get('sigma_m', (r.get('_ctx') or {}).get('sigma_m') if isinstance(r.get('_ctx'), dict) else None)
+    return float(v) if isinstance(v, (int, float)) and v > 0 else None
+
+
+def sig_summary(L):
+    """L = [(|range error| m, sigma m, camera-only?)] -> how honest the stated sigma is"""
+    out = {}
+    for lab, sel in (('camera-only rows', True), ('radar-backed rows', False)):
+        v = [(e, sg) for e, sg, c in L if c == sel]
+        if v: q = np.array([e / sg for e, sg in v]); out[lab] = dict(n=len(v), within_1_sigma=round(float((q <= 1).mean()), 2), within_2_sigma=round(float((q <= 2).mean()), 2), median_error_m=round(float(np.median([e for e, _ in v])), 1), median_sigma_m=round(float(np.median([sg for _, sg in v])), 1))
+    return out
+
+
 # ---- playing ------------------------------------------------------------------------------------------------------------------------------
 def variant_class(version):
     return importlib.import_module(f'variants.{version}').Variant
@@ -242,9 +257,9 @@ def clean(name, seq, odo, real=True):
         big = max(drops, key=lambda d: d[2] - d[3]); D.append((S('major' if big[2] - big[3] >= 0.3 else 'minor', 'minor'), f"{name}: confidence falls while the train approaches, {len(drops)} drops of 0.1 or more; largest {big[2]}->{big[3]} over pictures {big[0]}-{big[1]} (at {big[4]} m): " + ', '.join(f"{a}->{b} @{i}-{j}" for i, j, a, b, z in drops[:6]) + (' ...' if len(drops) > 6 else '')))
     down = sum(1 for a, b in zip(c, c[1:]) if b[0] - a[0] == 1 and b[1] - a[1] < -0.02)
     # range against the odometer
-    pl = [(i, odo[i] + m['range_m']) for i, z, m in have]; st = [(b[0], b[1] - a[1]) for a, b in zip(pl, pl[1:]) if b[0] - a[0] == 1]; sd = mx = 0.0
+    pl = [(i, odo[i] + m['range_m'], (sig_of(m) or 0.0) if 'radar' not in m['sources'] else 0.0) for i, z, m in have]; st = [(b[0], b[1] - a[1], b[2]) for a, b in zip(pl, pl[1:]) if b[0] - a[0] == 1]; sd = mx = 0.0
     if st:
-        v = np.array([x for _, x in st]); sd = float(1.4826 * np.median(np.abs(v - np.median(v)))); k = int(np.argmax(np.abs(v))); mx = float(v[k]); big = [(i, round(x, 1)) for i, x in st if abs(x) > 2.0]
+        v = np.array([x for _, x, _ in st]); sd = float(1.4826 * np.median(np.abs(v - np.median(v)))); k = int(np.argmax(np.abs(v))); mx = float(v[k]); big = [(i, round(x, 1)) for i, x, sg in st if abs(x) > max(2.0, 2.0 * sg)]      # a camera-only row may move within 2 of its own stated sigmas
         if big: D.append((S('major' if any(abs(x) > 5 for _, x in big) else 'minor', 'minor'), f"{name}: the range steps by more than 2 m against the odometer in {len(big)} pictures: " + ', '.join(f"{x:+.1f} m @{i}" for i, x in big[:8]) + (' ...' if len(big) > 8 else '')))
     # identity, duplicates, gaps
     ids = [(b[0], a[2]['id'], b[2]['id']) for a, b in zip(have, have[1:]) if a[2]['id'] != b[2]['id']]
@@ -362,7 +377,8 @@ def ride(R, D, log):
         nm = [(zz, m['class']) for m, zz in zip(best, z) if m is not None and m['class'] not in GENERIC]
         things[o['name']] = dict(cls=o['cls'], in_view_m=[round(z[0]), round(z[-1])], detection=d, first_specific_class=(dict(cls=nm[0][1], at_m=round(nm[0][0])) if nm else None), by_range=by_range(seq))
         c, dd = clean(o['name'], seq, odo); things[o['name']]['clean'] = c; D += dd
-    out['things'] = things
+    SGr = [(abs(r['range_m'] - z_), sig_of(r), 'radar' not in r['sources']) for seq_ in seqs.values() for i, z_, rows in seq_ for r in rows if sig_of(r)]
+    out['sigma'] = sig_summary(SGr); out['things'] = things
     # the places that are no hazard: switch echoes, switch regions, motor cover, bridge
     places = {}
     for name in ('switch-2 echo', 'switch-1 echo', 'motor cover', 'road bridge', 'switch region', 'nothing', 'misplaced'):
@@ -449,10 +465,15 @@ def xscore(pn, R, thr, D, store=()):
         return (z, z) if sd <= 0.5 else tuple(sorted((z, med - F[i]['odo'])))
     pw = lambda zs: [(z, z) for z in zs if z is not None]
     fa = collections.defaultdict(set); mis = collections.defaultdict(set); ev = collections.Counter(); last = {}; mins = collections.Counter(); wp = collections.Counter(); wlast = {}; infra = []; worst = None; odo = [f['odo'] for f in F]
-    un = UNLABELLED.get(pk['sim']['src']); skipped = 0
+    un = UNLABELLED.get(pk['sim']['src']); skipped = 0; mis2 = set(); SG = []
     for i in range(N):
         f = F[i]
         if un and un[0] <= f.get('src', -1) <= un[1]: skipped += 1; continue
+        for r in R[i]:                                                                       # the stated sigma against the actual range error, for rows that are at a real thing (within 30 %)
+            sg = sig_of(r); ws = [w_ for w_ in [win(o, i) for o in pk['objects']] + [(z_, z_) for z_ in f.get('people', [])] if w_ is not None]
+            if sg and ws:
+                e = min(0.0 if w_[0] <= r['range_m'] <= w_[1] else min(abs(r['range_m'] - w_[0]), abs(r['range_m'] - w_[1])) for w_ in ws); zr = min(ws, key=lambda w_: abs(r['range_m'] - w_[0]))[0]
+                if e <= max(30.0, 0.30 * zr): SG.append((e, sg, 'radar' not in r['sources']))
         zn = xzone(pk, f); mins[zn] += 0.2 / 60; oz = [win(o, i) for o in pk['objects']]; pz = [win(o, i) for o in pk['objects'] if o['cls'] == 'person'] + pw(f.get('people', [])); gz = [win(e, i) for e in pk.get('echoes', [])]
         for r in R[i]:
             if r['class'] in INFRA and near(r, oz, TOL): infra.append(i)
@@ -461,7 +482,11 @@ def xscore(pn, R, thr, D, store=()):
                 if i - wlast.get(r['id'], -99) > 5: wp[zn] += 1
                 wlast[r['id']] = i
             if not near(r, oz + pw(f.get('people', [])) + gz, WIDE):
-                if near(r, oz + pw(f.get('people', [])), lambda z: max(30.0, 0.30 * z)): mis[zn].add(i); continue      # a real thing is there, the row's range is 10-30 % off (a camera-only range on another camera): counted apart, not as an alarm on nothing
+                sg = sig_of(r) if 'radar' not in r['sources'] else None
+                if near(r, oz + pw(f.get('people', [])), lambda z: max(30.0, 0.30 * z, 3.0 * (sg or 0.0))):
+                    mis[zn].add(i)
+                    if sg and near(r, oz + pw(f.get('people', [])), lambda z: 2.0 * sg): mis2.add(i)
+                    continue      # a real thing is there, the row's range is 10-30 % off (a camera-only range on another camera): counted apart, not as an alarm on nothing
                 fa[zn].add(i)
                 if i - last.get(r['id'], -99) > 5: ev[zn] += 1
                 last[r['id']] = i
@@ -485,7 +510,7 @@ def xscore(pn, R, thr, D, store=()):
                            wrong_names=dict(wn), lost200_frame=lost, class_changes=c.get('class_changes', 0), id_switches=c.get('id_switches', 0), duplicate_pictures=c.get('duplicate_pictures', 0), conf_drops=c.get('conf_drops', 0), conf_jumps=c.get('conf_jumps', 0),
                            largest_drop=c.get('largest_drop', 0.0), range_step_max_m=c.get('range_step_max_m', 0.0), defect_lines=[t for _, t in dd],
                            frame_100m=min(idx, key=lambda i: abs(zt(o, i) - 100.0)), frame_first=idx[0]))
-    P = dict(package=pn, cond=cond, src=pk['sim']['src'], pictures_not_counted=skipped, minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, misplaced_s={k: round(0.2 * len(v), 1) for k, v in mis.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
+    P = dict(package=pn, cond=cond, src=pk['sim']['src'], pictures_not_counted=skipped, sigma=SG, misplaced_within_2_sigma_s=round(0.2 * len(mis2), 1), minutes={k: round(v, 3) for k, v in mins.items()}, fa_s={k: round(0.2 * len(v), 1) for k, v in fa.items()}, misplaced_s={k: round(0.2 * len(v), 1) for k, v in mis.items()}, fa_events=dict(ev), wrong_person_events=dict(wp), infra_on_real=len(infra), infra_on_real_frames=runs(set(infra)),
              worst_fa=worst, rows=sum(len(r) for r in R[:N]), max_rows=max((len(r) for r in R[:N]), default=0))
     return things, P
 
@@ -496,7 +521,7 @@ def external(rowsof, names, thr, D, log, store=()):
         R = rowsof(pn)
         if R is None: log.append(f'external: {pn} not run'); continue
         t, p = xscore(pn, R, thr, D, store); T += t; P.append(p)
-    out = dict(thr=thr, things=T, packages=P, summary={}, store_sources=sorted(store), by_place={})
+    out = dict(thr=thr, things=T, packages=P, summary={}, store_sources=sorted(store), by_place={}, sigma=sig_summary([x for p in P for x in p.pop('sigma')]), misplaced_within_2_sigma_s=round(sum(p['misplaced_within_2_sigma_s'] for p in P), 1))
     for cond, lab in (('', 'radar'), ('~g', 'competing echo'), ('~n', 'no radar')):         # the same figures apart for things whose place is / is not in the version's store
         for kind, lab2 in (('person', 'persons'), ('object', 'objects')):
             for st in ('other', 'own', 'no', 'none'):
@@ -850,6 +875,7 @@ def report(J, path):
     w(f"{f['rows']} rows; rows per picture {f['rows_per_picture']} (max {f['max_rows']}); classes {f['classes']}; sources {f['sources']}.")
     w(f"Rows nearer than 28 m (below the picture's lower edge): {f['nearer_than_28m']['rows']}, of them {f['nearer_than_28m'].get('on_a_labelled_thing', '?')} on a labelled thing (a worker the train stops in front of: wanted) and {sum(f['nearer_than_28m'].get('on_other', {}).values())} on something else {f['nearer_than_28m'].get('on_other', {})} ({f['nearer_than_28m']['alarm_rows']} at alarm level in all; ids {f['nearer_than_28m']['ids']}). Rows beyond 1000 m: {f['beyond_1000m']['rows']} (ids {f['beyond_1000m']['ids']}).")
     s = r['sources']; w(f"Sources: radar named with no radar track at the row's place {s['radar_named_without_track']}; radar left out on a freshly measured track {s['radar_left_out']}; camera named beyond 700 m {s['camera_named_beyond_700m']}; camera named under 28 m {s['camera_named_under_28m']}; ids in the file {s['ids']} ({s.get('ids_never_on_a_radar_track', '?')} never on a radar track; {s['short_lived_ids']} of them live 1-2 pictures).\n")
+    if r.get('sigma'): w(f"The rows' own stated range uncertainty (sigma_m) against the actual range error on the labelled things: {r['sigma']}.\n")
     w('| object | pictures with a row / in view | class changes (settle s) | confidence: jumps > 0.2, drops >= 0.1 (largest), pictures falling | range step vs odometer: sd, max m | id switches (ids) | duplicate pictures | gaps > 1 s / short | missing at the end |'); w('|---|---|---|---|---|---|---|---|---|')
     for nm, t in list(r['things'].items()) + [(k, p) for k, p in r['places'].items() if 'clean' in p]:
         c = t['clean']
@@ -886,6 +912,7 @@ def report(J, path):
         for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}; wrong range {d.get('misplaced_s_per_min')} s" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
         w('\nPer thing (cleanliness of its rows: class changes, confidence jumps over 0.2, largest confidence drop, id switches, pictures with two rows on it):\n'); w('| package | thing | pixels | in view m | detected from (first alarm) | first row | classified from (first named) | names at alarm (pictures) | lost < 200 m | class changes, jumps, largest drop, id switches, duplicates |'); w('|---|---|---|---|---|---|---|---|---|---|')
         for t in X['things']: w(f"| {t['package']} | {t['cls']}{' lying' if t['lying'] and t['cls'] == 'person' else ''} | {t['pixels']} | {t['from_m']}-{t['to_m']} | {fm(t['detected_m'])} ({fm(t['first_alarm_m'])}) | {fm(t['first_row_m'])} | {fm(t['classified_m'])} ({fm(t['first_named_m'])}) | {t['names_at_alarm']} | {('at ' + str(t['lost200_frame'][1]) + ' m') if t['lost200_frame'] else ''} | {t['class_changes']}, {t['conf_jumps']}, {t['largest_drop']}, {t['id_switches']}, {t['duplicate_pictures']} |")
+        if X.get('sigma'): w(f"\nThe rows' own stated range uncertainty (sigma_m of the side data) against the actual range error, rows at a real thing (within 30 %): {X['sigma']}. Of the 'wrong range' seconds, {X.get('misplaced_within_2_sigma_s', 0)} s are within 2 of the row's own sigmas (the row says itself that its range is that uncertain); the assignment's match tolerance max(5 m, 3 %) is not widened by it.")
         tj = sorted({f"{t['package'].split('~')[0]} {t['cls']} (sd {t['truth_jump_sd_m']} m)" for t in X['things'] if t.get('truth_jump_sd_m', 0) > 0.5})
         if tj: w(f"\nTruth that is not consistent with the train's motion: {', '.join(tj)}. These are the farther thing of a package with two things: the picture is scaled so that the nearest thing comes 1.72 m nearer per picture, so the farther one comes nearer too fast within one source picture and jumps back at the next (by up to 20 m). For them a row counts when it lies between the per-picture truth and the motion-consistent place (median of range + odometer), plus the usual tolerance; all versions are scored the same way. The labelled switch echoes of 11 and 13 jump likewise (sd 6 m) and are treated the same in the false-alarm count.")
         w("\n'Lost within 200 m' here = inside 200 m, after the thing's first alarm picture there, no alarm row on it for more than 1 s (down to 40 m). quickx.py counts from the lasting distance, where by the lasting rule no such run can exist, so its figure is always 0.")
