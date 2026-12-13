@@ -118,6 +118,9 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         upright bicycle got worse (43 -> 23 m, an id change), so it is limited to person pieces
   SIG_CAM (v36)         0.07 of the range, added to the stated sigma_m of a camera-only row (side data only). X: agent E measured a median error of 3.1 m against a
                         stated 1.4 m on the external camera-only rows (36 % within 2 sigma); agent D: a segmenter piece's lower edge reads 4-7 % long
+  v37: name_keep        a thing name earned by a track is replaced by another only when the other leads the votes of the whole track (not only the last 6 votes)
+       P_HLO 1.0, P_HHI 2.5 m   R (coordinator's bounds for a standing person): a segmenter person piece outside them at the track's range, with 2 sigma of the range,
+                        gives object evidence but no 'person' (P_HHI 0 = off). Cut pieces and far-crop bodies are exempt
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -135,7 +138,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -147,7 +150,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.pim2 = 0.0; self.strong = False; self.mute = False; self.srcs = set(); self.nsrc = {}; self.wd = 0.0; self.gc = False; self.nown = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.nall = collections.Counter(); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -295,6 +298,14 @@ class Layer:
             z = T.s - odo_exp
             if z <= 1.0: continue
             vis.append((T, view.row_of(z), (T.var ** 0.5) * FF / (z * z), z))
+        def isp(x, T, z):                                                                  # does this body count as a PERSON for the track at range z?
+            if not x['person']: return False
+            if x['src'] == 'far' or x.get('far'): return True                              # (a far-crop body has no measured height)
+            if x['h'] < c['P_MIN_PX']: return False
+            if c['P_HHI'] and not x['cut']:                                                 # P_HLO / P_HHI: a segmenter person piece whose height at the track's range (+- 2 sigma) is under P_HLO or over
+                sg = 2.0 * T.var ** 0.5                                                     # P_HHI metres is not a standing person: it stays object evidence, but gives no 'person'
+                if x['h'] * (z + sg) / self.V.P.F_PX < c['P_HLO'] or x['h'] * max(z - sg, 1.0) / self.V.P.F_PX > c['P_HHI']: return False
+            return True
         t_ = time.perf_counter(); got, ui, beta, PI = self.associate(cand, vis, view, sh); self.ms['a30_assign'] = 1e3 * (time.perf_counter() - t_)
         if os.environ.get('A30_LOG'):
             with open(os.environ['A30_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, odo=round(odo_exp, 2), vh=round(float(view.v_h), 2), hw=view.horizon_from_width(), pitch=p.ego.pitch_at(t - P.FRAME_LATENCY_MS), tr=[[T.id, T.tid, round(float(r), 2), round(float(z), 1)] for T, r, sr, z in vis],
@@ -327,7 +338,7 @@ class Layer:
                 if q is not None and q[0] >= 0.05:                                          # the track owns SOME body with the summed probability (which one may still be open)
                     d['body'] = cand[q[1]]['x']; d['pi'] = q[0]; own = [(pp, cand[i]['x']) for (i, jj), pp in PI.items() if jj == j]
                     d['dp'] = min(1.0, sum(pp * (1.0 if x['person'] and x['src'] == 'seg' else c['D_FAR'] if x['src'] == 'far' else c['D_SEG']) for pp, x in own))
-                    d['pp'] = min(1.0, sum(pp for pp, x in own if x['person'] and (x['src'] == 'far' or x.get('far') or x['h'] >= c['P_MIN_PX']))) - 0.5 * min(1.0, sum(pp for pp, x in own if not x['person']))
+                    d['pp'] = min(1.0, sum(pp for pp, x in own if isp(x, T, z))) - 0.5 * min(1.0, sum(pp for pp, x in own if not x['person']))
                     if d['body'].get('hole') is not None: d['hole'] = d['body']['hole']
                 elif not (d.get('body') is not None and d['body']['cut']): d.pop('body', None)
             for i, a in enumerate(cand):                                                    # a body may open a camera-only track when it is probably nobody's, and, if it stands inside an echo's
@@ -427,7 +438,7 @@ class Layer:
                     for q in new_: T.nsrc[q] = T.nsrc.get(q, 0) + 1
                 T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
                 ps = 0.0
-                if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
+                if b is not None: ps = d['pp'] if 'pp' in d else pi if isp(b, T, z) else -0.5 * pi if not b['person'] else 0.0
                 if inview or ps > T.pl: T.pl += (c['A_HOLD'] if c['merge'] and c['hold'] and T.was and b is None else a_) * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
                 T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
                 if dn is not None and dn['hit'] and dn['q'] is not None: T.q = dn['q']; T.qn = dn['n']
@@ -469,7 +480,7 @@ class Layer:
                 if c['name'] and not T.person and T.mine == k:                          # step 2, the name of a track that has camera evidence of its own in this picture
                     if self.txt is not None and inview and s_px >= c['TXT_MIN_S'] and (k + T.k0) % c['TXT_EVERY'] == 0:
                         v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))
-                    elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)
+                    elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None); T.nall.update([T.nh[-1]] if T.nh[-1] else [])
                 T.expl = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.expl and T.il >= c['I_OFF'] and T.cam <= 0.0))      # the echo is explained by infrastructure seen at its place: the confidence falls
                 T.infra = (T.expl and (not c['infra_pos'] or T.ik >= c['I_ON'])) or (T.gc and not T.was and len(T.nh) >= c['GC_VOTES'])                 # the CLASS says 'infrastructure' only when the camera itself named an infrastructure part there (the store's classes)
             else:
@@ -481,14 +492,14 @@ class Layer:
             S = self.txt([dtxt30.cut(f['image'], u_, v_, s_) for _, v_, u_, s_ in todo])       # of the track's regions is persistent and at least Q_ON (then the best thing prompt); else no name
             for (T, _, _, _), sc in zip(todo, S):
                 T.tx.append(sc); m_ = np.mean(T.tx, 0); lo, kb = self.txt.read(m_); one = self.txt.NAMES[kb] if lo > 0 and kb < self.txt.nc else None
-                T.nh.append(one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None))
+                T.nh.append(one or (self.txt.NAMES[int(np.argmax(m_[:self.txt.nc]))] if T.q is not None and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)); T.nall.update([T.nh[-1]] if T.nh[-1] else [])
             self.ms['a30_txt'] = 1e3 * (time.perf_counter() - t_); self.ms['a30_txt_crops'] = len(todo)
         if c['name']:
             for T in self.T:
                 if T.person: continue
                 cnt = collections.Counter(x for x in T.nh if x); top = cnt.most_common(1)
-                if top and top[0][1] >= c['NAME_N']: T.name = top[0][0]
-                elif T.name is not None and cnt.get(T.name, 0) == 0 and len(T.nh) == T.nh.maxlen: T.name = None
+                if top and top[0][1] >= c['NAME_N'] and (not c['name_keep'] or top[0][0] == T.name or all(T.nall[top[0][0]] > n_ for q_, n_ in T.nall.items() if q_ != top[0][0])): T.name = top[0][0]      # name_keep: a name is taken (or replaces an earned one) only when it leads the votes of the WHOLE track
+                elif T.name is not None and cnt.get(T.name, 0) == 0 and len(T.nh) == T.nh.maxlen and not (c['name_keep'] and top): T.name = None      # (name_keep: an earned name is not dropped while another name merely challenges it)
                 if T.name == 'person': T.cls = 'person'                                          # (a lying person is named by dino.txt, not by the segmenter's standing-person pieces)
                 elif T.name and not T.infra: T.cls = T.name
         return self.publish(odo, view, frame)
