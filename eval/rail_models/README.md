@@ -22,5 +22,12 @@ Not available: the RAIL-BENCH SegFormer / Mask2Former RailSem19 checkpoints (not
 ## Parameters and what they were set on
 KMIN 30: the brief says 1:5 to 1:17, but the strips of the yard turnout (x_rg13_A, tuning) show the rails leaving at 1:28 near the tips. Set on ride and x_rg13_A by eye and score. MINLEN 8 m, TOL 0.10 m, TOUCH 0.6 m, OWN 0.15 m, N_LOOKS 3, NEAR 5: reasoned. D_END 2.07 m: taken from rails39.
 
-## Results
-See the final report of the night-2 p2 agent. Validation (x_rg48_A, x_rg54_A) was run once, with the frozen copy.
+## Results (13 Dec 2026)
+Switches (score39.py on runs/night2/r_rails/r_rail_labels.json; tuning = ride + x_rg13_A; validation x_rg48_A, x_rg54_A run once per method with its frozen copy):
+| method | ride A / B / C tips | B end | yard 13 pass 1 / 2 | val 48 / 54 | false spans: plain 05a / parallel 55 / 46 / 57a (2 km) |
+|---|---|---|---|---|---|
+| rails39 unchanged on the RailSem19 map, TEP centre | -2.7 / +0.4 / -4.4 | +20 | tips -6.6 / +3.3, ends -45 / -78 | missed / tips -17, end -69 | 0 / 0 / 0 / 3 |
+| switch_bev (straight Hough lines, KMIN 30) | -2.8 / +9.1 / -5.3 | +3.9 | missed | missed / missed | 0 / 0 / 1 / 6 |
+| switch_pairs (all lines, curvature bounded, intersections; START-only placeholder END) | -3.3 / +3.3 / -4.9 | -1.1 (from 115 m) | missed / tips +1.0 | missed / tips -15 | 0 / 0 / 2 / 19 |
+Failures (runs/night2/p2_pairs.jpg): on the external yard turnouts the joining rails are traced but not accepted. They approach our rail over 60 m or more, curved near the 150 m radius bound, and in recording 48 TEP-Net's ego centre drifts off our curved rails.
+Segmenter swap (eval30 --csv on full live ride runs; externals not run): v38e 452 / 385 m (near / far worker classified), 2 false-alarm events. v41e (RailSem19 everywhere) 343 / 393 m, 12 events, 'person' on the tripod. v41h (Mapillary far crop) 454 / 417 m, 11 events, 'person' on the tripod. v41h2 (+ RailSem19 human not a person piece) 454 / 418 m, 12 events (29 s/min 'nothing'), 272 rows nearer than 28 m on nothing, no wrong person. Quiet T4, whole-frame segmenter alone (100 ride frames): RailSem19 158 ms (low-resolution einsum) / 164 ms (full), Mapillary 263 ms.
