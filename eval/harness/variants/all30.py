@@ -82,6 +82,9 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
   infra_pos (from v30d) two things are kept apart: an echo is EXPLAINED (confidence - INFRA_PEN, side data 'explained') by a switch seen on the line at its place plus clear
                         looks at flat-thing size; its CLASS becomes 'infrastructure' only when the k-NN named an infrastructure part there in at least 6 pictures
                         (I_KNN sum >= I_ON). v30c called every explained echo 'infrastructure' and so named a branch lying on a switch (eval30: 11 rows)
+  merge (v30h): DUP_N   3 pictures                           R: a camera-only track within 2 sigmas of an echo's place (its own place uncertainty, the horizon SD at its range, OFF_M)
+                        is merged into the echo's track unless both own different bodies in the picture; a hole within 3 sigmas of an echo is the echo's;
+                        with hold, the person evidence of a track that had own evidence is also kept between bodies (A_HOLD)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
   echo_first (v30g): the user's rule 'detect by an echo OR by a detector with good confidence': R_AT, R_STEP, R_CAP = -1.4, +0.25, -0.4 (p 0.20 at confirmation,
@@ -98,7 +101,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -110,7 +113,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -295,11 +298,31 @@ class Layer:
             x = a['x']; z = FF / max(a['v'] - beta - view.v_h, 0.5)
             if a['kind'] == 'body' and (x['h'] < c['MIN_OPEN_PX'] or abs(a['lat']) > c['OPEN_LAT'] or not x.get('on', False)): continue          # (a far-crop peak or a piece beyond the followed rail band has no reliable place across the track)
             if a['kind'] == 'hole' and not x.get('steady'): continue
+            if c['merge'] and a['kind'] == 'hole':                                            # a hole inside an echo's range interval is that echo's (3 sigmas; the plain gate above is 2)
+                e_ = [(abs(a['v'] - r - beta) / (sh * sh + a['sig'] ** 2 + sr_ * sr_ + (c['OFF_M'] * FF / (z_ * z_)) ** 2) ** 0.5, T_) for T_, r, sr_, z_ in vis if T_.tid is not None and 'hole' not in frame.get(T_.id, {})]
+                e_ = [q for q in e_ if q[0] <= 3.0]
+                if e_: frame.setdefault(min(e_, key=lambda q: q[0])[1].id, {})['hole'] = x; continue
             if c['open2'] and a['kind'] == 'body' and ax is not None:                          # the second track axis (the rail-hole layer's fit) must also put the piece inside the gauge
                 u2 = float(ax.u[int(min(max(x['v'], 0), ax.H - 1))])
                 if np.isfinite(u2) and abs((x['u'] - u2) * x['Z'] / P.F_PX) > c['OPEN_LAT']: continue
             sr = (sh * sh + a['sig'] ** 2) ** 0.5; T = self.new(odo_exp + z, (sr * z * z / FF) ** 2, odo); T.lat = a['lat']; frame[T.id] = {a['kind']: x}
             if a['kind'] == 'body' and x.get('hole') is not None: frame[T.id]['hole'] = x['hole']
+        if c['merge']:                                                                     # a camera-only track inside an echo's range interval is the echo's thing, unless both own different bodies
+            for C in [T for T in self.T if T.tid is None]:
+                zc = C.s - odo_exp
+                if zc <= 1.0: continue
+                R = min((T for T in self.T if T.tid is not None and T.s - odo_exp > 1.0), key=lambda T: abs(T.s - C.s), default=None)
+                if R is None: continue
+                sm = (C.var + (sh * zc * zc / FF) ** 2 + c['OFF_M'] ** 2) ** 0.5; fc, fr = frame.get(C.id, {}), frame.get(R.id, {})
+                two = fc.get('body') is not None and fr.get('body') is not None and fc['body'] is not fr['body'] and fc.get('pi', 1.0) >= 0.5 and fr.get('pi', 1.0) >= 0.5
+                C.dup = C.dup + 1 if abs(C.s - R.s) <= 2.0 * sm and not two else 0
+                if C.dup >= c['DUP_N']:
+                    R.cam = max(R.cam, C.cam); R.pl = max(R.pl, C.pl); R.own = max(R.own, C.own); R.was = R.was or C.was; R.pos = max(R.pos, C.pos); R.lat = C.lat if R.lat is None else R.lat
+                    if R.did is None: R.did = C.did
+                    if R.q is None: R.q, R.qn, R.knn = C.q, C.qn, C.knn
+                    if not R.nh: R.nh, R.tx, R.name = C.nh, C.tx, C.name
+                    for kk, vv in fc.items(): fr.setdefault(kk, vv)
+                    frame[R.id] = fr; frame.pop(C.id, None); self.T.remove(C)
         # 6 evidence
         todo = []
         for T in self.T:
@@ -326,7 +349,7 @@ class Layer:
                 T.mine = k if mine and dd > 0 else T.mine; T.own += a_ * ((dd if mine and dd > 0 else 0.0) - T.own); T.was = T.was or (T.own >= c['WAS'] if c['WAS_OWN'] else T.cam >= c['WAS'])
                 ps = 0.0
                 if b is not None: ps = d['pp'] if 'pp' in d else pi if b['person'] and (b['src'] == 'far' or b.get('far') or b['h'] >= c['P_MIN_PX']) else -0.5 * pi if not b['person'] else 0.0
-                if inview or ps > T.pl: T.pl += a_ * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
+                if inview or ps > T.pl: T.pl += (c['A_HOLD'] if c['merge'] and c['hold'] and T.was and b is None else a_) * (ps - T.pl)                    # below the picture's edge the class evidence is held (a cut piece can only raise it)
                 T.sg += a_ * ((pi if b is not None and b['src'] == 'seg' else 0.0) - T.sg)
                 if dn is not None and dn['hit'] and dn['q'] is not None: T.q = dn['q']; T.qn = dn['n']
                 wide = cues is not None and cues['width_ratio'] is not None and cues['width_ratio'] >= c['I_WIDE'] and z <= cues['reach_m']
