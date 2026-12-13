@@ -1,0 +1,72 @@
+## raw TUNING
+  ride       ride A (switch 1)          tip 826 other 789: start 823 (-3), end 736 (-53), 15 pictures, side +0, first within 10 m 53 m ahead  [1 clusters]
+  ride       ride B (crossover)         tip 975 other 1033: start 976 (+1), end 1036 (+3), 23 pictures, side +0, first within 10 m 92 m ahead  [1 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: start 1085 (+13), end 900 (-137), 25 pictures, side +0, first within 10 m never  [1 clusters]
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1085 (-6), end 900 (-250), 25 pictures, side +0, first within 10 m 98 m ahead  [1 clusters]
+  ride       false: 87--8 (14), 752-917 (28), 844-635 (7), 955-1091 (4), 1181-1136 (24)
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: not found
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: not found
+  x_rg05a_A  false: 512-348 (7)
+  x_rg55_A   false: 174-19 (9), 279-21 (16), 408-222 (14)
+TUNING: found 4/6; ends within 10 m 4/12; false 9 in 2.68 km (3.4/km): ride 5/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 1/0.52 km, x_rg55_A 3/0.50 km
+## raw VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: start 39 (-59), end 117 (+84), 10 pictures, side +0, first within 10 m never  [1 clusters]
+  x_rg48_A   false: 132-91 (6)
+  x_rg54_A   recording 54 turnout       tip 625 other 500: not found
+  x_rg54_A   false: 54--71 (4), 342-163 (20), 460-491 (31), 644-531 (36), 815-771 (7), 1018-1049 (26)
+  x_rg46_A   false: 88-78 (5), 109-70 (5)
+  x_rg57a_A  false: 1154-1201 (22), 1255-1169 (22), 1383-1306 (19), 1502-1417 (32), 1974-1874 (26)
+VALIDATION: found 1/2; ends within 10 m 0/4; false 14 in 4.28 km (3.3/km): x_rg48_A 1/0.59 km, x_rg54_A 6/1.07 km, x_rg46_A 2/0.48 km, x_rg57a_A 5/2.13 km
+## clean TUNING
+  ride       ride A (switch 1)          tip 826 other 789: start 824 (-2), end 720 (-69), 20 pictures, side +0, first within 10 m 51 m ahead  [1 clusters]
+  ride       ride B (crossover)         tip 975 other 1033: start 973 (-2), end 1047 (+14), 26 pictures, side +0, first within 10 m 92 m ahead  [1 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: start 1086 (+14), end 865 (-172), 26 pictures, side +0, first within 10 m never  [1 clusters]
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1086 (-5), end 865 (-285), 26 pictures, side +0, first within 10 m 100 m ahead  [1 clusters]
+  ride       false: 88--8 (14), 752-917 (28), 1182-1137 (24)
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: not found
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: not found
+  x_rg05a_A  false: 513-344 (7)
+  x_rg55_A   false: 174-19 (9), 279-21 (16), 407-222 (14)
+TUNING: found 4/6; ends within 10 m 3/12; false 7 in 2.68 km (2.6/km): ride 3/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 1/0.52 km, x_rg55_A 3/0.50 km
+## clean VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: start 36 (-62), end 127 (+94), 10 pictures, side +0, first within 10 m never  [1 clusters]
+  x_rg48_A   false: 124-81 (6), 155-81 (4)
+  x_rg54_A   recording 54 turnout       tip 625 other 500: not found
+  x_rg54_A   false: 54--71 (4), 342-163 (20), 462-496 (34), 644-522 (35), 812-771 (7), 835-628 (4), 1019-1051 (26)
+  x_rg46_A   false: 99-68 (13)
+  x_rg57a_A  false: 1156-1204 (22), 1249-1163 (23), 1387-1402 (10), 1506-1413 (31), 1852-1930 (8), 1975-1872 (25)
+VALIDATION: found 1/2; ends within 10 m 0/4; false 16 in 4.28 km (3.7/km): x_rg48_A 2/0.59 km, x_rg54_A 7/1.07 km, x_rg46_A 1/0.48 km, x_rg57a_A 6/2.13 km
+## raw_acc TUNING
+  ride       ride A (switch 1)          tip 826 other 789: start 828 (+2), end 738 (-51), 7 pictures, side +0, first within 10 m 30 m ahead  [1 clusters]
+  ride       ride B (crossover)         tip 975 other 1033: start 976 (+1), end 1057 (+24), 4 pictures, side +0, first within 10 m 29 m ahead  [1 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: start 1082 (+10), end 952 (-85), 6 pictures, side +0, first within 10 m 16 m ahead  [1 clusters]
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1082 (-8), end 952 (-198), 6 pictures, side +0, first within 10 m 40 m ahead  [1 clusters]
+  ride       false: 96--33 (6), 758-887 (9)
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: not found
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: not found
+  x_rg55_A   false: 120-350 (4), 169-395 (5), 230--35 (2), 287-133 (7), 350-446 (4), 397-213 (4)
+TUNING: found 4/6; ends within 10 m 3/12; false 8 in 2.68 km (3.0/km): ride 2/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 0/0.52 km, x_rg55_A 6/0.50 km
+## raw_acc VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: start 108 (+10), end 86 (+53), 7 pictures, side +0, first within 10 m 5 m ahead  [2 clusters]
+  x_rg54_A   recording 54 turnout       tip 625 other 500: start 566 (-60), end 473 (-27), 6 pictures, side +0, first within 10 m never  [4 clusters]
+  x_rg54_A   false: 246-326 (9), 316-166 (3), 396-245 (4), 446-563 (5), 474-497 (8), 641-524 (11), 786-884 (2), 814-731 (2)
+  x_rg46_A   false: 90-69 (6)
+  x_rg57a_A  false: 1151-1176 (7), 1229-1144 (5), 1265-1287 (7), 1314-1288 (5), 1376-1404 (7), 1432-1345 (2), 1478-1346 (8), 1851-1876 (7), 1935-1850 (7)
+VALIDATION: found 2/2; ends within 10 m 1/4; false 18 in 4.28 km (4.2/km): x_rg48_A 0/0.59 km, x_rg54_A 8/1.07 km, x_rg46_A 1/0.48 km, x_rg57a_A 9/2.13 km
+## clean_acc TUNING
+  ride       ride A (switch 1)          tip 826 other 789: start 830 (+4), end 722 (-67), 8 pictures, side +0, first within 10 m 35 m ahead  [1 clusters]
+  ride       ride B (crossover)         tip 975 other 1033: start 974 (-1), end 1063 (+30), 4 pictures, side +0, first within 10 m 29 m ahead  [1 clusters]
+  ride       ride C (switch 2 zone)     tip 1072 other 1037: start 1084 (+12), end 938 (-99), 8 pictures, side +0, first within 10 m never  [1 clusters]
+  ride       ride D (turnout the worker tip 1091 other 1150: start 1084 (-6), end 938 (-212), 8 pictures, side +0, first within 10 m 50 m ahead  [2 clusters]
+  ride       false: 96--33 (6), 758-885 (9)
+  x_rg13_A   yard turnout, pass 1       tip 245 other 150: not found
+  x_rg13_A   yard turnout, pass 2       tip 395 other 285: not found
+  x_rg55_A   false: 120-350 (4), 169-395 (5), 230--35 (2), 287-133 (7), 350-446 (4), 397-213 (4)
+TUNING: found 4/6; ends within 10 m 3/12; false 8 in 2.68 km (3.0/km): ride 2/1.23 km, x_rg13_A 0/0.44 km, x_rg05a_A 0/0.52 km, x_rg55_A 6/0.50 km
+## clean_acc VALIDATION
+  x_rg48_A   turnout at the start of re tip 98 other 33: start 108 (+10), end 82 (+49), 8 pictures, side +0, first within 10 m 5 m ahead  [2 clusters]
+  x_rg54_A   recording 54 turnout       tip 625 other 500: start 608 (-17), end 472 (-28), 8 pictures, side +0, first within 10 m never  [3 clusters]
+  x_rg54_A   false: 247-332 (10), 316-166 (3), 396-245 (4), 446-556 (4), 477-500 (8), 643-520 (10), 786-893 (2), 813-737 (2)
+  x_rg46_A   false: 89-66 (7)
+  x_rg57a_A  false: 1152-1178 (7), 1260-1288 (10), 1376-1413 (8), 1472-1341 (8), 1850-1878 (8), 1931-1842 (6), 1952-1857 (2)
+VALIDATION: found 2/2; ends within 10 m 1/4; false 16 in 4.28 km (3.7/km): x_rg48_A 0/0.59 km, x_rg54_A 8/1.07 km, x_rg46_A 1/0.48 km, x_rg57a_A 7/2.13 km
