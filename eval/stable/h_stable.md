@@ -73,7 +73,19 @@ This is a study only. Nothing in `solution/`, `results.csv`, `results.csv.run.js
 - The only external change in these six is the branch echo of 11, which is lower (0.59 -> 0.48).
 - With a single echo in view the soft share is 1, which is why most externals are untouched. That also means it does not help the single empty switch echo of 54 (26 s at 0.5, unchanged). The externals beyond these six were not compared row by row in the time.
 
-PENDING_E30
+## eval30 of v38h (full, once; private cache `~/night_stable/x11`, `~/night_stable/e30_v38h/ERRORS.md`)
+- **Findings: 1 blocker, 12 major, 9 minor.** v38e had 1 / 12 / 13. v38g had 2 / 12 / 9, of which 1 was a seeding artefact.
+- **No causality blocker.** The seeded rows carry no side fields.
+- **B1 is v38e's blocker, at v38g's ranges:** the box of 11 is lost at 59 m (v38e 56 m) and the bicycle of 12 at 91 m (v38e 86 m). The ~n copies are lost at 52 / 69 m.
+- **Headline:** the workers are classified from **452 / 385 m at threshold 0.52** (v38e 452 / 385 at 0.68; v38g 403 / 380 at 0.56).
+- Other figures:
+  - tripod 930 m;
+  - external objects 8/9 at 84 m (radar), 7/9 at 43 m (no radar);
+  - persons classified 680 / 615 / 206 m (v38g 680 / 630 / 206);
+  - ride: 2 false-alarm events, 24.45 s per minute at 0.30;
+  - external radar false alarms 0.66 s per minute (v38g 0.56); no radar 4.45 s per minute (v38g 4.33).
+- I did not run a full eval30 of v38s: its ride part equals v38f's, and its six externals equal v38f's row for row on the labelled things.
+
 
 ## Time
 - The smoother is a few comparisons per track per picture. The soft share is one sum per body.
@@ -87,4 +99,4 @@ PENDING_E30
   - It keeps the near worker's 'person' at 452 m.
   - It lowers the fixed-false-alarm threshold to 0.52 with the workers' headline unchanged (452 / 385 m).
   - The cost is a slower climb to 0.68 for the workers (472 -> 438 m near).
-- Suggested next step: v38h without the smoother (= v38f + `foot='soft'`) as the candidate. The smoother changes nothing measurable, so drop it for simplicity. Then run a full eval30 and a live run before any decision.
+- Suggested next step: v38h without the smoother (= v38f + `foot='soft'`) as the candidate. The smoother changes nothing measurable, so drop it for simplicity. Its full eval30 (above, with the smoother) shows no new finding against v38e / v38g. A live run is still needed before any decision.

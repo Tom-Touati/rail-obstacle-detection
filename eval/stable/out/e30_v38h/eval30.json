@@ -1,0 +1,2995 @@
+{
+ "version": "v38h",
+ "made": "2026-12-13 21:14 UTC",
+ "held": false,
+ "machine": "4 cores",
+ "log": [],
+ "key": "v38h-ed4be7008e18-6cc4e22f-a7c5ae-f3f39b",
+ "cached": false,
+ "seconds_play": 693.8,
+ "play_runs": [
+  {
+   "when": "2026-12-13 21:14 UTC",
+   "seconds": 245.2,
+   "packages": 2,
+   "pictures": 1248,
+   "jobs": 1,
+   "cores": 4,
+   "load_average": 2.6
+  },
+  {
+   "when": "2026-12-13 21:26 UTC",
+   "seconds": 693.8,
+   "packages": 22,
+   "pictures": 8636,
+   "jobs": 3,
+   "cores": 4,
+   "load_average": 2.5
+  }
+ ],
+ "memo": {
+  "far_hit": 4091,
+  "far_miss": 0,
+  "far_ref": 0,
+  "clip_hit": 0,
+  "clip_miss": 0,
+  "clip_ref": 0
+ },
+ "play_device": [
+  "cuda"
+ ],
+ "play_ms": {
+  "a30_assign": 0.3,
+  "a30_dino": 36.9,
+  "a30_imap": 4.7,
+  "a30_txt": 0.0,
+  "a30_txt_crops": 0.0,
+  "all30": 46.9,
+  "blobs": 34.8,
+  "evidence": 33.4,
+  "farcrop": 1.9,
+  "read": 14.0,
+  "rest": 2.6,
+  "total": 116.3
+ },
+ "play_seconds": {
+  "ride": 164.8,
+  "x_rg05a_A": 53.9,
+  "x_rg05a_A~n": 54.5,
+  "x_rg05a_B": 93.6,
+  "x_rg05a_B~g": 87.8,
+  "x_rg60_B": 114.2,
+  "x_rg60_B~g": 102.9,
+  "x_rg60_B~n": 83.0,
+  "x_rgs29_B": 78.1,
+  "x_rg11_A": 74.1,
+  "x_rg11_A~n": 20.1,
+  "x_rg12_A": 92.1,
+  "x_rg12_A~n": 34.1,
+  "x_rg13_A": 34.6,
+  "x_rg13_A~n": 26.0,
+  "x_rg14_A": 17.1,
+  "x_rg14_A~n": 16.6,
+  "x_rg46_A": 99.9,
+  "x_rg46_A~n": 64.2,
+  "x_rg48_A": 61.8,
+  "x_rg48_A~n": 51.8,
+  "x_rg57a_A": 314.4,
+  "x_rg57a_A~n": 339.1,
+  "x_rg54_A": 189.9,
+  "x_rg54_A~n": 113.7,
+  "x_rg55_A": 33.4
+ },
+ "ride": {
+  "headline": [
+   {
+    "x": 0.5,
+    "thr": 0.53,
+    "near_classified": 452.10699999999997,
+    "far_classified": 385.14300000000003,
+    "near_detected": 467.25299999999993,
+    "far_detected": 392.01200000000006,
+    "fa_s_per_min_segments": 0.0
+   },
+   {
+    "x": 1.0,
+    "thr": 0.52,
+    "near_classified": 452.10699999999997,
+    "far_classified": 385.14300000000003,
+    "near_detected": 468.9269999999999,
+    "far_detected": 392.01200000000006,
+    "fa_s_per_min_segments": 0.2
+   },
+   {
+    "x": 2.0,
+    "thr": 0.51,
+    "near_classified": 452.10699999999997,
+    "far_classified": 385.14300000000003,
+    "near_detected": 470.6189999999999,
+    "far_detected": 392.01200000000006,
+    "fa_s_per_min_segments": 0.6
+   }
+  ],
+  "thr_1x": 0.52,
+  "at_0.30": {
+   "near_classified": 452.10699999999997,
+   "far_classified": 385.14300000000003,
+   "near_detected": 783.451,
+   "far_detected": 926.124,
+   "wrong_person_events_per_min": 0.0
+  },
+  "things": {
+   "person_near": {
+    "cls": "person",
+    "in_view_m": [
+     1017,
+     40
+    ],
+    "detection": {
+     "any row": {
+      "detected_m": 801.9499999999999,
+      "first_m": 801.9,
+      "classified_m": 452.10699999999997
+     },
+     "0.30": {
+      "detected_m": 783.451,
+      "first_m": 783.5,
+      "classified_m": 452.10699999999997
+     },
+     "1x": {
+      "detected_m": 468.9269999999999,
+      "first_m": 468.9,
+      "classified_m": 452.10699999999997
+     },
+     "0.50": {
+      "detected_m": 472.3019999999999,
+      "first_m": 494.2,
+      "classified_m": 452.10699999999997
+     }
+    },
+    "first_specific_class": {
+     "cls": "object at switch",
+     "at_m": 637
+    },
+    "by_range": {
+     "0-100": {
+      "rows": 109,
+      "classes": {
+       "person": 109
+      },
+      "conf": [
+       0.973,
+       0.973,
+       0.973
+      ]
+     },
+     "100-200": {
+      "rows": 72,
+      "classes": {
+       "person": 72
+      },
+      "conf": [
+       0.949,
+       0.969,
+       0.973
+      ]
+     },
+     "200-400": {
+      "rows": 144,
+      "classes": {
+       "person": 144
+      },
+      "conf": [
+       0.748,
+       0.887,
+       0.947
+      ]
+     },
+     "400-700": {
+      "rows": 179,
+      "classes": {
+       "object at switch": 110,
+       "object": 37,
+       "person": 32
+      },
+      "conf": [
+       0.402,
+       0.418,
+       0.763
+      ]
+     },
+     "700+": {
+      "rows": 61,
+      "classes": {
+       "object": 61
+      },
+      "conf": [
+       0.198,
+       0.401,
+       0.405
+      ]
+     }
+    },
+    "clean": {
+     "name": "person_near",
+     "pictures_with_row": 565,
+     "of": 565,
+     "first_row_m": 801.9,
+     "first_row_frame": 213,
+     "classes": {
+      "person": 357,
+      "object at switch": 110,
+      "object": 98
+     },
+     "class_changes": 2,
+     "settle_s": 41.6,
+     "conf_jumps": 0,
+     "conf_drops": 0,
+     "largest_drop": 0.0,
+     "pictures_falling": 3,
+     "range_step_sd_m": 0.004,
+     "range_step_max_m": -0.2,
+     "id_switches": 0,
+     "ids": [
+      "r3"
+     ],
+     "duplicate_pictures": 0,
+     "gaps_over_1s": 0,
+     "short_gaps": 0,
+     "tail_missing": 0
+    }
+   },
+   "person_far": {
+    "cls": "person",
+    "in_view_m": [
+     1017,
+     40
+    ],
+    "detection": {
+     "any row": {
+      "detected_m": 946.298,
+      "first_m": 946.3,
+      "classified_m": 385.14300000000003
+     },
+     "0.30": {
+      "detected_m": 926.124,
+      "first_m": 926.1,
+      "classified_m": 385.14300000000003
+     },
+     "1x": {
+      "detected_m": 392.01200000000006,
+      "first_m": 392.0,
+      "classified_m": 385.14300000000003
+     },
+     "0.50": {
+      "detected_m": 393.26800000000003,
+      "first_m": 492.2,
+      "classified_m": 385.14300000000003
+     }
+    },
+    "first_specific_class": {
+     "cls": "object at switch",
+     "at_m": 558
+    },
+    "by_range": {
+     "0-100": {
+      "rows": 91,
+      "classes": {
+       "person": 91
+      },
+      "conf": [
+       0.956,
+       0.96,
+       0.963
+      ]
+     },
+     "100-200": {
+      "rows": 73,
+      "classes": {
+       "person": 73
+      },
+      "conf": [
+       0.96,
+       0.964,
+       0.965
+      ]
+     },
+     "200-400": {
+      "rows": 146,
+      "classes": {
+       "person": 134,
+       "object at switch": 12
+      },
+      "conf": [
+       0.482,
+       0.852,
+       0.963
+      ]
+     },
+     "400-700": {
+      "rows": 179,
+      "classes": {
+       "object at switch": 95,
+       "object": 84
+      },
+      "conf": [
+       0.402,
+       0.431,
+       0.517
+      ]
+     },
+     "700+": {
+      "rows": 147,
+      "classes": {
+       "object": 147
+      },
+      "conf": [
+       0.198,
+       0.401,
+       0.408
+      ]
+     }
+    },
+    "clean": {
+     "name": "person_far",
+     "pictures_with_row": 636,
+     "of": 636,
+     "first_row_m": 946.3,
+     "first_row_frame": 142,
+     "classes": {
+      "person": 298,
+      "object": 231,
+      "object at switch": 107
+     },
+     "class_changes": 2,
+     "settle_s": 67.6,
+     "conf_jumps": 0,
+     "conf_drops": 0,
+     "largest_drop": 0.0,
+     "pictures_falling": 0,
+     "range_step_sd_m": 0.004,
+     "range_step_max_m": -0.2,
+     "id_switches": 0,
+     "ids": [
+      "r1"
+     ],
+     "duplicate_pictures": 0,
+     "gaps_over_1s": 0,
+     "short_gaps": 0,
+     "tail_missing": 0
+    }
+   },
+   "tripod": {
+    "cls": "tripod",
+    "in_view_m": [
+     930,
+     92
+    ],
+    "detection": {
+     "any row": {
+      "detected_m": 930.3690000000001,
+      "first_m": 930.4
+     },
+     "0.30": {
+      "detected_m": 930.3690000000001,
+      "first_m": 930.4
+     },
+     "1x": {
+      "detected_m": 249.64400000000012,
+      "first_m": 249.6
+     },
+     "0.50": {
+      "detected_m": 249.64400000000012,
+      "first_m": 410.7
+     }
+    },
+    "first_specific_class": {
+     "cls": "tripod",
+     "at_m": 99
+    },
+    "by_range": {
+     "0-100": {
+      "rows": 39,
+      "classes": {
+       "tripod": 38,
+       "object": 1
+      },
+      "conf": [
+       0.94,
+       0.942,
+       0.946
+      ]
+     },
+     "100-200": {
+      "rows": 85,
+      "classes": {
+       "object": 85
+      },
+      "conf": [
+       0.879,
+       0.94,
+       0.942
+      ]
+     },
+     "200-400": {
+      "rows": 132,
+      "classes": {
+       "object": 132
+      },
+      "conf": [
+       0.416,
+       0.423,
+       0.869
+      ]
+     },
+     "400-700": {
+      "rows": 201,
+      "classes": {
+       "object": 201
+      },
+      "conf": [
+       0.406,
+       0.428,
+       0.51
+      ]
+     },
+     "700+": {
+      "rows": 137,
+      "classes": {
+       "object": 137
+      },
+      "conf": [
+       0.401,
+       0.401,
+       0.441
+      ]
+     }
+    },
+    "clean": {
+     "name": "tripod",
+     "pictures_with_row": 594,
+     "of": 594,
+     "first_row_m": 930.4,
+     "first_row_frame": 184,
+     "classes": {
+      "object": 556,
+      "tripod": 38
+     },
+     "class_changes": 1,
+     "settle_s": 111.2,
+     "conf_jumps": 0,
+     "conf_drops": 0,
+     "largest_drop": 0.0,
+     "pictures_falling": 0,
+     "range_step_sd_m": 0.004,
+     "range_step_max_m": -0.2,
+     "id_switches": 0,
+     "ids": [
+      "r0"
+     ],
+     "duplicate_pictures": 0,
+     "gaps_over_1s": 0,
+     "short_gaps": 0,
+     "tail_missing": 0
+    }
+   }
+  },
+  "places": {
+   "switch-2 echo": {
+    "rows": 317,
+    "pictures": 317,
+    "frames": "389-705",
+    "ids": {
+     "r2": 317
+    },
+    "alarm_rows": 317,
+    "alarm_classes": {
+     "object at switch": 282,
+     "switch (nothing seen)": 35
+    },
+    "peak": 0.525,
+    "by_range": {
+     "0-100": {
+      "rows": 74,
+      "classes": {
+       "object at switch": 39,
+       "switch (nothing seen)": 35
+      },
+      "conf": [
+       0.401,
+       0.408,
+       0.488
+      ]
+     },
+     "100-200": {
+      "rows": 65,
+      "classes": {
+       "object at switch": 65
+      },
+      "conf": [
+       0.401,
+       0.402,
+       0.411
+      ]
+     },
+     "200-400": {
+      "rows": 145,
+      "classes": {
+       "object at switch": 145
+      },
+      "conf": [
+       0.405,
+       0.443,
+       0.525
+      ]
+     },
+     "400-700": {
+      "rows": 33,
+      "classes": {
+       "object at switch": 33
+      },
+      "conf": [
+       0.44,
+       0.485,
+       0.52
+      ]
+     }
+    },
+    "clean": {
+     "name": "switch-2 echo",
+     "pictures_with_row": 317,
+     "of": 317,
+     "first_row_m": 455.1,
+     "first_row_frame": 389,
+     "classes": {
+      "object at switch": 282,
+      "switch (nothing seen)": 35
+     },
+     "class_changes": 1,
+     "settle_s": 56.4,
+     "conf_jumps": 0,
+     "conf_drops": 2,
+     "largest_drop": 0.13,
+     "pictures_falling": 0,
+     "range_step_sd_m": 0.004,
+     "range_step_max_m": -0.18,
+     "id_switches": 0,
+     "ids": [
+      "r2"
+     ],
+     "duplicate_pictures": 0,
+     "gaps_over_1s": 0,
+     "short_gaps": 0,
+     "tail_missing": 0
+    }
+   },
+   "switch-1 echo": {
+    "rows": 61,
+    "pictures": 61,
+    "frames": "531-591",
+    "ids": {
+     "r4": 61
+    },
+    "alarm_rows": 49,
+    "alarm_classes": {
+     "object at switch": 22,
+     "switch (nothing seen)": 27
+    },
+    "peak": 0.431,
+    "by_range": {
+     "0-100": {
+      "rows": 61,
+      "classes": {
+       "object at switch": 34,
+       "switch (nothing seen)": 27
+      },
+      "conf": [
+       0.198,
+       0.401,
+       0.431
+      ]
+     }
+    },
+    "clean": {
+     "name": "switch-1 echo",
+     "pictures_with_row": 61,
+     "of": 61,
+     "first_row_m": 98.5,
+     "first_row_frame": 531,
+     "classes": {
+      "object at switch": 34,
+      "switch (nothing seen)": 27
+     },
+     "class_changes": 1,
+     "settle_s": 6.8,
+     "conf_jumps": 0,
+     "conf_drops": 0,
+     "largest_drop": 0.0,
+     "pictures_falling": 0,
+     "range_step_sd_m": 0.004,
+     "range_step_max_m": -0.07,
+     "id_switches": 0,
+     "ids": [
+      "r4"
+     ],
+     "duplicate_pictures": 0,
+     "gaps_over_1s": 0,
+     "short_gaps": 0,
+     "tail_missing": 0
+    }
+   },
+   "motor cover": {
+    "rows": 0
+   },
+   "road bridge": {
+    "rows": 0
+   },
+   "switch region": {
+    "rows": 0
+   },
+   "nothing": {
+    "rows": 0
+   },
+   "misplaced": {
+    "rows": 200,
+    "pictures": 200,
+    "frames": "189-388",
+    "ids": {
+     "r2": 200
+    },
+    "alarm_rows": 188,
+    "alarm_classes": {
+     "object": 68,
+     "object at switch": 120
+    },
+    "peak": 0.44,
+    "by_range": {
+     "400-700": {
+      "rows": 145,
+      "classes": {
+       "object at switch": 120,
+       "object": 25
+      },
+      "conf": [
+       0.401,
+       0.408,
+       0.44
+      ]
+     },
+     "700+": {
+      "rows": 55,
+      "classes": {
+       "object": 55
+      },
+      "conf": [
+       0.198,
+       0.401,
+       0.401
+      ]
+     }
+    }
+   }
+  },
+  "false_alarms": {
+   "0.3": {
+    "nothing": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "switches": {
+     "events": 2,
+     "seconds": 63.4,
+     "events_per_min": 0.77,
+     "s_per_min": 24.45
+    },
+    "infrastructure": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "all": {
+     "events": 2,
+     "seconds": 63.4,
+     "events_per_min": 0.77,
+     "s_per_min": 24.45
+    }
+   },
+   "0.5": {
+    "nothing": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "switches": {
+     "events": 5,
+     "seconds": 2.2,
+     "events_per_min": 1.93,
+     "s_per_min": 0.85
+    },
+    "infrastructure": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "all": {
+     "events": 5,
+     "seconds": 2.2,
+     "events_per_min": 1.93,
+     "s_per_min": 0.85
+    }
+   },
+   "all rows": {
+    "nothing": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "switches": {
+     "events": 2,
+     "seconds": 63.4,
+     "events_per_min": 0.77,
+     "s_per_min": 24.45
+    },
+    "infrastructure": {
+     "events": 0,
+     "seconds": 0.0,
+     "events_per_min": 0.0,
+     "s_per_min": 0.0
+    },
+    "all": {
+     "events": 2,
+     "seconds": 63.4,
+     "events_per_min": 0.77,
+     "s_per_min": 24.45
+    }
+   }
+  },
+  "fa_events": [
+   {
+    "id": "r2",
+    "on": "switch-2 echo",
+    "group": "switches",
+    "peak": 0.525,
+    "peak_frame": 543,
+    "cls": "object at switch",
+    "range_m": 238.7,
+    "first_frame": 389,
+    "last_frame": 705,
+    "pictures": 317,
+    "classes": {
+     "object at switch": 282,
+     "switch (nothing seen)": 35
+    }
+   },
+   {
+    "id": "r4",
+    "on": "switch-1 echo",
+    "group": "switches",
+    "peak": 0.431,
+    "peak_frame": 591,
+    "cls": "switch (nothing seen)",
+    "range_m": 0.2,
+    "first_frame": 531,
+    "last_frame": 591,
+    "pictures": 61,
+    "classes": {
+     "object at switch": 34,
+     "switch (nothing seen)": 27
+    }
+   }
+  ],
+  "minutes": 2.59,
+  "format": {
+   "rows": 2529,
+   "pictures_with_two_rows_within_3m": 0,
+   "rows_per_picture": {
+    "0": 28,
+    "1": 114,
+    "2": 47,
+    "3": 96,
+    "4": 432,
+    "5": 61
+   },
+   "max_rows": 5,
+   "classes": {
+    "object": 1121,
+    "person": 655,
+    "object at switch": 653,
+    "switch (nothing seen)": 62,
+    "tripod": 38
+   },
+   "sources": {
+    "radar": 1671,
+    "radar+camera": 858
+   },
+   "nearer_than_28m": {
+    "rows": 89,
+    "ids": {
+     "r4": 17,
+     "r2": 21,
+     "r3": 51
+    },
+    "min_m": 0.2,
+    "frames": "575-591, 685-705, 727-777",
+    "alarm_rows": 89
+   },
+   "beyond_1000m": {
+    "rows": 115,
+    "ids": {
+     "r0": 115
+    },
+    "max_m": 1165.5,
+    "frames": "28-142",
+    "alarm_rows": 104
+   }
+  },
+  "sources": {
+   "radar_named_without_track": 0,
+   "radar_left_out": 0,
+   "camera_named_beyond_700m": 0,
+   "camera_named_under_28m": 51,
+   "stale": {
+    "r1": {
+     "rows": 249,
+     "first_frame": 529,
+     "last_frame": 777,
+     "longest_s": 54.7,
+     "on": "person_far",
+     "conf_last": 0.956
+    }
+   },
+   "short_lived_ids": 0,
+   "ids": 5
+  },
+  "several": {
+   "from_picture": [
+    213,
+    213
+   ],
+   "workers_separate_rows": [
+    502,
+    502
+   ],
+   "workers_and_tripod_separate": [
+    502,
+    502
+   ],
+   "with_switch2_echo_row_workers_separate": [
+    317,
+    317
+   ],
+   "ids_used_on_more_than_one_thing": {},
+   "person_on_non_person": {},
+   "infra_class_on_real_thing": {},
+   "misplaced_alarm_rows": 188,
+   "misplaced_frames": "201-388"
+  }
+ },
+ "external": {
+  "thr": 0.52,
+  "things": [
+   {
+    "package": "x_rg05a_A",
+    "cond": "",
+    "name": "x_rg05a_A_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 447,
+    "to_m": 49,
+    "detected_m": 419.28,
+    "first_alarm_m": 419,
+    "first_row_m": 431,
+    "classified_m": 414.12,
+    "first_named_m": 414,
+    "alarm_share": 0.93,
+    "names_at_alarm": {
+     "person": 213,
+     "object": 3
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.12,
+    "defect_lines": [],
+    "frame_100m": 202,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg05a_A~n",
+    "cond": "~n",
+    "name": "x_rg05a_A_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 447,
+    "to_m": 49,
+    "detected_m": 176.76,
+    "first_alarm_m": 177,
+    "first_row_m": 182,
+    "classified_m": 173.32,
+    "first_named_m": 173,
+    "alarm_share": 0.32,
+    "names_at_alarm": {
+     "person": 73,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 1,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 2.05,
+    "defect_lines": [
+     "x_rg05a_A~n person: the range steps by more than 2 m against the odometer in 1 pictures: +2.0 m @155",
+     "x_rg05a_A~n person: two or more rows on it in 1 pictures (231)"
+    ],
+    "frame_100m": 202,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg05a_B",
+    "cond": "",
+    "name": "x_rg05a_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 99,
+    "detected_m": 695.53,
+    "first_alarm_m": 696,
+    "first_row_m": 799,
+    "classified_m": 681.78,
+    "first_named_m": 682,
+    "alarm_share": 0.75,
+    "names_at_alarm": {
+     "person": 340,
+     "object": 8
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 6,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.19,
+    "defect_lines": [
+     "x_rg05a_B person: two or more rows on it in 6 pictures (422-423, 425-426, 428-429)"
+    ],
+    "frame_100m": 464,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg05a_B~g",
+    "cond": "~g",
+    "name": "x_rg05a_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 99,
+    "detected_m": 726.49,
+    "first_alarm_m": 726,
+    "first_row_m": 799,
+    "classified_m": 533.86,
+    "first_named_m": 534,
+    "alarm_share": 0.79,
+    "names_at_alarm": {
+     "person": 254,
+     "object": 112
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 6,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.17,
+    "defect_lines": [
+     "x_rg05a_B~g person: two or more rows on it in 6 pictures (422-423, 425-426, 428-429)"
+    ],
+    "frame_100m": 464,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg60_B",
+    "cond": "",
+    "name": "x_rg60_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 42,
+    "detected_m": 795.29,
+    "first_alarm_m": 795,
+    "first_row_m": 802,
+    "classified_m": 681.77,
+    "first_named_m": 682,
+    "alarm_share": 0.88,
+    "names_at_alarm": {
+     "person": 373,
+     "object at switch": 66
+    },
+    "wrong_names": {
+     "object at switch": 66
+    },
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.13,
+    "defect_lines": [],
+    "frame_100m": 464,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg60_B~g",
+    "cond": "~g",
+    "name": "x_rg60_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 42,
+    "detected_m": 719.61,
+    "first_alarm_m": 720,
+    "first_row_m": 802,
+    "classified_m": 695.54,
+    "first_named_m": 696,
+    "alarm_share": 0.79,
+    "names_at_alarm": {
+     "person": 381,
+     "object at switch": 14
+    },
+    "wrong_names": {
+     "object at switch": 14
+    },
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.2,
+    "defect_lines": [],
+    "frame_100m": 464,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg60_B~n",
+    "cond": "~n",
+    "name": "x_rg60_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 42,
+    "detected_m": 241.45,
+    "first_alarm_m": 241,
+    "first_row_m": 254,
+    "classified_m": 238.01,
+    "first_named_m": 238,
+    "alarm_share": 0.23,
+    "names_at_alarm": {
+     "person": 115,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 1.24,
+    "defect_lines": [],
+    "frame_100m": 464,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rgs29_B",
+    "cond": "",
+    "name": "x_rgs29_B_person",
+    "cls": "person",
+    "kind": "person",
+    "lying": false,
+    "pixels": "simulated",
+    "from_m": 898,
+    "to_m": 291,
+    "detected_m": 692.09,
+    "first_alarm_m": 692,
+    "first_row_m": 790,
+    "classified_m": 678.33,
+    "first_named_m": 678,
+    "alarm_share": 0.66,
+    "names_at_alarm": {
+     "person": 226,
+     "object at switch": 8
+    },
+    "wrong_names": {
+     "object at switch": 8
+    },
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.16,
+    "defect_lines": [],
+    "frame_100m": 353,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg11_A",
+    "cond": "",
+    "name": "x_rg11_A_branch",
+    "cls": "branch",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 151,
+    "to_m": 41,
+    "detected_m": null,
+    "first_alarm_m": null,
+    "first_row_m": 144,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.0,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.15,
+    "defect_lines": [],
+    "frame_100m": 30,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg11_A",
+    "cond": "",
+    "name": "x_rg11_A_box_on_rail",
+    "cls": "box",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 209,
+    "to_m": 41,
+    "detected_m": 52.58,
+    "first_alarm_m": 99,
+    "first_row_m": 194,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.21,
+    "names_at_alarm": {
+     "object on switch": 20,
+     "object at switch": 1
+    },
+    "wrong_names": {
+     "object at switch": 1,
+     "object on switch": 20
+    },
+    "lost200_frame": [
+     87,
+     59
+    ],
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 5,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -2.44,
+    "defect_lines": [
+     "x_rg11_A box: the range steps by more than 2 m against the odometer in 3 pictures: -2.4 m @31, +2.3 m @43, -2.2 m @55",
+     "x_rg11_A box: two or more rows on it in 5 pictures (94-98)",
+     "x_rg11_A box: 1 gaps of more than 1 s after its first row: 82-90",
+     "x_rg11_A box: 4 short gaps (1 s or less): 61, 69, 72-73, 76-79"
+    ],
+    "frame_100m": 59,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg11_A~n",
+    "cond": "~n",
+    "name": "x_rg11_A_branch",
+    "cls": "branch",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 151,
+    "to_m": 41,
+    "detected_m": null,
+    "first_alarm_m": null,
+    "first_row_m": null,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.0,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 0,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.0,
+    "defect_lines": [],
+    "frame_100m": 30,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg11_A~n",
+    "cond": "~n",
+    "name": "x_rg11_A_box_on_rail",
+    "cls": "box",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 209,
+    "to_m": 41,
+    "detected_m": 43.98,
+    "first_alarm_m": 86,
+    "first_row_m": 103,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.1,
+    "names_at_alarm": {
+     "object": 10
+    },
+    "wrong_names": {},
+    "lost200_frame": [
+     82,
+     52
+    ],
+    "class_changes": 0,
+    "id_switches": 1,
+    "duplicate_pictures": 6,
+    "conf_drops": 1,
+    "conf_jumps": 0,
+    "largest_drop": 0.18,
+    "range_step_max_m": 0.83,
+    "defect_lines": [
+     "x_rg11_A~n box: confidence falls while the train approaches, 1 drops of 0.1 or more; largest 0.56->0.38 over pictures 70-93 (at 49 m): 0.56->0.38 @70-93",
+     "x_rg11_A~n box: the row's id changes 1 times: c1->c2 @93",
+     "x_rg11_A~n box: two or more rows on it in 6 pictures (93-98)",
+     "x_rg11_A~n box: 1 gaps of more than 1 s after its first row: 82-92",
+     "x_rg11_A~n box: 4 short gaps (1 s or less): 64-65, 69, 73, 77-79"
+    ],
+    "frame_100m": 59,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg12_A",
+    "cond": "",
+    "name": "x_rg12_A_wheelchair",
+    "cls": "wheelchair",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 126,
+    "to_m": 40,
+    "detected_m": 95.07,
+    "first_alarm_m": 95,
+    "first_row_m": 112,
+    "classified_m": 88.19,
+    "first_named_m": 88,
+    "alarm_share": 0.65,
+    "names_at_alarm": {
+     "wheelchair": 29,
+     "object at switch": 4
+    },
+    "wrong_names": {
+     "object at switch": 4
+    },
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.03,
+    "defect_lines": [],
+    "frame_100m": 15,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg12_A",
+    "cond": "",
+    "name": "x_rg12_A_bicycle",
+    "cls": "bicycle",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 209,
+    "to_m": 41,
+    "detected_m": 84.1,
+    "first_alarm_m": 150,
+    "first_row_m": 194,
+    "classified_m": 84.1,
+    "first_named_m": 84,
+    "alarm_share": 0.51,
+    "names_at_alarm": {
+     "bicycle": 26,
+     "object at switch": 24
+    },
+    "wrong_names": {
+     "object at switch": 24
+    },
+    "lost200_frame": [
+     69,
+     91
+    ],
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 16,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 2.46,
+    "defect_lines": [
+     "x_rg12_A bicycle: the range steps by more than 2 m against the odometer in 1 pictures: +2.5 m @49",
+     "x_rg12_A bicycle: two or more rows on it in 16 pictures (82-83, 85-98)",
+     "x_rg12_A bicycle: 1 gaps of more than 1 s after its first row: 64-72",
+     "x_rg12_A bicycle: 6 short gaps (1 s or less): 44, 47, 52, 56, 58, 62"
+    ],
+    "frame_100m": 60,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg12_A~n",
+    "cond": "~n",
+    "name": "x_rg12_A_wheelchair",
+    "cls": "wheelchair",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 126,
+    "to_m": 40,
+    "detected_m": 43.47,
+    "first_alarm_m": 43,
+    "first_row_m": 43,
+    "classified_m": 43.47,
+    "first_named_m": 43,
+    "alarm_share": 0.06,
+    "names_at_alarm": {
+     "wheelchair": 3
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 0,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.7,
+    "defect_lines": [],
+    "frame_100m": 15,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg12_A~n",
+    "cond": "~n",
+    "name": "x_rg12_A_bicycle",
+    "cls": "bicycle",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 209,
+    "to_m": 41,
+    "detected_m": 41.1,
+    "first_alarm_m": 82,
+    "first_row_m": 89,
+    "classified_m": 41.1,
+    "first_named_m": 79,
+    "alarm_share": 0.04,
+    "names_at_alarm": {
+     "object": 2,
+     "bicycle": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": [
+     82,
+     69
+    ],
+    "class_changes": 1,
+    "id_switches": 1,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.56,
+    "defect_lines": [
+     "x_rg12_A~n bicycle: the row's id changes 1 times: c6->c8 @98",
+     "x_rg12_A~n bicycle: 1 gaps of more than 1 s after its first row: 77-97"
+    ],
+    "frame_100m": 60,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg13_A",
+    "cond": "",
+    "name": "x_rg13_A_bicycle",
+    "cls": "bicycle",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 210,
+    "to_m": 41,
+    "detected_m": 66.85,
+    "first_alarm_m": 67,
+    "first_row_m": 201,
+    "classified_m": 53.09,
+    "first_named_m": 53,
+    "alarm_share": 0.16,
+    "names_at_alarm": {
+     "bicycle": 8,
+     "object on switch": 7,
+     "object at switch": 1
+    },
+    "wrong_names": {
+     "object at switch": 1,
+     "object on switch": 7
+    },
+    "lost200_frame": null,
+    "class_changes": 2,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.18,
+    "defect_lines": [
+     "x_rg13_A bicycle: the class changes 2 times (settles 17 s after the first row, at 53 m): object at switch->object on switch @84, object on switch->bicycle @91"
+    ],
+    "frame_100m": 64,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg13_A~n",
+    "cond": "~n",
+    "name": "x_rg13_A_bicycle",
+    "cls": "bicycle",
+    "kind": "object",
+    "lying": false,
+    "pixels": "real",
+    "from_m": 210,
+    "to_m": 41,
+    "detected_m": 49.65,
+    "first_alarm_m": 50,
+    "first_row_m": 69,
+    "classified_m": 49.65,
+    "first_named_m": 50,
+    "alarm_share": 0.06,
+    "names_at_alarm": {
+     "bicycle": 6
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 5,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 1.4,
+    "defect_lines": [
+     "x_rg13_A~n bicycle: two or more rows on it in 5 pictures (94-98)"
+    ],
+    "frame_100m": 64,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg14_A",
+    "cond": "",
+    "name": "x_rg14_A_ladder",
+    "cls": "ladder",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 228,
+    "to_m": 40,
+    "detected_m": 65.97,
+    "first_alarm_m": 66,
+    "first_row_m": 136,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.15,
+    "names_at_alarm": {
+     "object at switch": 16
+    },
+    "wrong_names": {
+     "object at switch": 16
+    },
+    "lost200_frame": null,
+    "class_changes": 0,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.13,
+    "defect_lines": [],
+    "frame_100m": 74,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg14_A~n",
+    "cond": "~n",
+    "name": "x_rg14_A_ladder",
+    "cls": "ladder",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 228,
+    "to_m": 40,
+    "detected_m": null,
+    "first_alarm_m": null,
+    "first_row_m": 52,
+    "classified_m": null,
+    "first_named_m": null,
+    "alarm_share": 0.0,
+    "names_at_alarm": {},
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 0,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.6,
+    "defect_lines": [],
+    "frame_100m": 74,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg46_A",
+    "cond": "",
+    "name": "x_rg46_A_person_lying",
+    "cls": "person",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 386,
+    "to_m": 40,
+    "detected_m": 232.86,
+    "first_alarm_m": 284,
+    "first_row_m": 295,
+    "classified_m": 53.98,
+    "first_named_m": 54,
+    "alarm_share": 0.57,
+    "names_at_alarm": {
+     "object at switch": 94,
+     "object on switch": 12,
+     "person": 9
+    },
+    "wrong_names": {
+     "object at switch": 94,
+     "object on switch": 12
+    },
+    "lost200_frame": null,
+    "class_changes": 2,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 1,
+    "conf_jumps": 0,
+    "largest_drop": 0.13,
+    "range_step_max_m": -0.09,
+    "defect_lines": [
+     "x_rg46_A person (lying): the class changes 2 times (settles 28 s after the first row, at 54 m): object at switch->object on switch @181, object on switch->person @193",
+     "x_rg46_A person (lying): confidence falls while the train approaches, 1 drops of 0.1 or more; largest 0.54->0.41 over pictures 59-86 (at 238 m): 0.54->0.41 @59-86"
+    ],
+    "frame_100m": 166,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg46_A~n",
+    "cond": "~n",
+    "name": "x_rg46_A_person_lying",
+    "cls": "person",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 386,
+    "to_m": 40,
+    "detected_m": 41.94,
+    "first_alarm_m": 42,
+    "first_row_m": 80,
+    "classified_m": 41.94,
+    "first_named_m": 42,
+    "alarm_share": 0.01,
+    "names_at_alarm": {
+     "person": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.39,
+    "defect_lines": [
+     "x_rg46_A~n person (lying): 1 gaps of more than 1 s after its first row: 181-199"
+    ],
+    "frame_100m": 166,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg48_A",
+    "cond": "",
+    "name": "x_rg48_A_person_lying",
+    "cls": "person",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 489,
+    "to_m": 42,
+    "detected_m": 389.05,
+    "first_alarm_m": 389,
+    "first_row_m": 403,
+    "classified_m": 368.41,
+    "first_named_m": 368,
+    "alarm_share": 0.78,
+    "names_at_alarm": {
+     "person": 191,
+     "object": 12
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.19,
+    "defect_lines": [],
+    "frame_100m": 226,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg48_A~n",
+    "cond": "~n",
+    "name": "x_rg48_A_person_lying",
+    "cls": "person",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 489,
+    "to_m": 42,
+    "detected_m": 72.57,
+    "first_alarm_m": 73,
+    "first_row_m": 88,
+    "classified_m": 69.13,
+    "first_named_m": 69,
+    "alarm_share": 0.07,
+    "names_at_alarm": {
+     "person": 17,
+     "object": 2
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 1,
+    "id_switches": 0,
+    "duplicate_pictures": 0,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": 0.79,
+    "defect_lines": [],
+    "frame_100m": 226,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg57a_A",
+    "cond": "",
+    "name": "x_rg57a_A_gate",
+    "cls": "gate",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 2036,
+    "to_m": 41,
+    "detected_m": 574.08,
+    "first_alarm_m": 622,
+    "first_row_m": 641,
+    "classified_m": 40.88,
+    "first_named_m": 41,
+    "alarm_share": 0.28,
+    "names_at_alarm": {
+     "object": 181,
+     "person": 142,
+     "gate": 1
+    },
+    "wrong_names": {
+     "person": 142
+    },
+    "lost200_frame": null,
+    "class_changes": 2,
+    "id_switches": 0,
+    "duplicate_pictures": 10,
+    "conf_drops": 2,
+    "conf_jumps": 0,
+    "largest_drop": 0.14,
+    "range_step_max_m": 0.14,
+    "defect_lines": [
+     "x_rg57a_A gate: the class changes 2 times (settles 70 s after the first row, at 41 m): object->person @1018, person->gate @1160",
+     "x_rg57a_A gate: confidence falls while the train approaches, 2 drops of 0.1 or more; largest 0.61->0.47 over pictures 833-844 (at 584 m): 0.58->0.48 @823-831, 0.61->0.47 @833-844",
+     "x_rg57a_A gate: two or more rows on it in 10 pictures (1121-1122, 1124-1125, 1127-1128, 1130-1131, 1133-1134)"
+    ],
+    "frame_100m": 1126,
+    "frame_first": 0
+   },
+   {
+    "package": "x_rg57a_A~n",
+    "cond": "~n",
+    "name": "x_rg57a_A_gate",
+    "cls": "gate",
+    "kind": "object",
+    "lying": true,
+    "pixels": "real",
+    "from_m": 2036,
+    "to_m": 41,
+    "detected_m": 109.68,
+    "first_alarm_m": 110,
+    "first_row_m": 110,
+    "classified_m": 109.68,
+    "first_named_m": 110,
+    "alarm_share": 0.04,
+    "names_at_alarm": {
+     "gate": 41
+    },
+    "wrong_names": {},
+    "lost200_frame": null,
+    "class_changes": 0,
+    "id_switches": 0,
+    "duplicate_pictures": 41,
+    "conf_drops": 0,
+    "conf_jumps": 0,
+    "largest_drop": 0.0,
+    "range_step_max_m": -0.66,
+    "defect_lines": [
+     "x_rg57a_A~n gate: two or more rows on it in 41 pictures (1120-1160)"
+    ],
+    "frame_100m": 1126,
+    "frame_first": 0
+   }
+  ],
+  "packages": [
+   {
+    "package": "x_rg05a_A",
+    "cond": "",
+    "src": "rg05a",
+    "minutes": {
+     "plain": 0.773
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 223,
+    "max_rows": 1
+   },
+   {
+    "package": "x_rg05a_A~n",
+    "cond": "~n",
+    "src": "rg05a",
+    "minutes": {
+     "plain": 0.773
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 148,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg05a_B",
+    "cond": "",
+    "src": "rg05a",
+    "minutes": {
+     "plain": 1.553
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 420,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg05a_B~g",
+    "cond": "~g",
+    "src": "rg05a",
+    "minutes": {
+     "plain": 1.553
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 852,
+    "max_rows": 3
+   },
+   {
+    "package": "x_rg60_B",
+    "cond": "",
+    "src": "rg60",
+    "minutes": {
+     "parallel": 1.663
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 452,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg60_B~g",
+    "cond": "~g",
+    "src": "rg60",
+    "minutes": {
+     "parallel": 1.663
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {
+     "parallel": 2
+    },
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 908,
+    "max_rows": 3
+   },
+   {
+    "package": "x_rg60_B~n",
+    "cond": "~n",
+    "src": "rg60",
+    "minutes": {
+     "parallel": 1.663
+    },
+    "fa_s": {
+     "parallel": 42.8
+    },
+    "fa_events": {
+     "parallel": 6
+    },
+    "wrong_person_events": {
+     "parallel": 6
+    },
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.85,
+     295,
+     "c1",
+     "person",
+     479.4,
+     "parallel"
+    ],
+    "rows": 395,
+    "max_rows": 5
+   },
+   {
+    "package": "x_rgs29_B",
+    "cond": "",
+    "src": "rgs29",
+    "minutes": {
+     "unlabelled": 1.18
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 291,
+    "max_rows": 1
+   },
+   {
+    "package": "x_rg11_A",
+    "cond": "",
+    "src": "rg11",
+    "minutes": {
+     "parallel": 0.047,
+     "switch": 0.46
+    },
+    "fa_s": {
+     "switch": 1.2
+    },
+    "fa_events": {
+     "switch": 2
+    },
+    "wrong_person_events": {
+     "switch": 1
+    },
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.86,
+     77,
+     "r2",
+     "person",
+     111.2,
+     "switch"
+    ],
+    "rows": 349,
+    "max_rows": 3
+   },
+   {
+    "package": "x_rg11_A~n",
+    "cond": "~n",
+    "src": "rg11",
+    "minutes": {
+     "parallel": 0.047,
+     "switch": 0.46
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 119,
+    "max_rows": 3
+   },
+   {
+    "package": "x_rg12_A",
+    "cond": "",
+    "src": "rg12",
+    "minutes": {
+     "switch": 0.613
+    },
+    "fa_s": {
+     "switch": 3.2
+    },
+    "fa_events": {
+     "switch": 2
+    },
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.819,
+     66,
+     "r1",
+     "bicycle",
+     89.4,
+     "switch"
+    ],
+    "rows": 240,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg12_A~n",
+    "cond": "~n",
+    "src": "rg12",
+    "minutes": {
+     "switch": 0.613
+    },
+    "fa_s": {
+     "switch": 4.2
+    },
+    "fa_events": {
+     "switch": 1
+    },
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.826,
+     178,
+     "c12",
+     "wheelchair",
+     22.6,
+     "switch"
+    ],
+    "rows": 217,
+    "max_rows": 3
+   },
+   {
+    "package": "x_rg13_A",
+    "cond": "",
+    "src": "rg13",
+    "minutes": {
+     "parallel": 0.057,
+     "switch": 0.56
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 120,
+    "max_rows": 1
+   },
+   {
+    "package": "x_rg13_A~n",
+    "cond": "~n",
+    "src": "rg13",
+    "minutes": {
+     "parallel": 0.057,
+     "switch": 0.56
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 72,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg14_A",
+    "cond": "",
+    "src": "rg14",
+    "minutes": {
+     "switch": 0.417
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 79,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg14_A~n",
+    "cond": "~n",
+    "src": "rg14",
+    "minutes": {
+     "switch": 0.417
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 30,
+    "max_rows": 2
+   },
+   {
+    "package": "x_rg46_A",
+    "cond": "",
+    "src": "rg46",
+    "minutes": {
+     "switch": 0.45,
+     "crossing": 0.173,
+     "plain": 0.087
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 329,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg46_A~n",
+    "cond": "~n",
+    "src": "rg46",
+    "minutes": {
+     "switch": 0.45,
+     "crossing": 0.173,
+     "plain": 0.087
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 212,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg48_A",
+    "cond": "",
+    "src": "rg48",
+    "minutes": {
+     "switch": 0.517,
+     "crossing": 0.15,
+     "plain": 0.253
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 400,
+    "max_rows": 5
+   },
+   {
+    "package": "x_rg48_A~n",
+    "cond": "~n",
+    "src": "rg48",
+    "minutes": {
+     "switch": 0.517,
+     "crossing": 0.15,
+     "plain": 0.253
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 226,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg57a_A",
+    "cond": "",
+    "src": "rg57a",
+    "minutes": {
+     "switch": 1.82,
+     "plain": 2.077
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {
+     "plain": 1
+    },
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 579,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg57a_A~n",
+    "cond": "~n",
+    "src": "rg57a",
+    "minutes": {
+     "switch": 1.82,
+     "plain": 2.077
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 363,
+    "max_rows": 4
+   },
+   {
+    "package": "x_rg54_A",
+    "cond": "",
+    "src": "rg54",
+    "minutes": {
+     "parallel": 0.547,
+     "switch": 0.64,
+     "plain": 0.657
+    },
+    "fa_s": {
+     "plain": 5.8
+    },
+    "fa_events": {
+     "plain": 1
+    },
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.648,
+     371,
+     "c4",
+     "object",
+     221.8,
+     "plain"
+    ],
+    "rows": 459,
+    "max_rows": 1
+   },
+   {
+    "package": "x_rg54_A~n",
+    "cond": "~n",
+    "src": "rg54",
+    "minutes": {
+     "parallel": 0.547,
+     "switch": 0.64,
+     "plain": 0.657
+    },
+    "fa_s": {
+     "plain": 6.2
+    },
+    "fa_events": {
+     "plain": 1
+    },
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": [
+     0.661,
+     371,
+     "c5",
+     "object",
+     222.5,
+     "plain"
+    ],
+    "rows": 126,
+    "max_rows": 1
+   },
+   {
+    "package": "x_rg55_A",
+    "cond": "",
+    "src": "rg55",
+    "minutes": {
+     "parallel": 0.747
+    },
+    "fa_s": {},
+    "fa_events": {},
+    "wrong_person_events": {},
+    "infra_on_real": 0,
+    "infra_on_real_frames": "",
+    "worst_fa": null,
+    "rows": 0,
+    "max_rows": 0
+   }
+  ],
+  "summary": {
+   "radar": {
+    "persons": {
+     "n": 4,
+     "detected": 4,
+     "detected_median_m": 694,
+     "classified": 4,
+     "classified_median_m": 680,
+     "wrong_named": 2,
+     "lost_within_200m": 0
+    },
+    "objects": {
+     "n": 9,
+     "detected": 8,
+     "detected_median_m": 84,
+     "classified": 6,
+     "classified_median_m": 53,
+     "wrong_named": 7,
+     "lost_within_200m": 2
+    },
+    "zones": {
+     "crossing": {
+      "minutes": 0.3,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.0
+     },
+     "parallel": {
+      "minutes": 3.1,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.0
+     },
+     "plain": {
+      "minutes": 5.4,
+      "fa_events_per_min": 0.19,
+      "fa_s_per_min": 1.07,
+      "wrong_person_per_min": 0.19
+     },
+     "switch": {
+      "minutes": 5.5,
+      "fa_events_per_min": 0.73,
+      "fa_s_per_min": 0.8,
+      "wrong_person_per_min": 0.18
+     },
+     "unlabelled": {
+      "minutes": 1.2,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.0
+     },
+     "all": {
+      "minutes": 15.4,
+      "fa_events_per_min": 0.32,
+      "fa_s_per_min": 0.66,
+      "wrong_person_per_min": 0.13
+     }
+    },
+    "infra_on_real": 0
+   },
+   "competing echo": {
+    "persons": {
+     "n": 2,
+     "detected": 2,
+     "detected_median_m": 723,
+     "classified": 2,
+     "classified_median_m": 615,
+     "wrong_named": 1,
+     "lost_within_200m": 0
+    },
+    "zones": {
+     "parallel": {
+      "minutes": 1.7,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 1.2
+     },
+     "plain": {
+      "minutes": 1.6,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.0
+     },
+     "all": {
+      "minutes": 3.2,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.62
+     }
+    },
+    "infra_on_real": 0
+   },
+   "no radar": {
+    "persons": {
+     "n": 2,
+     "detected": 2,
+     "detected_median_m": 209,
+     "classified": 2,
+     "classified_median_m": 206,
+     "wrong_named": 0,
+     "lost_within_200m": 0
+    },
+    "objects": {
+     "n": 9,
+     "detected": 7,
+     "detected_median_m": 43,
+     "classified": 6,
+     "classified_median_m": 42,
+     "wrong_named": 0,
+     "lost_within_200m": 2
+    },
+    "zones": {
+     "crossing": {
+      "minutes": 0.3,
+      "fa_events_per_min": 0.0,
+      "fa_s_per_min": 0.0,
+      "wrong_person_per_min": 0.0
+     },
+     "parallel": {
+      "minutes": 2.3,
+      "fa_events_per_min": 2.59,
+      "fa_s_per_min": 18.5,
+      "wrong_person_per_min": 2.59
+     },
+     "plain": {
+      "minutes": 3.8,
+      "fa_events_per_min": 0.26,
+      "fa_s_per_min": 1.61,
+      "wrong_person_per_min": 0.0
+     },
+     "switch": {
+      "minutes": 5.5,
+      "fa_events_per_min": 0.18,
+      "fa_s_per_min": 0.77,
+      "wrong_person_per_min": 0.0
+     },
+     "all": {
+      "minutes": 12.0,
+      "fa_events_per_min": 0.67,
+      "fa_s_per_min": 4.45,
+      "wrong_person_per_min": 0.5
+     }
+    },
+    "infra_on_real": 0
+   }
+  }
+ },
+ "rules": {
+  "modules_switched_off": [
+   "branch",
+   "conf7",
+   "forks",
+   "n9",
+   "naming",
+   "option_a",
+   "order11",
+   "order9",
+   "person9",
+   "vest9",
+   "veto"
+  ],
+  "artefacts": [
+   {
+    "file": "eval/harness/out/step16/store_v3.npz",
+    "bytes": 1637947,
+    "arrays": {
+     "X": [
+      2302,
+      384
+     ],
+     "y": [
+      2302
+     ],
+     "src": [
+      2302
+     ]
+    },
+    "sources": [
+     "rg05a",
+     "rg05c",
+     "rg11",
+     "rg12",
+     "rg13",
+     "rg14",
+     "rg46",
+     "rg48",
+     "rg54",
+     "rg55",
+     "rg57a",
+     "rg60",
+     "rgs29"
+    ]
+   },
+   {
+    "file": "eval/harness/out/step18/llr18_v3.json",
+    "bytes": 804,
+    "meta": "{\"note\": \"variants/dino18.py install: evidence term of a confirmed track, LLR = w . (mean Z capped at 15, ln pictures seen capped at 100, k-NN share for a thing) + b; logistic fit, equal class weights, no negative weight; positives = every track-picture at a labelled thing, negatives = false tracks of drives; tracks of any:c2-8+b2-8 (Z 3) on the external DEV far packages (real and simulated pixels"
+   },
+   {
+    "file": "eval/harness/out/step18/store18_v3.npz",
+    "bytes": 2289699,
+    "arrays": {
+     "X": [
+      3304,
+      384
+     ],
+     "y": [
+      3304
+     ],
+     "classes": [
+      16
+     ],
+     "n_things": [],
+     "src": [
+      3304
+     ],
+     "place": [
+      3304
+     ],
+     "pn": [
+      3304
+     ],
+     "pix": [
+      3304
+     ],
+     "kind": [
+      3304
+     ],
+     "i": [
+      3304
+     ],
+     "s": [
+      3304
+     ]
+    },
+    "sources": [
+     "rg05a",
+     "rg05c",
+     "rg11",
+     "rg12",
+     "rg13",
+     "rg14",
+     "rg46",
+     "rg48",
+     "rg54",
+     "rg55",
+     "rg57a",
+     "rg60",
+     "rgs29"
+    ]
+   },
+   {
+    "file": "eval/harness/out/step39/namemap_levels.json",
+    "bytes": 3434,
+    "meta": "{}"
+   },
+   {
+    "file": "solution_v26/anchor.json",
+    "bytes": 205,
+    "meta": "{\"source\": \"ride frames 0-449 every 10th, label-free, railaxis.calibrate_anchor\"}",
+    "note": "its own description names the ride"
+   },
+   {
+    "file": "solution_v26/band_width.json",
+    "bytes": 430,
+    "meta": "{}"
+   },
+   {
+    "file": "solution_v26/blob_llr.json",
+    "bytes": 532,
+    "meta": "{\"source\": \"DEV only, B6R, eval/v26b_fit.py; step 0 (no blob) is reported but never used as evidence against an object\"}"
+   },
+   {
+    "file": "solution_v26/calibration.json",
+    "bytes": 9473,
+    "meta": "{\"description\": \"Forward camera calibration for this ride (tools/calib/README.md). Pinhole, no distortion model. Ground plane = plane of the rail tops. For a rail-top point at depth Z (m, along the track from the camera) and lateral X (m, + right), after undoing the roll about the vanishing point: v - v_h = F / Z and u - u_vp = f X / Z, F = f_times_h. Prepared offline from frames, ins.csv and rada",
+    "note": "its own description names the ride"
+   },
+   {
+    "file": "solution_v26/cue_llr.json",
+    "bytes": 4786,
+    "meta": "{\"source\": \"eval/fit_cue_llr.py: H0 original frames 0-449 random ranges (labelled objects +-30 m excluded); H1 eval/synth/fit pastes (near-person cut-outs). shrinkage to the pooled distribution (20 pseudo-counts), clip +-3.\"}"
+   },
+   {
+    "file": "solution_v26/far25.json",
+    "bytes": 495,
+    "meta": "{\"source\": \"eval/v25_make_table.py, FAR set DEV half only (eval/out/v25_amendments.md A1)\"}"
+   },
+   {
+    "file": "solution_v26/horizon_drift.json",
+    "bytes": 226,
+    "meta": "{}"
+   },
+   {
+    "file": "solution_v26/osm_infra.json",
+    "bytes": 1756,
+    "meta": "{\"source\": \"OpenStreetMap (ODbL), Overpass query of the ride bounding box, 2026-12-08\"}",
+    "note": "its own description names the ride"
+   },
+   {
+    "file": "solution_v26/pitch_row_model.json",
+    "bytes": 429,
+    "meta": "{\"n\": 832}"
+   }
+  ],
+  "code_files": [
+   "eval/harness/segmenters.py",
+   "eval/harness/variants/all30.py",
+   "eval/harness/variants/base.py",
+   "eval/harness/variants/compose.py",
+   "eval/harness/variants/dino16.py",
+   "eval/harness/variants/dino18.py",
+   "eval/harness/variants/dtxt30.py",
+   "eval/harness/variants/highlight.py",
+   "eval/harness/variants/nmap39.py",
+   "eval/harness/variants/region.py",
+   "eval/harness/variants/span38.py",
+   "eval/harness/variants/track.py",
+   "eval/harness/variants/v29.py",
+   "eval/harness/variants/v38e.py",
+   "eval/harness/variants/v38f.py",
+   "eval/harness/variants/v38h.py",
+   "eval/harness/variants/v38s.py",
+   "eval/harness/variants/words8.py",
+   "solution_v26/align25.py",
+   "solution_v26/camera.py",
+   "solution_v26/confidence.py",
+   "solution_v26/crop25.py",
+   "solution_v26/osm_map.py",
+   "solution_v26/params.py",
+   "solution_v26/perception.py",
+   "solution_v26/railaxis.py",
+   "solution_v26/railblob.py",
+   "solution_v26/tracking.py"
+  ],
+  "colour_lines": [
+   "eval/harness/variants/words8.py:2: PERSON = ['a person', 'a railway worker in a high-visibility vest', 'people standing on a railway track', 'a person lying on a railway track', 'a child']"
+  ],
+  "ride_specific_lines": [
+   "solution_v26/osm_map.py:12: def __init__(self, path=os.path.join(HERE, 'osm_infra.json')):"
+  ],
+  "tuned_lines": [
+   "eval/harness/segmenters.py:12: MODEL = 'facebook/mask2former-swin-large-mapillary-vistas-semantic'",
+   "eval/harness/segmenters.py:13: RAIL = 12",
+   "eval/harness/segmenters.py:14: CFGS = {'band': dict(above=163, cols=None), 'narrow': dict(above=163, cols=768)}",
+   "eval/harness/variants/all30.py:165: DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,",
+   "eval/harness/variants/dino16.py:30: MODEL = os.environ.get('D16_MODEL', 'v2')                              # v2 = facebook/dinov2-small (patch 14); v3 = facebook/dinov3-vits16-pretrain-lvd1689m (patch 16, 4 register tokens; Meta's DINOv3 licence, loaded from a local folder D16_V3)",
+   "eval/harness/variants/dino16.py:31: P, RES, S_MIN, HALF_M = (14, 42.0, 6.0, 2.5) if MODEL == 'v2' else (16, 48.0, 6.0, 2.5)          # both: a patch is 1 / 3 m, the strip 15 patches wide",
+   "eval/harness/variants/dino16.py:32: NC = int(2 * HALF_M * RES) // P; PM = P / RES",
+   "eval/harness/variants/dino16.py:33: BUF_N, BUF_M, BUF_MIN, SIG0 = int(os.environ.get('D16_BUF', '100')), 0.5, 8, float(os.environ.get('D16_SIG0', '0.02'))",
+   "eval/harness/variants/dino16.py:34: ZT = float(os.environ.get('D16_ZT', '3.0')); MIN_PATCH = int(os.environ.get('D16_MINP', '2')); CLEAR_M = float(os.environ.get('D16_CLEAR', '1.7'))",
+   "eval/harness/variants/dino16.py:35: TOL_M, TOL_R, LAT_M = 3.0, 0.15, 1.0",
+   "eval/harness/variants/dino16.py:36: HITS, WIN, STAND, MISS = int(os.environ.get('D16_HITS', '6')), int(os.environ.get('D16_WIN', '8')), 10, 2",
+   "eval/harness/variants/dino16.py:37: AVG = int(os.environ.get('D16_AVG', '5'))                              # pictures averaged on their place of the line before the level is applied",
+   "eval/harness/variants/dino16.py:38: MOVE = float(os.environ.get('D16_MOVE', '1.0'))                      # the train must have moved MOVE x the place tolerance",
+   "eval/harness/variants/dino16.py:39: RING, RED, MIN_AX = 1.15, (0, 0, 255), 9",
+   "eval/harness/variants/dino16.py:40: FOOT = float(os.environ.get('D16_FOOT', '0.75' if MODEL == 'v2' else '1.2'))",
+   "eval/harness/variants/dino16.py:189: KCLS = ['person', 'bicycle', 'wheelchair', 'box', 'ladder', 'branch', 'gate', 'track furniture', 'clear track']; K_NN = 10",
+   "eval/harness/variants/dino18.py:33: MEM_K, MEM_STEP, MEM_DEPTH, MEM_MIN = int(os.environ.get('D18_MEMK', '24')), float(os.environ.get('D18_MEMSTEP', '1.0')), float(os.environ.get('D18_MEMDEPTH', '500')), 3",
+   "eval/harness/variants/dino18.py:177: DEFAULT = 'any:c2-8+b2-8@5'            # step 16's term first, then the before-only term at its own level 5: on DEV the false tracks of the ride stay at 0 (RESULTS.md 18.2)",
+   "eval/harness/variants/dino18.py:178: SENSITIVE = 'any:c2-8+b2-8'            # both at Z 3: more of everything (tripod from 103 m, 2.7 false tracks per minute on the ride): only behind a second stage",
+   "eval/harness/variants/highlight.py:24: MIN_AX, RED, DIM, BLUR = 9, (0, 0, 255), 0.55, 4.0",
+   "eval/harness/variants/nmap39.py:19: ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)",
+   "eval/harness/variants/region.py:20: BAND_W, H_NOM = 1.70, 1.8",
+   "eval/harness/variants/region.py:21: ONE = (0.7, 1.3)",
+   "eval/harness/variants/track.py:14: ROWS, Q, GATE2, COAST, HOLD = 4.0, 0.02, 9.0, 15, 2",
+   "solution_v26/align25.py:16: ROW_MAX = 80             # features down to this many rows under the horizon (ground beyond about 130 m): near ballast aliases",
+   "solution_v26/align25.py:17: LK = dict(winSize=(21, 21), maxLevel=3, criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01))",
+   "solution_v26/align25.py:18: FB_MAX_PX = 0.5          # forward-backward tracking check",
+   "solution_v26/align25.py:19: MIN_PTS = 25",
+   "solution_v26/camera.py:26: RAIL, PERSON, BICYCLIST, MOTORCYCLIST, OTHER_RIDER = 12, 19, 20, 21, 22",
+   "solution_v26/camera.py:27: BRIDGE = 16",
+   "solution_v26/camera.py:28: ANIMAL = 1",
+   "solution_v26/camera.py:29: VEHICLES = (52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62)",
+   "solution_v26/camera.py:32: BACKGROUND = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23, 24, 25, 26, 27, 28, 29, 30, 31, 36, 41, 43,",
+   "solution_v26/camera.py:37: MODEL = 'facebook/mask2former-swin-large-mapillary-vistas-semantic'",
+   "solution_v26/confidence.py:28: TIERS = [0.0, 10.0, 13.0, 16.0, 20.0, 25.0, 30.0, 45.0]",
+   "solution_v26/confidence.py:29: ZERO_TABLE = {'tiers': TIERS, 'kappa': 0.5, 'joint': {}, 'width': {}}",
+   "solution_v26/confidence.py:30: LLR_FRAME_CAP = 2.0",
+   "solution_v26/crop25.py:17: CROP, STACK = os.environ.get('V25_CROP', '0') == '1', os.environ.get('V25_STACK', '0') == '1'",
+   "solution_v26/crop25.py:18: N, SC, FX, FY = 96, 4, 48, 70                     # crop in source px, upsampling, foot point in the crop",
+   "solution_v26/crop25.py:19: Z_MIN, Z_MAX, MAX_TRACKS = 200.0, 700.0, 4",
+   "solution_v26/crop25.py:22: H3 = lambda M: np.vstack([M, [0, 0, 1]])",
+   "solution_v26/params.py:17: FRAME_LATENCY_MS = 175                          # frames match the INS 150-200 ms before time_ms",
+   "solution_v26/params.py:18: IMG_W, IMG_H = 1280, 720",
+   "solution_v26/params.py:19: RAIL_BAND_W = 1.70                              # m: width of the \"rail track\" mask band (gauge 1.435 + heads + margin)",
+   "solution_v26/params.py:22: RADAR_CLOCK_OFFSET_MS = 0                       # residual minimum between -170 and -10 ms",
+   "solution_v26/params.py:23: CONFIRM_N = 3                                   # measured reports before a track is an object (M-of-N, literature a/c)",
+   "solution_v26/params.py:24: STILL_SD_MAX_M = 1.5                            # sd of range+odometer allowed for a still object (observed 0.26-0.40 m)",
+   "solution_v26/params.py:25: STALE_AFTER_S = 2.5                             # ~3 missed reports at 0.8 s",
+   "solution_v26/params.py:26: STALE_DROP_S = 60.0                             # forget a stale track after this long without measurement",
+   "solution_v26/params.py:27: DROP_BEHIND_M = 2.0                             # drop an object once it is this far behind the antenna",
+   "solution_v26/params.py:30: PRIOR_LOGODDS = -2.0                            # p = 0.12 before any evidence",
+   "solution_v26/params.py:31: RADAR_LLR_PER_MEAS = 0.35                       # per measured, still-consistent report",
+   "solution_v26/params.py:32: RADAR_LLR_CAP = 1.0                             # radar alone tops out at p ~ 0.27 above the prior... see DECISIONS",
+   "solution_v26/params.py:33: STALE_DECAY_PER_S = 0.01                        # log-odds lost per second while stale",
+   "solution_v26/params.py:34: CAM_LOGODDS_MIN, CAM_LOGODDS_MAX = -4.0, 5.0    # clamp of the accumulated camera evidence",
+   "solution_v26/params.py:35: CAM_FORGET = 0.97                               # per-frame forgetting of camera evidence (memory ~ 33 frames = 6.6 s)",
+   "solution_v26/params.py:36: INFRA_GATE_M = 8.0                              # radar object within this (or 3 % of range) of a mapped structure",
+   "solution_v26/params.py:37: INFRA_LLR = 1.0                                 # log-odds removed for a radar object explained by the map",
+   "solution_v26/params.py:38: KAPPA_SCALE = 1.0                               # multiplies the cue table's kappa (sensitivity only)",
+   "solution_v26/params.py:39: REPORT_MIN_P = 0.15                             # rows below this confidence are not reported",
+   "solution_v26/params.py:40: PERSON_MIN_P = 0.3                              # class 'person' only on rows at least this confident",
+   "solution_v26/params.py:41: RADAR_FLOOR_P = 0.16                            # floor for a radar-confirmed object while the radar still measures it",
+   "solution_v26/params.py:44: PERSON_H_M = 1.7",
+   "solution_v26/params.py:45: MIN_PERSON_PX_FOR_ID = 14                       # person height (px) from which the person label is trusted",
+   "solution_v26/params.py:46: CORRIDOR_HALF_M = 1.6                           # objects within +-1.6 m of the track centre (gauge/2 + margin)",
+   "solution_v26/params.py:47: HORIZON_SD_PX = _CAL['vanishing_point_px']['frame_to_frame_sd_px'][0]   # 3.7 px per-frame horizon jitter",
+   "solution_v26/params.py:48: GRADE_TOL_PX = 2.0                              # residual grade effect after the pitch model (sd ~2.4-2.9 px, absorbed with the jitter term)",
+   "solution_v26/params.py:50: UNMATCHED_COST = 1.5                            # assignment: cost of leaving a radar object without a blob",
+   "solution_v26/params.py:56: LATCH_P = 1.01                                  # latch OFF in v16 (v16L experiment used 0.9: it also locks in false confirmations, DECISIONS #40)",
+   "solution_v26/params.py:57: LATCH_HOLD_P = 0.5",
+   "solution_v26/params.py:64: DRIFT_WINDOW = 100                              # valid frames in the rolling median (~20 s)",
+   "solution_v26/params.py:65: DRIFT_MIN_N = 30                                # valid frames before any correction",
+   "solution_v26/params.py:66: DRIFT_DEADBAND_PX = 6.0                         # corrections smaller than this are not applied (clean ride: |change| <= 2.5)",
+   "solution_v26/params.py:67: DRIFT_GATE_PX = 40.0                            # single-frame estimates farther than this from the reference are ignored",
+   "solution_v26/params.py:68: DRIFT_BUSY_M = (20.0, 170.0)                    # skip frames with a radar object in this range (it widens the band)",
+   "solution_v26/perception.py:27: BLOB = os.environ.get('V26_BLOB', '0') == '1'            # v26: missing rail as evidence for a radar object",
+   "solution_v26/perception.py:28: BLOB_ALONE = BLOB and os.environ.get('V26_ALONE', '1') == '1'      # v26: a steady blob without radar is an object of its own",
+   "solution_v26/perception.py:29: BLOB_RADAR = BLOB and os.environ.get('V26_RADAR', '0') == '1'      # v26: blob evidence for radar objects (off in v26b)",
+   "solution_v26/railaxis.py:12: K_HUBER = 1.5            # Huber knee in units of the robust scale",
+   "solution_v26/railaxis.py:13: SCALE_MIN_PX = 1.5       # lower bound of the robust residual scale (mask edge jitter)",
+   "solution_v26/railaxis.py:14: N_PRIOR = 20.0           # ridge weight (observations per coefficient) towards the previous frame's coefficients",
+   "solution_v26/railaxis.py:15: N_PRIOR_FIRST = 2.0",
+   "solution_v26/railaxis.py:16: MIN_OBS = 60             # edge observations needed to update the model",
+   "solution_v26/railaxis.py:17: D_MIN = 8                # rows closer to the horizon than this are not used",
+   "solution_v26/railaxis.py:18: HOLE_RUN_M = 0.2         # a row is a hole row if the expected band has a not-seen stretch at least this wide (m, and >= 4 px)",
+   "solution_v26/railaxis.py:19: MIN_ROWS = 3             # a blob needs this many hole rows",
+   "solution_v26/railaxis.py:20: GAP_ROWS = 1             # hole rows closer than this many rows are one blob",
+   "solution_v26/railaxis.py:21: MIN_BAND_PX = 6.0        # rows whose expected band is narrower are not judged",
+   "solution_v26/railaxis.py:22: REACH_FRAC = 0.5         # reach limit: the top-most row where this share of the band is seen",
+   "solution_v26/railaxis.py:30: MAX_STEP_M = 0.10        # F1: largest lateral move of the model per frame at 20 / 50 / 100 m",
+   "solution_v26/railaxis.py:31: PAIR_OK = (0.85, 1.15)   # F2: run width / expected width of a trusted pair",
+   "solution_v26/railaxis.py:32: PAIR_W_BAD = 0.2         # F2: weight of the edges of a row that is not a trusted pair",
+   "solution_v26/railaxis.py:33: EDGE_GATE = 0.35         # F2: such an edge only votes if within this many widths of the carried line",
+   "solution_v26/railaxis.py:34: KAPPA_MAX = 1.0 / 300.0  # F3: m^-1",
+   "solution_v26/railaxis.py:35: REF_Z = (20.0, 50.0, 100.0)",
+   "solution_v26/railaxis.py:216: W_EDGE, W_COV = 1.0, 1.0",
+   "solution_v26/railaxis.py:217: W_DK = 30.0              # penalty of 1/500 m^-1 of curvature change = W_DK score points (score = 100 x mean rows)",
+   "solution_v26/railaxis.py:218: W_DK1 = 30.0             # penalty weight of |k1 - k0| (the far segment may bend; post-hoc split from W_DK, amendment 2d)",
+   "solution_v26/railaxis.py:219: W_INS_FRAC = 0.5         # INS curvature prior weight relative to W_DK",
+   "solution_v26/railaxis.py:220: MAX_DK = 1.0 / 60000.0   # carried k0 may change by this much per frame",
+   "solution_v26/railaxis.py:221: Z_BREAK = 60.0",
+   "solution_v26/railaxis.py:222: K_MAX = 1.0 / 200.0",
+   "solution_v26/railaxis.py:223: N_K = 161",
+   "solution_v26/railaxis.py:224: Z_FAR = 200.0",
+   "solution_v26/railaxis.py:225: Z_JUDGE = 110.0          # blobs are judged out to this range only (the coordinator's prototype: first 110 m)",
+   "solution_v26/railaxis.py:226: SUPPORT_WIN = 15",
+   "solution_v26/railaxis.py:227: SUPPORT_MIN = 0.5",
+   "solution_v26/railblob.py:21: RATE = 1.0 / 100000.0    # near curvature may change by this much per metre travelled",
+   "solution_v26/railblob.py:22: GAIN = 5.0               # a second, far curvature needs this many score points (100 x share of rows)",
+   "solution_v26/railblob.py:23: W_DK = 30.0              # penalty points for a curvature change of 1/500 per m",
+   "solution_v26/railblob.py:24: PEN_CAP = 15.0           # B3: the penalty for a curvature change never exceeds this many points (a tight curve is allowed if the rail shows it very clearly)",
+   "solution_v26/railblob.py:25: DK_DS = 1.0 / 30000.0    # beyond the last rail seen, the curvature can change by this much per metre (60 m transition into a 500 m curve)",
+   "solution_v26/railblob.py:26: Z_NEAR = 60.0            # rows nearer than this fit the near curvature",
+   "solution_v26/railblob.py:27: BREAKS = (40.0, 70.0, 100.0)",
+   "solution_v26/railblob.py:28: FAR_GAIN = 0.3           # share of an accepted far curvature that enters the map per frame",
+   "solution_v26/railblob.py:29: Z_CAP = 200.0            # nothing is judged beyond this",
+   "solution_v26/railblob.py:30: Z_FIT = 200.0            # rows out to here take part in the fit",
+   "solution_v26/railblob.py:31: HOLD_M = 0.05            # v26b: below this travel since the last frame the train stands",
+   "solution_v26/railblob.py:32: CELL = 5.0               # m, cell of the curvature map",
+   "solution_v26/railblob.py:33: PLAUS = 3.0              # curvatures within this many points of the chosen one are still plausible",
+   "solution_v26/railblob.py:34: CAP_NEW, CAP_SEEN = 1.0 / 500.0, 1.0 / 40000.0    # largest plausible curvature error where the track was never / already seen",
+   "solution_v26/railblob.py:35: DZ = 2.5",
+   "solution_v26/railblob.py:39: GRID = _g / 80.0         # curvature changes, fine near 0, up to 1/80",
+   "solution_v26/railblob.py:215: MIN_BAND_PX = 30.0       # the band is at least this wide where it is judged (a-priori; 264 m in our camera, so Z_CAP decides there)",
+   "solution_v26/railblob.py:216: EDGE_M = 0.10            # the outer 10 cm of the band are not judged (edge of the mask jitters)",
+   "solution_v26/railblob.py:220: SCORE_MIN = 0.024                        # B6: at most 1 false blob per 100 clear DEV frames",
+   "solution_v26/railblob.py:221: LAT = np.arange(-0.85, 0.8501, 0.05)     # m across the track",
+   "solution_v26/railblob.py:222: MIN_W_M, MIN_ROWS = 0.10, 3              # a missing piece is at least this wide (m across) and this many image rows high",
+   "solution_v26/railblob.py:223: LEG_GAP_M = 1.0                          # two feet at the same distance that together are narrower than this are one object",
+   "solution_v26/railblob.py:224: SEEN_P = 0.8                             # B4: rail counts as seen from this probability on",
+   "solution_v26/railblob.py:226: ROWS_OFF = 4.0                           # v26d: typical error of a foot row (horizon jitter 3.7 rows per frame, calibration.json)",
+   "solution_v26/railblob.py:227: LEGS = 0.35                              # v26d: the network often leaves out the legs: the hole may start up to a third of a person's height below the body",
+   "solution_v26/railblob.py:228: CLAIM = os.environ.get('V26_CLAIM', '1') == '1'      # v26c: a blob on a body that is reported already is not a second object (0 = v26b)",
+   "solution_v26/railblob.py:229: MERGE_LOW_M = 0.5                        # two pieces that join less than this above their feet are one object",
+   "solution_v26/railblob.py:230: GAP_ROWS = 2                             # seen rows allowed inside one blob",
+   "solution_v26/railblob.py:231: ENDS_SHARE = 0.85                        # the whole band is missing (share of the judged width)",
+   "solution_v26/railblob.py:233: INNER_M = 0.15                           # B2: the blob score counts only what is missing at least this far inside the judged edge",
+   "solution_v26/railblob.py:234: END_FIXED, END_WIN = True, 12            # B5: an end of the rail that stays at one place on the ground for 12 frames is an object",
+   "solution_v26/railblob.py:235: END_TOL = 0.25                           # the mask may end this much nearer than usual before it counts as hidden"
+  ],
+  "ride_set_lines": [
+   "eval/harness/variants/dino18.py:177: DEFAULT = 'any:c2-8+b2-8@5'            # step 16's term first, then the before-only term at its own level 5: on DEV the false tracks of the ride stay at 0 (RESULTS.md 18.2)",
+   "eval/harness/variants/dino18.py:178: SENSITIVE = 'any:c2-8+b2-8'            # both at Z 3: more of everything (tripod from 103 m, 2.7 false tracks per minute on the ride): only behind a second stage",
+   "solution_v26/params.py:66: DRIFT_DEADBAND_PX = 6.0                         # corrections smaller than this are not applied (clean ride: |change| <= 2.5)"
+  ],
+  "switches": {
+   "name": "v38h",
+   "all30": {
+    "DOWN": 0.12,
+    "name": true,
+    "txt": true,
+    "NAVG": 5,
+    "dino_store": "out/step18/store18_v3.npz",
+    "dino_table": "out/step18/llr18_v3.json",
+    "dino_spec": "any:c2-8+b2-8@5",
+    "hold": true,
+    "merge": true,
+    "decide": true,
+    "FAR_T": 0.025,
+    "FAR_Z": 400.0,
+    "moving": true,
+    "OWN_KEEP": 0.2,
+    "K_HOLD": 2.0,
+    "dbody": true,
+    "wide": true,
+    "did_fix": true,
+    "look": true,
+    "LOOK_SHARE": 0.3,
+    "GC_VOTES": 6,
+    "dfoot": "person",
+    "swname": true,
+    "sw_safe": true,
+    "span_shape": true,
+    "BACK_N": 25,
+    "nmap": "swap",
+    "echo_first": true,
+    "R_AT": -1.4,
+    "R_STEP": 0.25,
+    "R_CAP": -0.4,
+    "swword": true,
+    "onsw": true,
+    "ONSW_Q": "dino",
+    "stab": true,
+    "foot": "soft"
+   },
+   "masks": "own",
+   "track": true,
+   "env": {
+    "V26_BLOB": "1",
+    "V26_ALONE": "1",
+    "V26_RADAR": "0",
+    "V25_CROP": "1",
+    "D16_MODEL": "v3"
+   },
+   "forks": false,
+   "n9": false,
+   "naming": null,
+   "conf7": null,
+   "branch": false,
+   "option_a": null,
+   "veto": null,
+   "crossing": false,
+   "far_hold": 0.0,
+   "vest9": null,
+   "far_excl": false,
+   "mask_lag": 0,
+   "far_prev": false,
+   "person9": null,
+   "folder": "solution_v26"
+  },
+  "causal": {
+   "pictures": 470,
+   "identical": 470,
+   "first_difference": null
+  }
+ },
+ "defects": [
+  [
+   "blocker",
+   "external: 4 of 26 things are lost within 200 m (alarmed inside 200 m, then no alarm row for more than 1 s; must be 0): x_rg11_A box at 59 m (picture 87), x_rg11_A~n box at 52 m (picture 82), x_rg12_A bicycle at 91 m (picture 69), x_rg12_A~n bicycle at 69 m (picture 82)"
+  ],
+  [
+   "major",
+   "1 code lines carry ride-specific places or tables (section E)"
+  ],
+  [
+   "major",
+   "1 code lines mention a colour / clothing cue (section E lists them; check whether they are active in this version)"
+  ],
+  [
+   "major",
+   "external cleanliness: the row's id changes (count), on 2 of 26 things: x_rg11_A~n box 1, x_rg12_A~n bicycle 1"
+  ],
+  [
+   "major",
+   "external cleanliness: two or more rows on one thing in more than 5 pictures, on 6 of 26 things: x_rg57a_A~n gate 41, x_rg12_A bicycle 16, x_rg57a_A gate 10, x_rg05a_B person 6, x_rg05a_B~g person 6, x_rg11_A~n box 6"
+  ],
+  [
+   "major",
+   "external: 10 of 26 things carry a wrong name at alarm level: x_rg60_B person {'object at switch': 66}, x_rg60_B~g person {'object at switch': 14}, x_rgs29_B person {'object at switch': 8}, x_rg11_A box {'object at switch': 1, 'object on switch': 20}, x_rg12_A wheelchair {'object at switch': 4}, x_rg12_A bicycle {'object at switch': 24}, x_rg13_A bicycle {'object at switch': 1, 'object on switch': 7}, x_rg14_A ladder {'object at switch': 16}, x_rg46_A person lying {'object at switch': 94, 'object on switch': 12}, x_rg57a_A gate {'person': 142}"
+  ],
+  [
+   "minor",
+   "'sources' names the camera on 51 rows nearer than 28 m, below the picture's lower edge (pictures 727-777)"
+  ],
+  [
+   "minor",
+   "3 constants say in their own comment that they were set with the ride, the workers or this line in view (section E)"
+  ],
+  [
+   "minor",
+   "person_far: the class changes 2 times (settles 68 s after the first row, at 385 m): object->object at switch @373, object at switch->person @480"
+  ],
+  [
+   "minor",
+   "person_near: the class changes 2 times (settles 42 s after the first row, at 452 m): object->object at switch @311, object at switch->person @421"
+  ],
+  [
+   "minor",
+   "row r1 (person_far) is carried for 249 pictures (529-777) after the radar's last measurement of that track, up to 55 s stale"
+  ],
+  [
+   "minor",
+   "switch-2 echo: confidence falls while the train approaches, 2 drops of 0.1 or more; largest 0.53->0.4 over pictures 543-605 (at 137 m): 0.52->0.41 @398-488, 0.53->0.4 @543-605"
+  ]
+ ],
+ "findings": [
+  [
+   "blocker",
+   "external: 4 of 26 things are lost within 200 m (alarmed inside 200 m, then no alarm row for more than 1 s; must be 0): x_rg11_A box at 59 m (picture 87), x_rg11_A~n box at 52 m (picture 82), x_rg12_A bicycle at 91 m (picture 69), x_rg12_A~n bicycle at 69 m (picture 82)"
+  ],
+  [
+   "major",
+   "ride: the far worker is classified from 385 m at 1x, 42 m later than the submitted v16 (427 m)"
+  ],
+  [
+   "major",
+   "ride: 2 false-alarm events, 24.45 s per minute at 0.30 over the whole ride (nothing 0.0 s, switches 63.4 s, infrastructure 0.0 s)"
+  ],
+  [
+   "major",
+   "external (radar): 1 of 9 objects never reach a lasting alarm; median distance 84 m"
+  ],
+  [
+   "major",
+   "external (competing echo): 0.62 wrong 'person' events per minute"
+  ],
+  [
+   "major",
+   "external (no radar): 2 of 9 objects never reach a lasting alarm; median distance 43 m"
+  ],
+  [
+   "major",
+   "external (no radar): 4.45 false-alarm s per minute over 12.0 min (crossing 0.0, parallel 18.5, plain 1.61, switch 0.77)"
+  ],
+  [
+   "major",
+   "external (no radar): 0.50 wrong 'person' events per minute"
+  ],
+  [
+   "major",
+   "external: 10 of 26 things carry a wrong name at alarm level: x_rg60_B person {'object at switch': 66}, x_rg60_B~g person {'object at switch': 14}, x_rgs29_B person {'object at switch': 8}, x_rg11_A box {'object at switch': 1, 'object on switch': 20}, x_rg12_A wheelchair {'object at switch': 4}, x_rg12_A bicycle {'object at switch': 24}, x_rg13_A bicycle {'object at switch': 1, 'object on switch': 7}, x_rg14_A ladder {'object at switch': 16}, x_rg46_A person lying {'object at switch': 94, 'object on switch': 12}, x_rg57a_A gate {'person': 142}"
+  ],
+  [
+   "major",
+   "external cleanliness: the row's id changes (count), on 2 of 26 things: x_rg11_A~n box 1, x_rg12_A~n bicycle 1"
+  ],
+  [
+   "major",
+   "external cleanliness: two or more rows on one thing in more than 5 pictures, on 6 of 26 things: x_rg57a_A~n gate 41, x_rg12_A bicycle 16, x_rg57a_A gate 10, x_rg05a_B person 6, x_rg05a_B~g person 6, x_rg11_A~n box 6"
+  ],
+  [
+   "major",
+   "1 code lines mention a colour / clothing cue (section E lists them; check whether they are active in this version)"
+  ],
+  [
+   "major",
+   "1 code lines carry ride-specific places or tables (section E)"
+  ],
+  [
+   "minor",
+   "ride: rows on no hazard for 63.4 s (24.4 s per minute) when every row counts"
+  ],
+  [
+   "minor",
+   "ride: 89 rows nearer than the visible track (28 m), down to 0.2 m (pictures 575-591, 685-705, 727-777)"
+  ],
+  [
+   "minor",
+   "ride: 115 rows beyond 1000 m, up to 1165.5 m (pictures 28-142)"
+  ],
+  [
+   "minor",
+   "person_near: the class changes 2 times (settles 42 s after the first row, at 452 m): object->object at switch @311, object at switch->person @421"
+  ],
+  [
+   "minor",
+   "person_far: the class changes 2 times (settles 68 s after the first row, at 385 m): object->object at switch @373, object at switch->person @480"
+  ],
+  [
+   "minor",
+   "switch-2 echo: confidence falls while the train approaches, 2 drops of 0.1 or more; largest 0.53->0.4 over pictures 543-605 (at 137 m): 0.52->0.41 @398-488, 0.53->0.4 @543-605"
+  ],
+  [
+   "minor",
+   "'sources' names the camera on 51 rows nearer than 28 m, below the picture's lower edge (pictures 727-777)"
+  ],
+  [
+   "minor",
+   "row r1 (person_far) is carried for 249 pictures (529-777) after the radar's last measurement of that track, up to 55 s stale"
+  ],
+  [
+   "minor",
+   "3 constants say in their own comment that they were set with the ride, the workers or this line in view (section E)"
+  ]
+ ],
+ "tiles": 12,
+ "seconds_total": 694.7,
+ "board_line": "| v38h | 452 / 385 (thr 0.52) | tripod 930 m at 0.30 (object/tripod) | radar: 8/9, 84 m; no radar: 7/9, 43 m | radar: cls 4/4, 680 m; competing echo: cls 2/2, 615 m; no radar: cls 2/2, 206 m | ride 2 ev, 24.45 s/min at 0.30; ext radar 0.66 s/min; competing echo 0.0 s/min; no radar 4.45 s/min | 1 B, 12 M, 9 m | not run | |"
+}
