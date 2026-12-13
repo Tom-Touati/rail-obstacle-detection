@@ -392,7 +392,7 @@ class Layer:
                 if T.gc: dp = dpb                                                           # (the hole under a ground change is the same ground change)
                 dd = dp if dp > 0 else dm
                 if c['hold'] and T.was and (dp <= 0 or (c['did_fix'] and c['CAM_MAX'] * dd < T.cam)) and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
-                    if inview: T.cam += (max(c['A_HOLD'], 1.0 / (1.0 / a_ + c['K_HOLD'] * T.nown)) if c['K_HOLD'] else c['A_HOLD']) * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
+                    if inview: T.cam += (max(c['A_HOLD'], 1.0 / (1.0 / a_ + c['K_HOLD'] * T.nown)) if c['K_HOLD'] else c['A_HOLD']) * (max(0.0, c['CAM_MAX'] * dd) - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
                 elif inview or c['CAM_MAX'] * dd > T.cam: T.cam += (c['A_UP'] if c['A_UP'] and c['CAM_MAX'] * dd > T.cam else a_) * (c['CAM_MAX'] * dd - T.cam)      # A_UP: evidence rises faster than it falls
                 T.pos += a_ * (max(dd, 0.0) - T.pos); T.cl += a_ * ((1.0 if flat else 0.0) - T.cl)
                 mine = h is not None or (dn is not None and dn['hit'] and dp > 0) or (b is not None and pi >= 0.5)      # evidence that is this track's own (not a share of a body that several echoes could own)
