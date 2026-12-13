@@ -87,6 +87,9 @@ Every number and what it was set on (R = reasoned, not fitted; X = from external
                         with hold, the person evidence of a track that had own evidence is also kept between bodies (A_HOLD)
   decide (v30j)         ownership is kept once decided: a track whose summed share of the picture's bodies has a running mean >= PP_ON (until < PP_OFF) is an owner;
                         a body that the picture gives mostly (>= 0.5) to owners gives nothing to the other tracks (the switch echo in front of two workers stops collecting)
+  wide (v30o): WIDE_COLS  12 of the strip's 15 columns        agent D (external DEV, place-free): a strip region that is hot across the band at its foot rows is a ground change (paved
+                        crossing: 93-96 % of its track-pictures; persons 1-4 %, bicycle / wheelchair 0 %, box 6 %, ladder 15 %, a gate across the track 100 %).
+                        With no thing name on the track it gives no object evidence and the class is 'infrastructure' (side data: ground change); with a name it stays the thing
   A_UP (v30l)           0.2 per picture (1 s)                R: the object evidence follows a higher score twice as fast as a lower one (rises quickly, falls slowly)
   hold (v30f): A_HOLD   0.01 per picture (20 s)               R: a track that had object evidence of its own (WAS) keeps it while the place is ahead: between detections its mean
                         falls with a 20 s time constant, and only a clear look at flat-thing size (S_FLAT) lowers it at the normal rate
@@ -104,7 +107,7 @@ DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PR
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
            REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
-           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, A_UP=0.0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
+           far=True, FAR_T=None, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, A_UP=0.0, wide=False, WIDE_COLS=12, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
 
@@ -116,7 +119,7 @@ class Tr:
         self.cam = 0.0; self.pos = 0.0; self.pl = 0.0; self.il = 0.0                       # object evidence, its positive part (for 'sources'), person evidence, infrastructure evidence
         self.cls = 'object'; self.person = False; self.infra = False
         self.hits = collections.deque(maxlen=64); self.conf = False; self.last = k; self.lat = None; self.did = None; self.res = collections.deque(maxlen=64)
-        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
+        self.Lp = None; self.sp = None; self.low = 0; self.seen = {}; self.names = {}; self.knn = None; self.ms = []; self.bad = 0; self.cl = 0.0; self.was = False; self.own = 0.0; self.expl = False; self.dup = 0; self.pim = 0.0; self.owner = False; self.wd = 0.0; self.gc = False; self.ik = 0.0; self.q = None; self.qn = 0; self.sg = 0.0; self.thing = False; self.name = None; self.nh = collections.deque(maxlen=6); self.tx = collections.deque(maxlen=6); self.nk = 0; self.mine = -1
 
 
 def seg_bodies(view, P, c_):
@@ -215,7 +218,8 @@ class Layer:
                 cl = t['reg']['cells']; mem['ev'] = (mem['ev'] + [(self.V._dn.F[cl[:, 0], cl[:, 1]].mean(0).cpu().numpy(), t['s'])])[-c['NAVG']:]      # the mean of the track's last NAVG regions, weighted by size (agent D, RESULTS 18.3)
                 kc, sh, q, thing, ik = self.store(sum(e_ * s_ for e_, s_ in mem['ev'])); mem['q'].append(q); mem['k'] = (kc, sh, thing, ik)
             q = float(np.mean(mem['q'])) if mem['q'] else (0.5 if self.store is not None else None)
-            out.append(dict(id=t['id'], z=t['z'], lat=t['lat'], hit=t['reg'] is not None, llr=D.llr(self.V._dT, t['zs'], t['n'], q), q=q, knn=mem['k'], n=t['n'], w_m=t['w_m'], h_m=t['h_m']))
+            out.append(dict(id=t['id'], z=t['z'], lat=t['lat'], hit=t['reg'] is not None, llr=D.llr(self.V._dT, t['zs'], t['n'], q), q=q, knn=mem['k'], n=t['n'], w_m=t['w_m'], h_m=t['h_m'],
+                            wide=t['reg'] is not None and len({int(j_) for i_, j_ in t['reg']['cells'] if i_ >= t['reg']['i1'] - 2}) >= c['WIDE_COLS']))      # agent D's place-free flag: hot across the band at its foot rows
         return out
 
     # ------------------------------------------------------------------ one picture
@@ -351,12 +355,14 @@ class Layer:
             if clear: e += c['E_NEG']
             flat = clear and s_px >= c['S_FLAT']
             if c['prob'] and (hit or clear or (inview and not cues['occluded'])):               # v30c: every sum is a running mean (ALPHA) of a per-picture score; a body counts with the probability that it is this track's
-                pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0
+                pi = d.get('pi', 1.0); dp = 0.0; dm = 0.0; a_ = c['ALPHA']
                 if b is not None: dp = d['dp'] if 'dp' in d else pi * (1.0 if b['person'] and b['src'] == 'seg' else c['D_FAR'] if b['src'] == 'far' else c['D_SEG'])
                 if h is not None: dp = max(dp, c['D_HOLE'] if h.get('steady') else c['D_HOLE_T'])
-                if dn is not None and dn['hit']: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
+                if c['wide'] and dn is not None and dn['hit']: T.wd += a_ * ((1.0 if dn['wide'] else 0.0) - T.wd)
+                T.gc = c['wide'] and T.wd >= 0.5 and not T.person and T.name is None          # a ground change across the whole band with no thing name (a paved crossing): not an object
+                if dn is not None and dn['hit'] and not T.gc: x_ = max(-1.0, min(1.0, dn['llr'] / 2.5)); dp = max(dp, x_); dm = min(dm, max(x_, -c['D_NEG']))
                 if clear: dm = -c['D_NEG']
-                dd = dp if dp > 0 else dm; a_ = c['ALPHA']
+                dd = dp if dp > 0 else dm
                 if c['hold'] and T.was and dp <= 0 and not flat:                              # a still thing that had evidence of its own does not leave: without a clear look at a size at which
                     if inview: T.cam += c['A_HOLD'] * (0.0 - T.cam)                         # flat things are found, a miss is the detector's (the segmenter paints low things as rail), so the mean barely moves
                 elif inview or c['CAM_MAX'] * dd > T.cam: T.cam += (c['A_UP'] if c['A_UP'] and c['CAM_MAX'] * dd > T.cam else a_) * (c['CAM_MAX'] * dd - T.cam)      # A_UP: evidence rises faster than it falls
@@ -408,7 +414,7 @@ class Layer:
                         v_ = b['v'] if b is not None else view.row_of(z); u_ = b['u'] if b is not None else view.centre_at(v_)[0] + (T.lat or 0.0) * s_px; todo.append((T, v_, u_, s_px))
                     elif self.txt is None and dn is not None and dn['hit'] and dn['knn'] is not None: T.nh.append(dn['knn'][0] if dn['knn'][2] and dn['knn'][1] >= c['KNN_NAME'] and T.qn >= c['Q_N'] and T.q >= c['Q_ON'] else None)
                 T.expl = not T.person and not T.was and ((T.il >= c['I_ON'] and T.cl >= 0.5 and T.cam <= c['I_CAM']) or (T.expl and T.il >= c['I_OFF'] and T.cam <= 0.0))      # the echo is explained by infrastructure seen at its place: the confidence falls
-                T.infra = T.expl and (not c['infra_pos'] or T.ik >= c['I_ON'])                 # the CLASS says 'infrastructure' only when the camera itself named an infrastructure part there (the store's classes)
+                T.infra = (T.expl and (not c['infra_pos'] or T.ik >= c['I_ON'])) or (T.gc and not T.was)                 # the CLASS says 'infrastructure' only when the camera itself named an infrastructure part there (the store's classes)
             else:
                 T.person = T.pl >= c['P_ON'] or (T.person and T.pl >= c['P_OFF'])
                 T.infra = (T.il >= c['I_ON'] and T.cam <= c['I_CAM'] and not T.person) or (T.infra and T.il >= c['I_OFF'] and T.cam <= 0.0 and not T.person)
@@ -557,7 +563,7 @@ class Layer:
             cam_on = T.pos >= (c['PP_SRC'] if c['prob'] else c['POS_SRC']) or T.infra or T.expl; src = ('radar+camera' if cam_on else 'radar') if (T.tid is not None and T.R > c['CAM_PRIOR'] + 1e-6) else 'camera'
             row = {'id': T.id, 'class': T.cls, 'range_m': round(T.sp - odo, 2), 'confidence': round(pr, 3), 'sources': src}
             if T.lat is not None and cam_on and not T.infra: row['lateral_m'] = round(T.lat, 2)
-            row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind=T.knn[3] if T.knn and not T.knn[2] else None,
+            row['_ctx'] = dict(at_switch=bool(T.il >= c['I_CTX']), explained=bool(T.expl), infra=round(T.il, 2), cam=round(T.cam, 2), person=round(T.pl, 2), radar=None if T.tid is None else round(T.R, 2), echo=T.tid, knn=T.knn and list(T.knn[:2]), thing=None if T.q is None else round(T.q, 2), infra_kind='ground change' if T.gc else T.knn[3] if T.knn and not T.knn[2] else None,
                                seen=[n for n, kk in T.seen.items() if kk == k])
             rows.append(row)
         dead = [T for T in self.T if getattr(T, 'dead', False)]; self.T = keep + [T for T in dead if T not in keep]
