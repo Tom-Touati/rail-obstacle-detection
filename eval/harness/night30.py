@@ -27,7 +27,10 @@ def things(pk):
 
 def ride(name):
     import ride_person_metric as M
-    pk = package('ride'); R = load(name if name.endswith('.json') else os.path.join(X.OUT, name + '.json'))['rows']; R = R['ride'] if isinstance(R, dict) else R; F = pk['frames']; N = len(F); TH = things(pk)      # NAME may be the path of eval30's ride.json
+    pk = package('ride')
+    if name.endswith('.csv'): R = M.from_csv(name, pk)                                     # NAME may be an inject.py results.csv of the ride (or of a stressed copy of it), or the path of eval30's ride.json
+    else: R = load(name if name.endswith('.json') else os.path.join(X.OUT, name + '.json'))['rows']; R = R['ride'] if isinstance(R, dict) else R
+    F = pk['frames']; N = len(F); TH = things(pk)
     out = [f'## {name} (ride, {N} pictures)', '',
         '| thing | ids | first row m | >= 0.3: first / lastingly from m; pictures | >= 0.5: first / lastingly from m; pictures | lastingly person from m | confidence at ' + ' / '.join(map(str, AT)) + ' m | classes (pictures) | sources | class changes | largest conf step up / down | two rows on it |', '|---' * 12 + '|']
     used = set()
