@@ -2,7 +2,9 @@
 Same call: seg(frame) -> (labels uint8 in MAPILLARY class ids, rail uint8 0-255). RailSem19 classes mapped to the Mapillary ids the pipeline reads:
 human -> 19 Person, rail_raised_rail_embedded + tram_track_rail_track -> 12 Rail Track (the band), on_rails -> 58 On Rails, car_truck -> 55 Car,
 road 13, sidewalk 15, construction_fence 3 Fence, pole/traffic light/sign 45 Pole, sky 27, vegetation 30, trackbed + background/terrain 29 Terrain.
-rail = (P(rail) + P(rail track)) * 255. Weights: RS19_M2F (default ~/night_p2/dl/m2f), see eval/rail_models/README.md (licence)."""
+rail = (P(rail) + P(rail track)) * 255.
+The far crop (crop25) runs the model on its own and weights class probabilities by camera._person_lut[:13]: v41e also sets index 6 (RailSem19
+"human"; Mapillary 6 = Wall never occurs in the mapped label map) in that table. Weights: RS19_M2F (default ~/night_p2/dl/m2f), see eval/rail_models/README.md (licence)."""
 import os, sys
 import numpy as np
 
@@ -16,9 +18,11 @@ class RS19Segmenter:
         from transformers import Mask2FormerForUniversalSegmentation
         self.torch = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
         m = Mask2FormerForUniversalSegmentation.from_pretrained(os.path.expanduser(os.environ.get('RS19_M2F', '~/night_p2/dl/m2f'))).to(self.dev).eval()
-        self.model = m.half() if self.dev == 'cuda' else m
+        self.net = m.half() if self.dev == 'cuda' else m
+        if os.environ.get('RS19_HYBRID') != '1': self.model = self.net      # hybrid: no .model, so the far crop (crop25) loads the Mapillary network itself
         self.mean = torch.tensor([0.485, 0.456, 0.406], device=self.dev).view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device=self.dev).view(1, 3, 1, 1)
         self.lut = torch.tensor(RS2MAP, device=self.dev)
+        import types; self.proc = types.SimpleNamespace(image_mean=[0.485, 0.456, 0.406], image_std=[0.229, 0.224, 0.225])   # the far crop (crop25) runs self.model itself
         print('[perception] segmenter: RailSem19 Mask2Former on %s' % self.dev, file=sys.stderr)
 
     def __call__(self, frame):
@@ -26,7 +30,7 @@ class RS19Segmenter:
         with torch.no_grad():
             x = torch.from_numpy(np.ascontiguousarray(img[:, :, ::-1])).to(self.dev).permute(2, 0, 1)[None].float() / 255.
             x = (x - self.mean) / self.std; ph = (32 - H % 32) % 32; pw = (32 - W % 32) % 32; x = F.pad(x, (0, pw, 0, ph))
-            o = self.model(pixel_values=x.half() if self.dev == 'cuda' else x)
+            o = self.net(pixel_values=x.half() if self.dev == 'cuda' else x)
             cls = o.class_queries_logits.float().softmax(-1)[..., :-1]
             mk = F.interpolate(o.masks_queries_logits.float(), size=x.shape[-2:], mode='bilinear', align_corners=False)[..., :H, :W].sigmoid()
             seg = torch.einsum('bqc,bqhw->bchw', cls, mk)[0]
