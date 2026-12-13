@@ -1,0 +1,90 @@
+{
+ "pk": "x_rg05a_A",
+ "km": 1.144,
+ "pieces": [
+  {
+   "side": -1,
+   "s0": 657.2,
+   "s1": 663.8,
+   "length": 6.5,
+   "area": 1.2,
+   "touch": true,
+   "s_touch": 657.2,
+   "s_end": 663.8,
+   "slope": null,
+   "slope_all": 0.021,
+   "outer_max": 1.45,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 688.2,
+   "s1": 699.2,
+   "length": 11.0,
+   "area": 2.3,
+   "touch": true,
+   "s_touch": 699.2,
+   "s_end": 688.2,
+   "slope": null,
+   "slope_all": 0.004,
+   "outer_max": 1.35,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 705.8,
+   "s1": 714.8,
+   "length": 9.0,
+   "area": 2.7,
+   "touch": true,
+   "s_touch": 714.8,
+   "s_end": 705.8,
+   "slope": null,
+   "slope_all": 0.004,
+   "outer_max": 1.65,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 781.8,
+   "s1": 784.2,
+   "length": 2.5,
+   "area": 1.2,
+   "touch": true,
+   "s_touch": 781.8,
+   "s_end": 784.2,
+   "slope": null,
+   "slope_all": null,
+   "outer_max": 1.65,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 809.2,
+   "s1": 811.8,
+   "length": 2.5,
+   "area": 1.4,
+   "touch": true,
+   "s_touch": 809.2,
+   "s_end": 811.8,
+   "slope": null,
+   "slope_all": null,
+   "outer_max": 1.75,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 821.2,
+   "s1": 823.8,
+   "length": 2.5,
+   "area": 1.1,
+   "touch": true,
+   "s_touch": 823.8,
+   "s_end": 821.2,
+   "slope": null,
+   "slope_all": null,
+   "outer_max": 1.65,
+   "switch": false
+  }
+ ]
+}

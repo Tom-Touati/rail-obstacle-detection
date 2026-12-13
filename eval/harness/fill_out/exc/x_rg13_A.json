@@ -1,0 +1,62 @@
+{
+ "pk": "x_rg13_A",
+ "km": 1.052,
+ "pieces": [
+  {
+   "side": -1,
+   "s0": 127.2,
+   "s1": 212.2,
+   "length": 85.0,
+   "area": 41.1,
+   "touch": true,
+   "s_touch": 212.2,
+   "s_end": 127.2,
+   "slope": null,
+   "slope_all": 0.005,
+   "outer_max": 1.85,
+   "switch": false
+  },
+  {
+   "side": -1,
+   "s0": 268.2,
+   "s1": 376.8,
+   "length": 108.5,
+   "area": 55.8,
+   "touch": true,
+   "s_touch": 376.8,
+   "s_end": 268.2,
+   "slope": null,
+   "slope_all": 0.004,
+   "outer_max": 1.95,
+   "switch": false
+  },
+  {
+   "side": 1,
+   "s0": 125.2,
+   "s1": 205.2,
+   "length": 80.0,
+   "area": 56.4,
+   "touch": true,
+   "s_touch": 205.2,
+   "s_end": 125.2,
+   "slope": 0.009,
+   "slope_all": 0.017,
+   "outer_max": 2.65,
+   "switch": false
+  },
+  {
+   "side": 1,
+   "s0": 265.2,
+   "s1": 383.8,
+   "length": 118.5,
+   "area": 80.4,
+   "touch": true,
+   "s_touch": 383.8,
+   "s_end": 265.2,
+   "slope": 0.041,
+   "slope_all": 0.014,
+   "outer_max": 3.05,
+   "switch": false
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+== TUNING
+  ride       ride A (switch 1)            789-826: not found  largest piece 801-810 side +1 touch True at 810 (+21), end 801 (-25), slope None (all 0.033), outer max 1.45 m, area 2.3 m2, length 9.5 m  [2 pieces]
+  ride       ride B (crossover)           975-1033: not found  largest piece 993-1004 side -1 touch True at 993 (+18), end 1004 (-29), slope None (all 0.031), outer max 1.55 m, area 3.0 m2, length 10.5 m  [3 pieces]
+  ride       ride C (switch 2 zone)       1037-1072: not found  largest piece 1047-1055 side +1 touch True at 1055 (+18), end 1047 (-25), slope None (all 0.015), outer max 1.35 m, area 1.7 m2, length 8.5 m  [1 pieces]
+  ride       ride D (turnout the workers  1091-1150: no piece
+  ride       outside labels: 0 switch, 2 touching >= 8 m candidates in 1.88 km
+  x_rg13_A   yard turnout, pass 1         150-245: not found  largest piece 125-205 side +1 touch True at 205 (+55), end 125 (-120), slope 0.009 (all 0.017), outer max 2.65 m, area 56.4 m2, length 80.0 m  [2 pieces]
+  x_rg13_A   yard turnout, pass 2         285-395: not found  largest piece 265-384 side +1 touch True at 384 (+99), end 265 (-130), slope 0.041 (all 0.014), outer max 3.05 m, area 80.4 m2, length 118.5 m  [2 pieces]
+  x_rg13_A   outside labels: 0 switch, 0 touching >= 8 m candidates in 1.05 km
+  x_rg05a_A  outside labels: 0 switch, 2 touching >= 8 m candidates in 1.14 km
+  x_rg55_A   outside labels: 0 switch, 0 touching >= 8 m candidates in 1.14 km
+TUNING: found 0/6; false switches 0 (0.0/km); touching >= 8 m candidates outside labels 4 (0.8/km) in 5.21 km
+== VALIDATION
+  x_rg48_A   turnout at the start of reco 33-98: not found  largest piece 24-100 side +1 touch True at 24 (-9), end 100 (+2), slope 0.031 (all 0.011), outer max 2.75 m, area 64.4 m2, length 76.5 m  [2 pieces]
+  x_rg48_A   outside labels: 0 switch, 7 touching >= 8 m candidates in 1.23 km
+  x_rg54_A   recording 54 turnout         500-625: not found  largest piece 483-606 side +1 touch True at 606 (+106), end 483 (-142), slope 0.038 (all 0.011), outer max 3.05 m, area 78.7 m2, length 123.0 m  [4 pieces]
+  x_rg54_A   outside labels: 0 switch, 7 touching >= 8 m candidates in 1.73 km
+  x_rg46_A   outside labels: 0 switch, 8 touching >= 8 m candidates in 1.12 km
+  x_rg57a_A  outside labels: 0 switch, 26 touching >= 8 m candidates in 2.77 km
+VALIDATION: found 0/2; false switches 0 (0.0/km); touching >= 8 m candidates outside labels 48 (7.0/km) in 6.84 km

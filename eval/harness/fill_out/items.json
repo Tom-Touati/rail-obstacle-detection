@@ -1,0 +1,68 @@
+[
+{
+"pk": "ride",
+"s": 799,
+"title": "ride LABEL ride A (switch 1) 789-826",
+"info": "piece 801-809 slope None/0.038 area 2.2 len 8.5 no"
+},
+{
+"pk": "ride",
+"s": 985,
+"title": "ride LABEL ride B (crossover) 975-1033",
+"info": "piece 993-1001 slope None/0.034 area 1.8 len 7.5 no"
+},
+{
+"pk": "ride",
+"s": 1047,
+"title": "ride LABEL ride C (switch 2 zone) 1037-1072",
+"info": "piece 1047-1054 slope None/0.029 area 1.2 len 7.0 no"
+},
+{
+"pk": "ride",
+"s": 1101,
+"title": "ride LABEL ride D (turnout the worker 1091-1150",
+"info": "no piece"
+},
+{
+"pk": "x_rg13_A",
+"s": 160,
+"title": "x_rg13_A LABEL yard turnout, pass 1 150-245",
+"info": "piece 122-205 slope 0.005/0.02 area 66.2 len 82.5 no"
+},
+{
+"pk": "x_rg13_A",
+"s": 295,
+"title": "x_rg13_A LABEL yard turnout, pass 2 285-395",
+"info": "piece 264-388 slope 0.043/0.015 area 84.2 len 124.0 no"
+},
+{
+"pk": "x_rg48_A",
+"s": 43,
+"title": "x_rg48_A LABEL turnout at the start of re 33-98",
+"info": "piece 24-97 slope 0.042/0.011 area 58.5 len 73.5 no"
+},
+{
+"pk": "x_rg54_A",
+"s": 510,
+"title": "x_rg54_A LABEL recording 54 turnout 500-625",
+"info": "piece 486-605 slope 0.045/0.012 area 74.6 len 119.0 no"
+},
+{
+"pk": "x_rg57a_A",
+"s": 1323.8,
+"title": "x_rg57a_A unlabelled candidate (not a switch by rule)",
+"info": "piece 1319-1528 slope None/0.001 area 78.4 len 209.5 no"
+},
+{
+"pk": "x_rg48_A",
+"s": 421.8,
+"title": "x_rg48_A unlabelled candidate (not a switch by rule)",
+"info": "piece 417-466 slope None/0.001 area 6.6 len 49.5 no"
+},
+{
+"pk": "x_rg46_A",
+"s": 28.8,
+"title": "x_rg46_A unlabelled candidate (not a switch by rule)",
+"info": "piece 24-81 slope 0.05/0.019 area 53.8 len 57.0 no"
+}
+]
