@@ -20,20 +20,41 @@ class Txt:
         """the model, on the first crop that is not in the store (a replay from the store never loads it); the text tower is dropped after the prompts are encoded"""
         if self.m is not None: return
         import torch
-        self.t = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-        self.m = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14_reg4_dinotxt_tet1280d20h24l').to(self.dev).eval()
-        sys.path.insert(0, os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'))
-        from dinov2.hub.text.tokenizer import Tokenizer
-        vp = os.path.expanduser(os.environ.get('DTXT_VOCAB') or os.path.join(torch.hub.get_dir(), 'bpe_simple_vocab_16e6.txt.gz'))      # the tokenizer's vocabulary: fetched once from the model's own address, then read from disk
-        if not os.path.exists(vp):
-            import requests
-            r = requests.get('https://dl.fbaipublicfiles.com/dinov2/thirdparty/bpe_simple_vocab_16e6.txt.gz'); r.raise_for_status(); open(vp, 'wb').write(r.content)
-        import io
-        tok = Tokenizer(vocab_path=io.BytesIO(open(vp, 'rb').read())).tokenize(self.TEXT).to(self.dev)
-        with torch.no_grad(): T = self.m.encode_text(tok).float()
-        self.Tc = torch.nn.functional.normalize(T, dim=-1); self._scale = float(self.m.logit_scale.exp())
-        try: self.m.text_model = None; import gc; gc.collect()
-        except Exception: pass
+        self.t = torch; self.dev = 'cuda' if torch.cuda.is_available() else 'cpu'; tf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'out', 'step30', 'dtxt_text.npz')
+        if os.path.exists(tf) and os.environ.get('DTXT_FULL') != '1':
+            # the prompts' text embeddings are a prepared file (made once by this class with the whole model, DTXT_FULL=1): a run needs the VISION half only
+            # (ViT-L/14 backbone + vision head, 1.3 GB), not the 2 GB text tower. The model is built as the hub entry builds it, with a one-layer stand-in for the text tower.
+            z = np.load(tf, allow_pickle=True); assert [str(x) for x in z['text']] == list(self.TEXT), 'dtxt_text.npz was made for other prompts'
+            repo = os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'); sys.path.insert(0, repo)
+            import math
+            from dinov2.hub.backbones import dinov2_vitl14_reg
+            from dinov2.hub.utils import _DINOV2_BASE_URL, _safe_load_state_dict_from_url
+            from dinov2.hub.text.dinotxt_model import DinoTxtConfig, DinoTxt
+            from dinov2.hub.text.dinov2_wrapper import DINOv2Wrapper
+            from dinov2.hub.text.text_transformer import TextTransformer
+            cfg = DinoTxtConfig(embed_dim=2048, vision_model_freeze_backbone=True, vision_model_train_img_size=224, vision_model_use_class_token=True, vision_model_use_patch_tokens=True, vision_model_num_head_blocks=2,
+                                vision_model_head_blocks_drop_path=0.3, vision_model_use_linear_projection=False, vision_model_patch_tokens_pooler_type='mean', vision_model_patch_token_layer=1, text_model_freeze_backbone=False,
+                                text_model_num_head_blocks=0, text_model_head_blocks_is_causal=False, text_model_head_blocks_drop_prob=0.0, text_model_tokens_pooler_type='argmax', text_model_use_linear_projection=True,
+                                init_logit_scale=math.log(1 / 0.07), init_logit_bias=None, freeze_logit_scale=False)
+            vb = DINOv2Wrapper(dinov2_vitl14_reg()); tb = TextTransformer(context_length=77, vocab_size=49408, dim=1280, num_heads=20, num_layers=1, ffn_ratio=4, is_causal=True, ls_init_value=None, dropout_prob=0.0)
+            m = DinoTxt(cfg, vb, tb); m.init_weights(); m.visual_model.backbone = vb; m.eval()
+            m.visual_model.head.load_state_dict(_safe_load_state_dict_from_url(_DINOV2_BASE_URL + '/dinov2_vitl14/dinov2_vitl14_reg4_dinotxt_tet1280d20h24l_vision_head.pth', map_location='cpu'), strict=True)
+            m.text_model = None; self.m = m.to(self.dev); self.Tc = torch.tensor(z['T'].astype(np.float32), device=self.dev); self._scale = float(z['scale'])
+        else:
+            self.m = torch.hub.load('facebookresearch/dinov2', 'dinov2_vitl14_reg4_dinotxt_tet1280d20h24l').to(self.dev).eval()
+            sys.path.insert(0, os.path.join(torch.hub.get_dir(), 'facebookresearch_dinov2_main'))
+            from dinov2.hub.text.tokenizer import Tokenizer
+            vp = os.path.expanduser(os.environ.get('DTXT_VOCAB') or os.path.join(torch.hub.get_dir(), 'bpe_simple_vocab_16e6.txt.gz'))      # the tokenizer's vocabulary: fetched once from the model's own address, then read from disk
+            if not os.path.exists(vp):
+                import requests
+                r = requests.get('https://dl.fbaipublicfiles.com/dinov2/thirdparty/bpe_simple_vocab_16e6.txt.gz'); r.raise_for_status(); open(vp, 'wb').write(r.content)
+            import io
+            tok = Tokenizer(vocab_path=io.BytesIO(open(vp, 'rb').read())).tokenize(self.TEXT).to(self.dev)
+            with torch.no_grad(): T = self.m.encode_text(tok).float()
+            self.Tc = torch.nn.functional.normalize(T, dim=-1); self._scale = float(self.m.logit_scale.exp())
+            if os.environ.get('DTXT_FULL') == '1': os.makedirs(os.path.dirname(tf), exist_ok=True); np.savez(tf, T=self.Tc.cpu().numpy().astype(np.float32), scale=self._scale, text=np.array(self.TEXT, dtype=object))
+            try: self.m.text_model = None; import gc; gc.collect()
+            except Exception: pass
         if self.dev == 'cuda': self.m = self.m.half()
         self.mean = torch.tensor([0.485, 0.456, 0.406], device=self.dev).view(1, 3, 1, 1); self.std = torch.tensor([0.229, 0.224, 0.225], device=self.dev).view(1, 3, 1, 1)
         if self.dir: os.makedirs(os.path.join(self.dir, 'dtxt'), exist_ok=True); open(os.path.join(self.dir, 'dtxt', 'scale.txt'), 'w', encoding='utf-8').write(repr(self._scale))
