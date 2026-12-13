@@ -171,10 +171,24 @@ def kind_of(pk, f, r):
 GROUP = {'switch-2 echo': 'switches', 'switch-1 echo': 'switches', 'switch region': 'switches', 'motor cover': 'infrastructure', 'road bridge': 'infrastructure', 'nothing': 'nothing'}
 
 
-def fa_table(K, R, n_frames, a=0, b=None):
+def fa_made_of(K, R, n_frames, thr):
+    """what the false-alarm seconds at one threshold are: per row id and place -> seconds, pictures, range, confidence, classes, sources"""
+    ev = collections.defaultdict(list)
+    for i in range(n_frames):
+        for r, k in zip(R[i], K[i]):
+            if k in GROUP and r['confidence'] >= thr: ev[(r['id'], k)].append((i, r))
+    out = []
+    for (rid, k), v in sorted(ev.items(), key=lambda x: -len(x[1])):
+        z = [r['range_m'] for _, r in v]; c = [conf(r) for _, r in v]
+        out.append(dict(id=rid, on=k, seconds=round(0.2 * len(v), 1), frames=runs([i for i, _ in v]), range_m=[round(max(z)), round(min(z))], conf=[round(min(c), 2), round(max(c), 2)], classes=dict(collections.Counter(r['class'] for _, r in v)), sources=dict(collections.Counter(r['sources'] for _, r in v)),
+                        in_scored_segments_s=round(0.2 * sum(1 for i, _ in v if 60 <= i <= 399 or 440 <= i <= 700), 1)))
+    return out
+
+
+def fa_table(K, R, n_frames, a=0, b=None, thr1=None):
     """false alarms by group at 0.3, 0.5 and for all rows: events (the same id again after more than 1 s is a new event), seconds, per minute; and the worst rows"""
     b = n_frames - 1 if b is None else b; mn = (b - a + 1) * 0.2 / 60; out = {}
-    for thr in (0.3, 0.5, 0.0):
+    for lab_, thr in (('0.3', 0.3), ('0.5', 0.5), ('all rows', 0.0)) + ((('1x', thr1),) if thr1 is not None else ()):
         t = {}
         for g in ('nothing', 'switches', 'infrastructure', 'all'):
             ev = 0; sec = set(); last = {}
@@ -185,7 +199,7 @@ def fa_table(K, R, n_frames, a=0, b=None):
                     if i - last.get(r['id'], -99) > 5: ev += 1
                     last[r['id']] = i
             t[g] = dict(events=ev, seconds=round(0.2 * len(sec), 1), events_per_min=round(ev / mn, 2), s_per_min=round(0.2 * len(sec) / mn, 2))
-        out['all rows' if thr == 0 else f'{thr:.1f}'] = t
+        out[lab_] = t
     worst = sorted(((r['confidence'], i, r['id'], r['class'], round(r['range_m'], 1), k) for i in range(a, b + 1) for r, k in zip(R[i], K[i]) if k in GROUP), reverse=True)
     ev = []; seen = {}
     for c, i, rid, cls, z, k in worst:                                                       # one line per event (id, place): its most confident picture
@@ -361,7 +375,9 @@ def ride(R, D, log):
             s = next(p[1] for p in PLACES if p[0] == name); first = min(i for i, _, _ in seq); sq = [(i, s - odo[i], [r for r, k in zip(R[i], K[i]) if k == name]) for i in range(first, n) if s - odo[i] > 0]
             c, dd = clean(name, sq, odo, real=False); places[name]['clean'] = c; D += dd
     out['places'] = places
-    out['false_alarms'], out['fa_events'], out['minutes'] = fa_table(K, R, n)
+    out['false_alarms'], out['fa_events'], out['minutes'] = fa_table(K, R, n, thr1=thr1)
+    out['fa_made_of'] = {'0.30': fa_made_of(K, R, n, 0.30), '1x': fa_made_of(K, R, n, thr1)}
+    out['fa_board_rule'] = {'0.30': round(fa(v, 0.30), 2), '1x': round(fa(v, thr1), 2)}                # the board's rule: scored segments only, rows within 10 % of a worker not counted
     out['format'] = format_checks(R, D); out['sources'] = source_checks(pk, R, K, D, {o['name'] for o in pk['objects']}); real = {o['name'] for o in pk['objects']}
     nr = [(i, r, k) for i in range(n) for r, k in zip(R[i], K[i]) if r['range_m'] < NEAR_M]; out['format']['nearer_than_28m'].update(on_a_labelled_thing=sum(k in real for _, _, k in nr), on_other=dict(collections.Counter(k for _, _, k in nr if k not in real)),
                                                                                                                                    other_alarm_rows=sum(conf(r) >= 0.3 for _, r, k in nr if k not in real), other_frames=runs({i for i, _, k in nr if k not in real}))
@@ -419,21 +435,33 @@ def xscore(pn, R, thr, D, store=()):
     false alarms by zone in events and seconds, and the cleanliness of each thing's rows."""
     import ride_person_metric as M
     pk = package(pn); F = pk['frames']; N = min(len(F), len(R)); g = pk['geometry']; z0 = g['F_FOOT'] / (717.0 - g['V_H']); zt = lambda o, i: o['z'].get(str(i)); cond = '~' + pn.split('~')[1] if '~' in pn else ''
-    zmin = [z0 if f.get('scale', 1.0) >= 0.9 else 1.15 * z0 / f['scale'] for f in F]; near = lambda r, zs, tol: any(z is not None and abs(r['range_m'] - z) <= tol(z) for z in zs)
+    zmin = [z0 if f.get('scale', 1.0) >= 0.9 else 1.15 * z0 / f['scale'] for f in F]; near = lambda r, ws, tol: any(w is not None and w[0] - tol(w[0]) <= r['range_m'] <= w[1] + tol(w[1]) for w in ws)
+    # The truth range of a thing that is not the nearest one of its package is not consistent with the train's motion (the picture is scaled so that the NEAREST thing comes 1.72 m nearer per
+    # picture; a farther thing then comes nearer too fast inside one source picture and jumps back at the next: x_rg11 box, x_rg12 bicycle and the switch echoes of 11 / 13 jump by up to 20-35 m;
+    # agent B's finding, checked here). For such a thing a row counts when it lies between the per-picture truth and the motion-consistent place (median of range + odometer), plus the tolerance.
+    fit = {}
+    for o in pk['objects'] + pk.get('echoes', []):
+        ks = [i for i in range(N) if zt(o, i) is not None]; s_ = np.array([zt(o, i) + F[i]['odo'] for i in ks]) if ks else np.zeros(1); fit[o['name']] = (float(np.median(s_)), float(np.std(s_)))
+    def win(o, i):
+        z = zt(o, i)
+        if z is None: return None
+        med, sd = fit[o['name']]
+        return (z, z) if sd <= 0.5 else tuple(sorted((z, med - F[i]['odo'])))
+    pw = lambda zs: [(z, z) for z in zs if z is not None]
     fa = collections.defaultdict(set); mis = collections.defaultdict(set); ev = collections.Counter(); last = {}; mins = collections.Counter(); wp = collections.Counter(); wlast = {}; infra = []; worst = None; odo = [f['odo'] for f in F]
     un = UNLABELLED.get(pk['sim']['src']); skipped = 0
     for i in range(N):
         f = F[i]
         if un and un[0] <= f.get('src', -1) <= un[1]: skipped += 1; continue
-        zn = xzone(pk, f); mins[zn] += 0.2 / 60; oz = [zt(o, i) for o in pk['objects']]; pz = [zt(o, i) for o in pk['objects'] if o['cls'] == 'person'] + list(f.get('people', [])); gz = [zt(e, i) for e in pk.get('echoes', [])]
+        zn = xzone(pk, f); mins[zn] += 0.2 / 60; oz = [win(o, i) for o in pk['objects']]; pz = [win(o, i) for o in pk['objects'] if o['cls'] == 'person'] + pw(f.get('people', [])); gz = [win(e, i) for e in pk.get('echoes', [])]
         for r in R[i]:
             if r['class'] in INFRA and near(r, oz, TOL): infra.append(i)
             if r['confidence'] < thr or r['range_m'] < zmin[i]: continue
             if r['class'] == 'person' and not near(r, pz, WIDE):
                 if i - wlast.get(r['id'], -99) > 5: wp[zn] += 1
                 wlast[r['id']] = i
-            if not near(r, oz + list(f.get('people', [])) + gz, WIDE):
-                if near(r, oz + list(f.get('people', [])), lambda z: max(30.0, 0.30 * z)): mis[zn].add(i); continue      # a real thing is there, the row's range is 10-30 % off (a camera-only range on another camera): counted apart, not as an alarm on nothing
+            if not near(r, oz + pw(f.get('people', [])) + gz, WIDE):
+                if near(r, oz + pw(f.get('people', [])), lambda z: max(30.0, 0.30 * z)): mis[zn].add(i); continue      # a real thing is there, the row's range is 10-30 % off (a camera-only range on another camera): counted apart, not as an alarm on nothing
                 fa[zn].add(i)
                 if i - last.get(r['id'], -99) > 5: ev[zn] += 1
                 last[r['id']] = i
@@ -442,7 +470,7 @@ def xscore(pn, R, thr, D, store=()):
     for o in pk['objects']:
         idx = [i for i in range(N) if zt(o, i) is not None and zt(o, i) >= max(40.0, zmin[i])]
         if not idx: continue
-        z = [zt(o, i) for i in idx]; rr = [[r for r in R[i] if abs(r['range_m'] - zz) <= TOL(zz)] for i, zz in zip(idx, z)]; best = [max(x, key=conf) if x else None for x in rr]
+        z = [zt(o, i) for i in idx]; rr = [[r for r in R[i] if near(r, [win(o, i)], TOL)] for i, zz in zip(idx, z)]; best = [max(x, key=conf) if x else None for x in rr]
         det = [m is not None and conf(m) >= thr for m in best]; cl = [h and m['class'] == o['cls'] for h, m in zip(det, best)]; d = M.lasting(det, z)[0]; lost = None; run = 0; seen = False
         for i, zz, h in zip(idx, z, det):                                                    # lost = inside 200 m, after its first alarm picture there, a miss run over 1 s (quickx counts from the lasting distance, where by the lasting rule no such run can exist)
             seen = seen or (h and zz <= 200.0)
@@ -451,7 +479,7 @@ def xscore(pn, R, thr, D, store=()):
             if run > 5 and zz <= 200.0 and lost is None: lost = (i, round(zz))
         wn = collections.Counter(m['class'] for h, m in zip(det, best) if h and m['class'] != o['cls'] and m['class'] not in GENERIC)
         nm = f"{pn} {o['cls']}{' (lying)' if o['kind'] == 'object' and o['cls'] == 'person' else ''}"; c, dd = clean(nm, list(zip(idx, z, rr)), odo)          # the lines go to eval30.json only; the findings get one line per kind of defect (external())
-        things.append(dict(package=pn, cond=cond, place=place_of(pk['sim']['src'], store)[0], place_in_store=place_of(pk['sim']['src'], store)[1], name=o['name'], cls=o['cls'], kind=o['kind'], lying=o['w'] > 1.5 * o['h'], pixels='real' if all(F[i].get('kind', 'real') == 'real' for i in idx) else 'simulated', from_m=round(z[0]), to_m=round(z[-1]),
+        things.append(dict(package=pn, cond=cond, truth_jump_sd_m=round(fit[o['name']][1], 1), place=place_of(pk['sim']['src'], store)[0], place_in_store=place_of(pk['sim']['src'], store)[1], name=o['name'], cls=o['cls'], kind=o['kind'], lying=o['w'] > 1.5 * o['h'], pixels='real' if all(F[i].get('kind', 'real') == 'real' for i in idx) else 'simulated', from_m=round(z[0]), to_m=round(z[-1]),
                            detected_m=d, first_alarm_m=next((round(zz) for h, zz in zip(det, z) if h), None), first_row_m=next((round(zz) for m, zz in zip(best, z) if m is not None), None), classified_m=M.lasting(cl, z)[0],
                            first_named_m=next((round(zz) for h, zz in zip(cl, z) if h), None), alarm_share=round(float(np.mean(det)), 2), names_at_alarm=dict(collections.Counter(m['class'] for h, m in zip(det, best) if h).most_common()),
                            wrong_names=dict(wn), lost200_frame=lost, class_changes=c.get('class_changes', 0), id_switches=c.get('id_switches', 0), duplicate_pictures=c.get('duplicate_pictures', 0), conf_drops=c.get('conf_drops', 0), conf_jumps=c.get('conf_jumps', 0),
@@ -801,7 +829,12 @@ def report(J, path):
         d = t['detection']; g = lambda k: f"{fm(d[k]['detected_m'])} ({fm(d[k]['first_m'])})"; fs = t['first_specific_class']
         w(f"| {nm} | {t['in_view_m'][0]}-{t['in_view_m'][1]} | {fm(t['clean'].get('first_row_m'))} | {g('any row')} | {g('0.30')} | {g('1x')} | {g('0.50')} | {(fs['cls'] + ' from ' + str(fs['at_m']) + ' m') if fs else 'none'} | {t['clean'].get('classes', {})} |")
     w(f"\nFalse alarms over all {len(package('ride')['frames'])} pictures ({r['minutes']} min); events (same id again after more than 1 s = new event), seconds, per minute:\n"); w('| rows counted | on nothing | at switches (echo or region) | infrastructure (motor cover, bridge) | all |'); w('|---|---|---|---|---|')
-    for k, t in r['false_alarms'].items(): w(f"| {'confidence >= ' + k if k != 'all rows' else k} | " + ' | '.join(f"{t[g]['events']} ev, {t[g]['seconds']} s ({t[g]['events_per_min']} ev, {t[g]['s_per_min']} s /min)" for g in ('nothing', 'switches', 'infrastructure', 'all')) + ' |')
+    for k, t in r['false_alarms'].items(): w(f"| {('confidence >= ' + k) if k in ('0.3', '0.5') else k if k == 'all rows' else 'at its own 1x threshold ' + format(r['thr_1x'], '.2f')} | " + ' | '.join(f"{t[g]['events']} ev, {t[g]['seconds']} s ({t[g]['events_per_min']} ev, {t[g]['s_per_min']} s /min)" for g in ('nothing', 'switches', 'infrastructure', 'all')) + ' |')
+    for lab, key in ((f"0.30", '0.30'), (f"the version's own 1x threshold {r['thr_1x']:.2f}", '1x')):
+        w(f"\nWhat the false-alarm seconds at {lab} are made of (all pictures):" + ('' if r.get('fa_made_of', {}).get(key) else ' nothing.'))
+        for e in r.get('fa_made_of', {}).get(key, []): w(f"- row {e['id']} on the {e['on']}: {e['seconds']} s, class {e['classes']}, from {e['range_m'][0]} m to {e['range_m'][1]} m, confidence {e['conf'][0]}-{e['conf'][1]}, sources {e['sources']}, pictures {e['frames']} ({e['in_scored_segments_s']} s of it inside the scored segments)")
+    br = r.get('fa_board_rule')
+    if br: w(f"\nBy the earlier board's rule the same rows give {br['0.30']} s per minute at 0.30 and {br['1x']} at the 1x threshold: that rule counts the scored segments only (pictures 60-399 and 440-700; 400-439 are left out) and does not count a row within 10 % of a worker's range (the switch-2 echo is 51 m in front of the near worker, so beyond about 460 m its rows are not counted there). The 1x threshold is matched by that rule; the table above counts every picture and the echo as the echo.")
     if r['fa_events']:
         w('\nThe events (rows on no hazard), most confident first:\n'); w('| id | on | pictures | peak (picture) | range at peak | classes |'); w('|---|---|---|---|---|---|')
         for e in r['fa_events'][:14]: w(f"| {e['id']} | {e['on']} | {e['first_frame']}-{e['last_frame']} ({e['pictures']}) | {e['peak']:.3f} ({e['peak_frame']}) | {e['range_m']:.0f} m | {e['classes']} |")
@@ -853,6 +886,8 @@ def report(J, path):
         for lab, s in X['summary'].items(): w(f"| {lab} | " + ' | '.join((f"{d['minutes']} min: {d['fa_events_per_min']} ev, {d['fa_s_per_min']} s; wp {d['wrong_person_per_min']}; wrong range {d.get('misplaced_s_per_min')} s" if d else '-') for d in (s['zones'].get(z) for z in zs)) + ' |')
         w('\nPer thing (cleanliness of its rows: class changes, confidence jumps over 0.2, largest confidence drop, id switches, pictures with two rows on it):\n'); w('| package | thing | pixels | in view m | detected from (first alarm) | first row | classified from (first named) | names at alarm (pictures) | lost < 200 m | class changes, jumps, largest drop, id switches, duplicates |'); w('|---|---|---|---|---|---|---|---|---|---|')
         for t in X['things']: w(f"| {t['package']} | {t['cls']}{' lying' if t['lying'] and t['cls'] == 'person' else ''} | {t['pixels']} | {t['from_m']}-{t['to_m']} | {fm(t['detected_m'])} ({fm(t['first_alarm_m'])}) | {fm(t['first_row_m'])} | {fm(t['classified_m'])} ({fm(t['first_named_m'])}) | {t['names_at_alarm']} | {('at ' + str(t['lost200_frame'][1]) + ' m') if t['lost200_frame'] else ''} | {t['class_changes']}, {t['conf_jumps']}, {t['largest_drop']}, {t['id_switches']}, {t['duplicate_pictures']} |")
+        tj = sorted({f"{t['package'].split('~')[0]} {t['cls']} (sd {t['truth_jump_sd_m']} m)" for t in X['things'] if t.get('truth_jump_sd_m', 0) > 0.5})
+        if tj: w(f"\nTruth that is not consistent with the train's motion: {', '.join(tj)}. These are the farther thing of a package with two things: the picture is scaled so that the nearest thing comes 1.72 m nearer per picture, so the farther one comes nearer too fast within one source picture and jumps back at the next (by up to 20 m). For them a row counts when it lies between the per-picture truth and the motion-consistent place (median of range + odometer), plus the usual tolerance; all versions are scored the same way. The labelled switch echoes of 11 and 13 jump likewise (sd 6 m) and are treated the same in the false-alarm count.")
         w("\n'Lost within 200 m' here = inside 200 m, after the thing's first alarm picture there, no alarm row on it for more than 1 s (down to 40 m). quickx.py counts from the lasting distance, where by the lasting rule no such run can exist, so its figure is always 0.")
     E = J.get('rules'); w('\n## E. Rule checks\n')
     if not E: w('Not run.')
@@ -896,10 +931,10 @@ def board_line(J):
         s = X['summary']; g = lambda lab, k: s.get(lab, {}).get(k)
         xo = '; '.join(f"{lab}: {o['detected']}/{o['n']}, {o['detected_median_m']} m" for lab in s for o in [g(lab, 'objects')] if o); xp = '; '.join(f"{lab}: cls {p['classified']}/{p['n']}, {p['classified_median_m']} m" for lab in s for p in [g(lab, 'persons')] if p)
         xf = '; '.join(f"{lab} {s[lab]['zones']['all']['fa_s_per_min']} s/min" for lab in s)
-    f3 = r['false_alarms']['0.3']['all']; La = J.get('latency') or {}
+    f3 = r['false_alarms']['0.3']['all']; f1 = r['false_alarms'].get('1x', {}).get('all'); La = J.get('latency') or {}
     lat = f"{La['median'].get('total', 0):.0f} ms sum, {La.get('critical_path_ms')} crit" + (' (machine shared)' if La.get('gpu_shared_with') or La.get('load_average', 0) > 3 else '') if 'median' in La else 'not run'
     h2 = (r.get('headline_infra_rows_not_alarms') or [None, None])[1]; alt = f"; infrastructure-named rows not counted: {fm(h2['near_classified'])} / {fm(h2['far_classified'])} (thr {fm(h2['thr'], 2)})" if h2 and (h2['near_classified'], h2['far_classified']) != (h['near_classified'], h['far_classified']) else ''
-    return f"| {J['version']} | {fm(h['near_classified'])} / {fm(h['far_classified'])} (thr {fm(h['thr'], 2)}){alt} | {'; '.join(oth) or '-'} | {xo} | {xp} | ride {f3['events']} ev, {f3['s_per_min']} s/min at 0.30; ext {xf} | {n['blocker']} B, {n['major']} M, {n['minor']} m | {lat} | |"
+    return f"| {J['version']} | {fm(h['near_classified'])} / {fm(h['far_classified'])} (thr {fm(h['thr'], 2)}){alt} | {'; '.join(oth) or '-'} | {xo} | {xp} | ride {f3['events']} ev, {f3['s_per_min']} s/min at 0.30{'' if not f1 or abs(r['thr_1x'] - 0.30) < 1e-9 else ', ' + str(f1['s_per_min']) + ' s/min at its 1x thr'}; ext {xf} | {n['blocker']} B, {n['major']} M, {n['minor']} m | {lat} | |"
 
 
 def main():
