@@ -1,0 +1,15 @@
+out/step18/store18_v3.npz: 2877 entries from 13 recordings (rg05a, rg05c, rg11, rg12, rg13, rg14, rg46, rg48, rg54, rg55, rg57a, rg60, rgs29); spec of the tracks: see r18b
+class | entries | real / simulated pixels | from tracks / label boxes / clear boxes | recordings (entries) | px per metre: 5 % - median - 95 %
+   person                   |  1030 | 328 / 702 | 365 / 665 / 0 | rg05a (238), rg05c (151), rg12 (1), rg46 (134), rg48 (180), rg57a (2), rg60 (257), rgs29 (67) | 7 - 17 - 78
+   bicycle                  |   201 | 69 / 132 | 68 / 133 / 0 | rg12 (100), rg13 (101) | 12 - 35 - 112
+   wheelchair               |    74 | 27 / 47 | 36 / 38 / 0 | rg12 (74) | 21 - 48 - 150
+   box                      |   103 | 42 / 61 | 36 / 67 / 0 | rg11 (103) | 12 - 42 - 136
+   ladder                   |    80 | 31 / 49 | 7 / 73 / 0 | rg14 (80) | 11 - 27 - 123
+   branch                   |    48 | 16 / 32 | 0 / 48 / 0 | rg11 (48) | 16 - 36 - 124
+   gate                     |   109 | 109 / 0 | 18 / 91 / 0 | rg57a (109) | 6 - 14 - 108
+   track furniture          |     9 | 9 / 0 | 9 / 0 / 0 | rg54 (9) | 59 - 82 - 120
+   clear track              |   273 | 234 / 39 | 20 / 0 / 253 | rg05a (2), rg05c (1), rg11 (4), rg13 (4), rg46 (13), rg48 (35), rg54 (75), rg55 (39), rg57a (100) | 7 - 24 - 112
+   crossing paving          |   214 | 129 / 85 | 204 / 10 / 0 | rg12 (10), rg46 (73), rg48 (87), rg57a (44) | 25 - 67 - 155
+   switch points or blade   |   323 | 111 / 212 | 0 / 323 / 0 | rg11 (73), rg12 (109), rg13 (90), rg14 (51) | 16 - 37 - 118
+   switch frog              |   135 | 48 / 87 | 2 / 133 / 0 | rg11 (29), rg12 (47), rg13 (38), rg14 (19), rg57a (2) | 18 - 41 - 129
+   check rail               |   278 | 96 / 182 | 0 / 278 / 0 | rg11 (61), rg12 (97), rg13 (79), rg14 (41) | 17 - 41 - 127

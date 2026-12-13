@@ -135,12 +135,12 @@ def regions(od, spec, names, tag):
     sub = os.path.join(od, tag); os.makedirs(sub, exist_ok=True)
     for pn in names:
         r = tracks(od, pn, spec); save(os.path.join(sub, f'tr_{pn}.json'), r); I, X, U, g = stored(od, pn); geo = D.geometry(g); pk = package(pn); Fr = {f['i']: f for f in pk['frames']}; src = 'ride' if pn == 'ride' else pk['sim']['src']
-        det = D.Detector(g); rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES); nr = det.nr; hist = []; E = []; recs = []; ex = ride_extra(pk) if pn == 'ride' else []; rng = np.random.default_rng(zlib.crc32(pn.encode()))
+        det = D.Detector(g); rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES); nr = det.nr; hist = []; E = []; recs = []; ex = (ride_extra(pk) if pn == 'ride' else []) + places(pn); rng = np.random.default_rng(zlib.crc32(pn.encode()))
         for n, fr in enumerate(r['frames']):
             Fq = X[n].astype(np.float32); f = Fr[fr['i']]; uc = U[fr['i']]; it = []; ths = list(fr['th'])
             for o in ex:
                 z = o['s'] - f['odo']; v = g['V_H'] + g['F_FOOT'] / max(z, 1e-3); s_ = g['F_PX'] / max(z, 1e-3)
-                if z > 3 and v < 719: u = float(uc[int(v)]); ths.append(dict(name=o['name'], cls=o['cls'], kind=o['kind'], z=float(z), box=(u - o['w'] * s_ / 2, v - o['h'] * s_, u + o['w'] * s_ / 2, v), flat=False))
+                if z > 3 and v < 719: u = float(uc[int(v)]) + o['lat'] * s_; ths.append(dict(name=o['name'], cls=o['cls'], kind=o['kind'], z=float(z), box=(u - o['w'] * s_ / 2, v - o['h'] * s_, u + o['w'] * s_ / 2, v), flat=False))
             for t in fr['tr']:
                 if t['cells'] is not None: it.append((np.array(t['cells']), dict(kind='track', id=t['id'], on=t['on'], near=t['near'], sim=t['sim'], zone=t['zone'], z=t['z'], s=t['s'], zs=t['zs'], n=t['n'], el=t['el'])))
             for h in ths:
@@ -171,7 +171,11 @@ def load_regions(od, tag, names=None):
         pn = os.path.basename(p)[4:-4]
         if names is not None and pn not in names: continue
         z = np.load(p); X.append(z['X'].astype(np.float32)); R += json.loads(str(z['recs']))
-    for k, r in enumerate(R): r['k'] = k
+    sub = sublabels()
+    for k, r in enumerate(R):
+        r['k'] = k; r['key'] = (r['pn'], r['i'], r['kind'], r['id'], r['on'], round(r['z'], 1)); r['place'] = PLACE.get(r['src'], r['src']); e = sub.get((r['pn'], str(r['id']))) if r['kind'] == 'track' and not r['cls'] else None
+        if e in THINGS: r['cls'] = e; r['on'] = 'by eye'; r['near'] = True               # a labelled thing seen where its label does not put it
+        elif e == 'unlabelled thing': r['near'] = True                                   # a real thing without a label: neither a false track nor a store entry
     return np.concatenate(X), R
 
 
@@ -208,8 +212,18 @@ K18 = THINGS + INFRA18; SB = ['4-8', '8-12', '12-20', '20-40', '40-80', '80+']
 from variants.naming import sbin
 
 
+PLACE = dict(rg11='yard track with the turnout (11-14)', rg12='yard track with the turnout (11-14)', rg13='yard track with the turnout (11-14)', rg14='yard track with the turnout (11-14)',
+             rg46='track with the paved crossing (46, 48, 57a)', rg48='track with the paved crossing (46, 48, 57a)', rg57a='track with the paved crossing (46, 48, 57a)', rg05a='walk 05', rg05c='walk 05')      # recordings of the SAME stretch of track (seen in the pictures): they leave the store together
+
+
 def sublabels():
     p = os.path.join(HERE, 'infra18_labels.json'); return {tuple(k.split('#')): v for k, v in load(p)['events'].items()} if os.path.exists(p) else {}
+
+
+def places(pn):
+    """the by-eye switch parts of a package as labelled places (infra18_labels.json)"""
+    p = os.path.join(HERE, 'infra18_labels.json')
+    return [dict(name=f'infra_{n}', cls=c, kind='infrastructure', s=float(s_), lat=float(lat), h=float(h), w=float(w)) for n, (s_, lat, c, w, h) in enumerate(load(p)['places'].get(pn, []))] if os.path.exists(p) else []
 
 
 def klabel(r, sub={}):
@@ -217,7 +231,7 @@ def klabel(r, sub={}):
     crossing is in view, in a switch zone the by-eye sub-class of its event (infra18_labels.json) or else 'track furniture', elsewhere 'clear
     track'. A clear-place box outside switch zones: 'clear track'. Everything else (the ride's cover and echoes, boxes in switch zones): none."""
     if r['kind'] == 'clear': return None if 'switch' in r['zone'] or 'crossing' in r['zone'] else 'clear track'
-    if r['cls']: return r['cls'] if r['cls'] in THINGS else None
+    if r['cls']: return r['cls'] if r['cls'] in K18 else None
     if r['kind'] == 'track' and not r['near'] and not r['sim']:
         e = sub.get((r['pn'], str(r['id'])))
         return e if e in K18 else 'crossing paving' if 'crossing' in r['zone'] else 'track furniture' if 'switch' in r['zone'] else 'clear track'
@@ -267,35 +281,37 @@ def variants(X, R):
 def avg(od, tag):
     """part b (ii): the k-NN 'a thing' share and the k-NN class on embeddings of one picture against embeddings averaged over 3 / 5 / 9 pictures
     (registered at the foot; or the mean of the track's own regions). Store = single-picture embeddings (what a run would load), leave one recording out."""
-    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = dict(src=np.array([R[k]['src'] for k in st]), pn=np.array([R[k]['pn'] for k in st]))
+    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}
     print(f'== {tag}: {len(R)} regions; store {len(st)} entries: ' + ', '.join(f'{c} {n}' for c, n in collections.Counter(K18[y] for y in ys).most_common())); nt = len(THINGS)
     drive = {pn: pn != 'ride' and package(pn)['sim']['kind'] == 'drive' for pn in {r['pn'] for r in R}}
-    T = {k: knn(v, R, V['1 picture'][st], ys, srcs) for k, v in V.items()}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in T.items()}; cls = {k: v.argmax(1) for k, v in T.items()}
+    T = {k: knn(v, R, V['1 picture'][st], ys, srcs, leave='place') for k, v in V.items()}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in T.items()}; cls = {k: v.argmax(1) for k, v in T.items()}
+    TS = {k: knn(v, R, V['1 picture'][st], ys, srcs) for k, v in V.items()}; share_s = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in TS.items()}
     TP = {k: knn(v, R, V['1 picture'][st], ys, srcs, leave='pn') for k, v in V.items()}; clsp = {k: v.argmax(1) for k, v in TP.items()}
     ext = [r for r in R if r['src'] != 'ride']; pos = [r for r in ext if r['kind'] == 'track' and r['cls'] in THINGS]; neg = [r for r in ext if r['kind'] == 'track' and not r['cls'] and not r['near'] and not r['sim'] and drive[r['pn']]]
     ks = lambda Q: np.array([r['k'] for r in Q], int); head = ' | '.join(V)
-    print(f'-- confirmed tracks, external: AUC of the thing share, things ({len(pos)} track-pictures) against false tracks of drives ({len(neg)}); columns: {head}')
+    print(f'-- confirmed tracks, external: AUC of the thing share, things ({len(pos)} track-pictures) against false tracks of drives ({len(neg)}); store without the test region\'s PLACE (recordings of the same stretch of track leave together); columns: {head}')
+    print(f"   {'(leave one RECORDING out)':24s} n {len(pos):5d}: " + ' | '.join(f'{auc(share_s[k][ks(pos)], share_s[k][ks(neg)]):.3f}' for k in V) + '   <- step 16\'s rule; the same crossing and the same turnout are in several recordings')
     for nm, Q in [('all things', pos), ('persons', [r for r in pos if r['cls'] == 'person']), ('non-person objects', [r for r in pos if r['cls'] != 'person'])] + [(f'persons {SB[b]} px/m', [r for r in pos if r['cls'] == 'person' and sbin(r['s']) == b]) for b in range(6)] + [(f'objects {SB[b]} px/m', [r for r in pos if r['cls'] != 'person' and sbin(r['s']) == b]) for b in range(6)]:
         if len(Q) >= 10: print(f'   {nm:24s} n {len(Q):5d}: ' + ' | '.join(f'{auc(share[k][ks(Q)], share[k][ks(neg)]):.3f}' for k in V))
     print('   false tracks called a thing (share >= 0.5), %: ' + ' | '.join(f'{100 * np.mean(share[k][ks(neg)] >= 0.5):.1f}' for k in V) + '; things called a thing: ' + ' | '.join(f'{100 * np.mean(share[k][ks(pos)] >= 0.5):.1f}' for k in V))
-    for lv, C in (('leave one recording out', cls), ('leave one package out (the other-size copy of the same recording stays in the store)', clsp)):
+    for lv, C in (('leave one place out', cls), ('leave one package out (the other-size copy and the other recordings of the place stay in the store)', clsp)):
         print(f'-- right class of the k-NN on confirmed tracks, % ({lv}); columns: {head}')
         for nm, Q in [(f'persons {SB[b]}', [r for r in pos if r['cls'] == 'person' and sbin(r['s']) == b]) for b in range(6)] + [(f'objects {SB[b]}', [r for r in pos if r['cls'] != 'person' and sbin(r['s']) == b]) for b in range(6)] + [(c, [r for r in pos if r['cls'] == c]) for c in THINGS]:
             if len(Q) >= 10: print(f'   {nm:24s} n {len(Q):5d}: ' + ' | '.join(f"{100 * np.mean([K18[C[k][r['k']]] == r['cls'] for r in Q]):3.0f}" for k in V))
     lab = [r for r in ext if r['kind'] == 'label' and r['cls'] in THINGS]; cl = [r for r in ext if r['kind'] == 'clear']
-    print(f'-- label boxes (every labelled thing in view, found or not: {len(lab)}) against person-sized boxes on clear places of drives ({len(cl)}), by size; AUC, then right class % (leave one recording out); columns: {head}')
+    print(f'-- label boxes (every labelled thing in view, found or not: {len(lab)}) against person-sized boxes on clear places of drives ({len(cl)}), by size; AUC, then right class % (leave one place out); columns: {head}')
     for nm, sel in (('persons', lambda r: r['cls'] == 'person'), ('objects', lambda r: r['cls'] != 'person')):
         for b in range(6):
             Q = [r for r in lab if sel(r) and sbin(r['s']) == b]; Nn = [r for r in cl if sbin(r['s']) == b]
             if len(Q) >= 10 and len(Nn) >= 10: print(f'   {nm:8s} {SB[b]:6s} n {len(Q):5d} / {len(Nn):4d}: ' + ' | '.join(f'{auc(share[k][ks(Q)], share[k][ks(Nn)]):.3f}' for k in V) + '   class: ' + ' | '.join(f"{100 * np.mean([K18[cls[k][r['k']]] == r['cls'] for r in Q]):3.0f}" for k in V))
     ride = [r for r in R if r['src'] == 'ride']; RB = [(35, 150), (150, 385), (385, 500), (500, 700), (700, 950)]
     if ride:
-        print(f'-- the ride (report; whole store): label boxes of the workers against the boxes at the switch echoes, the motor cover and clear places, by distance; AUC | workers called a thing % / named person % | tripod called a thing % | echoes + cover called a thing % | clear boxes called a thing %')
+        print(f'-- the ride (report; whole store): label boxes of the workers against the boxes at the switch echoes, the motor cover and clear places, by distance; each cell: {head}')
         for a, b in RB:
             inb = lambda r: a <= r['z'] < b; W = [r for r in ride if r['kind'] == 'label' and r['cls'] == 'person' and inb(r)]; Tp = [r for r in ride if r['kind'] == 'label' and r['cls'] == 'tripod' and inb(r)]; Ec = [r for r in ride if r['kind'] == 'label' and r['cls'] in ('switch echo', 'motor cover') and inb(r)]; Cl = [r for r in ride if r['kind'] == 'clear' and inb(r)]
-            for k in V:
-                f = lambda Q: f'{100 * np.mean(share[k][ks(Q)] >= 0.5):3.0f}' if Q else '  -'
-                print(f"   {a:3d}-{b:3d} m {k:15s} n {len(W):4d} / {len(Tp):3d} / {len(Ec):4d} / {len(Cl):3d}: {auc(share[k][ks(W)], share[k][ks(Ec + Cl)]) if W and Ec + Cl else float('nan'):.3f} | {f(W)} / {100 * np.mean([K18[cls[k][r['k']]] == 'person' for r in W]) if W else float('nan'):3.0f} | {f(Tp)} | {f(Ec)} | {f(Cl)}")
+            f = lambda Q, k: f'{100 * np.mean(share[k][ks(Q)] >= 0.5):.0f}' if Q else '-'
+            print(f"   {a:3d}-{b:3d} m (workers {len(W)}, tripod {len(Tp)}, echoes + cover {len(Ec)}, clear {len(Cl)}): AUC workers against echoes + cover + clear " + ' | '.join(f"{auc(share[k][ks(W)], share[k][ks(Ec + Cl)]):.3f}" for k in V))
+            print('             called a thing %: workers ' + ' | '.join(f(W, k) for k in V) + '; tripod ' + ' | '.join(f(Tp, k) for k in V) + '; echoes + cover ' + ' | '.join(f(Ec, k) for k in V) + '; clear ' + ' | '.join(f(Cl, k) for k in V) + '; workers named person ' + ' | '.join(f"{100 * np.mean([K18[cls[k][r['k']]] == 'person' for r in W]):.0f}" for k in V))
     return X, R, V, share, cls
 
 
@@ -304,10 +320,10 @@ def store(od, tag, out):
     Fields: X (n, 384 float16), y (index into classes), classes, n_things (the first n_things classes are things), src (recording), pn (package),
     pix ('real' = the recording's own pixels read as our lens, 'simulated' = the half-size copy or a simulated approach), kind (track / label / clear),
     i (picture), s (px per metre)."""
-    X, R = load_regions(od, tag); sub = sublabels(); st = [r for r in R if in_store(r) and klabel(r, sub)]
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); X, R = load_regions(od, tag); sub = sublabels(); st = [r for r in R if in_store(r) and klabel(r, sub)]
     assert all(r['src'] != 'ride' and r['pn'] != 'ride' and S16.SPLIT(r['pn']) == 'DEV' for r in st), 'a store entry is not from an external DEV recording'
     y = np.array([K18.index(klabel(r, sub)) for r in st]); f = lambda k: np.array([str(r[k]) for r in st])
-    np.savez_compressed(out, X=unit(X[[r['k'] for r in st], 0]).astype(np.float16), y=y, classes=np.array(K18), n_things=len(THINGS), src=f('src'), pn=f('pn'), pix=f('pix'), kind=f('kind'), i=np.array([r['i'] for r in st]), s=np.array([r['s'] for r in st], np.float32))
+    np.savez_compressed(out, X=unit(X[[r['k'] for r in st], 0]).astype(np.float16), y=y, classes=np.array(K18), n_things=len(THINGS), src=f('src'), place=f('place'), pn=f('pn'), pix=f('pix'), kind=f('kind'), i=np.array([r['i'] for r in st]), s=np.array([r['s'] for r in st], np.float32))
     print(f'{out}: {len(st)} entries from {len(set(f("src")))} recordings ({", ".join(sorted(set(f("src"))))}); spec of the tracks: see {tag}')
     print('class | entries | real / simulated pixels | from tracks / label boxes / clear boxes | recordings (entries) | px per metre: 5 % - median - 95 %')
     for c in range(len(K18)):
@@ -353,15 +369,18 @@ def causal_mean(x, Q):
     return out
 
 
-def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99)):
+def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None):
     """parts b (iii, iv) and d on the regions that have a dino.txt embedding (dtx): names from one softmax over things + backgrounds against the name
     in two steps (thing or not from the k-NN share, then dino.txt among thing names or among infrastructure names), each with embeddings of one
     picture or averaged over the last 3 / 5 / 9 scored pictures; the trade-off of the thing-or-not rule."""
-    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = dict(src=np.array([R[k]['src'] for k in st]), pn=np.array([R[k]['pn'] for k in st])); nt = len(THINGS)
-    z = np.load(os.path.join(od, tag, 'dtx.npz')); tx = json.loads(str(z['text'])); NM = tx['NAMES']; nc = len(NM); INF = tx['INFRA']; Q = [R[k] for k in z['k']]; kq = np.array(z['k'], int)
-    vote = {k: knn(V[k][kq], Q, V['1 picture'][st], ys, srcs) for k in ('1 picture', 'registered 5', 'own regions 5')}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in vote.items()}
+    X, R = load_regions(od, tag); sub = sublabels(); V = variants(X, R); st = [r['k'] for r in R if in_store(r) and klabel(r, sub)]; ys = np.array([K18.index(klabel(R[k], sub)) for k in st]); srcs = {q: np.array([R[k][q] for k in st]) for q in ('src', 'pn', 'place')}; nt = len(THINGS)
+    z = np.load(os.path.join(od, dtag or tag, 'dtx.npz')); tx = json.loads(str(z['text'])); NM = tx['NAMES']; nc = len(NM); INF = tx['INFRA']; kq = np.array(z['k'], int)
+    if dtag and dtag != tag: Ro = load_regions(od, dtag)[1]; byk = {r['key']: r['k'] for r in R}; ok = np.array([Ro[k]['key'] in byk for k in kq]); kq = np.array([byk[Ro[k]['key']] for k in kq[ok]], int)      # the embeddings were made on another tag's regions (same tracks): matched by package, picture, track; a few clear boxes of that tag are gone
+    else: ok = np.ones(len(kq), bool)
+    Q = [R[k] for k in kq]
+    vote = {k: knn(V[k][kq], Q, V['1 picture'][st], ys, srcs, leave='place') for k in ('1 picture', 'registered 5', 'own regions 5')}; share = {k: v[:, :nt].sum(1) / np.maximum(v.sum(1), 1e-9) for k, v in vote.items()}
     kinf = [K18[nt + int(a)] for a in vote['own regions 5'][:, nt:].argmax(1)]
-    Er = z['Q'].astype(np.float32); Ec = z['E'].astype(np.float32); AV = collections.OrderedDict([(1, (Er, Ec))] + [(N, (own_mean(Er, Q, N, R), own_mean(Ec, Q, N, R))) for N in NREG])
+    Er = z['Q'].astype(np.float32)[ok]; Ec = z['E'].astype(np.float32)[ok]; AV = collections.OrderedDict([(1, (Er, Ec))] + [(N, (own_mean(Er, Q, N, R), own_mean(Ec, Q, N, R))) for N in NREG])
     SR = {N: unit(a) @ z['Tp'].T for N, (a, b) in AV.items()}; SC = {N: unit(b) @ z['Tc'].T for N, (a, b) in AV.items()}; XR = {N: unit(a) @ z['Xp'].T for N, (a, b) in AV.items()}
     one = lambda S: [NM[j] if j < nc else None for j in S.argmax(1)]; O_r = {N: one(SR[N]) for N in AV}; O_c = {N: one(SC[N]) for N in AV}; T_r = {N: [NM[j] for j in SR[N][:, :nc].argmax(1)] for N in AV}; I_r = {N: [INF[j] for j in XR[N][:, :len(INF)].argmax(1)] for N in AV}
     ext = [n for n, r in enumerate(Q) if r['src'] != 'ride']; drive = {pn: pn != 'ride' and package(pn)['sim']['kind'] == 'drive' for pn in {r['pn'] for r in Q}}
@@ -399,6 +418,13 @@ def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99)):
         for t in thr:
             th = sh >= t; two_ = lambda n: T_r[5][n] if th[n] else None
             print(f'   {nm:40s} {t:4.2f} | ' + ' '.join(f"{pct([n for n in pos if Q[n]['cls'] == c], lambda n: two_(n) == Q[n]['cls']):>6s}" for c in cls_) + f" | {pct(fsw, lambda n: th[n])}   {pct(fel, lambda n: th[n])}   {pct(rf, lambda n: th[n])} | {pct(rw, lambda n: two_(n) == 'person')}")
+    print('   EITHER rule (variants/dino18.two_step): the one softmax (mean of 5) names a thing, or the k-NN rule says a thing at the level -> dino.txt\'s best thing name')
+    for nm in ('1 picture, mean over the track so far', 'own regions 5, mean over the track so far'):
+        for t in (0.7, 0.8, 0.9, 0.95):
+            th = rules[nm] >= t; e_ = lambda n: O_r[5][n] or (T_r[5][n] if th[n] else None)
+            print(f'   either: {nm:32s} {t:4.2f} | ' + ' '.join(f"{pct([n for n in pos if Q[n]['cls'] == c], lambda n: e_(n) == Q[n]['cls']):>6s}" for c in cls_) + f" | {pct(fsw, lambda n: e_(n) is not None)}   {pct(fel, lambda n: e_(n) is not None)}   {pct(rf, lambda n: e_(n) is not None)} | {pct(rw, lambda n: e_(n) == 'person')}")
+    th = rules['own regions 5, mean over the track so far'] >= 0.9; e_ = lambda n: O_r[5][n] or (T_r[5][n] if th[n] else None)
+    print('   ride, tracks on nothing: names by the either rule at 0.9: ' + str(dict(collections.Counter(str(e_(n)) for n in rf).most_common(6))) + '; their distances m: ' + str(sorted(round(Q[n]['z']) for n in rf if e_(n))[:40]))
     L = fsw + fel; print('   what the not-a-thing half is called at level 0.8 (own regions 5, mean over the track): dino.txt among infrastructure names: ' + str(dict(collections.Counter(I_r[5][n] for n in L if rules['own regions 5, mean over the track so far'][n] < 0.8).most_common(6))) + '; the k-NN store\'s own infrastructure class: ' + str(dict(collections.Counter(kinf[n] for n in L if rules['own regions 5, mean over the track so far'][n] < 0.8).most_common(8))))
     for c in cls_:
         L = [n for n in pos if Q[n]['cls'] == c]; print(f'   {c}: two-step answers at 0.8: ' + str(dict(collections.Counter(T_r[5][n] if rules['own regions 5, mean over the track so far'][n] >= 0.8 else 'infrastructure' for n in L).most_common(4))))
@@ -438,6 +464,6 @@ if __name__ == '__main__':
     elif cmd == 'avg': avg(od, kw['tag'])
     elif cmd == 'store': store(od, kw['tag'], rest[0])
     elif cmd == 'sheet': sheet(od, kw['tag'], rest[0], int(kw.get('per', 48)), int(kw.get('hw', 150)), kw['only'].split(',') if 'only' in kw else None, int(kw.get('n', 8)))
-    elif cmd == 'two': two(od, kw['tag'])
+    elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'))
     elif cmd == 'grid': grid(od, rest[0], kw['pk'].split(','), int(kw.get('per', 3)), float(kw.get('step', 45)))
     elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'])

@@ -1,0 +1,376 @@
+{
+ "note": "By eye, one labeller (the agent, 2026-12-13), external RailGoerl24 DEV recordings only. events: 'package#track' of the false confirmed tracks of the spec any:c2-8+b2-8 (tag r18) in switch / crossing zones of drives, from contact sheets (dino18.py sheet): what the region lies on; 'unlabelled thing' = a real thing without a label (the closed yard gate at 220-234 m), left out of the store and of the false counts; 'wheelchair' = the labelled wheelchair seen at a range its label does not give. places: [place on the line in the package's own metres (odometer + distance), metres right of the axis, class, width m, height m] of switch parts read from pictures with a distance grid (dino18.py grid): one turnout of the yard, seen in recordings 11, 12, 13, 14; frog and check rail about +-5 m, the points / blades are placed 16 and 22 m beyond the frog from the picture and are about +-10 m; the half-size copies (_B) take 2 x place - 1.5 (their pictures are the same, shrunk). No point machine or motor lies inside the strip in these recordings (the yard has hand levers beside the track).",
+ "events": {
+  "x_rg12_A#32": "wheelchair",
+  "x_rg12_A#35": "wheelchair",
+  "x_rg12_B#76": "wheelchair",
+  "x_rg11_A#14": "unlabelled thing",
+  "x_rg14_A#10": "unlabelled thing",
+  "x_rg11_A#2": "switch points or blade",
+  "x_rg57a_A#111": "switch frog",
+  "x_rg57a_A#127": "ballast or vegetation",
+  "x_rg46_A#16": "crossing paving",
+  "x_rg46_A#17": "crossing paving",
+  "x_rg46_A#19": "crossing paving",
+  "x_rg46_A#24": "crossing paving",
+  "x_rg46_A#26": "crossing paving",
+  "x_rg46_A#27": "crossing paving",
+  "x_rg46_B#26": "crossing paving",
+  "x_rg46_B#38": "crossing paving",
+  "x_rg46_B#54": "crossing paving",
+  "x_rg46_B#60": "crossing paving",
+  "x_rg46_B#63": "crossing paving",
+  "x_rg46_B#69": "crossing paving",
+  "x_rg46_B#71": "crossing paving",
+  "x_rg48_A#8": "crossing paving",
+  "x_rg48_A#20": "crossing paving",
+  "x_rg48_A#26": "crossing paving",
+  "x_rg48_A#28": "crossing paving",
+  "x_rg48_A#33": "crossing paving",
+  "x_rg48_A#34": "crossing paving",
+  "x_rg48_A#35": "crossing paving",
+  "x_rg48_A#36": "crossing paving",
+  "x_rg48_A#37": "crossing paving",
+  "x_rg48_B#32": "crossing paving",
+  "x_rg48_B#37": "crossing paving",
+  "x_rg48_B#39": "crossing paving",
+  "x_rg48_B#53": "crossing paving",
+  "x_rg48_B#61": "crossing paving",
+  "x_rg48_B#66": "crossing paving",
+  "x_rg57a_A#4": "crossing paving",
+  "x_rg57a_A#5": "crossing paving",
+  "x_rg57a_A#6": "crossing paving",
+  "x_rg57a_A#8": "crossing paving",
+  "x_rg57a_A#11": "crossing paving",
+  "x_rg57a_A#12": "crossing paving",
+  "x_rg57a_A#15": "crossing paving",
+  "x_rg57a_A#18": "crossing paving",
+  "x_rg57a_A#26": "crossing paving"
+ },
+ "places": {
+  "x_rg14_A": [
+   [
+    76.5,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    77.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    83.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    92.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    98.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg14_B": [
+   [
+    151.5,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    153.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    165.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    183.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    195.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg13_A": [
+   [
+    132.0,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    133.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    139.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    148.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    154.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg13_B": [
+   [
+    262.5,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    264.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    276.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    294.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    306.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg11_A": [
+   [
+    105.0,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    106.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    112.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    121.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    127.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg11_B": [
+   [
+    208.5,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    210.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    222.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    240.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    252.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ]
+  ],
+  "x_rg12_A": [
+   [
+    158.0,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    159.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    165.0,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    174.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    180.0,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    33.0,
+    0.0,
+    "crossing paving",
+    1.4,
+    0.3
+   ],
+   [
+    39.0,
+    0.0,
+    "crossing paving",
+    1.4,
+    0.3
+   ]
+  ],
+  "x_rg12_B": [
+   [
+    314.5,
+    0.75,
+    "switch frog",
+    0.8,
+    0.3
+   ],
+   [
+    316.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    328.5,
+    -0.75,
+    "check rail",
+    0.4,
+    0.3
+   ],
+   [
+    346.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    358.5,
+    0.0,
+    "switch points or blade",
+    1.6,
+    0.3
+   ],
+   [
+    64.5,
+    0.0,
+    "crossing paving",
+    1.4,
+    0.3
+   ],
+   [
+    76.5,
+    0.0,
+    "crossing paving",
+    1.4,
+    0.3
+   ]
+  ]
+ }
+}

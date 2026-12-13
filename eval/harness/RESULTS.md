@@ -1399,3 +1399,90 @@ motor, point machine, check rail, level crossing paving, clear railway track) ->
 with dino.txt in the loop (measured apart: 22-34 ms per 224 px crop on a shared T4, batch 1, fp16), the live inject.py run, the two step-17
 pictures, the tiles inside the system. dino.txt in four processes beside the other networks filled the T4's memory once (one study run failed
 and was repeated): its 868 M parameters need fp16 and one process.
+
+
+# Step 18 (2026-12-13, night 2, branch exp/dino-night): the strip detector with several strides, averaged embeddings, the store rebuilt, the name in two steps
+
+Asked for: (a) a larger stride for the continuity check so that long / upright things are not explained by their own patches, also the same
+track position in earlier frames as the longest stride; (b) embeddings averaged over several registered frames before the continuity score, the
+k-NN, the dino.txt name and the far crop; (c) the k-NN store verified, widened and given infrastructure sub-classes; (d) the name in two steps.
+Code: `variants/dino18.py` (detector `Multi`, `Level`, `Store18`, `install`), `dino18.py` (study driver), `variants/v29_s18.py` (example variant),
+`infra18_labels.json` (by-eye labels). Tables: `out/step18/`. Pictures: `runs/night2/d_strides.jpg`, `d_avg_embeddings.jpg` (looked at).
+Data: the 21 external DEV far packages of step 16 and the ride (a report); HELD packages were not read; evaluate.py was not read or run.
+Model: DINOv3 ViT-S/16 as in step 16 (the strip's patch embeddings of every picture were stored once: `dino18.py feat`, 8,538 pictures, 2.5 GB,
+so every detector below is computed from the same embeddings). DINOv2 was not rerun.
+
+**18.1 What a stride is in this strip, and the terms tried**
+* The strip is locally isotropic (rect8.py): one patch = 1 / 3 m across and 1 / 3 m of height at the foot, and a patch row is a constant RATIO
+  of the distance (x 1.15), not a number of metres on the ground: at 100 m one row is 14 m of track. An upright thing of height H covers
+  cam RES ln(1 / (1 - H / cam)) / P rows at every distance (cam = camera height over the foot plane): 0.5 m -> 1.7 rows, 1 m -> 3.9, 1.5 m ->
+  7.2, 1.8 m -> 10 rows on the ride (cam 2.36 m), 9 rows on the RailGoerl24 pictures (cam 2.6-2.8 m). The strip has 22 (ride) to 30 rows. So
+  'strides in metres' are given as rows (= the upright height they clear); step 16's 2-8 rows clear 0.5 m.
+* Terms (each with step 16's running level and place mean; `variants/dino18.py`): **cA-B** both sides, rows A..B before or beyond, either side
+  explains (c2-8 = step 16); **bA-B** only the rows BEFORE the patch (nearer to the train); **mL** strip memory: the same strip cell (row +-1,
+  column +-1) in the last 24 stored strips that are at least L rows of travel old (one strip per metre travelled). The sideways shift stays
+  1 + rows / 3 columns, i.e. proportional to the stride. Combinations: max / min / second largest of the terms' Z, or 'any' = every term cuts
+  its own regions and a later term's region is dropped where it touches an earlier one's (so regions of two terms do not merge; with max the
+  merged regions lost the ladder and the gate). A term can have its own level ('b2-8@5').
+* Why 'before only': with both sides a patch is explained if EITHER side shows something like it, so the foot of a standing thing is explained
+  by the body above it and the body by itself: no stride shorter than the thing can mark it, and at strides longer than a person (10+ rows =
+  four times the distance away) the ground itself is no longer alike. The rows BEFORE the foot are always ground, whatever the height.
+* The level (`Level`): step 16 reads the last 100 strips, one per 0.5 m = 50 m of travel for every row. A thing at distance z stays in one row for
+  0.15 z metres, so beyond about 170 m it fills its cells' buffer before leaving them and is never hot (step 16: nothing marked beyond 300 m).
+  Option lev=K: row i reads the last max(50 m, K x its distance) metres.
+
+**18.2 Detector table** (DEV; step 16.2's rules: confirmed track at the thing within max(5 m, 15 %); appears | lasting m; real pixels; false =
+confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt`, 32 specs)
+
+| detector | walking persons rg05a, rg60 | standing clip rgs29 | upright bicycle rg12 | wheelchair rg12 | box | lying bicycle | ladder | gate | lying persons rg46, rg48 | ride tripod | ride workers, pictures at 30-60 m | false: external drives (plain / switch / parallel / crossing) | false: ride (parallel / switch) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| step 16 = c2-8 | 92, 113 | never | never | 62, never | 103, 51 | 69 | 42 | 67 | 80, 88 | never | 10/59 | 1.55 (0.27 / 1.26 / 0 / 12.4) | 0 (0 / 0) |
+| c5-12 | 161, 118 | 319, never | 65 | 52 | 103, 47 | 72 | 40 | never | 49, 54 | never | 9/59 | 1.89 | 2.31 (1.43 / 6.08) |
+| c8-14 | 282, 166; 323 | never | 55 | never | 83, never | 55, never | never | 92, never | 68, never; 36 | never | 28/59 | 2.53 | 2.70 |
+| c10-16 | 256; 290, never | never | never | never | never | 51, never | never | 98, never | never; 35 | never | 0 | 2.41 | 0.77 |
+| max: c2-8 + c5-12 + c10-16 | 256, 290 | 353 | 65 | 62 | 103, 53 | 72, 34 | never | 99, never | 80, 88 | never | 9/59 | 3.62 | 1.93 |
+| any: c2-8 + c5-12 + c10-16 | see file | | | | | | | | | | | | |
+| b2-8 (before only, Z 3) | 230, 325 | 353, never | 109, 77 | 81 | 103, 95 | 89 | 54 | 299, 41 | 66, 73 | 103, never (15/39 at 60-100 m, 6/48 at 100-150 m) | 30/59 | 3.79 (2.93 / 2.34 / 0 / 30.0) | 2.31 (1.43 / 6.08) |
+| b2-8, Z 4 | 215, 292 | never | 94, 76 | 80 | 68, 51 | 70 | 50 | 111 | 59, 71 | 100, never (4 pictures) | 0 | 2.87 | 0.77 |
+| b2-8, Z 5 | 215, 290 | never | 72 | 69 | 44 | 63 | never | 110, 68 | 51, 59 | never | 0 | 1.89 (1.07 / 0.99 / 0 / 18.6) | 0.39 (0.48 / 0) |
+| b1-3 | 165, 115; 280, 206 | never | 97, 67 | 73 | 68, 53 | 69 | never | 105, 67 | 61, 90 | never | 0 | 2.64 | 0.39 |
+| b3-8 | 256, 325 | 353, never | 106 | 81 | 68, 64 | 84 | 56 | 294, 37 | 47, 61 | never | 15/59 | 3.50 | 3.08 |
+| min: b2-8 and c8-14 | 230, 166; 323, 199 | never | 55 | never | 68, never | 55, never | never | 99, never | never; 36 | 98, never (3 pictures) | 14/59 | 1.78 | 1.16 |
+| at least two of b2-8, c2-8, c8-14 | 230, 166; 323 | never | 55 | 62, never | 103, 51 | 69 | 42 | 99, 70 | 66, 73 | 98, never | 18/59 | 2.64 | 0.77 |
+| **any: c2-8 + b2-8, both Z 3 ('sensitive')** | 230, 325 | 353, never | 109, 77 | 81, never | 103, 95 | 89 | 54 | 203, 82 | 80, 88 | 103, never (21 pictures) | 40/59 (lasting 38 m) | 3.67 (2.67 / 2.52 / 0 / 26.9) | 2.70 (1.43 / 8.11) |
+| any: c2-8 + b2-8@4 | 215, 292 | never | 94, 34 | 80, never | 103, 51 | 69 | 50 | 111 | 80, 88 | 100, never (4 pictures) | 10/59 | 2.93 (1.60 / 1.80 / 0 / 25.9) | 0.77 (0.48 / 2.03) |
+| **any: c2-8 + b2-8@5 (default)** | **215, 290** | never | **72**, 34 | **69**, never | 103, 51 | 69 | 42 | 110, 68 | 80, 88 | never | 10/59 | 2.41 (0.80 / 1.53 / 0 / 22.8) | **0 (0 / 0)** |
+| any: c2-8 + b2-8@5, lev=2 | 215, 290 | 353 | 72, 34 | 69, never | 103, 51 | 69 | 42 | 139, 68 | 80, 88 | never | 9/59 | 2.64 | 0.77 (0 / 4.05) |
+| c2-8, lev=2 (level horizon alone) | 92, 115 | 353 | never | 62, never | 103, 51 | 69 | 42 | 67 | 80, 88 | never | 9/59 | 2.01 | 0.77 (0 / 4.05) |
+| m3 (strip memory, lag 3 rows) | 256; 304, 222 | 353, never | 91, 39 | 43 | 87, 34 | 91, 55 | 97, 38 | 151, 91 | 49; 102, 47 | never | 31/59, the second worker 11/25 (lasting 41 m) | 3.73 (0.80 / 4.05 / 1.25 / 15.5) | 5.40 (4.76 / 8.11) |
+
+  (one number = appears and lasting are equal; 'a, b' = appears a, lasting b; ';' separates the two recordings.)
+* Half-size copies (simulated), default against step 16, first sight m: walking persons 355 / 315 / 254 against 174 / 150 / 130; upright bicycle 135
+  against 63; wheelchair 149 against 104; box 110 = 110; lying bicycle 139 against 118; lying persons 96, 160 = 96, 160. With b2-8 at Z 3:
+  persons 465 / 391 / 384, standing clip 389, box 196, bicycles 163 / 168, wheelchair 164, lying person rg48 222. The branch and the half-size
+  ladder are never marked by any term.
+* Range of a track at a thing against the label: median -1.9 % for the before-only term with DINOv3's foot constant 1.2 (step 16: +0.3 %),
+  -0.6 to +0.8 % for the combinations; half of them within 2.1-2.4 %.
+* Reading. (1) Longer both-sided strides do what was expected for persons (92-113 -> 256-323 m) and the upright bicycle (never -> 55-65 m) but
+  lose the flat things, and each stride sees one height band. (2) The before-only term at the SAME short stride marks the foot of everything
+  that stands: persons 215-325 m, upright bicycle 72-109 m, wheelchair 69-81 m, gate 110-300 m, and it keeps the box; the flat lying persons are
+  better with step 16's term, so the two are joined ('any'). (3) At step 16's own false rate (1.55 per minute on external drives, 0 on the
+  ride) the before-only term at Z 5 has 1.89 and 0.39; joined with step 16's term at Z 5 the ride stays at 0 false tracks and the external
+  drives go 1.55 -> 2.41 per minute. (4) The strip memory finds no more than the before-only term, has the most false tracks on the ride
+  (5.4 per minute, 4.8 beside the parallel track) and costs a comparison with 24 stored strips per picture: dropped. (5) The level horizon
+  removes the 300 m wall for the standing clip (never -> 353 m lasting; with long strides 482-494 m on the simulated far part) at 0.8 false
+  tracks per minute on the ride: an option (lev=2), not in the default.
+* What the false tracks of 'sensitive' are on external drives in switch / crossing zones (46 events, looked at on contact sheets, `dino18.py
+  sheet`): about 34 on the paved level crossing of recordings 46 / 48 / 57a (paving between the rails, its edge, a grass tuft at the edge), 3 are
+  the wheelchair of rg12 standing beside the rail where its label does not put it, 2 a closed gate across the track at 220-234 m (rg11, rg14;
+  not in the truth), 1 a switch blade, 1 a frog, the rest ballast or grass. DINOv3 hardly ever marks the switch parts themselves (picture: the
+  frog and check rail of rg14 are cold at every stride).
+* NOT solved: the ride's standing workers beyond 60 m and the tripod at the default level (at Z 3: 21 pictures from 103 m, never lasting).
+  In the pictures the two workers stand side by side (each explains the other sideways), the axis taken from the previous rail mask jumps
+  where they hide the rails (the strip is torn there), and with long strides the hot patches are on the torso, so the range read at the
+  region's lowest row is one to four rows (15-60 %) long. Hysteresis down to Z 1.5 to reach the foot (grow=1.5) merged regions with the switch
+  below them (range bias -7.7 %, lasting lost): dropped.
+* Time per picture (CPU, numpy, beside the DINO pass of 13-14 ms that step 16 already has): the terms 1.9 ms; level, regions and tracks 5.8 ms
+  (step 16) -> 10.7 ms (default) -> 21.7 ms (lev=2).
+* In a running variant (`variants/v29_s18.py` = v29_s16 with `dino18.install(..., spec='any:c2-8+b2-8@5')`): it runs in quickx (x_rg12_A~n: 59 s);
+  system rows of the evaluator: 18.6.

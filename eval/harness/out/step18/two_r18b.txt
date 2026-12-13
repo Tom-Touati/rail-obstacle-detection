@@ -1,0 +1,122 @@
+== r18b: 7631 regions with a dino.txt embedding; confirmed tracks: 1585 at things, 655 false in switch / crossing zones, 54 false elsewhere (drives); ride: 81 on nothing, 33 on a worker
+-- (b iii) dino.txt name, ONE softmax over things + backgrounds, embedding of 1 picture | mean of the last 3 | 5 | 9 scored pictures: right class %, patches inside the ring (whole crop)
+   persons 8-12 px/m      n    48:  96 ( 94) |  94 ( 92) |  94 ( 92) |  94 ( 92)
+   persons 12-20 px/m     n   332:  57 ( 75) |  57 ( 76) |  57 ( 78) |  57 ( 76)
+   persons 20-40 px/m     n   405:  60 ( 71) |  62 ( 71) |  62 ( 71) |  65 ( 71)
+   persons 40-80 px/m     n   223:  70 ( 79) |  69 ( 80) |  69 ( 78) |  69 ( 78)
+   persons 80+ px/m       n    74:  70 ( 76) |  70 ( 76) |  70 ( 77) |  70 ( 76)
+   objects 20-40 px/m     n   123:  77 ( 66) |  76 ( 67) |  76 ( 67) |  74 ( 66)
+   objects 40-80 px/m     n   231:  80 ( 74) |  78 ( 74) |  79 ( 75) |  78 ( 76)
+   objects 80+ px/m       n   149:  67 ( 52) |  67 ( 54) |  68 ( 54) |  68 ( 55)
+   person                 n  1082:  63 ( 75) |  64 ( 76) |  64 ( 76) |  65 ( 75)
+   bicycle                n   214:  91 ( 82) |  90 ( 83) |  90 ( 84) |  89 ( 84)
+   wheelchair             n   108:  98 ( 93) | 100 ( 96) | 100 ( 97) | 100 ( 98)
+   box                    n   109:  10 (  0) |   4 (  0) |   5 (  0) |   3 (  0)
+   ladder                 n    20:  85 ( 10) |  95 (  0) | 100 (  0) | 100 (  5)
+   gate                   n    52:  98 (100) |  98 (100) |  98 (100) |  98 (100)
+   false, switch / crossing n   655, given a thing name:   1 ( 11) |   0 (  9) |   0 (  9) |   0 (  9)
+   false, elsewhere       n    54, given a thing name:   4 ( 15) |   6 (  9) |   7 (  9) |   7 (  9)
+   ride, on nothing       n    81, given a thing name:   5 (  5) |   4 (  6) |   4 (  4) |   4 (  4)
+-- (b iv) label boxes (found or not) and clear boxes, external: right class % ring patches (whole crop), 1 | 3 | 5 | 9 pictures
+   persons 4-8 px/m       n   322:  43 ( 38) |  45 ( 39) |  48 ( 39) |  50 ( 41)
+   persons 8-12 px/m      n   414:  39 ( 37) |  40 ( 37) |  42 ( 37) |  42 ( 37)
+   persons 12-20 px/m     n   425:  36 ( 41) |  36 ( 41) |  36 ( 41) |  35 ( 41)
+   persons 20-40 px/m     n   305:  55 ( 54) |  58 ( 52) |  56 ( 51) |  55 ( 49)
+   persons 40-80 px/m     n   140:  74 ( 75) |  75 ( 74) |  76 ( 73) |  76 ( 73)
+   persons 80+ px/m       n    52:  71 ( 79) |  71 ( 73) |  71 ( 73) |  71 ( 73)
+   objects 4-8 px/m       n    63:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   objects 8-12 px/m      n   106:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   objects 12-20 px/m     n   250:   9 ( 10) |   8 (  8) |   8 (  8) |   6 (  7)
+   objects 20-40 px/m     n   366:  33 ( 34) |  31 ( 36) |  31 ( 36) |  29 ( 36)
+   objects 40-80 px/m     n   223:  57 ( 53) |  58 ( 51) |  57 ( 50) |  54 ( 48)
+   objects 80+ px/m       n   103:  73 ( 67) |  73 ( 63) |  73 ( 64) |  69 ( 62)
+   clear boxes 4-8        n    95, given a thing name:   6 ( 20) |   6 ( 20) |   6 ( 20) |   6 ( 20)
+   clear boxes 8-12       n    99, given a thing name:   8 ( 16) |   8 ( 16) |   8 ( 16) |   8 ( 16)
+   clear boxes 12-20      n   120, given a thing name:  10 ( 16) |  10 ( 16) |  10 ( 16) |  10 ( 16)
+   clear boxes 20-40      n   134, given a thing name:   6 (  8) |   6 (  8) |   6 (  8) |   6 (  8)
+   clear boxes 40-80      n   147, given a thing name:   3 ( 12) |   3 ( 12) |   3 ( 12) |   3 ( 12)
+   clear boxes 80+        n   117, given a thing name:   5 ( 10) |   5 ( 10) |   5 ( 10) |   5 ( 10)
+-- (b iv) the ride at its labelled places (report): named person % ring patches (whole crop) for the workers; tripod named tripod; echoes + cover and clear boxes given a thing name; 1 | 3 | 5 | 9 pictures
+    35-150 m workers         n  107:  75 ( 13) |  76 (  7) |  76 (  5) |  75 (  3)
+    35-150 m tripod          n   43:   0 ( 56) |   0 ( 65) |   0 ( 67) |   0 ( 63)
+    35-150 m echoes + cover  n  123:  44 (  2) |  45 (  0) |  46 (  0) |  47 (  0)
+    35-150 m clear boxes     n   54:   6 (  0) |   6 (  0) |   6 (  0) |   6 (  0)
+   150-385 m workers         n  170:  56 (  0) |  61 (  1) |  62 (  0) |  60 (  0)
+   150-385 m tripod          n   79:   0 (  6) |   0 (  1) |   0 (  0) |   0 (  0)
+   150-385 m echoes + cover  n  237:  54 ( 10) |  52 (  4) |  54 (  2) |  54 (  0)
+   150-385 m clear boxes     n   16:   6 ( 12) |   6 ( 12) |   6 ( 12) |   6 ( 12)
+   385-500 m workers         n   71:  30 (  1) |  18 (  0) |  21 (  0) |  20 (  0)
+   385-500 m tripod          n   47:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   385-500 m echoes + cover  n  103:  13 (  7) |   7 (  0) |   7 (  0) |   8 (  0)
+   385-500 m clear boxes     n    6:  17 (  0) |  17 (  0) |  17 (  0) |  17 (  0)
+   500-700 m workers         n  119:   8 (  2) |   1 (  0) |   0 (  0) |   0 (  0)
+   500-700 m tripod          n   59:   0 (  3) |   0 (  0) |   0 (  0) |   0 (  0)
+   500-700 m echoes + cover  n  179:   1 (  2) |   0 (  0) |   0 (  0) |   0 (  0)
+   500-700 m clear boxes     n    1:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   700-950 m workers         n   45:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   700-950 m tripod          n   23:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+   700-950 m echoes + cover  n   66:   2 (  9) |   2 (  2) |   2 (  2) |   2 (  2)
+   700-950 m clear boxes     n    2:   0 (  0) |   0 (  0) |   0 (  0) |   0 (  0)
+-- (d) the name in two steps on confirmed tracks: thing-or-not rule x level -> right class % per class (two-step name, dino.txt region embedding mean of 5) | false regions given a THING name %: switch / crossing zones, elsewhere, ride on nothing | ride tracks on a worker named person %
+   rule                                    level | person bicycl wheelc    box ladder   gate | fsw   fel  ride | workers
+   one softmax, 1 picture (step 17.3)            |     63     91     98     10     85     98 |   1     4     5 |  79
+   one softmax, mean of 5                        |     64     90    100      5    100     98 |   0     7     4 |  76
+   k-NN share, 1 picture                    0.50 |     94     85    100     35     75     50 |  32    20    93 |  94
+   k-NN share, 1 picture                    0.60 |     93     82     99     34     75     35 |  24    17    85 |  94
+   k-NN share, 1 picture                    0.70 |     91     74     99     32     60     25 |  19    15    78 |  94
+   k-NN share, 1 picture                    0.80 |     90     64     97     31     45     15 |  14    13    62 |  79
+   k-NN share, 1 picture                    0.90 |     87     50     93     30     20      0 |   6    11    31 |  79
+   k-NN share, 1 picture                    0.95 |     84     35     86     29     10      0 |   1    11    19 |  73
+   k-NN share, 1 picture                    0.99 |     84     35     86     29     10      0 |   1    11    19 |  73
+   k-NN share, registered mean of 5         0.50 |     94     82    100     33     80     48 |  32    19    94 | 100
+   k-NN share, registered mean of 5         0.60 |     94     74    100     32     65     37 |  24    17    85 | 100
+   k-NN share, registered mean of 5         0.70 |     93     64    100     28     45     29 |  19    17    70 |  94
+   k-NN share, registered mean of 5         0.80 |     92     54    100     28     30     13 |  13    17    52 |  88
+   k-NN share, registered mean of 5         0.90 |     89     29    100     22      5      0 |   5    13    16 |  73
+   k-NN share, registered mean of 5         0.95 |     85     20     93     22      0      0 |   0    13    15 |  73
+   k-NN share, registered mean of 5         0.99 |     85     20     93     22      0      0 |   0    13    15 |  73
+   k-NN share, own regions mean of 5        0.50 |     95     88    100     34     85     38 |  33    17    90 | 100
+   k-NN share, own regions mean of 5        0.60 |     94     84    100     33     80     31 |  23    15    85 | 100
+   k-NN share, own regions mean of 5        0.70 |     93     77    100     32     70     27 |  19    13    75 |  97
+   k-NN share, own regions mean of 5        0.80 |     92     69    100     31     35     15 |  14    13    62 |  85
+   k-NN share, own regions mean of 5        0.90 |     89     45    100     31      0      0 |   6    11    19 |  73
+   k-NN share, own regions mean of 5        0.95 |     86     29    100     30      0      0 |   0     9    19 |  70
+   k-NN share, own regions mean of 5        0.99 |     86     29    100     30      0      0 |   0     9    19 |  70
+   1 picture, mean over the track so far    0.50 |     98     90    100     42     80     37 |  35    20    91 | 100
+   1 picture, mean over the track so far    0.60 |     96     86    100     37     40     12 |  22    15    79 | 100
+   1 picture, mean over the track so far    0.70 |     95     78    100     34      0      0 |  17    13    78 | 100
+   1 picture, mean over the track so far    0.80 |     94     71    100     31      0      0 |   7     9    58 |  76
+   1 picture, mean over the track so far    0.90 |     83     53    100     26      0      0 |   2     0    20 |  73
+   1 picture, mean over the track so far    0.95 |     78     19     99     17      0      0 |   1     0    14 |  70
+   1 picture, mean over the track so far    0.99 |     68     11     56     17      0      0 |   0     0     6 |  70
+   registered 5, mean over the track so far 0.50 |     97     85    100     33     65     29 |  36    17    94 | 100
+   registered 5, mean over the track so far 0.60 |     95     73    100     32     20     19 |  24    17    78 | 100
+   registered 5, mean over the track so far 0.70 |     95     70    100     30      0      0 |  18    17    78 | 100
+   registered 5, mean over the track so far 0.80 |     94     68    100     28      0      0 |   8    15    37 |  94
+   registered 5, mean over the track so far 0.90 |     86     38    100     11      0      0 |   1    13    10 |  76
+   registered 5, mean over the track so far 0.95 |     79     17     99      6      0      0 |   0    11     4 |  73
+   registered 5, mean over the track so far 0.99 |     75     12     63      0      0      0 |   0     0     4 |  73
+   own regions 5, mean over the track so far 0.50 |     97     90    100     42     65     33 |  37    15    85 | 100
+   own regions 5, mean over the track so far 0.60 |     96     84    100     39     50     17 |  22    11    79 | 100
+   own regions 5, mean over the track so far 0.70 |     95     78    100     36      5      0 |  18     9    78 | 100
+   own regions 5, mean over the track so far 0.80 |     93     71    100     33      0      0 |   9     6    78 |  88
+   own regions 5, mean over the track so far 0.90 |     87     61    100     27      0      0 |   2     0    17 |  73
+   own regions 5, mean over the track so far 0.95 |     82     29    100     21      0      0 |   1     0    14 |  70
+   own regions 5, mean over the track so far 0.99 |     77     17    100     17      0      0 |   0     0    14 |  70
+   EITHER rule (variants/dino18.two_step): the one softmax (mean of 5) names a thing, or the k-NN rule says a thing at the level -> dino.txt's best thing name
+   either: 1 picture, mean over the track so far 0.70 |     97     91    100     34    100     98 |  18    17    78 | 100
+   either: 1 picture, mean over the track so far 0.80 |     97     91    100     31    100     98 |   8    15    58 | 100
+   either: 1 picture, mean over the track so far 0.90 |     95     91    100     26    100     98 |   2     7    20 | 100
+   either: 1 picture, mean over the track so far 0.95 |     95     91    100     21    100     98 |   1     7    14 | 100
+   either: own regions 5, mean over the track so far 0.70 |     97     91    100     36    100     98 |  19    17    78 | 100
+   either: own regions 5, mean over the track so far 0.80 |     96     91    100     33    100     98 |   9    13    78 | 100
+   either: own regions 5, mean over the track so far 0.90 |     96     91    100     27    100     98 |   3     7    17 | 100
+   either: own regions 5, mean over the track so far 0.95 |     95     91    100     22    100     98 |   1     7    14 | 100
+   ride, tracks on nothing: names by the either rule at 0.9: {'None': 67, 'person': 14}; their distances m: [59, 59, 59, 63, 64, 65, 109, 111, 112, 113, 114, 116, 117, 118]
+   what the not-a-thing half is called at level 0.8 (own regions 5, mean over the track): dino.txt among infrastructure names: {'clear railway track': 468, 'rail switch points': 92, 'a check rail': 69, 'level crossing paving': 18}; the k-NN store's own infrastructure class: {'clear track': 369, 'crossing paving': 154, 'check rail': 84, 'track furniture': 36, 'switch frog': 4}
+   person: two-step answers at 0.8: {'person': 1002, 'infrastructure': 80}
+   bicycle: two-step answers at 0.8: {'bicycle': 153, 'infrastructure': 50, 'wheelchair': 10, 'ladder': 1}
+   wheelchair: two-step answers at 0.8: {'wheelchair': 108}
+   box: two-step answers at 0.8: {'ladder': 38, 'box': 36, 'rock': 23, 'infrastructure': 11}
+   ladder: two-step answers at 0.8: {'infrastructure': 20}
+   gate: two-step answers at 0.8: {'infrastructure': 52}
