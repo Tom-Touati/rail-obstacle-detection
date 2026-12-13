@@ -21,7 +21,7 @@ Combination (prefix 'max:' | 'min:' | 'k2:' | 'any:'): the region is cut from ma
   its own regions and a later term's region is dropped where it touches an earlier term's (so regions of different terms do not merge).
 Options after ';' : lev=K the level of a row reads the last max(50 m, K x its distance) metres (see Level; 0 = step 16's 50 m), grow=Z a hot region
   takes the neighbouring patches down to this lower Z along (hysteresis), rail=0 keeps regions one patch wide and long (step 16 drops them as
-  rail-like), zt=<Z level>, minp=<patches>.
+  rail-like), zt=<Z level>, minp=<patches>, favg=N the patch embeddings are averaged over the last N pictures on their place before the terms.
     Multi(g, 'max:c2-8+c8-14+m3').step_feats(F, odo)   F = (rows, 15, d) unit patch embeddings of the strip (Dino.feats), odo in metres
 Nothing here knows a class, a person's size or a colour. Constants: see the measurements in RESULTS.md step 18."""
 import json, math, os, time
@@ -106,7 +106,7 @@ _Base = D.Detector                                                              
 class Multi(_Base):
     def __init__(self, g, spec):
         super().__init__(g); self.comb, self.terms, self.opt = parse(spec); self.lev = [Level(self, float(self.opt.get('lev', 0))) for _ in self.terms]; self.masks = {}; self.mem = CellMemory() if any(t[0] == 'm' for t in self.terms) else None
-        self.grow = float(self.opt.get('grow', 0))
+        self.grow = float(self.opt.get('grow', 0)); self.favg = int(self.opt.get('favg', 1)); self.fh = []
         self.rho = D.P / (g['F_FOOT'] / g['F_PX'] * D.RES)                                # ln of the distance ratio of neighbouring patch rows
         self.zt = float(self.opt.get('zt', D.ZT)); self.minp = int(self.opt.get('minp', D.MIN_PATCH)); self.rail = self.opt.get('rail', '1') == '1'; self.Zs = []
 
@@ -118,7 +118,17 @@ class Multi(_Base):
             self.masks[k] = (ok[:, None, :, None] & (dj[None, :, None, :] <= (1 + ad // 3)[:, None, :, None])).reshape(nr * nc, nr * nc)
         return self.masks[k]
 
+    def averaged(self, F, odo):
+        """favg=N: every patch embedding becomes the mean over the last N pictures of the embedding at the same place of the line (the rows where
+        that place stood then, as the place mean of the level does for Z), weighted by its size then; unit length again"""
+        acc = F.copy(); nr = self.nr
+        for o_, Fp in self.fh:
+            zp = self.zc + (odo - o_); ok = zp <= self.zc[0]; q = np.interp(zp, self.zc[::-1], np.arange(nr)[::-1]); i0 = np.clip(np.floor(q).astype(int), 0, nr - 2); f = (q - i0)[:, None, None]
+            acc += (ok * self.zc / zp)[:, None, None] * ((1 - f) * Fp[i0] + f * Fp[i0 + 1])
+        self.fh.append((odo, F)); self.fh = self.fh[-(self.favg - 1):]; return acc / np.maximum(np.linalg.norm(acc, axis=-1, keepdims=True), 1e-9)
+
     def anomalies(self, F, odo):
+        if self.favg > 1: F = self.averaged(F, odo)
         nr, nc, d = F.shape; X = F.reshape(-1, d); S = X @ X.T; out = []
         for kind, a, b, _ in self.terms:
             if kind == 'm': out.append(self.mem.anomaly(F, odo, self.zc * (math.exp(self.rho * a) - 1.0)))

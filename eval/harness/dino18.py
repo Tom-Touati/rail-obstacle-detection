@@ -369,7 +369,7 @@ def causal_mean(x, Q):
     return out
 
 
-def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None):
+def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None, pic=None):
     """parts b (iii, iv) and d on the regions that have a dino.txt embedding (dtx): names from one softmax over things + backgrounds against the name
     in two steps (thing or not from the k-NN share, then dino.txt among thing names or among infrastructure names), each with embeddings of one
     picture or averaged over the last 3 / 5 / 9 scored pictures; the trade-off of the thing-or-not rule."""
@@ -425,6 +425,26 @@ def two(od, tag, thr=(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99), dtag=None):
             print(f'   either: {nm:32s} {t:4.2f} | ' + ' '.join(f"{pct([n for n in pos if Q[n]['cls'] == c], lambda n: e_(n) == Q[n]['cls']):>6s}" for c in cls_) + f" | {pct(fsw, lambda n: e_(n) is not None)}   {pct(fel, lambda n: e_(n) is not None)}   {pct(rf, lambda n: e_(n) is not None)} | {pct(rw, lambda n: e_(n) == 'person')}")
     th = rules['own regions 5, mean over the track so far'] >= 0.9; e_ = lambda n: O_r[5][n] or (T_r[5][n] if th[n] else None)
     print('   ride, tracks on nothing: names by the either rule at 0.9: ' + str(dict(collections.Counter(str(e_(n)) for n in rf).most_common(6))) + '; their distances m: ' + str(sorted(round(Q[n]['z']) for n in rf if e_(n))[:40]))
+    if pic:                                                                             # the picture: one region per kind, its numbers and names beside it
+        ru = rules['own regions 5, mean over the track so far']; kc = vote['own regions 5'].argmax(1); tiles = []; hw = 230; PKI = {}
+        pick = lambda L, f=lambda n: True: (lambda v: v[len(v) // 2] if v else None)([n for n in L if f(n)])
+        cases = [('walking person, far', pick(pos, lambda n: Q[n]['cls'] == 'person' and Q[n]['pn'] == 'x_rg60_A' and Q[n]['z'] > 150)), ('lying person', pick(pos, lambda n: Q[n]['cls'] == 'person' and Q[n]['pn'] == 'x_rg48_A')),
+                 ('upright bicycle', pick(pos, lambda n: Q[n]['cls'] == 'bicycle' and Q[n]['pn'] == 'x_rg12_A')), ('wheelchair', pick(pos, lambda n: Q[n]['cls'] == 'wheelchair' and Q[n]['pn'] == 'x_rg12_A')), ('box', pick(pos, lambda n: Q[n]['cls'] == 'box' and Q[n]['pix'] == 'real')),
+                 ('ladder', pick(pos, lambda n: Q[n]['cls'] == 'ladder')), ('gate', pick(pos, lambda n: Q[n]['cls'] == 'gate')), ('false: paved crossing', pick(fsw, lambda n: 'crossing' in Q[n]['zone'] and Q[n]['pix'] == 'real')), ('false: switch zone', pick(fsw, lambda n: 'crossing' not in Q[n]['zone'])),
+                 ('false: plain track', pick(fel)), ('ride: on a worker', pick(rw)), ('ride: on nothing', pick(rf, lambda n: 'switch' in Q[n]['zone']) or pick(rf))]
+        for nm, n in cases:
+            if n is None: continue
+            r = Q[n]
+            if r['pn'] not in PKI: PKI[r['pn']] = {f['i']: f['img'] for f in package(r['pn'])['frames']}
+            im = cv2.imread(PKI[r['pn']][r['i']]); im = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im; (cu, cv_), (a, b), ang, _, _ = r['el']; sd = max(40.0, 6.0 * r['s']); k = hw / sd
+            C = cv2.warpAffine(im, np.float32([[k, 0, -(cu - sd / 2) * k], [0, k, -(cv_ - sd / 2) * k]]), (hw, hw), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); cv2.ellipse(C, (hw // 2, hw // 2), (int(max(3, a * k)), int(max(3, b * k))), ang, 0, 360, (0, 0, 255), 1, cv2.LINE_AA)
+            two5 = T_r[5][n] if share['1 picture'][n] >= 0.5 else 'infrastructure'; ei = O_r[5][n] or (T_r[5][n] if ru[n] >= 0.9 else 'infrastructure: ' + kinf[n])
+            txt = [f"{nm}: {r['pn']} picture {r['i']}, {r['z']:.0f} m", f"k-NN 'a thing' share (place left out):", f"  1 picture {share['1 picture'][n]:.2f} | mean of 5 regions {share['own regions 5'][n]:.2f}", f"  mean over the track so far {ru[n]:.2f}; k-NN class: {K18[kc[n]]}",
+                   f"dino.txt, one softmax: {O_r[1][n] or 'background'} (1 picture)", f"  {O_r[5][n] or 'background'} (mean of 5)", f"two steps at 0.5 (step 17.3): {two5}", f"either rule at 0.9: {ei}"]
+            P_ = np.zeros((hw, 380, 3), np.uint8)
+            for q, t_ in enumerate(txt): cv2.putText(P_, t_[:60], (5, 22 + 26 * q), cv2.FONT_HERSHEY_SIMPLEX, 0.43, (120, 255, 255) if q in (0, 7) else (255, 255, 255), 1, cv2.LINE_AA)
+            tiles.append(np.pad(np.concatenate([C, P_], 1), ((2, 2), (2, 2), (0, 0))))
+        tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % 3); cv2.imwrite(pic, np.concatenate([np.concatenate(tiles[q:q + 3], 1) for q in range(0, len(tiles), 3)], 0), [cv2.IMWRITE_JPEG_QUALITY, 90])
     L = fsw + fel; print('   what the not-a-thing half is called at level 0.8 (own regions 5, mean over the track): dino.txt among infrastructure names: ' + str(dict(collections.Counter(I_r[5][n] for n in L if rules['own regions 5, mean over the track so far'][n] < 0.8).most_common(6))) + '; the k-NN store\'s own infrastructure class: ' + str(dict(collections.Counter(kinf[n] for n in L if rules['own regions 5, mean over the track so far'][n] < 0.8).most_common(8))))
     for c in cls_:
         L = [n for n in pos if Q[n]['cls'] == c]; print(f'   {c}: two-step answers at 0.8: ' + str(dict(collections.Counter(T_r[5][n] if rules['own regions 5, mean over the track so far'][n] >= 0.8 else 'infrastructure' for n in L).most_common(4))))
@@ -464,6 +484,6 @@ if __name__ == '__main__':
     elif cmd == 'avg': avg(od, kw['tag'])
     elif cmd == 'store': store(od, kw['tag'], rest[0])
     elif cmd == 'sheet': sheet(od, kw['tag'], rest[0], int(kw.get('per', 48)), int(kw.get('hw', 150)), kw['only'].split(',') if 'only' in kw else None, int(kw.get('n', 8)))
-    elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'))
+    elif cmd == 'two': two(od, kw['tag'], dtag=kw.get('dtag'), pic=kw.get('pic'))
     elif cmd == 'grid': grid(od, rest[0], kw['pk'].split(','), int(kw.get('per', 3)), float(kw.get('step', 45)))
     elif cmd == 'regions': regions(od, rest[0], kw['pk'].split(',') if 'pk' in kw else dev_packages(od), kw['tag'])
