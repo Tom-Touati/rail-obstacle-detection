@@ -28,7 +28,7 @@ def things(pk):
 def ride(name):
     import ride_person_metric as M
     pk = package('ride'); R = load(os.path.join(X.OUT, name + '.json'))['rows']['ride']; F = pk['frames']; N = len(F); TH = things(pk); out = [f'## {name} (ride, {N} pictures)', '',
-        '| thing | ids | first row m | lastingly >= 0.5 from m | lastingly person from m | confidence at ' + ' / '.join(map(str, AT)) + ' m | classes (pictures) | sources | class changes | largest conf step up / down | two rows on it |', '|---' * 11 + '|']
+        '| thing | ids | first row m | >= 0.3: first / lastingly from m; pictures | >= 0.5: first / lastingly from m; pictures | lastingly person from m | confidence at ' + ' / '.join(map(str, AT)) + ' m | classes (pictures) | sources | class changes | largest conf step up / down | two rows on it |', '|---' * 12 + '|']
     used = set()
     for th in TH:
         z = [th['s'] - f['odo'] for f in F]; idx = [i for i in range(N) if z[i] > 0]; best = []; ids = collections.Counter(); cls = collections.Counter(); src = collections.Counter(); dup = 0
@@ -38,13 +38,14 @@ def ride(name):
             m = max(rr, key=lambda r: r['confidence']) if rr else None; best.append(m)
             if m: ids[m['id']] += 1; cls[m['class']] += 1; src[m['sources']] += 1
         zz = [z[i] for i in idx]; first = next((zz[k] for k, m in enumerate(best) if m), None)
-        d5 = M.lasting([bool(m and m['confidence'] >= 0.5) for m in best], zz)[0]; dp = M.lasting([bool(m and m['class'] == 'person') for m in best], zz)[0]
+        d5 = M.lasting([bool(m and m['confidence'] >= 0.5) for m in best], zz)[0]; d3 = M.lasting([bool(m and m['confidence'] >= 0.3) for m in best], zz)[0]
+        f3 = next((zz[k] for k, m in enumerate(best) if m and m['confidence'] >= 0.3), None); f5 = next((zz[k] for k, m in enumerate(best) if m and m['confidence'] >= 0.5), None); n3 = sum(1 for m in best if m and m['confidence'] >= 0.3); n5 = sum(1 for m in best if m and m['confidence'] >= 0.5); dp = M.lasting([bool(m and m['class'] == 'person') for m in best], zz)[0]
         at = []
         for a in AT:
             k = next((k for k, q in enumerate(zz) if q <= a), None); m = best[k] if k is not None and zz[0] >= a else None; at.append('-' if m is None else f"{m['confidence']:.2f}")
         ch = sum(1 for a, b in zip(best, best[1:]) if a and b and a['class'] != b['class']); st = [b['confidence'] - a['confidence'] for a, b in zip(best, best[1:]) if a and b and a['id'] == b['id']]
         f = lambda x: 'never' if x is None else f'{x:.0f}'
-        out.append(f"| {th['name']} | {', '.join(f'{k}: {v}' for k, v in ids.most_common())} | {f(first)} | {f(d5)} | {f(dp)} | {' / '.join(at)} | {dict(cls)} | {dict(src)} | {ch} | {max(st, default=0):+.2f} / {min(st, default=0):+.2f} | {dup} |")
+        out.append(f"| {th['name']} | {', '.join(f'{k}: {v}' for k, v in ids.most_common())} | {f(first)} | {f(f3)} / {f(d3)}; {n3} | {f(f5)} / {f(d5)}; {n5} | {f(dp)} | {' / '.join(at)} | {dict(cls)} | {dict(src)} | {ch} | {max(st, default=0):+.2f} / {min(st, default=0):+.2f} | {dup} |")
     # rows on nothing: not within max(15 m, 10 %) of any labelled thing
     ev = collections.OrderedDict()
     for i in range(N):
@@ -117,7 +118,7 @@ def echoes(folder, names):
         p = os.path.join(folder, pn + '.json')
         if not os.path.exists(p): out.append(f'{pn}: not played'); continue
         pk = package(pn); R = load(p); R = [fr[0] if (fr and isinstance(fr[0], list)) else fr for fr in R] if isinstance(R, list) else R['rows']; F = pk['frames']; zt = lambda o, i: o['z'].get(str(i))
-        out += [f'### {pn} ({len(F)} pictures; zones {dict(collections.Counter(f.get("zone") for f in F))})', '', '| what | ids | first row m | rows >= 0.3 from-to m | ' + ' / '.join(map(str, AT_)) + ' m | classes | last row m |', '|---' * 7 + '|']
+        out += [f'### {pn} ({len(F)} pictures; zones {dict(collections.Counter(f.get("zone") for f in F))})', '', '| what | ids | first row m | rows >= 0.3 from-to m | rows >= 0.5 from-to m | ' + ' / '.join(map(str, AT_)) + ' m | classes | last row m |', '|---' * 8 + '|']
         for kind, o in [('thing ' + o['cls'], o) for o in pk['objects']] + [('echo ' + e.get('kind', '?'), e) for e in pk.get('echoes', [])]:
             idx = [i for i in range(len(F)) if zt(o, i) is not None and zt(o, i) > 0]; best = {}
             for i in idx:
@@ -127,8 +128,8 @@ def echoes(folder, names):
             at = []
             for a_ in AT_:
                 k = next((i for i in idx if zt(o, i) <= a_), None); m = best.get(k) if k is not None and zt(o, idx[0]) >= a_ else None; at.append('-' if k is None or zt(o, idx[0]) < a_ else '.' if m is None else f"{m['confidence']:.2f}{m['class'][0]}")
-            al = [zt(o, i) for i in idx if i in best and best[i]['confidence'] >= 0.3]; ids = collections.Counter(m['id'] for m in best.values()); cls = collections.Counter(m['class'] for m in best.values())
-            out.append(f"| {kind} | {dict(ids)} | {'never' if not best else f'{zt(o, min(best)):.0f}'} | {'never' if not al else f'{max(al):.0f}-{min(al):.0f} ({len(al)} pictures)'} | {' / '.join(at)} | {dict(cls)} | {'-' if not best else f'{zt(o, max(best)):.0f}'} |")
+            al = [zt(o, i) for i in idx if i in best and best[i]['confidence'] >= 0.3]; a5 = [zt(o, i) for i in idx if i in best and best[i]['confidence'] >= 0.5]; ids = collections.Counter(m['id'] for m in best.values()); cls = collections.Counter(m['class'] for m in best.values())
+            out.append(f"| {kind} | {dict(ids)} | {'never' if not best else f'{zt(o, min(best)):.0f}'} | {'never' if not al else f'{max(al):.0f}-{min(al):.0f} ({len(al)} pictures)'} | {'never' if not a5 else f'{max(a5):.0f}-{min(a5):.0f} ({len(a5)} pictures)'} | {' / '.join(at)} | {dict(cls)} | {'-' if not best else f'{zt(o, max(best)):.0f}'} |")
         out.append('')
     return '\n'.join(out)
 
