@@ -91,6 +91,27 @@ class Txt:
                 if self.dir: q = os.path.join(self.dir, P[i]); os.makedirs(os.path.dirname(q), exist_ok=True); tmp = f'{q}.{os.getpid()}.tmp.npy'; np.save(tmp, s.astype(np.float16)); os.replace(tmp, q)
         return out
 
+    def patches(self, crops):
+        """224 px BGR crops -> per crop the (16, 16, len(TEXT)) scores of its PATCHES against the patch-aligned half of every prompt (the name map of
+        variants/nmap39.py). The same forward pass as __call__ (a live run would take both from one call); kept per crop in SW_CACHE/dtxtp."""
+        out = [None] * len(crops); P = []
+        for i, c in enumerate(crops):
+            h = hashlib.sha1(np.ascontiguousarray(c).tobytes()).hexdigest(); rel = os.path.join('dtxtp', h[:2], h + '.npy'); P.append(rel)
+            for d in ([self.dir] if self.dir else []) + self.ro:
+                q = os.path.join(d, rel)
+                if os.path.exists(q): out[i] = np.load(q).astype(np.float32); break
+        todo = [i for i, o in enumerate(out) if o is None]; self.stat['p_hit'] = self.stat.get('p_hit', 0) + len(crops) - len(todo); self.stat['p_miss'] = self.stat.get('p_miss', 0) + len(todo)
+        if todo:
+            self.load(); t = self.t; F = t.nn.functional
+            if getattr(self, 'Tp', None) is None: h = self.Tc.shape[1] // 2; self.Tp = F.normalize(self.Tc[:, h:], dim=-1)
+            x = t.from_numpy(np.ascontiguousarray(np.stack([crops[i] for i in todo])[..., ::-1])).to(self.dev).permute(0, 3, 1, 2).float() / 255.0; x = (x - self.mean) / self.std
+            with t.no_grad(): _, p = self.m.get_visual_class_and_patch_tokens(x.half() if self.dev == 'cuda' else x)
+            n = int(round(p.shape[1] ** 0.5)); S = (F.normalize(p.float(), dim=-1) @ self.Tp.T).reshape(len(todo), n, n, -1).cpu().numpy()
+            for i, s in zip(todo, S):
+                out[i] = s.astype(np.float32)
+                if self.dir: q = os.path.join(self.dir, P[i]); os.makedirs(os.path.dirname(q), exist_ok=True); tmp = f'{q}.{os.getpid()}.tmp.npy'; np.save(tmp, s.astype(np.float16)); os.replace(tmp, q)
+        return out
+
     def read(self, m):
         """mean score vector -> (log-odds 'a class prompt against a background prompt' at the model's temperature, index of the best prompt)"""
         return float(np.logaddexp.reduce(self.scale * m[:self.nc]) - np.logaddexp.reduce(self.scale * m[self.nc:])), int(np.argmax(m))
