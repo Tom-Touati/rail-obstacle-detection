@@ -161,6 +161,46 @@ def timing(out):
     print('4 x and 6 x crops are both 384 x 384: the pass costs the same; keeping the 4 x crop for the rail map beside the 6 x crop for the person map = the batch doubles (1 -> 2, 2 -> 4, 4 -> 8 crops) for the echoes beyond 400 m')
 
 
+def picture(out, dst, n_each=4):
+    """real far persons of 14-17 px and person-free switch places: the 4 x crop and the 6 x crop the segmenter gets, each with its person map and its score
+    against the external 5 % level (green = above, red = below); rows: found only at 6 x | found at both | missed at both | person-free place above the level at 6 x"""
+    import sr12_study as SS
+    import dino16 as S16
+    net, C = SS.crop_net(); T, img, free = SS.rg_sets(); T = [t for t in T if t['stem'][:2] not in HELD_REC]; L = load(os.path.join(HERE, 'far18_x.json'))['levels']['0.05']; E = {4: sr12.Enhancer('bilinear'), 6: sr12.Enhancer('bilinear_x6')}
+    def look(im, fp, Z):
+        o = {}
+        for z, e in E.items():
+            c = e.crop([(im, fp, Z)]); m = e.back(net([c])[0], Z)[0]; o[z] = (c, m, sr12.score(m, C.HK / Z, 3.0, 3.0)[0])
+        return o
+    G = collections.defaultdict(list)
+    for t in T:
+        for b in t['boxes']:
+            h = b['box'][3] - b['box'][1]
+            if b['cls'] != 'person' or b.get('truncated') or not 14 <= h < 17 or (b['box'][2] - b['box'][0]) >= h: continue
+            fp = ((b['box'][0] + b['box'][2]) / 2.0, float(b['box'][3])); Z = C.HK / h; o = look(img(t['stem']), fp, Z); a, b6 = o[4][2] > L['4']['s'], o[6][2] > L['6']['s']
+            k = 'person: found only at 6 x' if b6 and not a else 'person: found at both' if a and b6 else 'person: missed at both' if not a and not b6 else 'person: found only at 4 x'
+            if len(G[k]) < n_each: G[k].append((f"{t['stem']} {h:.0f} px", o))
+        if all(len(G[k]) >= n_each for k in ('person: found only at 6 x', 'person: found at both', 'person: missed at both')): break
+    A_DIR = os.path.expanduser(os.environ.get('D18_A', '~/harness_dino/out_v3'))
+    for pn in ('x_rg54_A', 'x_rg13_A', 'x_rg11_A'):
+        pk = package(pn); g = pk['geometry']; U = {q['i']: q['uc'] for q in np.load(os.path.join(A_DIR, f'a_{pn}.npz'), allow_pickle=True)['frames']}
+        for f in pk['frames'][::6]:
+            if f['i'] not in U or len(G['person-free place, above the level at 6 x']) >= n_each: continue
+            im = cv2.imread(f['img']); im = cv2.resize(im, (1280, 720)) if im.shape[1] != 1280 else im
+            for Z in (420.0, 500.0, 580.0):
+                v = g['V_H'] + g['F_FOOT'] / Z; o = look(im, (float(U[f['i']][int(v)]), float(v)), Z)
+                if o[6][2] > L['6']['s'] and len(G['person-free place, above the level at 6 x']) < n_each: G['person-free place, above the level at 6 x'].append((f"{pn} picture {f['i']} at {Z:.0f} m ({S16.zone(pn, pk, f, Z)})", o))
+    rows = []
+    for k in ('person: found only at 6 x', 'person: found at both', 'person: missed at both', 'person: found only at 4 x', 'person-free place, above the level at 6 x'):
+        for lab, o in G[k]:
+            tiles = []
+            for z in (4, 6):
+                c, m, sc = o[z]; hm = cv2.applyColorMap(np.clip(cv2.resize(m, (192, 192), interpolation=cv2.INTER_NEAREST) / max(2 * L[str(z)]['s'], 1e-6) * 255, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO); cc = cv2.resize(c, (192, 192), interpolation=cv2.INTER_AREA)
+                cv2.putText(cc, f'{z} x', (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA); cv2.putText(hm, f"s {sc:.4f} {'>' if sc > L[str(z)]['s'] else '<'} {L[str(z)]['s']:.4f}", (4, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 255, 0) if sc > L[str(z)]['s'] else (0, 0, 255), 1, cv2.LINE_AA); tiles += [cc, hm]
+            r = np.pad(np.concatenate(tiles, 1), ((16, 2), (0, 6), (0, 0))); cv2.putText(r, f'{k}: {lab}'[:110], (3, 12), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (120, 255, 255), 1, cv2.LINE_AA); rows.append(r)
+    rows += [np.zeros_like(rows[0])] * (-len(rows) % 2); cv2.imwrite(dst, np.concatenate([np.concatenate(rows[k::2], 0) for k in range(2)], 1), [cv2.IMWRITE_JPEG_QUALITY, 90]); print({k: len(v) for k, v in G.items()})
+
+
 # ---------------------------------------------------------------- in a running variant
 def install(V, zoom=6, levels=None, false_rate='0.05', rail4=True, scale=True):
     """the far crop's second look at `zoom` x for the echoes beyond sr12.ZOOM_MIN_Z (crop25 reads 96 x 96 source pixels at 4 x; here 64 at 6 x, 48 at 8 x,
@@ -213,3 +253,4 @@ if __name__ == '__main__':
     if mode == 'run': run(out)
     elif mode == 'table': table(out, sys.argv[3] if len(sys.argv) > 3 else None)
     elif mode == 'time': timing(out)
+    elif mode == 'picture': picture(out, sys.argv[3])

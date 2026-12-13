@@ -1405,10 +1405,14 @@ and was repeated): its 868 M parameters need fp16 and one process.
 
 Asked for: (a) a larger stride for the continuity check so that long / upright things are not explained by their own patches, also the same
 track position in earlier frames as the longest stride; (b) embeddings averaged over several registered frames before the continuity score, the
-k-NN, the dino.txt name and the far crop; (c) the k-NN store verified, widened and given infrastructure sub-classes; (d) the name in two steps.
-Code: `variants/dino18.py` (detector `Multi`, `Level`, `Store18`, `install`), `dino18.py` (study driver), `variants/v29_s18.py` (example variant),
-`infra18_labels.json` (by-eye labels). Tables: `out/step18/`. Pictures: `runs/night2/d_strides.jpg`, `d_avg_embeddings.jpg` (looked at).
-Data: the 21 external DEV far packages of step 16 and the ride (a report); HELD packages were not read; evaluate.py was not read or run.
+k-NN, the dino.txt name and the far crop; (c) the k-NN store verified, widened and given infrastructure sub-classes; (d) the name in two steps;
+then, during the night: the parts in the system (18.6), HELD once (18.7), four follow-ups (18.8: the ride's workers, level crossings, a larger
+DINOv3, the branch) and a larger enlargement of the far crop with external levels (18.10).
+Code: `variants/dino18.py` (detector `Multi`, `Level`, `Store18`, `install`, `two_step`), `dino18.py` (study driver), `variants/dinotxt18.py`,
+`variants/v29_s18.py`, `v29_s18k.py`, `far18.py` + `variants/v29_s9og6*.py`, `infra18_labels.json` (by-eye labels), `far18_x.json` (levels).
+Tables: `out/step18/`. Pictures: `runs/night2/d_strides.jpg`, `d_avg_embeddings.jpg`, `d_far_crop.jpg` (all looked at).
+Data: the 21 external DEV far packages of step 16 and the ride (a report); HELD packages were read once, when told to, for 18.7 only; evaluate.py
+was not read or run.
 Model: DINOv3 ViT-S/16 as in step 16 (the strip's patch embeddings of every picture were stored once: `dino18.py feat`, 8,538 pictures, 2.5 GB,
 so every detector below is computed from the same embeddings). DINOv2 was not rerun.
 
@@ -1747,3 +1751,88 @@ confirmed tracks on no labelled thing, events per minute; `out/step18/<spec>.txt
   Reasoned, not tuned: strides in rows, the 'any' join, 12 of 15 columns for band-wide.
 * Not run: DINOv2 with the new terms; the level horizon (lev=2) and the band-wide flag inside the system; the either rule on HELD; eval30 --held;
   a live inject.py run; the robustness suite; matched-false-rate comparisons for favg and ViT-B; a second labeller for the by-eye labels.
+
+
+**18.10 A larger enlargement of the far crop, with levels from external data** (`far18.py`, `far18_x.json`, `variants/v29_s9og6*.py`; step 12's
+`sr12.py` supplies the crops; table `out/step18/far18_table.txt`)
+* Step 12 had found: 6 x / 8 x instead of 4 x raises the segmenter's person AUC on real far persons (0.880 -> 0.908 / 0.916) and the false rate
+  with it, and in the pipeline it broke the switch class because the crop's rail map shrank. Done here: the levels of each enlargement taken at
+  a FIXED false rate on external person-free crops; the 4 x crop still passed and its rail map kept; person pieces and any-object pieces read
+  too; the system rows on the transferable core. The enlargement is used beyond 400 m only (a person of at most 20 px), as in step 12.
+* Sets (HELD recordings left out everywhere; nothing of the ride): 819 REAL far persons of RailGoerl24 (8-24 px, upright) with 677 same-place
+  crops without one; SIMULATED far copies (blur 0.8 x the factor, shrink, noise sd 2, JPEG 90; RandomState(18)) of 74 near persons and 97 near
+  things (bicycle 26, pole 20, ladder 11, buffer stop 10, road vehicle 10, box 8, wheelchair 8, branch 4) at 10 / 13 / 16 / 20 px with their
+  person-free twins; 2,674 person-free places on our track of the 9 external DEV drives at 250-660 m of our lens (switch 1,398, plain 761,
+  parallel 418, crossing 97). Readings: s = crop25's person score (box mean), g = the same for 'any thing class', pieces = largest connected
+  piece of probability >= 0.5 near the foot point.
+* `far25.json`'s level for s (0.0029, fitted on the ride's FAR set) lets through 16.2 % of the external person-free crops beyond 400 m at 4 x
+  (switch places 22 %, plain 14 %, crossing 40 %, parallel 1 %, same-place crops 10 %), 21 % at 6 x, 26 % at 8 x. Levels at a fixed external
+  false rate (2,467 crops; the 291 places beside things of other data sets are shown but not used: stations, not person-free for certain):
+
+| external false rate | 4 x | 6 x | 8 x |
+|---|---|---|---|
+| 16.2 % (what today's level has outside) | 0.0029 | 0.0044 | 0.0079 |
+| 5 % | 0.0253 | 0.0316 | 0.0498 |
+| 2 % | 0.119 | 0.128 | 0.130 |
+
+* Found at the 5 % level, 4 x / 6 x / 8 x (in brackets the AUC against the person-free crops of that size):
+
+| | 11-14 px (565-700 m) | 14-17 px (465-565 m) | 17-20 px (400-465 m) |
+|---|---|---|---|
+| REAL far persons, score s (n 39 / 116 / 265) | 13 / 10 / 10 % (0.62 / 0.63 / 0.72) | **55 / 67 / 61 %** (0.846 / 0.881 / 0.885) | 88 / 89 / 87 % (0.940 / 0.944 / 0.951) |
+| the same at the 2 % level | 3 / 5 / 5 | 47 / 52 / 52 | 83 / 85 / 83 |
+| the same at the 16 % level | 21 / 13 / 26 | 68 / 76 / 75 | 90 / 91 / 92 |
+| REAL far persons, person piece (any piece: under 5 % of the person-free crops have one) | 3 / 5 / 5 | 41 / 44 / 41 | 77 / 78 / 75 |
+| SIMULATED far persons, score s (n 74 each; no 17-20 px size) | 76 / 84 / 84 (0.957 / 0.971 / 0.955) | 91 / 92 / 84 (0.982 / 0.987 / 0.962) | - |
+| SIMULATED far persons, person piece | 53 / 57 / 51 | 72 / 76 / 66 | - |
+| SIMULATED far things, any-thing score g (n 97) | 22 / 31 / 18 (0.68 / 0.59 / 0.49) | 24 / 29 / 20 (0.70 / 0.60 / 0.54) | - |
+| SIMULATED far things, any-thing piece | 5 / 14 / 8 | 5 / 16 / 14 | - |
+
+  Things by class at the 5 % level, 11-20 px, 4 x / 6 x / 8 x: road vehicle 100 / 100 / 80 %, pole 50 / 57 / 45, bicycle 2 / 15 / 0, box 6 / 19 / 0,
+  ladder 0 / 9 / 5, buffer stop 5 / 10 / 5, wheelchair 6 / 0 / 0, branch 0.
+* Reading of the table: 6 x helps REAL persons of 14-17 px (465-565 m: +12 points at 5 %, +5 at 2 %, +8 at 16 %; AUC +0.035) and nothing else:
+  17-20 px was already at 88 %, 11-14 px (39 persons) stays at 10-20 %, 8 x is no better than 6 x and worse on the simulated copies. Person
+  pieces are a weaker reading than the box score at every size. For non-person things the larger crop is worse (AUC 0.68 -> 0.59 -> 0.49): the
+  second look does not see a far bicycle, wheelchair, box, ladder or branch at any enlargement (2-19 %); what it sees are poles and vehicles.
+* The ride (eval30 --ride-only on the transferable core v29_s9og; workers classified near / far at 0.5 x | 1 x | 2 x the fixed false-alarm
+  seconds; pictures with 'person' at alarm level on the tripod and on the switch-2 echo; false-alarm seconds per minute at 0.30):
+
+| far crop | workers classified, m | wrong 'person': tripod, switch-2 echo | false-alarm s per min |
+|---|---|---|---|
+| 4 x, far25's level = the core | 393 / 344, 444 / 409, 444 / 427 | 12, 14 | 1.23 |
+| 4 x, external 5 % level beyond 400 m (v29_s9og4s) | 393 / 344, 444 / 409, 444 / 427 | 10, 13 | 1.16 |
+| 6 x, level with today's external false rate, 16 % (v29_s9og6) | 393 / 344, 444 / 409, 444 / 427 | 11, 14 | 1.23 |
+| **6 x, external 5 % level (v29_s9og6s)** | 393 / 344, **477** / 409, 477 / 427 | **8, 12** | **1.08** |
+| 8 x, level with today's external false rate (v29_s9og8) | 393 / 344, 439 / 409, 439 / 430 | 20, 15 | 1.31 |
+
+  Neither the enlargement alone nor the stricter level alone moves the ride; together the near worker is classified 33 m earlier at 1 x and
+  2 x with fewer wrong 'person' rows and fewer false-alarm seconds. One ride, one worker: a lead. 8 x is worse.
+* External part of the evaluator (25 packages, the same evaluator copy for both; core | v29_s9og6s): persons classified with the simulated
+  radar 4/4 from 376 m | 4/4 from 376 m, with a competing echo 2/2 from 374 | 376 m, without radar 2/2 from 117 | 117 m; things 8/9 at 57 m with
+  and without radar in both, 6 of 9 named in both; false-alarm seconds per minute 0.60 | 0.60 with radar, 0 | 0 with a competing echo, 0.93 |
+  0.93 without; wrong 'person' events per minute 0.33 / 0.31 / 0.17 in both. Per thing: the standing clip rgs29 is classified lastingly from
+  554 m with the core and 529 m with 6 x (25 m LATER); walks 05a (real and far copy) and 60 unchanged (235, 245, 506 m); the gate of rg57a
+  carries 'person' in 74 alarm pictures with the core and 61 with 6 x.
+* **Verdict by the rule of TRANSFER.md: ride-only.** The ride's near worker gains 33 m, the external set gains nothing (one clip loses 25 m),
+  false alarms unchanged on both, wrong 'person' pictures slightly fewer on both (ride 12 + 14 -> 8 + 12, gate 74 -> 61). The external table
+  says where a gain could be (real persons of 14-17 px), but no external sequence of the evaluator has its lasting classification decided in
+  that size band. Not switched on.
+* On the all-objects line (agent B's v30m copied into this step's folder, the same evaluator copy, ride only) it does NOT hold as built:
+
+| | workers classified at 1 x | detected at 1 x / at 0.30 | threshold | switch-2 echo | false-alarm s per min at 0.30 |
+|---|---|---|---|---|---|
+| v30m (4 x, its own far level) | 482 / 464 | 499 / 549, 667 / 702 | 0.55 | peak 0.57, never 'person' | 12.7 |
+| v30m + 6 x, external 5 % level | 492 / 455 | 506 / 470, 555 / 561 | 0.60 | peak 0.61, never 'person' | 15.7 |
+| v30m + 6 x, level with today's external false rate | 474 / 544 | 474 / 546, 667 / 692 | 0.68 | 'person' in 77 pictures, peak 0.73; a misplaced track 'person' in 29 | 15.2 |
+
+  In v30 the far crop's bodies feed detection and ownership, not only the class: the stricter level takes evidence from the workers' tracks
+  (the far worker is detected 79 m later at 1 x) and the permissive 6 x gives the switch echo a body. It would need v30's far-body weights
+  set again against the external level; not done.
+* Time on the T4 (crop pass of 1 / 2 / 4 / 8 crops of 384 x 384 in one batch; the GPU was shared with two other evaluation runs, so these are
+  upper figures; step 12 measured 34 ms per crop on an idle card): 147 / 143 / 200 / 327 ms median. A 6 x crop costs what a 4 x crop costs;
+  keeping the 4 x crop for the rail map doubles the batch for the echoes beyond 400 m (at most 4 echoes: 4 -> 8 crops).
+* In code: `far18.install(V, zoom=6, false_rate='0.05')` after the variant's `load()`: the 6 x crop is passed for echoes beyond 400 m, its person
+  map (and any-object map) is put back into the 96 x 96 source grid and MULTIPLIED by far25's level / the new level, so every reader that
+  compares a box mean with far25's level (crop25, the order rules, the all-objects line's far bodies) reads the external level without a
+  change; the rail map stays the 4 x crop's. `far18_x.json` is a prepared artefact (what: levels per enlargement and false rate; from: the
+  external sets above; how: `far18.py run`, `table`; seed 18).
