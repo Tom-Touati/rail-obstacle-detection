@@ -1,0 +1,16 @@
+{"_note": "Switch spans on our own track, by eye, one labeller, 13 Dec 2026, from contact sheets with a distance grid in line coordinates (runs/night2/s_sheets/, made by sheet38.py: yellow ticks = odometer metres). s0 / s1 = nearer / farther end of the switch along the line in the package's odometer metres; points_at = which end holds the blade tips (the other end is where the two tracks are clear of each other); facing = points met first. Precision: about +-10 m on the ride (not the +-5 m asked for: the grid is read at 40-80 m and the ride's switches are turnouts UNDER CONSTRUCTION: closure rails and blades laid in the track, not all connected, so 'points' and 'clear' are the ends of the laid rail pieces); about +-15 m on the external packages, whose line coordinate is not one fixed line (simx re-anchors the range per source picture; each end was read from the panel 40-60 m before it). The labeller had seen the accumulated width profile of the ride, x_rg13_A and x_rg54_A before labelling them (not blind). Places: TUNING = the ride (4 turnouts under construction) and the yard turnout of recordings 11-14 (x_rg13_A, x_rg11_A); VALIDATION = recording 54 (x_rg54_A); plain / parallel stretches for false spans: x_rg05a_A (plain), x_rg55_A (parallel), x_rg46_A and x_rg57a_A (the stretch with the paved crossing: its switch zones were NOT labelled for lack of time, so spans there are listed, not scored). HELD recordings were not read.",
+ "ride": {"role": "tuning", "switches": [
+   {"name": "ride A (switch 1)", "s0": 785, "s1": 835, "points_at": "unclear", "facing": "unclear", "diverges": "left (laid rail pieces)"},
+   {"name": "ride B (crossover)", "s0": 965, "s1": 1030, "points_at": "unclear", "facing": "unclear", "diverges": "left and right"},
+   {"name": "ride C (switch 2 zone, motor cover 1031)", "s0": 1040, "s1": 1090, "points_at": "unclear", "facing": "unclear", "diverges": "left"},
+   {"name": "ride D (turnout the workers stand on; blade end = radar echo 1091)", "s0": 1091, "s1": 1150, "points_at": "s0", "facing": true, "diverges": "left", "note": "far end hidden by the workers; 1150 is a lower bound"}]},
+ "x_rg13_A": {"role": "tuning", "switches": [
+   {"name": "yard turnout, pass 1", "s0": 150, "s1": 245, "points_at": "s1", "facing": false, "diverges": "right track joins"},
+   {"name": "yard turnout, pass 2", "s0": 285, "s1": 395, "points_at": "s1", "facing": false, "diverges": "right track joins"}]},
+ "x_rg54_A": {"role": "validation", "switches": [
+   {"name": "recording 54 turnout", "s0": 500, "s1": 625, "points_at": "s1", "facing": false, "diverges": "right track joins"}]},
+ "x_rg05a_A": {"role": "plain", "switches": []},
+ "x_rg55_A": {"role": "parallel", "switches": []},
+ "x_rg46_A": {"role": "crossing stretch, unlabelled", "switches": []},
+ "x_rg57a_A": {"role": "crossing stretch, unlabelled", "switches": []}
+}

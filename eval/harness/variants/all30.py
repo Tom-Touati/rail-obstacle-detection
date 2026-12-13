@@ -366,7 +366,7 @@ class Layer:
         if c['imap']: self.infra_map(view, odo_exp)
         if c['swname'] or os.environ.get('A30_SPANLOG'):
             from variants import span38
-            pr_ = span38.profile(view, P)
+            pr_ = span38.profile(view, P, neigh=bool(os.environ.get('A30_SPANLOG')))
             if c['swname']:
                 if self.span is None: self.span = span38.SpanMap(W0=P.RAIL_BAND_W, CELL=c['I_CELL'])
                 self.span.update(pr_, odo_exp)
