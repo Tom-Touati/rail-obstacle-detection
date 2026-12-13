@@ -13,7 +13,7 @@ class Variant(Composite):
     masks, track = 'own', True
     env = {**Composite.env, 'V25_CROP': '1', 'D16_MODEL': 'v3'}
     stages = {**Composite.stages, 'farcrop': ['crop25.FarCrop.__call__']}
-    all30 = dict(DOWN=0.12, WAS=0.5, WAS_OWN=False, open2=False)
+    all30 = dict(DOWN=0.12, WAS=0.5, WAS_OWN=False, open2=False, infra_pos=False)
 
     def extra_files(self):
         r = os.path.dirname(HERE); return super().extra_files() + [os.path.join(HERE, 'all30.py'), os.path.join(HERE, 'dino16.py'), os.path.join(r, 'out/step16/llr_dino16_v3.json'), os.path.join(r, 'out/step16/store_v3.npz')]
