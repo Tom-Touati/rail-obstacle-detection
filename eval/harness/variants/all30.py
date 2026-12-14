@@ -165,7 +165,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, mdsw=False, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1, EDGE_PX=0.0, foot_route=False, sw2=False, SW2_N=5, SW2_K=3, SW2_FAR=0.025, hconf=False, HC_FAR=0.025, HC_ZMIN=200.0, hole_rails=False, RAIL_HALF_M=0.7535, span_edge=False, FOOT_P=1.0)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -272,13 +272,31 @@ class Layer:
         else: n = self.rn.get(tid, 0); self.rn[tid] = n + 1; i = f'r{tid}' + ('' if n == 0 else chr(ord('a') + n))
         t = Tr(i, s, var, self.k, odo); self.T.append(t); return t
 
+    def mdsw_on(self, T, odo):
+        """v42: 'object on switch' when the mean of the in-rails masked-DINOv3 scores of pictures k, k-2, k-4 (those scored) reaches the artefact's
+        threshold (variants/mdsw.py). Scored only here, i.e. only for an echo at a switch, on this picture's strip (the strip detector's features)"""
+        t0 = time.perf_counter(); k = self.k
+        if getattr(self, '_mds', None) is None:
+            from variants import mdsw
+            self._mds = mdsw.Scorer()
+        d = T.__dict__.setdefault('mds', {})
+        if getattr(self, '_stk', None) == k and k not in d:
+            F = getattr(self.V._dn, 'F', None)
+            if F is None and getattr(self, '_st', None) is not None: F = self._mds.feats(self._st)
+            s_ = self._mds.score(F, self.det.zc, T.s - odo, self.V.P.F_FOOT / self.V.P.F_PX)
+            if s_ is not None: d[k] = s_
+            if os.environ.get('MDSW_LOG'):
+                with open(os.environ['MDSW_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=k, id=T.id, z=round(float(T.s - odo), 1), s=s_)) + '\n')
+        v = [d[j] for j in (k, k - 2, k - 4) if j in d]; self.ms['mdsw'] = self.ms.get('mdsw', 0.0) + 1e3 * (time.perf_counter() - t0)
+        return len(v) == 3 and float(np.mean(v)) >= self._mds.thr                        # the rule is the mean over pictures k, k-2, k-4: decided only once all three are scored
+
     # ------------------------------------------------------------------ candidates of this picture
     def dino(self, f, view, odo_exp):
         D, c = self.D, self.c; uc = self.uc; m = f.get('rail'); img = f.get('image')
         if m is not None:
             x = D.centre(m >= 128, self.det.g); self.uc = x if x is not None else uc           # this picture's axis is for the NEXT picture
         if uc is None or img is None or img.shape[0] < 100: return []
-        A = self.V._dn(D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr))); out = []
+        self._st = D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr)); self._stk = self.k; A = self.V._dn(self._st); out = []
         for t in self.det.step(A, odo_exp):
             mem = self.dmem.setdefault(t['id'], dict(q=[], k=None, ev=[]))
             if self.store is not None and t['reg'] is not None and self.V._dn.F is not None:
@@ -792,7 +810,7 @@ class Layer:
                     T.swc = 'switch' if ((T.expl or T.infra) and not T.was) else None if T.was else T.swc      # 'switch' only by the clear-look rule (explained); kept, unless the track earns camera evidence of its own
                     cls_ = T.swc or 'object at switch'
                     if c['sw2']:                                                            # v41j: exactly two switch words; 'object on switch' once a foot-matched high-confidence detection holds on SW2_K of the last SW2_N pictures (kept)
-                        rec_ = list(T.fq)[-c['SW2_N']:]; T.onw = T.onw or sum(rec_) >= c['SW2_K']
+                        rec_ = list(T.fq)[-c['SW2_N']:]; T.onw = T.onw or (self.mdsw_on(T, odo) if c['mdsw'] else sum(rec_) >= c['SW2_K'])      # v42 (mdsw): the masked-DINOv3 in-rails score instead of the detection count
                         cls_ = 'object on switch' if T.onw else 'empty switch'
                     if c['swword'] and not c['sw2'] and cls_ == 'object at switch':                              # v38f: the camera had a close, clear look at the place and saw nothing there (the confidence is not touched)
                         rec_ = list(T.clr)[-c['SWW_N']:]
