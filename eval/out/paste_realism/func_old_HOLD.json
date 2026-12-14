@@ -1,0 +1,2143 @@
+{
+"tag": "old",
+"split": "HOLD",
+"tiers": {},
+"rows": [
+{
+"id": "31_00000270_2",
+"tier": 6,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "52_00000630_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00004830_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "03_00002460_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00004530_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003270_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00004470_5",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001170_6",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "18_00000990_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "20_00000570_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "31_00000570_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00000750_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00003090_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000420_1",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00001170_2",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "18_00000060_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00001380_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "18_00000810_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000450_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00005490_2",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002220_8",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003810_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00001020_1",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00001770_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "20_00000750_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00000090_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00002100_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002220_6",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00001920_1",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "20_00000210_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "20_00000960_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00002490_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003480_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00001800_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00001080_2",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "19_00001230_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00004020_1",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002250_6",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002010_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002100_3",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00003000_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00001170_5",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00001170_0",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002640_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00001320_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00000090_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00002190_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "33_00003960_1",
+"tier": 6,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002010_3",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00003330_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "33_00003990_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00001260_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003990_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00001200_5",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "18_00000180_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002940_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002550_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001020_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "33_00003660_1",
+"tier": 6,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00000600_2",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00004620_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00005460_3",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00002520_1",
+"tier": 4,
+"real": [
+true,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00000000_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001590_2",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00001380_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00004650_5",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000630_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00004350_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002250_1",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "18_00000000_0",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002490_5",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "52_00000240_2",
+"tier": 7,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00000840_2",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "53_00000600_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000390_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "35_00000780_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "53_00000510_7",
+"tier": 6,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002700_2",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00004890_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002160_8",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00001230_5",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00002580_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00000810_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002460_2",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00005340_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00002250_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "35_00000150_1",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002640_2",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00003420_0",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+false
+]
+},
+{
+"id": "35_00001080_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "33_00003630_1",
+"tier": 6,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "35_00000570_1",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00005310_5",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00001830_1",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00002610_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+false
+]
+},
+{
+"id": "03_00001050_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00004410_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000870_0",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00004500_3",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00003720_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00003240_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000990_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00003240_3",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000030_0",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002220_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003900_1",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00001080_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00002250_0",
+"tier": 4,
+"real": [
+false,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "33_00001140_0",
+"tier": 6,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00003210_3",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001020_7",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000090_0",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00003240_1",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00000870_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001290_6",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000360_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00000540_0",
+"tier": 4,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002940_1",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+false
+]
+},
+{
+"id": "03_00000480_1",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00003540_1",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00004230_5",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00000840_5",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000300_1",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001230_3",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00001950_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00001080_7",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "06_00000000_3",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00004200_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000960_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00003870_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00000030_0",
+"tier": 4,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002430_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00004170_2",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00001320_6",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002370_6",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002070_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000270_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00000930_7",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "06_00000750_4",
+"tier": 5,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "05_00004260_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "05_00005100_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "35_00000120_0",
+"tier": 5,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002730_0",
+"tier": 3,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00002970_1",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00003000_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00003720_3",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "02_00002280_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002370_7",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "33_00003540_1",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00002580_0",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00003180_4",
+"tier": 3,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002640_2",
+"tier": 1,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "33_00002190_2",
+"tier": 1,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002820_0",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00003210_4",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002310_8",
+"tier": 2,
+"real": [
+true,
+false
+],
+"paste": [
+true,
+false
+]
+},
+{
+"id": "58_00002520_6",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "03_00000600_0",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "05_00003480_0",
+"tier": 1,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002400_7",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002580_5",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002610_3",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002490_6",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "03_00000600_1",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "02_00002700_0",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002550_5",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002310_6",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "10_00002580_4",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "03_00000630_1",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00003300_2",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002430_5",
+"tier": 2,
+"real": [
+true,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002460_4",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "58_00002460_6",
+"tier": 2,
+"real": [
+true,
+true
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002610_6",
+"tier": 1,
+"real": [
+false,
+false
+],
+"paste": [
+false,
+false
+]
+},
+{
+"id": "58_00002640_6",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+},
+{
+"id": "10_00002130_7",
+"tier": 1,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+false
+]
+},
+{
+"id": "58_00002550_6",
+"tier": 2,
+"real": [
+false,
+false
+],
+"paste": [
+true,
+true
+]
+}
+]
+}
