@@ -4,34 +4,27 @@ Every radar track is treated as a still object on the line ahead. Its earth-fixe
 s_obj = range + odometer(time of measurement) is constant for a still object, so the range at any later time
 is s_obj - odometer(now). Only data received so far is used.
 """
-import math
-from collections import deque
-
 import numpy as np
 
 import params as P
 
 
 class Ego:
-    """Odometer (m) integrated from INS speed, plus the INS altitude, keyed by time (ms)."""
+    """Odometer (m) integrated from INS speed, plus the INS speed and pitch, keyed by time (ms)."""
 
     def __init__(self):
         self.t = []        # unique INS times
         self.odo = []
         self.spd = []
-        self.alt = []
         self.pitch = []
-        self.lat = self.lon = None
         self._dup = 0
 
     def add(self, s):
-        t, v, a, pt = int(s['time_ms']), float(s['speed_mps']), float(s['alt_m']), float(s['pitch_deg'])
-        self.lat, self.lon = float(s['lat_deg']), float(s['lon_deg'])
+        t, v, pt = int(s['time_ms']), float(s['speed_mps']), float(s['pitch_deg'])
         if self.t and t == self.t[-1]:           # duplicate time stamp: average with the previous sample
             self._dup += 1
             n = self._dup + 1
             self.spd[-1] += (v - self.spd[-1]) / n
-            self.alt[-1] += (a - self.alt[-1]) / n
             self.pitch[-1] += (pt - self.pitch[-1]) / n
             if len(self.t) > 1:
                 dt = (self.t[-1] - self.t[-2]) / 1000.0
@@ -39,11 +32,11 @@ class Ego:
             return
         self._dup = 0
         if not self.t:
-            self.t.append(t); self.odo.append(0.0); self.spd.append(v); self.alt.append(a); self.pitch.append(pt)
+            self.t.append(t); self.odo.append(0.0); self.spd.append(v); self.pitch.append(pt)
             return
         dt = (t - self.t[-1]) / 1000.0
         self.odo.append(self.odo[-1] + 0.5 * (v + self.spd[-1]) * dt)
-        self.t.append(t); self.spd.append(v); self.alt.append(a); self.pitch.append(pt)
+        self.t.append(t); self.spd.append(v); self.pitch.append(pt)
 
     def ready(self):
         return len(self.t) > 0
@@ -68,9 +61,6 @@ class Ego:
             return self.pitch[max(0, i1 - 1)]
         return float(np.mean(self.pitch[i0:i1]))
 
-    def speed(self):
-        return self.spd[-1] if self.spd else 0.0
-
 
 class Track:
     def __init__(self, tid):
@@ -78,7 +68,6 @@ class Track:
         self.meas = []                       # (t_meas_ms, range, rcs, s_obj)
         self.last_report_ms = None
         self.last_tu = None
-        self.reports = 0
 
     @property
     def n(self):
@@ -92,10 +81,6 @@ class Track:
             return 0.0
         s = np.array([m[3] for m in self.meas[-15:]])
         return float(np.std(s))
-
-    def rcs_stats(self):
-        r = np.array([m[2] for m in self.meas])
-        return float(np.median(r)), float(np.std(r)) if len(r) > 1 else 0.0
 
     def last_meas_ms(self):
         return self.meas[-1][0] if self.meas else None
@@ -113,7 +98,6 @@ class RadarTracks:
             tr = self.tracks.get(tid)
             if tr is None:
                 tr = self.tracks[tid] = Track(tid)
-            tr.reports += 1
             tr.last_report_ms = t_rep
             tu = int(d['last_update_time_ms'])
             if tu == tr.last_tu:                 # stale report: the radar repeats an old measurement
@@ -132,9 +116,8 @@ class RadarTracks:
                 continue
             since = (now_ms - tr.last_meas_ms()) / 1000.0
             rng = tr.s_obj() - odo_now
-            if since > P.STALE_DROP_S or rng < -P.DROP_BEHIND_M:
+            if rng < -P.DROP_BEHIND_M:            # no stale timeout: the track layer ends a track
                 continue
-            out.append(dict(tid=tid, track=tr, s_obj=tr.s_obj(), range=rng, n=tr.n,
-                            still_sd=tr.still_sd(), stale_s=max(0.0, since - P.STALE_AFTER_S),
+            out.append(dict(tid=tid, s_obj=tr.s_obj(), n=tr.n, stale_s=max(0.0, since - P.STALE_AFTER_S),
                             confirmed=tr.n >= P.CONFIRM_N and tr.still_sd() <= P.STILL_SD_MAX_M))
         return out

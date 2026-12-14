@@ -6,7 +6,7 @@ import html, os, re, subprocess, sys
 CSS = """@page { size: A4; margin: 13mm 14mm; } body { font: 9.6pt/1.33 'Segoe UI', Arial, sans-serif; color: #111; }
 h1 { font-size: 14pt; margin: 0 0 4pt; } h2 { font-size: 11pt; margin: 8pt 0 3pt; } p { margin: 3pt 0; } ul, ol { margin: 2pt 0 2pt 0; padding-left: 15pt; } li { margin: 1.2pt 0; }
 table { border-collapse: collapse; font-size: 8.8pt; margin: 4pt 0; } td, th { border: 0.5pt solid #888; padding: 1.5pt 5pt; text-align: left; } code { font: 8.8pt Consolas, monospace; background: #f1f1f1; }
-img { display: block; max-width: 100%; margin: 3pt auto 1pt; } img.f1 { max-height: 47mm; } img.f2 { max-height: 88mm; } blockquote { border: 1pt solid #b00; margin: 4pt 0; padding: 3pt 8pt; background: #fff4f4; } em { color: #444; } pre { font: 6.4pt/1.12 Consolas, monospace; background: #f6f6f6; padding: 3pt 5pt; margin: 3pt 0; column-count: 2; column-gap: 10pt; white-space: pre-wrap; }"""
+img { display: block; max-width: 100%; margin: 3pt auto 1pt; } img.f1 { max-height: 35mm; } img.f2 { max-height: 88mm; } blockquote { border: 1pt solid #b00; margin: 4pt 0; padding: 3pt 8pt; background: #fff4f4; } em { color: #444; } pre { font: 6.4pt/1.12 Consolas, monospace; background: #f6f6f6; padding: 3pt 5pt; margin: 3pt 0; column-count: 2; column-gap: 10pt; white-space: pre-wrap; }"""
 
 
 def inline(t):

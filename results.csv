@@ -1767,141 +1767,141 @@ time_ms,object_id,class,range_m,lateral_m,confidence,sources
 1791375277820,r1,person,278.36,-0.39,0.857,radar+camera
 1791375277820,r2,object,203.3,,0.404,radar
 1791375277820,r0,object,333.8,,0.402,radar
-1791375277820,r4,empty switch,44.83,,0.401,radar
+1791375277820,r4,object on switch,44.83,,0.401,radar
 1791375277984,r3,person,252.42,0.37,0.883,radar+camera
 1791375277984,r1,person,276.97,-0.38,0.856,radar+camera
 1791375277984,r0,object,332.42,,0.473,radar
 1791375277984,r2,object,201.92,,0.404,radar
-1791375277984,r4,empty switch,43.45,,0.401,radar
+1791375277984,r4,object on switch,43.45,,0.401,radar
 1791375278186,r3,person,250.71,0.37,0.887,radar+camera
 1791375278186,r1,person,275.27,-0.38,0.855,radar+camera
 1791375278186,r0,object,330.71,-0.36,0.539,radar+camera
 1791375278186,r2,object,200.21,,0.404,radar
-1791375278186,r4,empty switch,41.74,,0.401,radar
+1791375278186,r4,object on switch,41.74,,0.401,radar
 1791375278384,r3,person,249.07,0.37,0.889,radar+camera
 1791375278384,r1,person,273.6,-0.38,0.853,radar+camera
 1791375278384,r0,object,329.07,-0.33,0.597,radar+camera
 1791375278384,r2,object,198.57,,0.403,radar
-1791375278384,r4,empty switch,40.13,,0.401,radar
+1791375278384,r4,object on switch,40.13,,0.401,radar
 1791375278583,r3,person,247.39,0.36,0.891,radar+camera
 1791375278583,r1,person,271.92,-0.38,0.853,radar+camera
 1791375278583,r0,object,327.39,-0.34,0.649,radar+camera
 1791375278583,r2,object,196.89,,0.403,radar
-1791375278583,r4,empty switch,38.46,,0.401,radar
+1791375278583,r4,object on switch,38.46,,0.401,radar
 1791375278783,r3,person,245.71,0.37,0.892,radar+camera
 1791375278783,r1,person,270.24,-0.39,0.851,radar+camera
 1791375278783,r0,object,325.71,-0.21,0.691,radar+camera
 1791375278783,r2,object,195.21,,0.403,radar
-1791375278783,r4,empty switch,36.77,,0.401,radar
+1791375278783,r4,object on switch,36.77,,0.401,radar
 1791375278983,r3,person,244.02,0.13,0.897,radar+camera
 1791375278983,r1,person,268.55,-0.39,0.848,radar+camera
 1791375278983,r0,object,324.02,-0.08,0.707,radar+camera
 1791375278983,r2,object,193.52,,0.407,radar
-1791375278983,r4,empty switch,35.08,,0.401,radar
+1791375278983,r4,object on switch,35.08,,0.401,radar
 1791375279183,r3,person,242.33,0.2,0.901,radar+camera
 1791375279183,r1,person,266.86,-0.33,0.845,radar+camera
 1791375279183,r0,object,322.33,-0.31,0.704,radar+camera
 1791375279183,r2,object,191.83,,0.406,radar
-1791375279183,r4,empty switch,33.33,,0.401,radar
+1791375279183,r4,object on switch,33.33,,0.401,radar
 1791375279382,r3,person,240.66,0.2,0.899,radar+camera
 1791375279382,r1,person,265.19,-0.49,0.855,radar+camera
 1791375279382,r0,object,320.66,-0.19,0.753,radar+camera
 1791375279382,r2,object,190.16,,0.406,radar
-1791375279382,r4,empty switch,31.66,,0.401,radar
+1791375279382,r4,object on switch,31.66,,0.401,radar
 1791375279583,r3,person,238.96,0.05,0.899,radar+camera
 1791375279583,r1,person,263.49,-0.28,0.852,radar+camera
 1791375279583,r0,object,318.96,-0.41,0.766,radar+camera
 1791375279583,r2,object,188.46,,0.473,radar
-1791375279583,r4,empty switch,29.96,,0.401,radar
+1791375279583,r4,object on switch,29.96,,0.401,radar
 1791375279783,r3,person,237.24,-0.08,0.9,radar+camera
 1791375279783,r1,person,261.8,-0.31,0.849,radar+camera
 1791375279783,r0,object,317.24,-0.12,0.773,radar+camera
 1791375279783,r2,object,186.74,,0.477,radar
-1791375279783,r4,empty switch,28.26,,0.401,radar
+1791375279783,r4,object on switch,28.26,,0.401,radar
 1791375279983,r3,person,235.56,0.07,0.9,radar+camera
 1791375279983,r1,person,260.11,-0.34,0.85,radar+camera
 1791375279983,r0,object,315.56,-0.12,0.766,radar+camera
 1791375279983,r2,object,185.06,,0.469,radar
-1791375279983,r4,empty switch,26.57,,0.401,radar
+1791375279983,r4,object on switch,26.57,,0.401,radar
 1791375280183,r3,person,233.87,0.07,0.897,radar+camera
 1791375280183,r1,person,258.43,-0.54,0.849,radar+camera
 1791375280183,r0,object,313.87,-0.12,0.794,radar+camera
 1791375280183,r2,object,183.37,,0.463,radar
-1791375280183,r4,empty switch,24.88,,0.401,radar
+1791375280183,r4,object on switch,24.88,,0.401,radar
 1791375280383,r3,person,232.18,0.07,0.895,radar+camera
 1791375280383,r1,person,256.74,-0.68,0.847,radar+camera
 1791375280383,r0,object,312.18,0.02,0.815,radar+camera
 1791375280383,r2,object,181.68,,0.456,radar
-1791375280383,r4,empty switch,23.2,,0.401,radar
+1791375280383,r4,object on switch,23.2,,0.401,radar
 1791375280583,r3,person,230.5,0.17,0.9,radar+camera
 1791375280583,r1,person,255.06,-0.62,0.844,radar+camera
 1791375280583,r0,object,310.5,-0.13,0.833,radar+camera
 1791375280583,r2,object,180.0,,0.451,radar
-1791375280583,r4,empty switch,21.5,,0.401,radar
+1791375280583,r4,object on switch,21.5,,0.401,radar
 1791375280783,r3,person,228.83,0.01,0.904,radar+camera
 1791375280783,r0,object,308.83,-0.23,0.856,radar+camera
 1791375280783,r1,person,253.39,-0.57,0.84,radar+camera
 1791375280783,r2,object,178.33,,0.446,radar
-1791375280783,r4,empty switch,19.83,,0.401,radar
+1791375280783,r4,object on switch,19.83,,0.401,radar
 1791375280983,r3,person,227.16,-0.1,0.904,radar+camera
 1791375280983,r0,object,307.16,-0.12,0.855,radar+camera
 1791375280983,r1,person,251.72,-0.5,0.837,radar+camera
 1791375280983,r2,object,176.66,,0.463,radar
-1791375280983,r4,empty switch,18.16,,0.401,radar
+1791375280983,r4,object on switch,18.16,,0.401,radar
 1791375281185,r3,person,225.49,0.07,0.908,radar+camera
 1791375281185,r0,object,305.49,-0.13,0.85,radar+camera
 1791375281185,r1,person,250.04,-0.4,0.836,radar+camera
 1791375281185,r2,object,174.99,,0.457,radar
-1791375281185,r4,empty switch,16.49,,0.401,radar
+1791375281185,r4,object on switch,16.49,,0.401,radar
 1791375281383,r3,person,223.88,0.17,0.911,radar+camera
 1791375281383,r0,object,303.88,0.03,0.87,radar+camera
 1791375281383,r1,person,248.41,-0.45,0.858,radar+camera
 1791375281383,r2,object,173.38,,0.451,radar
-1791375281383,r4,empty switch,14.88,,0.401,radar
+1791375281383,r4,object on switch,14.88,,0.401,radar
 1791375281583,r3,person,222.24,0.23,0.911,radar+camera
 1791375281583,r0,object,302.24,-0.12,0.873,radar+camera
 1791375281583,r1,person,246.77,-0.46,0.855,radar+camera
 1791375281583,r2,object,171.74,,0.446,radar
-1791375281583,r4,empty switch,13.24,,0.401,radar
+1791375281583,r4,object on switch,13.24,,0.401,radar
 1791375281783,r3,person,220.61,0.28,0.912,radar+camera
 1791375281783,r0,object,300.61,-0.24,0.891,radar+camera
 1791375281783,r1,person,245.14,-0.46,0.852,radar+camera
 1791375281783,r2,object,170.11,,0.441,radar
-1791375281783,r4,empty switch,11.61,,0.401,radar
+1791375281783,r4,object on switch,11.61,,0.401,radar
 1791375281987,r3,person,218.95,0.32,0.916,radar+camera
 1791375281987,r0,object,298.95,-0.2,0.892,radar+camera
 1791375281987,r1,person,243.48,-0.56,0.85,radar+camera
 1791375281987,r2,object,168.45,,0.437,radar
-1791375281987,r4,empty switch,9.95,,0.401,radar
+1791375281987,r4,object on switch,9.95,,0.401,radar
 1791375282183,r3,person,217.36,0.34,0.917,radar+camera
 1791375282183,r0,object,297.36,-0.29,0.905,radar+camera
 1791375282183,r1,person,241.89,-0.56,0.847,radar+camera
 1791375282183,r2,object,166.86,,0.434,radar
-1791375282183,r4,empty switch,8.36,,0.401,radar
+1791375282183,r4,object on switch,8.36,,0.401,radar
 1791375282383,r3,person,215.74,0.35,0.92,radar+camera
 1791375282383,r0,object,295.74,-0.2,0.908,radar+camera
 1791375282383,r1,person,240.27,-0.54,0.867,radar+camera
 1791375282383,r2,object,165.24,,0.43,radar
-1791375282383,r4,empty switch,6.74,,0.401,radar
+1791375282383,r4,object on switch,6.74,,0.401,radar
 1791375282583,r3,person,214.12,0.36,0.92,radar+camera
 1791375282583,r0,object,294.12,-0.29,0.911,radar+camera
 1791375282583,r1,person,238.65,-0.53,0.864,radar+camera
 1791375282583,r2,object,163.62,,0.427,radar
-1791375282583,r4,empty switch,5.12,,0.401,radar
+1791375282583,r4,object on switch,5.12,,0.401,radar
 1791375282785,r3,person,212.49,0.32,0.92,radar+camera
 1791375282785,r0,object,292.49,0.11,0.91,radar+camera
 1791375282785,r1,person,237.02,-0.25,0.861,radar+camera
 1791375282785,r2,object,161.99,,0.47,radar
-1791375282785,r4,empty switch,3.49,,0.401,radar
+1791375282785,r4,object on switch,3.49,,0.401,radar
 1791375282983,r3,person,210.88,0.34,0.921,radar+camera
 1791375282983,r0,object,290.88,-0.06,0.92,radar+camera
 1791375282983,r1,person,235.41,-0.25,0.858,radar+camera
 1791375282983,r2,object,160.38,,0.463,radar
-1791375282983,r4,empty switch,1.88,,0.414,radar
+1791375282983,r4,object on switch,1.88,,0.414,radar
 1791375283183,r0,object,289.25,0.18,0.923,radar+camera
 1791375283183,r3,person,209.25,0.37,0.923,radar+camera
 1791375283183,r1,person,233.78,-0.18,0.876,radar+camera
-1791375283183,r4,empty switch,0.25,,0.482,radar
+1791375283183,r4,object on switch,0.25,,0.482,radar
 1791375283183,r2,object,158.75,,0.456,radar
 1791375283383,r3,person,207.62,0.4,0.921,radar+camera
 1791375283383,r0,object,287.62,0.18,0.92,radar+camera
