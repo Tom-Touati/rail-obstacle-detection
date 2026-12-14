@@ -1,0 +1,27 @@
+{
+ "table": "| group | method | 0-150 | 150-300 | 300-500 | 500-700 |\n|---|---|---|---|---|---|\n| humans | dino.txt prompts | 0.98 / 0.94 | 0.72 / 0.31 | 0.72 / 0.39 | 0.64 / 0.21 |\n| humans | DINOv3 k-NN (LORO store) | 0.70 / 0.38 | 0.37 / 0.00 | 0.48 / 0.00 | 0.46 / 0.00 |\n| humans | Mapillary thing px | 0.72 / 0.42 | 0.62 / 0.41 | 0.68 / 0.08 | 0.68 / 0.04 |\n| humans | OWLv2 detector | 0.92 / 0.83 | 0.57 / 0.24 | 0.57 / 0.23 | 0.76 / 0.42 |\n| humans | rail hole (Mapillary rail) | 0.77 / 0.40 | 0.78 / 0.02 | 0.61 / 0.00 | 0.66 / 0.00 |\n| humans | *positives* | 5 things / 48 crops | 6 things / 51 crops | 7 things / 66 crops | 6 things / 48 crops |\n| non-humans | dino.txt prompts | 0.68 / 0.26 | 0.44 / 0.04 | 0.38 / 0.03 | 0.32 / 0.00 |\n| non-humans | DINOv3 k-NN (LORO store) | 0.73 / 0.30 | 0.66 / 0.00 | 0.65 / 0.00 | 0.38 / 0.00 |\n| non-humans | Mapillary thing px | 0.71 / 0.33 | 0.53 / 0.00 | 0.52 / 0.00 | 0.68 / 0.00 |\n| non-humans | OWLv2 detector | 0.77 / 0.35 | 0.48 / 0.07 | 0.39 / 0.00 | 0.52 / 0.00 |\n| non-humans | rail hole (Mapillary rail) | 0.48 / 0.19 | 0.29 / 0.00 | 0.38 / 0.00 | 0.38 / 0.00 |\n| non-humans | *positives* | 7 things / 54 crops | 7 things / 54 crops | 6 things / 30 crops | 1 things / 6 crops |\n| all | *negatives (crops)* | 63 empty / 36 sw / 6 ghost | 63 empty / 30 sw / 12 ghost | 63 empty / 24 sw / 12 ghost | 63 empty / 12 sw / 0 ghost |",
+ "switch": "\n| switches: object at switch vs empty switch | method | 0-150 | 150-300 | 300-500 | 500-700 |\n|---|---|---|---|---|---|\n| switches | dino.txt prompts | 0.66 / 0.28 | 0.65 / 0.17 | 0.69 / 0.02 | 0.29 / 0.00 |\n| switches | DINOv3 k-NN (LORO store) | 0.57 / 0.11 | 0.33 / 0.00 | 0.37 / 0.00 | 0.09 / 0.00 |\n| switches | Mapillary thing px | 0.67 / 0.36 | 0.45 / 0.21 | 0.63 / 0.33 | 0.72 / 0.45 |\n| switches | OWLv2 detector | 0.79 / 0.45 | 0.38 / 0.19 | 0.61 / 0.08 | 0.73 / 0.30 |\n| switches | rail hole (Mapillary rail) | 0.49 / 0.06 | 0.42 / 0.12 | 0.58 / 0.22 | 0.77 / 0.45 |\n| switches | *counts* | 7 th / 53 vs 4 echoes / 36 | 10 th / 58 vs 3 echoes / 30 | 8 th / 49 vs 3 echoes / 24 | 4 th / 20 vs 2 echoes / 12 |\n\n| empty switch vs plain empty track (AUC; 0.5 = no false fire) | 0-150 | 150-300 | 300-500 | 500-700 |\n|---|---|---|---|---|\n| dino.txt prompts | 0.61 | 0.40 | 0.37 | 0.61 |\n| DINOv3 k-NN (LORO store) | 0.76 | 0.75 | 0.66 | 0.79 |\n| Mapillary thing px | 0.69 | 0.67 | 0.41 | 0.38 |\n| OWLv2 detector | 0.62 | 0.73 | 0.31 | 0.29 |\n| rail hole (Mapillary rail) | 0.52 | 0.45 | 0.36 | 0.44 |",
+ "ride": "\n| ride only (test; tripod + two workers vs ride empty / switch) | method | 0-150 | 150-300 | 300-500 | 500-700 |\n|---|---|---|---|---|---|\n| ride | dino.txt prompts | - (n 0/0) | - (n 0/0) | - (n 0/0) | - (n 0/0) |\n| ride | DINOv3 k-NN (LORO store) | - (n 0/0) | - (n 0/0) | - (n 0/0) | - (n 0/0) |\n| ride | Mapillary thing px | - (n 0/0) | - (n 0/0) | - (n 0/0) | - (n 0/0) |\n| ride | OWLv2 detector | - (n 0/0) | - (n 0/0) | - (n 0/0) | - (n 0/0) |\n| ride | rail hole (Mapillary rail) | - (n 0/0) | - (n 0/0) | - (n 0/0) | - (n 0/0) |",
+ "latency": "| method | ms per crop (batch 1, Tesla T4) |\n|---|---|\n| dino.txt prompts | 15.4 |\n| DINOv3 k-NN (LORO store) | 12.0 |\n| Mapillary thing px | 69.0 |\n| OWLv2 detector | 344.8 |\n| rail hole (Mapillary rail) | from the m2f labels (+0) |",
+ "n": 741,
+ "prompts": {
+  "pos": [
+   "an object on the railway track",
+   "a person on the railway track",
+   "an obstacle on the rails"
+  ],
+  "neg": [
+   "an empty railway track",
+   "empty railway tracks and ballast",
+   "railway tracks with nothing on them"
+  ],
+  "owl": [
+   "a person",
+   "an object",
+   "an obstacle",
+   "a bicycle",
+   "a box",
+   "an animal"
+  ]
+ }
+}
