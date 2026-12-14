@@ -107,9 +107,9 @@ rows: 2583; match gate max(5 m, 3% of true range); true range = horizontal dista
 | humans (12 tracks, 8 recordings) | 0.97 / 0.99 | 0.93 / 0.93 | 0.98 / 0.93 | – / 0.11 |
 | non-humans (7 objects, 5 recordings) | 0.84 / 0.55 | 0.70 / 0.62 | 0.95 / 0.72 (1 gate) | – |
 | empty switches: share of rows above 0.48 | 97 % | 97 % | 11 % | – |
-| real objects at switches vs empty switches, AUC | **0.20** | **0.10** | – | – |
+| objects vs empty switches, *confidence* AUC (word score: below) | 0.20 | 0.10 | – | – |
 
-Confidence ranks people well, objects moderately, and empty switches *above* real objects at switches (a switch echo is kept by design; the camera rarely sees a small object there), so the class word must carry that difference. On the ride, AUC is 1.00 inside 300 m and 0.68 / 0.70 (workers / tripod) at 300–700 m. Not calibrated (0.7 is not 70 %).
+Confidence ranks people well, objects moderately, and empty switches *above* real objects at switches (switch echoes are kept by design), so the class word carries that difference, with its own score (AUC 0.84 / 0.57 / 0.74, below). On the ride, AUC is 1.00 inside 300 m and 0.68 / 0.70 (workers / tripod) at 300–700 m. Not calibrated (0.7 is not 70 %).
 
 **Switch word: an anomaly score between the rails (added last).** A small transformer trained only on clear external track (switches included) rebuilds hidden DINOv3 patches between the rails from their surroundings; the summed rebuild error over 3 frames decides "object on switch" against "empty switch" (threshold: equal error on development data). It runs on its own thread, for switch echoes only, one frame behind and never waited for (353 against 352 ms per frame), and changes only switch words. Held out, objects at switches against empty switches (AUC 0–150 / 150–300 / 300–500 m):
 
@@ -148,4 +148,4 @@ Development replays: 322 of 416 object-at-switch rows now worded right (72 befor
 - **A map of infrastructure objects:** an echo at a mapped switch could be worded from its first report. **Fuse the radar's signal strength** (RCS, unused now) to tell a switch from a person before the camera can.
 - **Fine-tune on railway data** (small objects at 150–300 m, switch 2); **better confidence** (learned, calibrated fusion); **super-resolution** of far cut-outs (a person at 500 m is 15 pixels tall).
 
-**Tools. Models** (licences in `solution/README.md`): Mask2Former on Mapillary Vistas and on RailSem19 (both **non-commercial**), DINOv3 ViT-S/16, dino.txt, our switch model. **AI:** Claude wrote the code, ran experiments, labelled and drafted this report; the author set goals and rules, chose and reviewed. **`evaluate.py`**: never read; run on earlier versions (logged in `eval/out/evaluate_py_usage.md`) and once on this one; nothing tuned on it.
+**Tools:** Mask2Former on Mapillary Vistas and RailSem19 (both **non-commercial**), DINOv3 ViT-S/16, dino.txt, our switch model. **AI:** Claude wrote the code, ran experiments, labelled and drafted this report; the author set goals and rules, chose and reviewed. **`evaluate.py`**: never read; run on earlier versions (logged) and once on this one; nothing tuned on it.
