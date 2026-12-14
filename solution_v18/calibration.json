@@ -1,0 +1,280 @@
+{
+ "description": "Forward camera calibration for this ride (tools/calib/README.md). Pinhole, no distortion model. Ground plane = plane of the rail tops. For a rail-top point at depth Z (m, along the track from the camera) and lateral X (m, + right), after undoing the roll about the vanishing point: v - v_h = F / Z and u - u_vp = f X / Z, F = f_times_h. Prepared offline from frames, ins.csv and radar.json only (never evaluate.py).",
+ "f_times_h": {
+  "value": 10572.0,
+  "sd": 159.0,
+  "rel_sd": 0.015,
+  "unit": "px*m",
+  "method": "SIFT matches between frames i and i+k (k = 1..3, INS speed > 6 m/s; match_ground.py); travel d between the two exposures from the INS odometer. Joint robust fit (fit_fh_joint.py) of v2 = v_h + dy_p + a / (1 - a d / F_c), a = v1 - v_h, with one image shift dy_p per pair (cab pitch jitter) shared by all matches and one F_c per lateral surface class; the value is F_c of the two rail-head strips together, at the fitted roll.",
+  "error_budget": {
+   "bootstrap_20s_blocks": 0.0019,
+   "fit_settings_and_subsets": 0.0028,
+   "per_px_horizon_error": 0.0034,
+   "far_field_only_fit_offset": 0.0278,
+   "travel_and_frame_timing": 0.003
+  },
+  "left_rail": 10572.0,
+  "right_rail": 10572.0,
+  "data": "1815 frame pairs over the whole ride; 17577 rail-strip matches among 317577 track-bed matches",
+  "single_plane_fit_all_bed": {
+   "value": 10757.0,
+   "note": "fit_fh.py: one F for all bed matches (mostly ballast at several heights, roll ignored); superseded"
+  }
+ },
+ "f_times_h_four_foot_ballast": {
+  "value": 10994.0,
+  "sd": 167.0,
+  "unit": "px*m",
+  "method": "same joint fit, lateral bins strictly between the rail heads (one head width margin)",
+  "ballast_below_rail_top_m": 0.091,
+  "ballast_below_rail_top_sd_m": 0.027,
+  "note": "use for the foot point of something standing on the ballast between the rails"
+ },
+ "h_m": {
+  "value": 2.271,
+  "sd": 0.025,
+  "method": "camera height above the rail tops from the image spacing of the two rails (rail_lines.py): the LEFT edge of each rail head (sharp shadow->head step; the sun is on the right) is fitted as a straight line per frame; spacing = (sR - sL)(v - v_h) px = W (v - v_h)/h with W = 1.507 m (gauge 1.435 + 60E1 head 0.072). Independent of f.",
+  "data": "median over 716 of 778 frames (edge score > 150, no turnout)"
+ },
+ "f_px": {
+  "value": 4655.0,
+  "sd": 87.0,
+  "method": "f_times_h / h_m",
+  "note": "nominal 18.5 mm / 4.35 um = 4253 px is about 9 % lower. Independent support: the image vertical shift between frames follows INS pitch changes with OLS gain 85.9-90.7 px/deg (2-3 frame gaps) vs 81 px/deg from this f and 74 from the nominal."
+ },
+ "cx": {
+  "value": 640.0,
+  "sd": 20.0,
+  "method": "assumed image centre; not observable on this ride"
+ },
+ "cy": {
+  "value": 360.0,
+  "sd": 20.0,
+  "method": "assumed image centre; not observable on this ride"
+ },
+ "vanishing_point_px": {
+  "u": 670.3,
+  "v": 355.3,
+  "v_far_minus_near_median": 0.44,
+  "frame_to_frame_sd_px": [
+   3.7,
+   3.7
+  ],
+  "method": "median intersection of the two rail-head edge lines over rows 470-712 (rail_lines.py). Use (u_vp, v_h) directly for ground projection; independent of cx, cy. The per-frame horizon varies (sd above: cab pitch + track profile); a per-frame horizon estimate helps long range much more than a better F."
+ },
+ "yaw_deg": {
+  "value": -0.373,
+  "sd": 0.25,
+  "convention": "+ = optical axis turned right of the track (track vanishing point left of cx)",
+  "method": "atan((cx - u_vp) / f); sd dominated by the unknown principal point"
+ },
+ "pitch_deg": {
+  "value": 0.058,
+  "sd": 0.25,
+  "convention": "+ = optical axis above the rail-plane direction (horizon below cy)",
+  "method": "atan((cy - v_h) / f) relative to the track bed 30-90 m ahead; sd dominated by the unknown principal point"
+ },
+ "roll_deg": {
+  "value": 1.01,
+  "sd": 0.3,
+  "convention": "+ = camera rolled clockwise as seen from behind (its right side down): image content appears rotated counter-clockwise; to undo, rotate image points about (u_vp, v_h) by -roll, i.e. u' = u_vp + c dx - s dy, v' = v_h + s dx + c dy with c = cos(roll), s = sin(roll)",
+  "method": "relative to the rail plane: the roll at which the joint fit gives the same F for the left and the right rail strip (scan in roll_scan below; F_left - F_right is linear in roll)",
+  "roll_scan": [
+   {
+    "roll_deg": 0.0,
+    "F_left": 10609.0,
+    "F_right": 10485.0,
+    "F_both": 10540.0
+   },
+   {
+    "roll_deg": 0.5,
+    "F_left": 10589.0,
+    "F_right": 10527.0,
+    "F_both": 10554.0
+   },
+   {
+    "roll_deg": 1.0,
+    "F_left": 10582.0,
+    "F_right": 10578.0,
+    "F_both": 10580.0
+   },
+   {
+    "roll_deg": 1.5,
+    "F_left": 10535.0,
+    "F_right": 10596.0,
+    "F_both": 10571.0
+   },
+   {
+    "roll_deg": 2.0,
+    "F_left": 10518.0,
+    "F_right": 10643.0,
+    "F_both": 10594.0
+   }
+  ],
+  "gravity_check": {
+   "tilt_of_vertical_structures_deg": -1.5,
+   "sd_deg": 0.04,
+   "n_segments": 11705,
+   "note": "fence posts / poles lean top-left by this much (vertical_tilt.py): camera rolled clockwise w.r.t. gravity by about 1.5 deg; INS roll is a near-constant 1.7 deg. The remaining ~0.5 deg between gravity roll and rail-plane roll would be track cant."
+  }
+ },
+ "ins_pitch_in_image": {
+  "visible": true,
+  "per_gap": {
+   "k=1": {
+    "best_lag_ms": 150,
+    "corr": 0.595,
+    "ols_px_per_deg": 69.1,
+    "n_pairs": 608
+   },
+   "k=2": {
+    "best_lag_ms": 150,
+    "corr": 0.71,
+    "ols_px_per_deg": 85.9,
+    "n_pairs": 605
+   },
+   "k=3": {
+    "best_lag_ms": 200,
+    "corr": 0.796,
+    "ols_px_per_deg": 90.7,
+    "n_pairs": 602
+   }
+  },
+  "expected_px_per_deg": 81.2,
+  "sign": "INS pitch increasing (nose up) moves image content down (v increases), as for a camera fixed to the body. Best lag 150-200 ms: a frame matches the INS sample 150-200 ms before its time_ms.",
+  "note": "INS pitch noise dilutes the correlation. Absolute INS pitch (~0.6 deg) and roll (~1.7 deg) are near constant and not usable as the camera-to-track angles; the horizon also moves with the track profile, which INS pitch does not see ahead of the train."
+ },
+ "checks": {
+  "odometer_vs_gnss_path_m": [
+   1121.59,
+   1121.47
+  ],
+  "radar_range_vs_odometer_slope": "-0.9998 to -1.0004 for all 5 radar tracks (static targets)",
+  "mean_frame_interval_ms": 200.005,
+  "robustness_rows": [
+   {
+    "name": "baseline",
+    "left": 10582.084376584151,
+    "right": 10578.437436349466,
+    "both": 10580.036176519498,
+    "both_sd": 20.312912149664804,
+    "four_foot": 11001.727624351824
+   },
+   {
+    "name": "clip 1.0 px",
+    "left": 10595.482140486243,
+    "right": 10603.962565655003,
+    "both": 10600.030218753303,
+    "both_sd": 18.131740126088285,
+    "four_foot": 11002.984711798961
+   },
+   {
+    "name": "clip 4.0 px",
+    "left": 10592.959692707691,
+    "right": 10588.447978198594,
+    "both": 10590.356569113115,
+    "both_sd": 26.16024464717408,
+    "four_foot": 11019.704718643312
+   },
+   {
+    "name": "a > 60 px (Z < ~175 m)",
+    "left": 10587.229808114667,
+    "right": 10583.471317858293,
+    "both": 10585.029210644454,
+    "both_sd": 20.194890442881835,
+    "four_foot": 11006.442977099341
+   },
+   {
+    "name": "a < 150 px (Z > ~70 m)",
+    "left": 10928.234273525642,
+    "right": 10841.014253671588,
+    "both": 10873.918839068641,
+    "both_sd": 43.05180135604084,
+    "four_foot": 11075.95758251853
+   },
+   {
+    "name": "v_h - 3 px",
+    "left": 10646.611075550634,
+    "right": 10696.14596333574,
+    "both": 10681.763291926012,
+    "both_sd": 24.84975653804278,
+    "four_foot": 11095.881227014772
+   },
+   {
+    "name": "v_h + 3 px",
+    "left": 10482.726637001064,
+    "right": 10436.555573354051,
+    "both": 10463.159244172248,
+    "both_sd": 18.104540866865417,
+    "four_foot": 10882.536285499255
+   },
+   {
+    "name": "gap k=1",
+    "left": 10612.256523680395,
+    "right": 10624.930381628435,
+    "both": 10619.915507124655,
+    "both_sd": 29.155472899611834,
+    "four_foot": 11030.182028361887
+   },
+   {
+    "name": "gap k=2",
+    "left": 10545.293613336227,
+    "right": 10550.918858188294,
+    "both": 10548.543917849107,
+    "both_sd": 21.621322808745997,
+    "four_foot": 10978.788972737693
+   },
+   {
+    "name": "gap k=3",
+    "left": 10536.813761056486,
+    "right": 10528.623845322049,
+    "both": 10532.175361367994,
+    "both_sd": 19.36078510804766,
+    "four_foot": 10961.934313896725
+   },
+   {
+    "name": "first half of ride",
+    "left": 10619.831164085112,
+    "right": 10601.644100619375,
+    "both": 10608.071208504325,
+    "both_sd": 26.90959680114141,
+    "four_foot": 10975.802810439713
+   },
+   {
+    "name": "second half of ride",
+    "left": 10610.305999883616,
+    "right": 10607.53166488799,
+    "both": 10608.829766055973,
+    "both_sd": 25.012764741227627,
+    "four_foot": 11087.80264461829
+   }
+  ],
+  "far_vp": {
+   "n_frames": 116,
+   "median_near": [
+    670.43,
+    355.35
+   ],
+   "median_far": [
+    670.5,
+    356.11
+   ],
+   "median_v_far_minus_near": 0.43885652499454864,
+   "sd_v_far_minus_near": 3.1955458587292522,
+   "sd_v_near_frame_to_frame": 3.6591572440683127
+  },
+  "vertical_tilt": {
+   "n_segments": 11705,
+   "weighted_median_tilt_deg": -1.4968477487564087,
+   "per_frame_median_sd_deg": 0.3119190037250519,
+   "n_frames": 260,
+   "sd_of_mean_deg": 0.043255383143166064,
+   "left_half": -1.489250898361206,
+   "right_half": -1.5154027938842773
+  },
+  "inlier_rms_px_single_plane_fit": [
+   0.55,
+   0.69
+  ]
+ }
+}
