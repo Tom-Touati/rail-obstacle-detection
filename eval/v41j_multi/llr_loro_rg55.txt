@@ -1,0 +1,21 @@
+{
+ "note": "variants/dino18.py install: evidence term of a confirmed track, LLR = w . (mean Z capped at 15, ln pictures seen capped at 100, k-NN share for a thing) + b; logistic fit, equal class weights, no negative weight; positives = every track-picture at a labelled thing, negatives = false tracks of drives; tracks of any:c2-8+b2-8 (Z 3) on the external DEV far packages (real and simulated pixels), no ride, no HELD; the share = k-NN on the mean of the track's last 5 region embeddings, mean over the track so far, store out/step18/store18_v3.npz without the region's place",
+ "model": "v3",
+ "use": [
+  2
+ ],
+ "w": [
+  0.0,
+  0.0,
+  9.3587
+ ],
+ "b": -7.1137,
+ "n": [
+  1600,
+  709
+ ],
+ "auc_leave_one_place_out": 0.706,
+ "auc_Z_alone": 0.722,
+ "auc_pictures_alone": 0.791,
+ "auc_knn_alone": 0.945
+}
