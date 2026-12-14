@@ -1,0 +1,6 @@
+{
+ "ref_px": -3.63,
+ "mad_px": 2.32,
+ "n_frames": 450,
+ "method": "Reference for the v16 camera-mount drift tracker (DECISIONS #41) -> solution_v16/horizon_drift.json. Frames 0-449 of the development ride, clear track only."
+}

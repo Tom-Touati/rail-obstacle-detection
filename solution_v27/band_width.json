@@ -1,0 +1,8 @@
+{
+ "W_m": 1.6581,
+ "c_px": 8.216,
+ "row_noise_px": 1.216,
+ "W_sd_over_frames": 0.1259,
+ "n_frames": 150,
+ "method": "Calibrate the rail-band width model w(v) = f * W / Z + c (px) used to range ground points locally from the band\nwidth (independent of grade and cab pitch). Frames 0-449, rows ~40-350 m, flat-ground Z from the calibration,\nrobust median over frames. Writes solution/band_width.json (artefact). Uses no labels."
+}

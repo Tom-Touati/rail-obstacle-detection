@@ -1,0 +1,295 @@
+{
+ "tiers": [
+  0.0,
+  10.0,
+  13.0,
+  16.0,
+  20.0,
+  25.0,
+  30.0,
+  45.0
+ ],
+ "joint": {
+  "0": {
+   "none|na": -0.02,
+   "none|lo": 0.0,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 0.0,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 0.0,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "1": {
+   "none|na": -0.011,
+   "none|lo": 0.0,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 0.0,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 0.0,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "2": {
+   "none|na": -0.012,
+   "none|lo": 0.0,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 0.0,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 0.0,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "3": {
+   "none|na": -0.065,
+   "none|lo": 0.0,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 1.957,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 1.949,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "4": {
+   "none|na": -0.261,
+   "none|lo": 0.0,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 2.886,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 2.873,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "5": {
+   "none|na": -0.409,
+   "none|lo": -0.985,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 3.0,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 3.0,
+   "person|lo": 0.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "6": {
+   "none|na": -0.944,
+   "none|lo": -1.036,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 3.0,
+   "thing|lo": 0.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 3.0,
+   "person|lo": 3.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  },
+  "7": {
+   "none|na": -0.415,
+   "none|lo": -2.05,
+   "none|mid": 0.0,
+   "none|hi": 0.0,
+   "thing|na": 0.0,
+   "thing|lo": 3.0,
+   "thing|mid": 0.0,
+   "thing|hi": 0.0,
+   "person|na": 3.0,
+   "person|lo": 3.0,
+   "person|mid": 0.0,
+   "person|hi": 0.0
+  }
+ },
+ "width": {
+  "0": {
+   "na": 0.0,
+   "normal": 0.0,
+   "wide": 0.502,
+   "very_wide": 0.0
+  },
+  "1": {
+   "na": 0.0,
+   "normal": -0.155,
+   "wide": -0.276,
+   "very_wide": 0.0
+  },
+  "2": {
+   "na": 0.0,
+   "normal": -0.183,
+   "wide": -0.514,
+   "very_wide": 0.0
+  },
+  "3": {
+   "na": 0.0,
+   "normal": 0.159,
+   "wide": -0.778,
+   "very_wide": 0.0
+  },
+  "4": {
+   "na": 0.0,
+   "normal": -0.045,
+   "wide": 0.008,
+   "very_wide": 0.0
+  },
+  "5": {
+   "na": 0.0,
+   "normal": -0.103,
+   "wide": 0.222,
+   "very_wide": 0.0
+  },
+  "6": {
+   "na": 0.0,
+   "normal": -0.016,
+   "wide": 0.031,
+   "very_wide": 0.0
+  },
+  "7": {
+   "na": 0.0,
+   "normal": 0.017,
+   "wide": 0.253,
+   "very_wide": -1.057
+  }
+ },
+ "counts": {
+  "0": {
+   "h0": 114,
+   "h1": 17
+  },
+  "1": {
+   "h0": 135,
+   "h1": 28
+  },
+  "2": {
+   "h0": 101,
+   "h1": 34
+  },
+  "3": {
+   "h0": 136,
+   "h1": 29
+  },
+  "4": {
+   "h0": 148,
+   "h1": 27
+  },
+  "5": {
+   "h0": 128,
+   "h1": 26
+  },
+  "6": {
+   "h0": 250,
+   "h1": 51
+  },
+  "7": {
+   "h0": 1424,
+   "h1": 238
+  }
+ },
+ "source": "eval/fit_cue_llr.py: H0 original frames 0-449 random ranges (labelled objects +-30 m excluded); H1 eval/synth/fit pastes (near-person cut-outs). shrinkage to the pooled distribution (20 pseudo-counts), clip +-3.",
+ "realism": {
+  "0": {
+   "paste_blob_rate": 0.059,
+   "n_paste": 17,
+   "real_blob_rate": 0.0,
+   "n_real": 248,
+   "real_ci95": [
+    -0.0,
+    0.015
+   ]
+  },
+  "1": {
+   "paste_blob_rate": 0.0,
+   "n_paste": 28,
+   "real_blob_rate": 0.0,
+   "n_real": 217,
+   "real_ci95": [
+    0.0,
+    0.017
+   ]
+  },
+  "2": {
+   "paste_blob_rate": 0.029,
+   "n_paste": 34,
+   "real_blob_rate": 0.0,
+   "n_real": 136,
+   "real_ci95": [
+    0.0,
+    0.027
+   ]
+  },
+  "3": {
+   "paste_blob_rate": 0.379,
+   "n_paste": 29,
+   "real_blob_rate": 0.059,
+   "n_real": 119,
+   "real_ci95": [
+    0.029,
+    0.116
+   ]
+  },
+  "4": {
+   "paste_blob_rate": 0.704,
+   "n_paste": 27,
+   "real_blob_rate": 0.326,
+   "n_real": 141,
+   "real_ci95": [
+    0.254,
+    0.407
+   ]
+  },
+  "5": {
+   "paste_blob_rate": 0.538,
+   "n_paste": 26,
+   "real_blob_rate": 0.561,
+   "n_real": 66,
+   "real_ci95": [
+    0.441,
+    0.674
+   ]
+  },
+  "6": {
+   "paste_blob_rate": 0.588,
+   "n_paste": 51,
+   "real_blob_rate": 0.829,
+   "n_real": 111,
+   "real_ci95": [
+    0.748,
+    0.888
+   ]
+  },
+  "7": {
+   "paste_blob_rate": 0.828,
+   "n_paste": 238,
+   "real_blob_rate": 0.928,
+   "n_real": 264,
+   "real_ci95": [
+    0.89,
+    0.953
+   ]
+  }
+ },
+ "kappa": 0.15,
+ "kappa_note": "lag-1 autocorrelation of per-frame llr on H0 sequences rho = 0.975 (n pairs 26558)"
+}
