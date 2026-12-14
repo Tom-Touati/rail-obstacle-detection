@@ -219,6 +219,9 @@ def cmd_fit(out, md, png):
             ze = float(P[f'{j}_zecho']); zr = P[f'{j}_zr']; c = cam(d['pk']); rows = np.nonzero((zr >= ze / (1 + 0.33 / c)) & (zr <= ze / max(1 - 1.33 / c, 0.05)))[0]
             if len(rows) == 0: rows = np.array([int(np.argmin(np.abs(zr - ze)))])
             d['_prev'][k] = {lv: (features(P[f'{j}_z'], P[f'{j}_{lv}'], zr, rows, ze)[0], ze) for lv in ('l95', 'l99')}
+    for d in S:                                                                    # summed error (m^2) averaged (log1p) over pictures i, i-2, i-4 (those available)
+        v = [np.log1p(max(d['l99']['promm'], 0))] + [np.log1p(max(d['_prev'][k]['l99'][0]['promm'], 0)) for k in (2, 4) if k in d['_prev']]
+        d['l99_promm_acc3'] = float(np.mean(v)); d['n_acc3'] = len(v)
     have = sorted(PREV); SETS = {1: [0]}
     if all(k in have for k in (1, 2)): SETS[3] = [0, 1, 2]
     elif all(k in have for k in (2, 4)): SETS[3] = [0, 2, 4]

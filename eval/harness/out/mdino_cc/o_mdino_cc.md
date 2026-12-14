@@ -207,3 +207,136 @@ radar echo, not alone. Same small-sample caveats as above.
 
 Figure: AUC vs band, q99 components on 5 columns (solid) vs 5+2 (dashed): summed error (red), logistic area+summed (orange), 3 features over 3
 pictures (brown), the top-2 score (black dotted) and the best of the 5 fardet methods per band (blue).
+
+
+## Update 2: normalising the in-rails summed error (A per rail patch, B clear-track range fit, C rolling causal), headline = object at switch vs empty switch
+
+Code `mdino_norm.py` (GPU: B's clear-track rows from each fold's TRAINING strips; C's per-row scores of every 2nd earlier picture of each test
+package) and `mdino_norm_fit.py` (normalisations, LORO logistic fits, the switch word, ROC figure). Fixed before any score: q99 level, 5 ROI
+columns (5+2 as a row), A = summed / patches in the foot rows, B = z-score against quadratic-in-log-range mean / spread of clear track, C = z
+against the median / MAD (floor 0.25) of the same package's earlier pictures (10 s or 30 s, only before the current picture, ranges within
++-20 %); C falls back to B when fewer than 5 earlier values (54 samples). Logistic fits [area, feature, log range] trained either on
+things vs all negatives ('all') or on objects-at-switch vs empty switches ('sw'), LORO (HELD by the all-LORO fit). **The ride is not included**:
+its strips were never cut (its rail-mask / geometry path failed in fardet and there was no time to fix it).
+The switch word uses the plain in-rails summed error averaged over pictures i, i-2, i-4, threshold at the LORO equal-error point (EER, not 5 %
+FPR: a fold has only ~10 empty-switch echo samples). v41j's current word comes from `eval/v41j_swbar/o_swbar.json`, matched by package,
+picture and range (only 28 of the 262 switch samples have a matching worded v41j row).
+
+Samples 699 (of 699); C fell back to B for 54 (10 s) / 53 (30 s) samples with < 5 earlier values. B fits: fold 0: 3462 clear rows, fold 1: 2996 clear rows, fold 2: 3213 clear rows
+
+### switch (HEADLINE: object at a switch vs empty switch)
+
+| method | 0-150 | 150-300 | 300-500 | 500-700 | pooled |
+|---|---|---|---|---|---|
+| **summed error (m^2), 5 cols - plain** | 0.84 / 0.62 | 0.57 / 0.27 | 0.74 / 0.56 | 0.67 / 0.33 | 0.71 / 0.40 |
+| **summed error (m^2), 5+2 cols - plain** | 0.83 / 0.62 | 0.58 / 0.27 | 0.75 / 0.56 | 0.72 / 0.44 | 0.72 / 0.43 |
+| **A: per rail patch** | 0.85 / 0.62 | 0.57 / 0.27 | 0.75 / 0.56 | 0.67 / 0.33 | 0.72 / 0.42 |
+| **B: z vs clear-track range fit** | 0.81 / 0.54 | 0.55 / 0.24 | 0.69 / 0.60 | 0.78 / 0.39 | 0.68 / 0.34 |
+| **C: rolling z, 10 s** | 0.87 / 0.48 | 0.56 / 0.07 | 0.63 / 0.42 | 0.67 / 0.33 | 0.70 / 0.24 |
+| **C: rolling z, 30 s** | 0.86 / 0.56 | 0.47 / 0.09 | 0.65 / 0.47 | 0.65 / 0.28 | 0.67 / 0.28 |
+| logistic [sw] area + base + log z | 0.79 / 0.52 | 0.52 / 0.25 | 0.67 / 0.51 | 0.22 / 0.17 | 0.62 / 0.37 |
+| logistic [sw] area + A + log z | 0.74 / 0.35 | 0.53 / 0.25 | 0.65 / 0.49 | 0.22 / 0.17 | 0.61 / 0.30 |
+| logistic [sw] area + B + log z | 0.77 / 0.40 | 0.51 / 0.24 | 0.66 / 0.49 | 0.25 / 0.17 | 0.61 / 0.33 |
+| logistic [sw] area + C10 + log z | 0.80 / 0.37 | 0.53 / 0.22 | 0.61 / 0.47 | 0.29 / 0.17 | 0.62 / 0.29 |
+| logistic [sw] area + C30 + log z | 0.78 / 0.37 | 0.49 / 0.22 | 0.61 / 0.44 | 0.25 / 0.17 | 0.60 / 0.31 |
+| logistic [all] area + base + log z | 0.71 / 0.56 | 0.60 / 0.27 | 0.69 / 0.44 | 0.17 / 0.11 | 0.63 / 0.36 |
+| logistic [all] area + A + log z | 0.68 / 0.29 | 0.59 / 0.29 | 0.72 / 0.49 | 0.35 / 0.33 | 0.64 / 0.33 |
+| logistic [all] area + B + log z | 0.55 / 0.17 | 0.62 / 0.31 | 0.70 / 0.49 | 0.37 / 0.28 | 0.62 / 0.25 |
+| logistic [all] area + C10 + log z | 0.48 / 0.15 | 0.62 / 0.27 | 0.71 / 0.51 | 0.32 / 0.28 | 0.61 / 0.24 |
+| logistic [all] area + C30 + log z | 0.56 / 0.17 | 0.61 / 0.31 | 0.70 / 0.47 | 0.33 / 0.28 | 0.62 / 0.26 |
+| top-2 score (before) | 0.82 / 0.52 | 0.58 / 0.18 | 0.71 / 0.35 | 0.66 / 0.22 | 0.67 / 0.30 |
+| dino.txt | 0.65 / 0.29 | 0.65 / 0.16 | 0.68 / 0.02 | 0.28 / 0.00 | 0.61 / 0.09 |
+| DINOv3 k-NN | 0.58 / 0.12 | 0.34 / 0.00 | 0.36 / 0.00 | 0.08 / 0.00 | 0.39 / 0.00 |
+| Mapillary thing px | 0.69 / 0.35 | 0.46 / 0.20 | 0.60 / 0.28 | 0.72 / 0.44 | 0.61 / 0.29 |
+| OWLv2 | 0.76 / 0.44 | 0.38 / 0.18 | 0.58 / 0.09 | 0.73 / 0.33 | 0.57 / 0.23 |
+| rail hole | 0.51 / 0.06 | 0.42 / 0.11 | 0.54 / 0.14 | 0.75 / 0.39 | 0.53 / 0.11 |
+| *counts (things / samples vs negatives: echoes or tracks / samples)* | 7 th / 52 vs 4 / 30 | 10 th / 55 vs 3 / 30 | 8 th / 43 vs 3 / 22 | 4 th / 18 vs 2 / 12 | 11 th / 168 vs 4 / 94 |
+
+### humans
+
+| method | 0-150 | 150-300 | 300-500 | 500-700 | pooled |
+|---|---|---|---|---|---|
+| summed error (m^2), 5 cols - plain | 0.96 / 0.71 | 0.81 / 0.20 | 0.75 / 0.21 | 0.46 / 0.00 | 0.72 / 0.14 |
+| summed error (m^2), 5+2 cols - plain | 0.95 / 0.67 | 0.81 / 0.20 | 0.76 / 0.21 | 0.48 / 0.00 | 0.72 / 0.14 |
+| A: per rail patch | 0.95 / 0.67 | 0.81 / 0.20 | 0.76 / 0.21 | 0.46 / 0.00 | 0.72 / 0.15 |
+| B: z vs clear-track range fit | 0.94 / 0.67 | 0.79 / 0.20 | 0.76 / 0.20 | 0.55 / 0.00 | 0.74 / 0.14 |
+| C: rolling z, 10 s | 0.83 / 0.27 | 0.59 / 0.00 | 0.68 / 0.08 | 0.51 / 0.00 | 0.66 / 0.02 |
+| C: rolling z, 30 s | 0.86 / 0.71 | 0.56 / 0.00 | 0.68 / 0.13 | 0.50 / 0.00 | 0.65 / 0.07 |
+| logistic [sw] area + base + log z | 0.96 / 0.69 | 0.81 / 0.20 | 0.71 / 0.21 | 0.32 / 0.00 | 0.68 / 0.14 |
+| logistic [sw] area + A + log z | 0.94 / 0.35 | 0.81 / 0.20 | 0.70 / 0.23 | 0.32 / 0.00 | 0.64 / 0.15 |
+| logistic [sw] area + B + log z | 0.93 / 0.44 | 0.80 / 0.20 | 0.71 / 0.20 | 0.33 / 0.00 | 0.66 / 0.15 |
+| logistic [sw] area + C10 + log z | 0.90 / 0.21 | 0.73 / 0.14 | 0.67 / 0.23 | 0.38 / 0.00 | 0.64 / 0.08 |
+| logistic [sw] area + C30 + log z | 0.93 / 0.33 | 0.75 / 0.20 | 0.68 / 0.21 | 0.35 / 0.02 | 0.65 / 0.14 |
+| logistic [all] area + base + log z | 0.94 / 0.92 | 0.78 / 0.08 | 0.58 / 0.20 | 0.30 / 0.00 | 0.60 / 0.19 |
+| logistic [all] area + A + log z | 0.82 / 0.27 | 0.80 / 0.18 | 0.69 / 0.20 | 0.31 / 0.02 | 0.61 / 0.12 |
+| logistic [all] area + B + log z | 0.74 / 0.21 | 0.76 / 0.18 | 0.64 / 0.23 | 0.32 / 0.04 | 0.57 / 0.15 |
+| logistic [all] area + C10 + log z | 0.76 / 0.25 | 0.82 / 0.22 | 0.64 / 0.23 | 0.29 / 0.04 | 0.58 / 0.15 |
+| logistic [all] area + C30 + log z | 0.77 / 0.21 | 0.78 / 0.20 | 0.63 / 0.23 | 0.30 / 0.04 | 0.57 / 0.15 |
+| top-2 score (before) | 0.93 / 0.81 | 0.76 / 0.36 | 0.66 / 0.26 | 0.34 / 0.00 | 0.65 / 0.40 |
+| dino.txt | 0.97 / 0.94 | 0.72 / 0.32 | 0.73 / 0.41 | 0.66 / 0.15 | 0.80 / 0.45 |
+| DINOv3 k-NN | 0.71 / 0.33 | 0.39 / 0.00 | 0.47 / 0.00 | 0.46 / 0.00 | 0.52 / 0.00 |
+| Mapillary thing px | 0.72 / 0.42 | 0.62 / 0.42 | 0.69 / 0.54 | 0.71 / 0.04 | 0.68 / 0.45 |
+| OWLv2 | 0.91 / 0.81 | 0.57 / 0.24 | 0.58 / 0.25 | 0.78 / 0.43 | 0.68 / 0.38 |
+| rail hole | 0.77 / 0.44 | 0.76 / 0.02 | 0.59 / 0.00 | 0.66 / 0.00 | 0.66 / 0.00 |
+| *counts (things / samples vs negatives: echoes or tracks / samples)* | 5 th / 48 vs 20 / 93 | 6 th / 50 vs 20 / 99 | 7 th / 61 vs 20 / 91 | 6 th / 46 vs 17 / 71 | 7 th / 205 vs 21 / 354 |
+
+### non-humans
+
+| method | 0-150 | 150-300 | 300-500 | 500-700 | pooled |
+|---|---|---|---|---|---|
+| summed error (m^2), 5 cols - plain | 0.77 / 0.17 | 0.39 / 0.00 | 0.43 / 0.00 | 0.48 / 0.00 | 0.58 / 0.00 |
+| summed error (m^2), 5+2 cols - plain | 0.75 / 0.15 | 0.40 / 0.00 | 0.47 / 0.00 | 0.54 / 0.00 | 0.59 / 0.00 |
+| A: per rail patch | 0.77 / 0.15 | 0.39 / 0.00 | 0.43 / 0.00 | 0.48 / 0.00 | 0.58 / 0.00 |
+| B: z vs clear-track range fit | 0.75 / 0.17 | 0.41 / 0.00 | 0.47 / 0.00 | 0.43 / 0.00 | 0.55 / 0.01 |
+| C: rolling z, 10 s | 0.79 / 0.17 | 0.48 / 0.00 | 0.49 / 0.03 | 0.55 / 0.00 | 0.62 / 0.02 |
+| C: rolling z, 30 s | 0.79 / 0.34 | 0.45 / 0.00 | 0.48 / 0.03 | 0.55 / 0.00 | 0.61 / 0.03 |
+| logistic [sw] area + base + log z | 0.71 / 0.13 | 0.33 / 0.00 | 0.39 / 0.00 | 0.25 / 0.00 | 0.52 / 0.00 |
+| logistic [sw] area + A + log z | 0.66 / 0.11 | 0.35 / 0.00 | 0.39 / 0.00 | 0.22 / 0.00 | 0.52 / 0.00 |
+| logistic [sw] area + B + log z | 0.69 / 0.09 | 0.33 / 0.00 | 0.38 / 0.00 | 0.21 / 0.00 | 0.51 / 0.01 |
+| logistic [sw] area + C10 + log z | 0.72 / 0.08 | 0.36 / 0.00 | 0.41 / 0.03 | 0.31 / 0.00 | 0.54 / 0.01 |
+| logistic [sw] area + C30 + log z | 0.70 / 0.09 | 0.34 / 0.00 | 0.42 / 0.00 | 0.29 / 0.00 | 0.53 / 0.01 |
+| logistic [all] area + base + log z | 0.63 / 0.30 | 0.38 / 0.00 | 0.44 / 0.00 | 0.16 / 0.00 | 0.56 / 0.02 |
+| logistic [all] area + A + log z | 0.61 / 0.09 | 0.39 / 0.00 | 0.40 / 0.00 | 0.18 / 0.00 | 0.55 / 0.02 |
+| logistic [all] area + B + log z | 0.51 / 0.09 | 0.42 / 0.00 | 0.41 / 0.00 | 0.10 / 0.00 | 0.55 / 0.01 |
+| logistic [all] area + C10 + log z | 0.47 / 0.09 | 0.41 / 0.00 | 0.40 / 0.00 | 0.15 / 0.00 | 0.54 / 0.01 |
+| logistic [all] area + C30 + log z | 0.52 / 0.11 | 0.41 / 0.00 | 0.40 / 0.00 | 0.16 / 0.00 | 0.55 / 0.04 |
+| top-2 score (before) | 0.75 / 0.42 | 0.43 / 0.02 | 0.38 / 0.00 | 0.33 / 0.00 | 0.59 / 0.19 |
+| dino.txt | 0.67 / 0.23 | 0.45 / 0.04 | 0.39 / 0.03 | 0.33 / 0.00 | 0.44 / 0.01 |
+| DINOv3 k-NN | 0.74 / 0.30 | 0.66 / 0.00 | 0.66 / 0.00 | 0.38 / 0.00 | 0.61 / 0.00 |
+| Mapillary thing px | 0.71 / 0.30 | 0.53 / 0.02 | 0.55 / 0.07 | 0.72 / 0.00 | 0.63 / 0.06 |
+| OWLv2 | 0.76 / 0.34 | 0.46 / 0.08 | 0.38 / 0.00 | 0.54 / 0.00 | 0.60 / 0.19 |
+| rail hole | 0.49 / 0.19 | 0.28 / 0.00 | 0.39 / 0.00 | 0.38 / 0.00 | 0.42 / 0.00 |
+| *counts (things / samples vs negatives: echoes or tracks / samples)* | 7 th / 53 vs 20 / 93 | 7 th / 52 vs 20 / 99 | 6 th / 29 vs 20 / 91 | 1 th / 6 vs 17 / 71 | 7 th / 140 vs 21 / 354 |
+
+### switch WORD decision (accumulated summed error over pictures i, i-2, i-4; LORO equal-error threshold)
+
+| band | objects at switch -> 'object on switch': new | empty switch -> 'empty switch': new | on samples with a v41j word: obj new / v41j / new OR v41j | empty new / v41j / new OR v41j |
+|---|---|---|---|---|
+| 0-150 | 46/52 | 20/30 | 13/16 / 2/16 / 13/16 | 0/0 / 0/0 / 0/0 |
+| 150-300 | 32/55 | 14/30 | 7/10 / 0/10 / 7/10 | 1/1 / 1/1 / 1/1 |
+| 300-500 | 29/43 | 20/22 | 0/0 / 0/0 / 0/0 | 0/0 / 0/0 / 0/0 |
+| 500-700 | 7/18 | 12/12 | 0/1 / 0/1 / 0/1 | 0/0 / 0/0 / 0/0 |
+| all | 114/168 | 66/94 | 20/27 / 2/27 / 20/27 | 1/1 / 1/1 / 1/1 |
+
+Thresholds per left-out recording (log1p summed m^2): rg11 0.04, rg12 0.04, rg13 0.10, rg14 0.07, rg15 0.05, rg43 0.05, rg46 0.05, rg48 0.04, rg54 0.05, rg57a 0.05
+
+
+**Verdict.**
+* Object at switch vs empty switch: **no normalisation beats the plain in-rails summed error** (pooled AUC 0.71; 5+2 cols 0.72; A 0.72; B 0.68;
+  C 10 s 0.70, 30 s 0.67; top-2 0.67). A is the same score (per-patch count hardly varies inside a band). B helps only at 500-700 m (0.67 ->
+  0.78, 2 empty-switch echoes). C helps only inside 150 m (0.84 -> 0.87) and hurts at 150-500 m: the switch raises the error in the earlier
+  pictures too, so the rolling level rises with it, and an object standing on the line also enters its own history. The logistic regressions
+  are worse than the single feature everywhere (pooled 0.60-0.64), worst at 500-700 m.
+* Humans / non-humans: B is level with plain (humans pooled 0.74 vs 0.72); C hurts humans (0.65-0.66) and gives non-humans a little (0.62 vs
+  0.58).
+* **Switch word** (accumulated plain score, LORO EER threshold): 'object on switch' for 114 / 168 objects-at-switch samples (46/52 inside 150 m,
+  32/55 at 150-300 m, 29/43 at 300-500 m, 7/18 beyond) and 'empty switch' for 66 / 94 empty-switch samples (20/30, 14/30, 20/22, 12/12). On the
+  27 samples where v41j has a word, v41j says 'object on switch' 2 times and the new score 20 times; OR adds nothing over the new score. The
+  one matched empty switch stays 'empty switch' under all three. **Evidence is thin**: only 4 distinct empty-switch echoes (94 samples) and 11
+  objects at switches, so the empty-switch rate (70 %) is close to the EER that sets the threshold; on the live system it would raise 'object on
+  switch' on about 30 % of empty switches unless the bar is raised.
+
+![mdino_cc3 figure](o_mdino_cc3.png)
+
+Figure: ROC of object at switch vs empty switch (pooled, 0-300 m, 300-700 m) for the plain summed error, A, B, C (10 / 30 s), two logistic
+fits, the top-2 score, OWLv2 and Mapillary; AUC in the legend.
