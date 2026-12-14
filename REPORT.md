@@ -107,9 +107,9 @@ rows: 2583; match gate max(5 m, 3% of true range); true range = horizontal dista
 | humans (12 tracks, 8 recordings) | 0.97 / 0.99 | 0.93 / 0.93 | 0.98 / 0.93 | – / 0.11 |
 | non-humans (7 objects, 5 recordings) | 0.84 / 0.55 | 0.70 / 0.62 | 0.95 / 0.72 (1 gate) | – |
 | empty switches: share of rows above 0.48 | 97 % | 97 % | 11 % | – |
-| objects vs empty switches, *confidence* AUC (word score: below) | 0.20 | 0.10 | – | – |
+| objects vs empty switches, switch-word AUC | 0.84 | 0.57 | 0.74 | – |
 
-Confidence ranks people well, objects moderately, and empty switches *above* real objects at switches (switch echoes are kept by design), so the class word carries that difference, with its own score (AUC 0.84 / 0.57 / 0.74, below). On the ride, AUC is 1.00 inside 300 m and 0.68 / 0.70 (workers / tripod) at 300–700 m. Not calibrated (0.7 is not 70 %).
+Confidence ranks people well, objects moderately, and empty switches *above* real objects at switches (switch echoes are kept by design), so confidence alone cannot separate them (AUC 0.20 / 0.10); the switch word does (row above; below). On the ride, AUC is 1.00 inside 300 m and 0.68 / 0.70 (workers / tripod) at 300–700 m. Not calibrated (0.7 is not 70 %).
 
 **Switch word: an anomaly score between the rails (added last).** A small transformer trained only on clear external track (switches included) rebuilds hidden DINOv3 patches between the rails from their surroundings; the summed rebuild error over 3 frames decides "object on switch" against "empty switch" (threshold: equal error on development data). It runs on its own thread, for switch echoes only, one frame behind and never waited for (353 against 352 ms per frame), and changes only switch words. Held out, objects at switches against empty switches (AUC 0–150 / 150–300 / 300–500 m):
 
@@ -139,7 +139,7 @@ Development replays: 322 of 416 object-at-switch rows now worded right (72 befor
 
 ## 6. Where it breaks, and what next
 
-- **Switches.** Switch echoes are kept by design and stay above the alarm line (101 s and 10 s on this ride); switch 2 is not recognised as a switch; the switch word is right about 70 % of the time, and the ride's empty switch 1 gets "object on switch" from 45 m (its frog rebuilds badly).
+- **Switches.** Kept by design above the alarm line (101 s and 10 s here); switch 2 is not recognised; the switch word is right about 70 % of the time, and the ride's empty switch 1 is "object on switch" from 45 m.
 - **Wrong names:** an external gate (134 rows) and a switch lever (89 rows) are called "person"; the far worker ends as "tripod".
 - **Non-human objects at 150–300 m** separate poorly (AUC 0.70) and without radar are found late or not at all. Beyond about 360 m feet cannot split people 25 m apart.
 - **Speed: 353 ms per frame on a Tesla T4** against a frame every 200 ms; the whole-frame network takes 164 ms. Estimated: half precision or quantisation saves about 80 ms, running it every second frame 40 ms more (about 245 ms); a current GPU (2–3x) brings it under 200 ms.
@@ -148,4 +148,4 @@ Development replays: 322 of 416 object-at-switch rows now worded right (72 befor
 - **A map of infrastructure objects:** an echo at a mapped switch could be worded from its first report. **Fuse the radar's signal strength** (RCS, unused now) to tell a switch from a person before the camera can.
 - **Fine-tune on railway data** (small objects at 150–300 m, switch 2); **better confidence** (learned, calibrated fusion); **super-resolution** of far cut-outs (a person at 500 m is 15 pixels tall).
 
-**Tools:** Mask2Former on Mapillary Vistas and RailSem19 (both **non-commercial**), DINOv3 ViT-S/16, dino.txt, our switch model. **AI:** Claude wrote the code, ran experiments, labelled and drafted this report; the author set goals and rules, chose and reviewed. **`evaluate.py`**: never read; run on earlier versions (logged) and once on this one; nothing tuned on it.
+**Tools:** Mask2Former on Mapillary Vistas and RailSem19 (both **non-commercial**), DINOv3 ViT-S/16, dino.txt, our switch model. **AI:** Claude wrote the code, ran experiments, made the labels and drafted the report; the author set goals, chose and reviewed. **`evaluate.py`**: never read; run once on this file (earlier runs logged); nothing tuned on it.
