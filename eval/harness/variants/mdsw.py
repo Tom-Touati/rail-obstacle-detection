@@ -67,6 +67,26 @@ class Scorer:
                 m = np.zeros((WR, WC), bool); m[MG + y:MG + y + BH, MG + x:MG + x + BW] = True; hm.append(m)
         self.hm = np.stack(hm)
 
+    def warm(self, zr, cam):
+        """first-call warm-up at construction (CUDA kernels, allocator): one score on random unit features"""
+        t = self.t; F = t.nn.functional.normalize(t.randn(len(zr), NC, 384, device=self.dev), dim=-1); self.score(F, np.asarray(zr), float(np.median(zr)), cam)
+        if self.dev == 'cuda': t.cuda.synchronize()
+
+    def submit(self, F, zr, z, cam):
+        """mdsw_lag: the score in a worker thread and its own CUDA stream (it waits for the work already queued on the caller's stream)"""
+        t = self.t
+        if getattr(self, 'pool', None) is None:
+            import concurrent.futures as cf
+            self.pool = cf.ThreadPoolExecutor(1); self.stream = t.cuda.Stream() if self.dev == 'cuda' else None
+        if self.stream is not None: self.stream.wait_stream(t.cuda.current_stream())
+        zr = np.array(zr)
+
+        def run():
+            if self.stream is None: return self.score(F, zr, z, cam)
+            with t.cuda.stream(self.stream): r = self.score(F, zr, z, cam)
+            return r
+        return self.pool.submit(run)
+
     def feats(self, st):
         """DINOv3 ViT-S/16 unit patch features of a strip (only when the strip detector's own are not at hand)"""
         t = self.t

@@ -165,7 +165,7 @@ import numpy as np
 DEF = dict(R_AT=-1.8, R_STEP=0.15, R_CAP=-1.2, R_STALE=0.01, R_GONE=0.05, CAM_PRIOR=-2.0, E_SEG=0.5, E_PERSON=0.7, E_FAR=0.5, E_HOLE=0.4, E_HOLE_T=0.2, E_DINO=0.3, E_NEG=-0.12, S_NEG=15.0,
            CAM_MIN=-1.0, CAM_MAX=4.0, FORGET=0.97, FORGET_I=0.995, P_STEP=1.0, P_NOT=-0.5, P_MIN_PX=14.0, P_ON=4.0, P_OFF=1.0, P_MAX=8.0, I_WIDE=1.4, I_STEP=0.25, I_KNN=0.5, I_ON=3.0, I_OFF=1.5, I_CTX=1.5,
            I_MAX=6.0, I_CAM=-0.5, INFRA_PEN=0.7, GATE=2.0, LOC_SEG=1.0, LOC_FAR=1.0, LOC_HOLE=4.0, HITS=6, WIN=8, STAND=10, MOVE=1.0, MIN_OPEN_PX=8.0, MAX_H_M=4.5, UP=0.6, DOWN=0.06, S_STEP_M=0.5, S_STEP_R=0.02,
-           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, mdsw=False, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
+           REPORT_MIN=0.05, END_S=3.0, CAP_CAM=0.85, LIST_MS=2500, POS_SRC=0.5, dino=True, dino_spec=None, mdsw=False, mdsw_lag=False, par_strip=False, swword=False, foot=False, FOOT_W=0.5, FOOT_SMAX=25.0, FOOT_PX=2.0, FOOT_MIN=5.0, swword_foot=False, FOOT_HITONLY=False, FOOT_PI=True, stab=False, STAB_N=10.0, STAB_BAND=0.05, SWW_R=150.0, SWW_N=5, SWW_K=4, onsw=False, ONSW_Q='dino', ONSW_N=5, ONSW_K=3, oevlog=False, dino_table='out/step16/llr_dino16_v3.json', dino_store='out/step16/store_v3.npz', DINO_SIG=0.075, DINO_MIN_M=3.0,
            far=True, FAR_T=None, FAR_Z=0.0, holes=True, seg=True, own=True, K_OWN=3.0, HIST=1, MIN_N=2, OFF_M=1.5, FOOT_M=0.1, split=True, SURE=0.8, OPEN_LAT=1.2, SIG_B=0.0, CB=9.0, still=True, STILL=0.35, BAD=3, prob=True, ALPHA=0.1, D_FAR=0.8, D_SEG=0.8, D_HOLE=0.7, D_HOLE_T=0.35, D_NEG=0.25, PP_ON=0.6, PP_OFF=0.3, PP_SRC=0.1, S_FLAT=90.0, WAS=0.25, WAS_OWN=True, NEAR_M=40.0, hold=False, A_HOLD=0.01, echo_first=False, open2=True, infra_pos=True, merge=False, DUP_N=3, decide=False, OWN_KEEP=0.5, OWN_KEEP2=0.0, OWN_STRONG=False, A_UP=0.0, wide=False, WIDE_COLS=12, moving=False, K_HOLD=0.0, dbody=False, did_fix=False, echo_cap=False, CAP_SW=0.28, dfoot=False, SIG_CAM=0.0, name_keep=False, P_HLO=1.0, P_HHI=0.0, p_res=False, look=False, A_MIN=0.003, LOOK_SHARE=0.0, GC_VOTES=0, imap=True, I_CELL=5.0, I_NEAR=15.0, I_BEYOND=60.0, I_WEDGE=1.35, I_GROW=0.5, I_SPAN=40.0, I_MINPX=6.0, swname=False, sw_safe=False, BACK_N=0, span_shape=False, name=False, txt=False, NAVG=1, Q_N=5, Q_ON=0.9, Q_OFF=0.5, SG_ON=0.5, SG_OFF=0.2, KNN_NAME=0.6, TXT_MIN_S=8.0, TXT_EVERY=3, NAME_N=4, nmap=None, NM_MIN_S=20.0, SEG_EVERY=1, EDGE_PX=0.0, foot_route=False, sw2=False, SW2_N=5, SW2_K=3, SW2_FAR=0.025, hconf=False, HC_FAR=0.025, HC_ZMIN=200.0, hole_rails=False, RAIL_HALF_M=0.7535, span_edge=False, FOOT_P=1.0)
 sg = lambda x: 1.0 / (1.0 + math.exp(-x))
 lg = lambda p: math.log(max(p, 1e-4) / max(1 - p, 1e-4))
@@ -257,6 +257,27 @@ class Layer:
                 self.det = dino18.Multi(g_, c_['dino_spec'])                              # agent D's strides (variants/dino18.py): step 16's term + the before-only term
             else: self.det = D.Detector(g_)
             self.store = Store30(c_['_store'], leave=getattr(V, '_pksrc', None)) if c_.get('_store') else None
+        if c_.get('mdsw'):                                                                   # v42: the switch scorer is loaded and warmed up here, not in a picture
+            from variants import mdsw
+            self._mds = mdsw.Scorer(); self._mds.warm(self.det.zc, V.P.F_FOOT / V.P.F_PX) if self.det is not None else None
+
+    def prestrip(self, img):
+        """par_strip: the strip and its DINOv3 features of this picture in a worker thread and CUDA stream (axis = the previous picture's)"""
+        import torch
+        if getattr(self, '_pool', None) is None:
+            import concurrent.futures as cf
+            self._pool = cf.ThreadPoolExecutor(1); self._sst = torch.cuda.Stream() if torch.cuda.is_available() else None
+        uc, D, g, geo, dn, st_ = self.uc, self.D, self.det.g, (self.det.v, self.det.s, self.det.nr), self.V._dn, self._sst
+        if st_ is not None: st_.wait_stream(torch.cuda.current_stream())
+
+        def run():
+            x = D.strip(img, uc, g, geo)
+            if st_ is None: A = dn(x)
+            else:
+                with torch.cuda.stream(st_): A = dn(x)
+                st_.synchronize()
+            return uc, x, A, dn.F
+        return self._pool.submit(run)
 
     def foot_sig(self, z):
         """foot (v38g): range sigma of a foot row: FOOT_PX rows of foot-row error at Z = F / (v - v_h) give dZ = Z^2 / F * FOOT_PX, floored at the 5 m scoring gate"""
@@ -280,6 +301,19 @@ class Layer:
             from variants import mdsw
             self._mds = mdsw.Scorer()
         d = T.__dict__.setdefault('mds', {})
+        if self.c.get('mdsw_lag'):                                                           # one picture behind: collect the earlier pictures' scores, start this one's
+            q = T.__dict__.setdefault('mdq', {})
+            for kk in sorted(q):
+                if kk < k:
+                    s_ = q.pop(kk).result()
+                    if s_ is not None: d[kk] = s_
+                    if os.environ.get('MDSW_LOG'):
+                        with open(os.environ['MDSW_LOG'], 'a', encoding='utf-8') as fh: fh.write(json.dumps(dict(pk=self.pk.get('name'), k=kk, id=T.id, s=s_, lag=1)) + '\n')
+            if getattr(self, '_stk', None) == k and k not in d and k not in q:
+                q[k] = self._mds.submit(getattr(self.V._dn, 'F', None), self.det.zc, T.s - odo, self.V.P.F_FOOT / self.V.P.F_PX)
+            j = max(d) if d else None; v = [d[x] for x in (j, j - 2, j - 4) if x in d] if j is not None else []
+            self.ms['mdsw'] = self.ms.get('mdsw', 0.0) + 1e3 * (time.perf_counter() - t0)
+            return len(v) == 3 and float(np.mean(v)) >= self._mds.thr
         if getattr(self, '_stk', None) == k and k not in d:
             F = getattr(self.V._dn, 'F', None)
             if F is None and getattr(self, '_st', None) is not None: F = self._mds.feats(self._st)
@@ -296,7 +330,10 @@ class Layer:
         if m is not None:
             x = D.centre(m >= 128, self.det.g); self.uc = x if x is not None else uc           # this picture's axis is for the NEXT picture
         if uc is None or img is None or img.shape[0] < 100: return []
-        self._st = D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr)); self._stk = self.k; A = self.V._dn(self._st); out = []
+        pre = self.__dict__.pop('_pre', None); pre = pre.result() if pre is not None else None
+        if pre is not None and pre[0] is uc: self._st, A = pre[1], pre[2]; self.V._dn.F = pre[3]          # par_strip: computed while the base pipeline ran
+        else: self._st = D.strip(img, uc, self.det.g, (self.det.v, self.det.s, self.det.nr)); A = self.V._dn(self._st)
+        self._stk = self.k; out = []
         for t in self.det.step(A, odo_exp):
             mem = self.dmem.setdefault(t['id'], dict(q=[], k=None, ev=[]))
             if self.store is not None and t['reg'] is not None and self.V._dn.F is not None:
@@ -886,6 +923,8 @@ def install(V, **kw):
     V.start = start; f0 = V.frame
 
     def frame(f):
+        L_ = getattr(V, '_a30', None)
+        if L_ is not None and c.get('par_strip') and c['dino'] and L_.det is not None and L_.uc is not None and f.get('image') is not None and f['image'].shape[0] >= 100: L_._pre = L_.prestrip(f['image'])
         _, ms = f0(f)
         if c['SEG_EVERY'] > 1 and getattr(V, '_segst', None) and V._segst['last'] is not None and f.get('rail') is not None: f = dict(f, labels=V._segst['last'][0], rail=V._segst['last'][1])      # the strip detector's axis reads the same (reused) mask
         t0 = time.perf_counter(); rows = V._a30.step(f, V._dbg, V._view); d = 1e3 * (time.perf_counter() - t0); ms['all30'] = round(d, 2); ms.update({a: round(b, 2) for a, b in V._a30.ms.items()}); ms['total'] = round(ms['total'] + d, 2); return rows, ms
