@@ -40,13 +40,14 @@ def build(D=384, d=192):
             s.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(d, 4, 2 * d, 0.0, batch_first=True, norm_first=True, activation='gelu'), 4)
             s.out = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, D))
 
-        def forward(s, X, Z, pad, hid):
+        def forward(s, X, Z, pad, hid, xc=None):
             """X (B, WR, WC, D) features, Z (B, WR) row ranges, pad (B, WR) rows outside the strip, hid (B, WR, WC) hidden patches -> (B, WR, WC, D)"""
-            B = X.shape[0]; dev = X.device; xl = (torch.arange(C0, C0 + WC, device=dev) - (NC - 1) / 2) / 3.0
-            pos = s.pos(M0.pe(Z[:, :, None].expand(B, WR, WC), xl[None, None].expand(B, WR, WC)))
+            B = X.shape[0]; dev = X.device
+            xl = ((torch.arange(C0, C0 + WC, device=dev) - (NC - 1) / 2) / 3.0)[None, None].expand(B, WR, WC) if xc is None else ((xc.float() - (NC - 1) / 2) / 3.0)[:, None, :].expand(B, WR, WC)
+            pos = s.pos(M0.pe(Z[:, :, None].expand(B, WR, WC), xl))
             T = torch.where(hid[..., None], s.mtok.expand(B, WR, WC, -1), s.inp(X.float())) + pos
             inroi = torch.zeros(WR, WC, dtype=torch.long, device=dev); inroi[MG:MG + RR, MG:MG + RC] = 1; T = T + s.roi[inroi]
-            kp = pad[:, :, None].expand(B, WR, WC).reshape(B, -1)
+            kp = (pad[:, :, None].expand(B, WR, WC) if pad.dim() == 2 else pad).reshape(B, -1)
             return s.out(s.enc(T.reshape(B, WR * WC, -1), src_key_padding_mask=kp)).reshape(B, WR, WC, -1)
     return Net()
 
