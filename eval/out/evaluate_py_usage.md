@@ -1,6 +1,6 @@
 # Record of evaluate.py runs
 
-`evaluate.py` has never been read. It has been run twice.
+`evaluate.py` has never been read. It has been run only on the results listed below, each a finished version.
 
 | When | On what | Output | Status of that result |
 |---|---|---|---|

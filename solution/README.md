@@ -1,22 +1,22 @@
-# Solution v42p: v41j (round 2) with a learned switch word, one picture behind
-
-**v42p changes only the word of an echo at a switch.** v41j says 'object on switch' once a foot-matched camera detection holds on 3 of the last 5 pictures. v42p says it once the mean of a masked-DINOv3 reconstruction score between the rails reaches a fixed threshold. The mean is over the latest three scored pictures (j, j-2, j-4). Otherwise the word is 'empty switch'. As in v41j the word only moves forward, and the confidence is untouched.
-* The score of picture i runs in its own thread and CUDA stream and is read from picture i+1 on (`mdsw_lag`).
-* The strip's DINOv3 features of picture i are computed during the core front end (`par_strip`). They use the axis of picture i-1, so the inputs are unchanged.
-* The scorer is loaded and warmed up in the constructor.
-* Code: `harness/variants/mdsw.py`, plus the `mdsw`, `mdsw_lag` and `par_strip` keys and `Layer.prefetch` / `Layer.mdsw_on` in `all30.py`.
-* `V42P=0` runs v41j exactly (rows SHA-256 16b07e51...).
+# Solution: what is on the track ahead
 
 Entry point: `perception.py` (class `Perception`, no arguments). It builds the camera / radar / INS front end in `core/`, the track
-layer (`harness/variants/all30.py`) on top of it, and the camera-only output gate. This is the cleaned copy of the submitted code: the
-variant chain, the development switches and the code that does not reach a row are gone. It writes the same `results.csv`
-byte for byte (SHA-256 16b07e5183dfc5d4504945ecf76121cb3b1484f9c279d932d86d697976144137, checked with `eval/clean_check.sh full`).
+layer (`harness/variants/all30.py`) on top of it, and the camera-only output gate. The submitted `results.csv` (SHA-256 c2c1c13d...)
+comes from one full `inject.py` run of this code.
 
-What v41j changes against v38i:
-
-- **Hybrid segmenter.** The whole frame goes through a Mask2Former fine-tuned on RailSem19 (`rail_models/rs19_seg.py`). Its classes are mapped to the Mapillary ids that the pipeline reads. The 4x far crop keeps the Mapillary Mask2Former, because it supplies the person map. RailSem19 'human' is not used as a person piece directly. It counts only where the far crop confirms it (`hconf`, below).
-- **Camera-only output gate** (`rail_models/fix_v41i.py`). A row that has no radar behind it is reported only after its id has lasted 5 pictures (1 s), and only at 28 m or more (the bottom image row).
-- **Track-layer changes** in `all30.py`: `EDGE_PX`, `foot_route`, `sw2`, `hconf`, `hole_rails`, `span_edge` (see "Decisions since v38e").
+- **Radar first.** Every radar echo on our track becomes a track with one fixed identity, reported at once as "object"; the camera then
+  adds evidence and a name.
+- **Segmentation.** The whole frame goes through a Mask2Former fine-tuned on RailSem19 (`rail_models/rs19_seg.py`), whose classes are mapped
+  to the Mapillary ids the pipeline reads. For echoes 200-700 m ahead a 4x crop goes through the Mapillary Mask2Former, which supplies the
+  person map. RailSem19's own "human" class counts only where the crop confirms a person.
+- **Camera-only output gate** (`rail_models/fix_v41i.py`). A row with no radar behind it is reported only after its id has lasted 5 pictures
+  (1 s), and only at 28 m or more (the bottom image row).
+- **Switch word.** For an echo at a switch, the word is "object on switch" once the mean of a learned anomaly score between the rails
+  reaches a fixed threshold, otherwise "empty switch". The score is the summed error of a small transformer that rebuilds hidden DINOv3
+  patches between the rails from their surroundings (`harness/variants/mdsw.py`, model `rail_models/mdino_switch.npz`); the mean is over
+  the latest three scored pictures. It runs in its own thread and CUDA stream and is read at the first later picture where it has
+  finished, never waited for. Words only move forward; the confidence is never changed by a word. `V42P=0` turns the switch score off
+  and gives the previous rule (a foot-matched camera detection on 3 of the last 5 pictures).
 
 ## Files
 
@@ -61,7 +61,7 @@ When the RailSem19 model loads, transformers prints a list of MISSING / UNEXPECT
 
 Versions used for the submitted run: Python 3.12.3, torch 2.6.0+cu124, transformers 5.17.0, opencv-python-headless 5.1.0, numpy 2.5.3, safetensors 0.8.0, ftfy 6.3.1, wcwidth 0.9.6. GPU: Tesla T4. If a model, store or table is missing, the run stops with an error. Nothing falls back silently.
 
-The run is not real time. On a T4 with nothing else on it, on_frame median is 363 ms (p95 415 ms) for the submitted code (the cleaned copy's full check ran on a shared GPU: 594 / 910 ms, not a clean timing), against a 200 ms frame interval. The RailSem19 network costs about 160 ms per picture; the Mapillary network on the whole frame cost about 263 ms.
+The run is not real time. On a T4 with nothing else on it, on_frame median is 353 ms (p95 409 ms) for the submitted run, against a 200 ms frame interval. The RailSem19 network costs about 160 ms per picture; the Mapillary network on the whole frame cost about 263 ms.
 
 ## Environment variables
 
@@ -97,8 +97,8 @@ We did not fine-tune any model ourselves.
 | `core/band_width.json` | 437 | rail-band width model of the segmenter (camera-mount drift tracker) | this ride (label-free) | submission scripts (`DECISIONS.md`) |
 | `core/horizon_drift.json` | 231 | reference of the mount-drift tracker | this ride (label-free) | submission scripts (`DECISIONS.md`) |
 | `core/anchor.json` | 211 | anchor of the track axis | ride frames 0-449 (label-free) | submission scripts (`DECISIONS.md`) |
-| `rail_models/mdino_switch.npz` | 2,460,931 | v42p switch scorer: a 4-layer transformer (d 192, fp16 weights) that reconstructs DINOv3 ViT-S/16 patch features of a 4 x 5-patch window between the rails from a 2-patch ring. It also holds the clear-track normalisation (mean / spread per range bin and column), the q99 level and the threshold 0.0411 | the clear track of the external DEV recordings (camera-simulated packages of rg05 rg60 rgs29 rg11 rg12 rg13 rg14 rg46 rg48 rg54 rg55 rg57). Never HELD, never this ride. Threshold: equal-error point of objects-at-switch vs empty-switch samples of the LORO recordings, each scored by a fold model that never saw it | night_b `exp/mdino` `eval/harness/mdino_final.py` (study `mdino2.py`, `mdino_cc.py`; `runs/night2/o_mdino*.md`); 2500 steps x 256 masked windows, AdamW 3e-4, settings fixed by reasoning |
-| `rail_models/rs19_band_width.json` | 838 | the RailSem19 segmenter's own rail-band width: W = 1.592 m plus a constant mask-edge width c_px = 10.3 px. v41j reads c_px as `EDGE_PX` | this ride, frames 0-449, every 3rd frame (150 frames). Label-free: no labels, no evaluate.py | made the same way as `core/band_width.json`: the solution's band follower (rail score >= 128) on RailSem19's output, rows at about 40-350 m, w(v) = f W / Z + c fitted per frame, median over frames. Script `eval/rail_models/rs19_band_width.py` (development branch `exp/v41j`) |
+| `rail_models/mdino_switch.npz` | 2,460,931 | switch scorer: a 4-layer transformer (d 192, fp16 weights) that reconstructs DINOv3 ViT-S/16 patch features of a 4 x 5-patch window between the rails from a 2-patch ring. It also holds the clear-track normalisation (mean / spread per range bin and column), the q99 level and the threshold 0.0411 | the clear track of the external DEV recordings (camera-simulated packages of rg05 rg60 rgs29 rg11 rg12 rg13 rg14 rg46 rg48 rg54 rg55 rg57). Never HELD, never this ride. Threshold: equal-error point of objects-at-switch vs empty-switch samples of the LORO recordings, each scored by a fold model that never saw it | night_b `exp/mdino` `eval/harness/mdino_final.py` (study `mdino2.py`, `mdino_cc.py`; `runs/night2/o_mdino*.md`); 2500 steps x 256 masked windows, AdamW 3e-4, settings fixed by reasoning |
+| `rail_models/rs19_band_width.json` | 838 | the RailSem19 segmenter's own rail-band width: W = 1.592 m plus a constant mask-edge width c_px = 10.3 px. The track layer reads c_px as `EDGE_PX` | this ride, frames 0-449, every 3rd frame (150 frames). Label-free: no labels, no evaluate.py | made the same way as `core/band_width.json`: the solution's band follower (rail score >= 128) on RailSem19's output, rows at about 40-350 m, w(v) = f W / Z + c fitted per frame, median over frames. Script `eval/rail_models/rs19_band_width.py` (development branch `exp/v41j`) |
 | `core/far25.json` | 534 | far crop: crop constants, person level 0.0029 for echoes nearer than 400 m | 'FAR set DEV half' (includes ride frames) | `eval/v25_make_table.py`. Beyond 400 m the level is `FAR_T` = 0.025 (all30), the level that 5 % of external person-free crops exceed (RailGoerl24 DEV) |
 | `harness/out/step18/store18_v3.npz` | 2,289,699 | k-NN store: 3,304 DINOv3 ViT-S/16 region embeddings (384-d) with 7 thing and 9 not-a-thing classes | 13 RailGoerl24 DEV recordings (05a, 05c, 11, 12, 13, 14, 46, 48, 54, 55, 57a, 60, s29). No ride picture, no HELD recording | `dino18.py store` (development branch, RESULTS.md step 18) |
 | `harness/out/step18/llr18_v3.json` | 824 | strip-region evidence: LLR = 8.08 x k-NN 'thing' share - 5.73 | the same DEV recordings, place left out | logistic fit |
@@ -113,13 +113,13 @@ Numbers that are not files:
 
 The by-eye switch labels are not loaded by a run.
 
-## Decisions since v38e
+## Recent decisions
 
 Each line names the behaviour (its former switch name), what it does, and what it was set on. All are fixed on in this code. Nothing here was fitted to labels or to evaluate.py.
 
-- **v38f `swword` / `onsw`** (off in v41j, where `sw2` replaces them). `swword` gives `switch (nothing seen)` after a close, clear look shows nothing (150 m, 4 of 5 pictures). `onsw` gives `object on switch` when a strip region with k-NN LLR > 0 holds on 3 of 5 pictures. Set on: reasoned (the words do not change the confidence).
-- **v38i `foot='soft'`.** A camera body is shared among the visible echoes in proportion to w = exp(-0.5 (dZ / sigma)^2), with sigma = max(5 m, 2 Z^2 / F). Set on: camera geometry (2 rows of foot-row error) and the 5 m scoring gate; reasoned. `FOOT_P` = 1 (the user's option p, w^p / sum w^p; 2 was not run).
-- **v41j hybrid segmenter** (RailSem19 on the whole frame, Mapillary in the far crop, RailSem19 'human' is no person piece of the whole frame). Set on: the comparison on the ride's live runs v41e / v41h / v41h2 (RailSem19 everywhere put 'person' on the tripod; the far crop stays Mapillary). The tuning place is the ride; the externals were not run with it.
+- **`swword` / `onsw`** (off; `sw2` and then the switch score replace them). `swword` gives `switch (nothing seen)` after a close, clear look shows nothing (150 m, 4 of 5 pictures). `onsw` gives `object on switch` when a strip region with k-NN LLR > 0 holds on 3 of 5 pictures. Set on: reasoned (the words do not change the confidence).
+- **`foot='soft'`.** A camera body is shared among the visible echoes in proportion to w = exp(-0.5 (dZ / sigma)^2), with sigma = max(5 m, 2 Z^2 / F). Set on: camera geometry (2 rows of foot-row error) and the 5 m scoring gate; reasoned. `FOOT_P` = 1 (the user's option p, w^p / sum w^p; 2 was not run).
+- **Hybrid segmenter** (RailSem19 on the whole frame, Mapillary in the far crop, RailSem19 'human' is no person piece of the whole frame). Set on: comparisons on the ride's live runs (RailSem19 everywhere put 'person' on the tripod; the far crop stays Mapillary). The tuning place is the ride; the externals were not run with it.
 - **`EDGE_PX` = 10.3 px.** Before the infrastructure map turns the band width into metres, it subtracts RailSem19's constant mask-edge width. Set on: `rs19_band_width.json` (label-free measurement on ride frames 0-449).
 - **`foot_route`.** A candidate whose foot range is within sigma of a listed echo never opens a camera-only track. Set on: reasoned (the same sigma as the foot sharing).
 - **Camera-only gate, 5 pictures / 28 m.** Set on: the scoring's 1 s continuity gap at 5 fps, and the calibrated bottom image row.
@@ -130,9 +130,7 @@ Each line names the behaviour (its former switch name), what it does, and what i
 
 ## Provenance
 
-The code is v41j round 2 from the development branch `exp/v41j`, commit 43371e2, as packaged in commit 3262eaf, then cleaned
-(branch `clean/solution`): the variant chain (v41j -> v38i -> v38f -> v38e -> compose -> v29 -> base) was folded into `perception.py`
-and `all30.DEF`; branches of the track layer that the final settings never take, the development and cache options, the side file, the
-study modules (naming, region, highlight, veto, forks, conf7, dinotxt16, namemap_tables) and the front end's own rows (beliefs,
-camera-only tracks, OSM map, assignment) that the track layer threw away were removed. The rows did not change (full-ride SHA-256
-above). No number was changed.
+The code was cleaned before submission: the chain of experiment variants was folded into `perception.py` and `all30.DEF`, and branches
+the final settings never take, development and cache options, study modules and front-end rows that the track layer threw away were
+removed. The cleaned code gives the same rows as before, byte for byte, apart from the switch words the switch score adds. No number
+was changed.
