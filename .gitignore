@@ -16,6 +16,7 @@
 !/tools/
 !/research/
 !/reviews/
+!/report_figs/
 # inside the kept folders
 __pycache__/
 *.pyc
@@ -37,3 +38,6 @@ __pycache__/
 /tools/dashboard/rails.js
 /eval/vision_compare/dist/
 /eval/vision_compare/manifest/gt.json
+# the solution's own prepared artefacts and the report's figures are part of the deliverable
+!/solution/**/*.npz
+!/report_figs/*.png

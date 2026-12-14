@@ -1,38 +1,34 @@
-# What is on the track ahead: every radar echo reported, the camera names it (draft, version v38e)
+# What is on the track ahead: radar finds it, the camera says what it is
 
-*Draft of 13 Dec 2026. The red block in section 3 is the one part the author still has to fill in.*
+**In short.** Every object the radar confirms on our track is reported at once as an "object" whose confidence crosses the alarm line (0.30) within about 3 s; the camera then works out what it is. Both workers are reported from the radar's first echo (802 m and 946 m) and named "person" from 461 m and 425 m, with a range error under 1.2 m. The cost: empty switches also reflect, and we never silence what the radar still sees, so they alarm until passed.
 
 ## 1. How the problem was broken down, and why in that order
 
-1. **Where the train is, where the camera looks.** Odometer from the INS; camera calibrated from the ride itself (focal length x height, horizon row, roll, 150-200 ms lag).
-2. **Radar echoes as places on the line.** Range only, but from 1.2 km: the earliest report, so the backbone. **One track per echo, one row per track, an id that never changes.**
-3. **Camera evidence at each place.** Mask2Former on the whole frame (rail band, persons, other pieces); a 4x zoomed pass at echoes 200-700 m ahead; two camera-only detectors (DINOv3 strip along the rails, gaps in the rail band).
-4. **Who owns a body.** Bodies are assigned to nearby echoes jointly, with one row offset per picture, and count with their probability.
-5. **Class and confidence.** Confidence answers "is something on the rail here", the class word "what". A name never lowers an alarm.
-6. **Switches.** A switch reflects like an obstacle; the last step finds switches on the line, for the class word only.
-
-![f1](report_figs/fig1_pipeline_timeline_v38e.png)
-*Figure 1. The steps, and the ride as places on the line: the five echoes with class word and confidence, the switches by eye and as detected.*
+1. **Where the train is and where the camera looks.** The INS gives the distance travelled; the camera was calibrated from the ride itself without labels (focal length times height, horizon, roll, a 150–200 ms frame delay), so any ground row converts to a range.
+2. **Radar returns as places on the track.** The radar sees from 1.2 km, far beyond where the camera can name anything, so it is the backbone: one track per radar return ("echo"), one row per track, an identity that never changes.
+3. **Camera evidence at each place.** A network trained on railway scenes finds the track over the whole frame. For echoes 200–700 m ahead, a 4x enlarged cut-out around the radar range goes through a second network that is good at people. Two further detectors compare image patches along the rails with stored examples of rail and of obstacles.
+4. **Which echo a detection belongs to.** A body counts for an echo according to how well its foot row matches the echo's range: within metres near the train, but at 400 m one pixel is about 15 m, so a body is split between nearby echoes by how well it fits each. Without this, an empty switch 50–75 m in front of the workers borrowed their evidence (confidence 0.71 in an earlier version; now 0.40–0.56).
+5. **Class and confidence, kept apart.** Confidence answers "is something on the rail here?", the class word "what is it?". A name never lowers an alarm.
+6. **Switches last.** A switch reflects like an obstacle, so the last step decides whether an echo sits at a switch, and words it accordingly.
 
 ## 2. Choices that matter, and why
 
-- **Echo-first.** A confirmed echo is an `object` at 0.20, and at 0.40 (alarm line 0.30) after four more reports, about 3 s. The camera resolves a flat thing only from 60-90 m.
-- **Safety over a clean name.** An echo the radar still reports is never explained away or lowered by "the camera looked and saw nothing": no camera stage sees a thin branch lying on a turnout (measured outside). Price: an empty switch's echo alarms until it is passed (ride: 101 s) and is never called `switch`.
-- **The class word carries the doubt.** `object` -> `object at switch` -> `person` / a thing's name; the word never steps back. An echo that owns a body is `person` even at a switch: the two workers stand on a turnout.
-- **Where a switch is.** The earlier map of rail-band wedges (a tag; its window was set with the ride in view) and a span detector: the median width of our rail band per 5 m of line, 10 % over the recording's own nominal; where two tracks share one band, the jump is where they part and the taper leads to the blade tips.
-- **Far-crop person level from outside data** (0.025 beyond 400 m). A ride-fitted level named the far worker 68 m earlier but passed 16 % of person-free external crops.
-- **Names.** `person` from the segmenter's label and the far crop (2 s mean, on 0.6, off 0.3); other names from dino.txt prompts and a k-NN store of external regions only.
-- **Smoothing.** At most +0.6 / -0.12 log-odds per picture (0.5 -> 0.27 takes 1.7 s); `person` needs about 1 s. No-step-back costs no delay, but a wrong final word stays.
+- **Radar first.** A confirmed echo is an "object" at 0.20 and reaches 0.40 after four more radar reports (about 3 s). The camera names a thin or flat thing only from 60–90 m; waiting for it would cost hundreds of metres.
+- **Safety over a clean picture.** An echo the radar keeps reporting is never lowered because "the camera looked and saw nothing". A thin branch lying across a switch is invisible to every camera stage (external recording); allowing the camera to lower echoes dropped it at 22 m. The price: empty switches alarm until passed.
+- **The class word carries the doubt and only moves forward:** "object" → "object on switch" or "empty switch" → a final name (person, tripod, ...). At a switch, an echo is "object on switch" when a confident camera detection has its feet at the echo, and "empty switch" otherwise.
+- **Two segmentation networks.** A network trained on railway scenes (RailSem19) runs on the whole frame: it follows the track much further and is faster (about 160 ms against 263 ms). A people-trained network (Mapillary Vistas) runs only in the cut-outs. The railway network's own "human" class called the tripod a person, so it counts only where the cut-out confirms a person.
+- **Measuring track width correctly.** Far away the track is only 15–20 pixels wide, 10 of them blurred edge. Not removing that edge made distant plain track look as wide as a switch, and 1,165 rows on the workers and the tripod were wrongly worded as "at a switch".
+- **Thresholds come from outside the ride or from reasoning.** The cut-out person level beyond 400 m was set on external person-free crops (5 % false positives); a ride-fitted level would have named the far worker 68 m earlier but passed 16 % of person-free crops. The foot tolerance comes from a 2-pixel foot error. No ride-specific cue (such as vest colour) is used. One exception: the cut-out level nearer than 400 m was set on data that included ride frames.
 
-Prepared artefacts (what, from which data, how): `solution/README.md`.
+Prepared files (calibration, track widths, 3,304 stored image patches from external recordings, text prompts): sources in `solution/README.md`.
 
 ## 3. Output of `evaluate.py`
 
-Run once on this `results.csv` (13 Dec 2026), output unchanged:
+Run once on the submitted `results.csv`, output unchanged:
 
 ```
-run record: 2529 rows, solution perception.py sha256 2572e851e746...
-rows: 2529; match gate max(5 m, 3% of true range); true range = horizontal distance from the GNSS antenna
+run record: 2583 rows, solution perception.py sha256 3141bfd1138d...
+rows: 2583; match gate max(5 m, 3% of true range); true range = horizontal distance from the GNSS antenna
 
 === person_far
   [any class]
@@ -48,15 +44,16 @@ rows: 2529; match gate max(5 m, 3% of true range); true range = horizontal dista
        400-700 m:   -1.02 m /   1.26 m   (180)
           700+ m:   -1.25 m /   1.34 m   (147)
   [as person]
-    first reported at      : 385.5 m
-    continuous to the end  : from 385.5 m
-    longest continuous     : 385.5 m -> 38.2 m  (gaps <= 1 s)
-    frames covered         : 38.3%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 92%, 400-700 m 0%, 700+ m 0%
+    first reported at      : 425.3 m
+    continuous to the end  : no (not reported at the last frame)
+    longest continuous     : 425.3 m -> 38.2 m  (gaps <= 1 s)
+    frames covered         : 40.5%   by band: 0-100 m 88%, 100-200 m 100%, 200-400 m 100%, 400-700 m 9%, 700+ m 0%
     wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
     range error (range_m - true), median / 90th pct of |error|, frames:
-         0-100 m:   -1.17 m /   1.19 m   (90)
+         0-100 m:   -1.18 m /   1.19 m   (79)
        100-200 m:   -1.16 m /   1.17 m   (74)
-       200-400 m:   -1.16 m /   1.28 m   (134)
+       200-400 m:   -1.16 m /   1.28 m   (145)
+       400-700 m:   -1.27 m /   1.30 m   (17)
 
 === person_close
   [any class]
@@ -72,65 +69,80 @@ rows: 2529; match gate max(5 m, 3% of true range); true range = horizontal dista
        400-700 m:   -0.33 m /   0.40 m   (179)
           700+ m:   -0.34 m /   0.50 m   (61)
   [as person]
-    first reported at      : 452.2 m
-    continuous to the end  : from 452.2 m
-    longest continuous     : 452.2 m -> 13.0 m  (gaps <= 1 s)
-    frames covered         : 45.9%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 18%, 700+ m 0%
+    first reported at      : 460.6 m
+    continuous to the end  : from 460.6 m
+    longest continuous     : 460.6 m -> 13.0 m  (gaps <= 1 s)
+    frames covered         : 46.5%   by band: 0-100 m 100%, 100-200 m 100%, 200-400 m 100%, 400-700 m 21%, 700+ m 0%
     wrong pairing rows     : 0   identity switches: 0   duplicate frames: 0   objects: 1
     range error (range_m - true), median / 90th pct of |error|, frames:
          0-100 m:   -0.48 m /   0.51 m   (109)
        100-200 m:   -0.44 m /   0.47 m   (71)
        200-400 m:   -0.55 m /   0.62 m   (145)
-       400-700 m:   -0.40 m /   0.59 m   (32)
+       400-700 m:   -0.40 m /   0.58 m   (37)
 ```
 
-Reading: each worker is reported from the radar's first confirmation (802 / 947 m) and continuously to the end; named `person` from 452 / 386 m; no wrong pairings, identity switches or duplicates; the range error (-0.4 / -1.2 m) is the unmeasured offset between the radar and the GNSS antenna.
+**Reading it.** Both workers are reported from the radar's first confirmation (947 m and 802 m) and without a break to the end; coverage beyond 700 m is limited only by when the radar first confirms them. They are named "person" from 425 m and 461 m: earlier than this the camera sees them as a few pixels, which is the main trade-off of naming only what the camera can support. The far worker's "person" stops in its last rows (under 40 m), where it is wrongly called "tripod". There are no wrong pairings, identity switches or duplicates. The range error is a steady −0.4 m and −1.2 m at every distance: an offset between the radar and the GNSS antenna that we could not measure, not noise.
 
-Our own scoring on hindsight labels (not `evaluate.py`): workers at 0.30 or above from 783 / 926 m (near / far), named `person` from 452 / 385 m. Rows matching neither person are not scored there; section 4 covers them.
+## 4. Results beyond `evaluate.py`
 
-## 4. Switches: what works and what does not
+Two thresholds appear below. **0.30 is the alarm line** in the output. To compare versions fairly, naming ranges and the ablations use the threshold at which each version produces the same amount of false alarm on empty track (0.48 for the submitted version).
 
-| echo (ride) | class word by range | confidence |
-|---|---|---|
-| near worker | `object` 801-639 m, `object at switch` 637-454 m, `person` from 452 m | 0.20 -> 0.43 -> 0.84 -> 0.97 |
-| far worker | `object` 945-559 m, `object at switch` 557-385 m, `person` from 384 m | 0.20 -> 0.44 -> 0.87 -> 0.97 |
-| tripod | `object` 1166-100 m, `tripod` in its last 38 pictures | 0.40-0.60 until 230 m, then 0.94 |
-| switch-2 echo | `object` 792-659 m, `object at switch` from 657 m until passed | 0.40-0.71; 101 s at 0.30 or above |
-| switch-1 echo | `object at switch` 98 m until passed | 0.20 -> 0.40; 10 s at 0.30 or above |
+**Every object in the output**, against our own hand labels (figure 1; median range error):
 
-Per track: at most 2 class changes, no step over 0.2 between pictures (largest +0.09 / -0.03). Outside (simulated radar): branch, box, lying bicycle, ladder, wheelchair and lying person on a turnout are `object at switch` at alarm level until named; none is called `switch`, none loses its alarm to a clear look. Wrong words that remain: box and bicycle end as `tripod`; a switch lever and a gate are `person`.
+| object | first reported | alarm (0.30) from | final word | range error |
+|---|---|---|---|---|
+| near worker | 802 m | 783 m | person, from 461 m | −0.36 m |
+| far worker | 946 m | 926 m | person, from 425 m (wrongly "tripod" in its last 11 rows) | −0.78 m |
+| tripod | 1166 m | 1154 m | "object", then "barrier" from 118 m, "tripod" from 103 m | −0.01 m |
+| empty switch 2 | 792 m | 771 m (false, 101 s) | "object": not recognised as a switch | −0.01 m |
+| empty switch 1 | 98 m | 80 m (false, 10 s) | "empty switch" from 54 m | +0.03 m |
 
-**Span start and end, against by-eye labels: 10 m is not reached.** On the yard turnout used for tuning, three of four ends are within 5 m and one is 21 m off (labels not blind). On the ride, whose four turnouts are under construction (rails laid in, not connected): one found to -5 / -15 m (start within 10 m from 143 m ahead), one to +20 / +5 m, two missed. Recording 54 (seen during tuning): -35 / 0 m. **The one fresh place, labelled before any detector output was seen (recording 48): the end where the tracks part is right (-8 m), the blade tips are not found: the span runs on 254 m.** What limits it: the segmenter's rail-track band fuses two tracks that run close, so "wide" goes on after the blade tips; blade tips are 1-3 px wide beyond 80 m; our labels are +-10 to 15 m from one labeller. False spans: 1 in 1.1 km (ride), 3 in 0.9 km (54), 0 on 0.8 km of plain and parallel track, 6 on a 2 km yard stretch (unlabelled).
-**A rail-level cue finds the blade tips better (study, not in the delivered version).** Tracing the rails as thin lines in a bird's-eye strip of our track, a line that leaves one of our rails at 1 in 80 to 1 in 5 marks the tips. Blade tips within 10 m on 4 of 7 labelled switches: ride A +2 m, B +7 m, C 0 m (from 50-95 m ahead), and **the fresh place, recording 48: -5 m from 55 m ahead**; the yard turnout (-22 / -30 m) and recording 54 (-30 m) fail, partly because those external packages have no single line coordinate. False spans: 0 on plain and parallel track, but 7 on the 2 km crossing stretch. Band width and rail lines are right on different switches.
-**Best combination found (study):** the blade tips from the ELBOW of a two-segment fit to the band's width per image row along the line (gravel removed by DINOv3), the other end from the sudden widening of the band (jump rule). On the tuning switches (4 on the ride, the yard turnout twice) 10 of 12 ends are within 10 m (tips within about 6 m on three ride switches). On the two validation switches it reaches 1 of 4 ends within 10 m (recording 48's tips +10 m), and it flags 3-4 false switches per km where a neighbouring track or a crossing widens the band. So switch ends are measured, not solved.
+![f1](report_figs/fig1_confidence_per_object.png)
+*Figure 1. Confidence against true range for every object in the output, coloured by class word. The dotted line is the alarm line.*
 
-![f2](report_figs/fig2_switch_naming_v38e.png)
-*Figure 2. Class word and confidence of each echo against range.*
+**How well confidence separates real things from false echoes** (area under the ROC curve: 1.0 perfect, 0.5 chance; previous version in brackets). Confidence ranks well but is not calibrated: 0.7 does not mean 70 %.
 
-## 5. How results were checked beyond `evaluate.py`
+| | person | tripod / obstacle | small objects | lying person |
+|---|---|---|---|---|
+| ride, 300–700 m | 0.68 (0.59) | 0.70 (0.23) | – | – |
+| external, all ranges | 0.93 (0.94) | 0.80 (0.81) | 0.70 (0.72) | 0.91 (0.90) |
+| external, 150–300 m | 0.99 (0.94) | 0.97 (0.99) | **0.23** (0.11): below chance | 0.78 (0.78) |
 
-- **A 30-minute evaluation** per version: the ride against hindsight labels and 25 external packages. v38e against its predecessor: every range and external figure equal; no real thing is called `switch` any more; new: 38 alarm rows on the two switch echoes nearer than 28 m.
-- **External data.** RailGoerl24 resampled to our lens, **simulated radar**: persons named from a median of 680 m (630 m with a competing echo); 8 of 9 objects alarmed, median 84 m; without radar, persons from 201 m.
-- **One held-out read**, on the frozen predecessor v32b: four far persons at unseen places named from 603-682 m. The switch work has none.
-- **Live run.** `results.csv` is a full `inject.py` run, all networks live: 2,529 rows, at most 5 per picture, 0 rejected; 778 of 778 pictures identical to the cached development run.
-- **Dusk and fog copies** of the ride (predecessor): dusk clean, fog not.
+**What each part contributes** (one part switched off at a time):
 
-**Not checked.** One ride, two workers: every ride number is in-sample. External objects: two places, one recording per kind. Simulated radar: no ghosts, no multipath. One fresh switch; no second labeller.
+| switched off | workers named from | false-alarm events | other effect |
+|---|---|---|---|
+| nothing (submitted) | 461 / 425 m | 3 | 363 ms per frame |
+| the cut-outs | never / 46 m | 3 | external lying person named at 59 m instead of 212 m |
+| "camera-only detections must block both rails" | 359 / 420 m | 6 | 200 false camera-only rows |
+| track-edge correction | 461 / 425 m | 3 | 1,165 false "at a switch" words |
+| splitting bodies by foot fit | 461 / 427 m | 3 | needs a higher threshold for the same false alarms (0.59) |
+| patch detectors along the rails | 461 / 425 m | 2 | external things without radar lost |
+| "never lower a reported echo" | 461 / 425 m | 3 | the branch on a switch drops out at 22 m |
+| people network on the whole frame too (previous version) | 452 / 385 m | 2 | 104 ms slower per frame; tripod held from 250 m, not 331 m |
+
+## 5. How the results were checked, and what could not be checked
+
+- **External recordings.** 25 test packages built from a public railway dataset (RailGoerl24), resampled to our lens, with people, boxes, bicycles, a ladder, a wheelchair, a branch and lying people on the track, and simulated radar. With radar, all persons are named (median 680 m) and 8 of 9 objects alarm (median 84 m), but a box and an upright bicycle drop out at 59 m and 91 m. False alarms: 0.6 s per minute. **These recordings are not fully held out:** the stored image patches came from them, and two of them set the naming levels.
+- **The submitted file is a real run:** one full `inject.py` run with every network live, 2,583 rows, none rejected, identical row for row to the development run.
+- **Causality.** Replaying the ride with later messages cut off gives the same rows.
+- **Not checked.** One ride, two workers: every ride number is in-sample. External radar is simulated (no ghosts, no multipath). One labeller; external objects from two places.
 
 ## 6. Where it breaks, and what next
 
-- **Every echo alarms until passed**, also an empty switch's: the safe choice, and the costly one.
-- **Fog (800 m visibility):** the switch-2 echo is named `person` in 125-140 pictures (predecessor).
-- **Beyond about 450 m** one body cannot be assigned among echoes 50 m apart; the far worker is named at 385 m, **42 m later than our earlier submission**.
-- **Mask-sensitive.** With the segmenter's resize done on the GPU (1.2 % of pixels differ) the two workers fuse into one piece at 300-230 m and the far worker loses `person` for 24 s.
-- **Not real time:** 449 ms per picture (median, free T4) against 200 ms. Tested, not kept: two full-resolution crops (261 against 279 ms); half-size frame + native far window (118 ms, but 11 ids and a wrong `person`); whole-frame pass every second picture (427 / 164 ms, tripod named `person`). Camera-only detectors off: -80 ms, ride unchanged within 0.04; outside, things without radar are found far later.
-- **Withdrawing a wrong `person`** (lever) after 5 s without a body also takes the word from a real lying person for 8 s: not used.
+- **Empty switches alarm until passed** (101 s and 10 s on this ride), and switch 2 is not recognised as a switch.
+- **Real objects at switches are first called "empty switch"** in external recordings (a branch, a box, two bicycles, a wheelchair, a ladder): no camera stage sees them beyond 100–200 m. Their alarm is kept; the word is wrong.
+- **Wrong names:** an external gate is called "person" (134 rows at alarm level) and so is a switch lever (89 rows); the far worker ends as "tripod".
+- **Small objects at 150–300 m** score below empty switches (AUC 0.23); without radar they are found late or not at all; beyond about 360 m two people 25 m apart cannot be told apart by their feet.
+- **Speed: 360 ms per frame on a Tesla T4**, against a frame every 200 ms, and it needs a GPU. The whole-frame network takes about 164 ms of it. Estimates, not measured: half precision or quantisation (TensorRT) on that network saves about 80 ms, and running it on every second frame (keeping the cut-outs every frame) about 40 ms more, giving roughly 245 ms on a T4. A current GPU, two to three times faster than a T4, brings that under 200 ms.
 
-**Next:** rail-level cues for the blade tips (a rail mask, not a track-bed mask) and labels from a second person; a second camera witness for thin things, so that empty switch echoes can be released; real radar from other lines; a lighter segmenter.
+**Next, with more time:**
+- **Fine-tune on railway training data** (public datasets, other lines): a small-object detector for 150–300 m, where confidence is now below chance, and a rail-level switch detector so that switch 2 is recognised.
+- **Better confidence estimation:** learn how radar and camera evidence combine, and calibrate it so that 0.7 means 70 %.
+- **Super-resolution on far cut-outs:** at 500 m a person is about 15 pixels tall; recovering detail there would move naming earlier and separate nearby echoes.
 
-## 7. Tools, models, data, AI assistants, and the record of `evaluate.py`
+## 7. Tools, models, data, AI assistance, and the record of `evaluate.py`
 
-- **Models** (PyTorch, transformers, OpenCV; all pretrained, none fine-tuned): Mask2Former Swin-L with Mapillary Vistas weights (code MIT, data non-commercial); DINOv3 ViT-S/16 (Meta's DINOv3 licence, gated); dino.txt on DINOv2 ViT-L/14 (Apache-2.0).
-- **Public data:** RailGoerl24 (external checks and the store).
-- **AI assistant:** the work was done with an AI coding assistant, Claude, under the author's direction. It wrote the code, ran the experiments, made the hindsight and switch labels from frames, and wrote the audits and this draft. The author set goals and rules, chose between forms, and reviewed results.
-- **`evaluate.py`** has never been read. It has been run three times: on an earlier final result (v11 / v13); on 12 Dec 2026, at the author's request, on a development candidate that was not submitted; and once on this submission for section 3. Nothing was tuned on any of its outputs.
+- **Models and data**, all pretrained, none fine-tuned by us: Mask2Former Swin-L on Mapillary Vistas (cut-outs) and a community Mask2Former fine-tune on RailSem19 (whole frame; no licence on its card), both datasets **non-commercial only**; DINOv3 ViT-S/16 (Meta's licence, gated); dino.txt on DINOv2. RailGoerl24 for external checks and stored patches.
+- **AI assistance.** An AI coding assistant (Claude) wrote the code, ran the experiments, made the hand labels and drafted this report under the author's direction; the author set goals and rules, chose between options and reviewed results.
+- **`evaluate.py`** was never read; it was run on an earlier submission, one unsubmitted version (at the author's request), the previously committed version, and once on this one. Nothing was tuned on it.

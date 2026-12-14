@@ -12,3 +12,4 @@ Its output was shown to the user only. It was not passed to the development agen
 The earlier v16 result was never scored with `evaluate.py`; the submission is now v38e (entry below).
 
 - 2026-12-13: run once on the v38e submission (`results.csv` SHA-256 6007ba62..., solution/perception.py 2572e851...), at the user's request after finalising. Output: `eval/out/evaluate_py_v38e.txt`, pasted unchanged into REPORT.md section 3. Nothing was tuned on it.
+- 2026-12-14: run once on the final v41j submission (`results.csv` SHA-256 16b07e51..., solution/perception.py 3141bfd1...), after the user locked in v41j. Output: `eval/out/evaluate_py_v41j.txt`, pasted unchanged into REPORT.md section 3. Nothing was tuned on it. The v38e run of 13 Dec stays in the record (`evaluate_py_v38e.txt`).

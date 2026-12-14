@@ -1,7 +1,7 @@
 {
  "injector_version": "1.1",
- "solution_file": "/home/ubuntu/night_sub38e/solution/perception.py",
- "solution_sha256": "2572e851e74679e6d5ce9a7b37329b35d91184b8668d4e2fa8d074a0f3d5e060",
+ "solution_file": "/home/ubuntu/night_sub41j_q/solution/perception.py",
+ "solution_sha256": "3141bfd1138df3e1aa329411e42ca5ef3b755173982bc22692420707a41425af",
  "class": "Perception",
  "package": "/home/ubuntu/harness/pk/ride",
  "window_ms": [
@@ -14,17 +14,17 @@
   "radar": 205,
   "frame": 778
  },
- "rows_written": 2529,
- "results_sha256": "6007ba62433af6b3f096eaec48457c0a1e864c8ab0a3026454ddc9dbfbe4d2ba",
+ "rows_written": 2583,
+ "results_sha256": "16b07e5183dfc5d4504945ecf76121cb3b1484f9c279d932d86d697976144137",
  "rows_rejected": 0,
  "first_rejections": [],
  "seconds": {
-  "constructor": 15.622,
-  "run": 366.7
+  "constructor": 16.76,
+  "run": 272.6
  },
  "on_frame_ms": {
-  "median": 462.3,
-  "p95": 541.7,
-  "max": 921.6
+  "median": 359.6,
+  "p95": 412.6,
+  "max": 949.1
  }
 }
