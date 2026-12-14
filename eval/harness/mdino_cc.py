@@ -143,8 +143,13 @@ def comps(hot):
     return out
 
 
+CC_COLS = tuple(int(c) for c in os.environ.get('CC_COLS', '0,14').split(','))      # columns kept for the components (default: the whole strip)
+TAG = os.environ.get('CC_TAG', '')
+
+
 def features(Z, L, zr, rows, zecho):
-    hot = np.nan_to_num(Z, nan=-9) > L; C = [c for c in comps(hot) if np.isin(c[:, 0], rows).any()]
+    keep = np.zeros(Z.shape[1], bool); keep[CC_COLS[0]:CC_COLS[1] + 1] = True
+    hot = (np.nan_to_num(Z, nan=-9) > L) & keep[None, :]; C = [c for c in comps(hot) if np.isin(c[:, 0], rows).any()]
     if not C: return dict(area=0, height=0, width=0, peak=0, prom=0, promm=0, mean=0, inrail=0, ncomp=0), None
     ex = lambda c: float(np.sum(Z[c[:, 0], c[:, 1]] - L[c[:, 0], c[:, 1]]))
     c = max(C, key=ex); sc = (1 / 3.0) * zecho / zr[c[:, 0]]; v = Z[c[:, 0], c[:, 1]]
@@ -163,12 +168,12 @@ def logreg(X, y, lam=1.0, it=3000, lr=0.1):
 def cmd_fit(out, md, png):
     from fardet_report import auc, tpr5, f
     J = json.load(open(os.path.join(out, 'mdino2.json'), encoding='utf-8')); S0 = J['samples']; maps = np.load(os.path.join(out, 'cc_maps.npz'))
-    S = [];
+    S = []; tb = []
     for j, d in enumerate(S0):
         if f'{j}_z' not in maps.files: continue
         d['_j'] = j; Z = maps[f'{j}_z']; zr = maps[f'{j}_zr']; r0, r1 = d['mdino2_rows']; rows = np.arange(r0, r1 + 1)
         for lv in ('l95', 'l99'):
-            ft, c = features(Z, maps[f'{j}_{lv}'], zr, rows, d['z']); d[lv] = ft; d[lv + '_cells'] = None if c is None else c.tolist()
+            t0 = time.perf_counter(); ft, c = features(Z, maps[f'{j}_{lv}'], zr, rows, d['z']); tb.append(time.perf_counter() - t0); d[lv] = ft; d[lv + '_cells'] = None if c is None else c.tolist()
         d['rec'] = d['pk'][2:].split('_')[0] if d['pk'] != 'ride' else 'ride'; S.append(d)
     isth = lambda d: d['kind'] in ('human', 'nonhuman'); isneg = lambda d: d['kind'] in ('empty', 'empty switch', 'ghost')
     T = [d for d in S if isth(d) or isneg(d)]; wts = {}
@@ -242,12 +247,14 @@ def cmd_fit(out, md, png):
                                                thr_logit_at_5pct_fpr_empty=round(float(np.quantile([lg(q) for q in pr(X[e_])], 0.95)), 3), n_fit=int(fitm.sum()), n_pos=int(y[fitm].sum()))
     M0_ = None
     M = ['l95_three', 'l95_acc3', 'l95_acc5', 'l95_four', 'l95_two', 'l95_promm', 'l95_prom', 'l95_lr', 'l99_three', 'l99_acc5', 'l99_two', 'l99_promm', 'mdino2', 'dtxt', 'knn', 'm2f', 'owl', 'hole']
-    NAME = dict(l95_three='q95: logistic area + summed error + log-range, 1 picture (main)', l95_acc3='q95: same, mean logit over 3 pictures', l95_acc5='q95: same, mean logit over 5 pictures', l95_four='q95: 3 features + summed x log-range', l99_three='q99: logistic 3 features, 1 picture', l99_acc5='q99: 3 features, mean logit 5 pictures', l95_two='q95: logistic on area + summed error', l95_promm='q95: summed excess error, m^2-weighted', l95_prom='q95: summed excess error, patches', l99_two='q99: logistic on area + summed error', l99_promm='q99: summed excess, m^2-weighted', l99_prom='q99: summed excess, patches', l95_lr='q95: logistic on all 9 features', l95_single='CC level q95, single feature', l99_lr='CC level q99, logistic (new)', l99_single='CC level q99, single feature',
+    NAME = dict(l95_three='q95: logistic area + summed error + log-range, 1 picture (main)', l95_acc3='q95: same, mean logit over 3 pictures', l95_acc5='q95: same, mean logit over 5 pictures', l95_four='q95: 3 features + summed x log-range', l99_three='q99: logistic 3 features, 1 picture', l99_acc5='q99: 3 features, mean logit 5 pictures', l99_acc3='q99: 3 features, mean logit over pictures i, i-2, i-4', l95_two='q95: logistic on area + summed error', l95_promm='q95: summed excess error, m^2-weighted', l95_prom='q95: summed excess error, patches', l99_two='q99: logistic on area + summed error', l99_promm='q99: summed excess, m^2-weighted', l99_prom='q99: summed excess, patches', l95_lr='q95: logistic on all 9 features', l95_single='CC level q95, single feature', l99_lr='CC level q99, logistic (new)', l99_single='CC level q99, single feature',
                 mdino2='mdino2 top-2 score (before)', dtxt='dino.txt prompts', knn='DINOv3 k-NN (LORO store)', m2f='Mapillary thing px', owl='OWLv2 detector', hole='rail hole (Mapillary rail)')
+    if TAG: M = ['l99_promm', 'l99_two', 'l99_three', 'l99_acc3', 'mdino2', 'dtxt', 'knn', 'm2f', 'owl', 'hole']
     M = [m for m in M if all(d.get(m) is not None for d in S)]
     BANDS = ['0-150', '150-300', '300-500', '500-700']; G = {'humans': lambda d: d['kind'] == 'human', 'non-humans': lambda d: d['kind'] == 'nonhuman', 'switch': lambda d: d.get('atsw')}
     emp = lambda d: d['kind'] == 'empty'; esw = lambda d: d['kind'] == 'empty switch'; res = {}
-    L = [f'Samples: {len(S)} (mdino2 set minus recordings that are neither LORO nor HELD).', '', '| group | method | ' + ' | '.join(BANDS) + ' |', '|---|---|' + '---|' * 4]
+    blob_ms = round(1e3 * float(np.median(tb)), 2)
+    L = [f'Columns {CC_COLS}; blob step (threshold + components + features, pure Python, one echo) median {blob_ms} ms on the CPU server. Samples: {len(S)} (mdino2 set minus recordings that are neither LORO nor HELD).', '', '| group | method | ' + ' | '.join(BANDS) + ' |', '|---|---|' + '---|' * 4]
     for g, sel in G.items():
         for m in M:
             cells = []
@@ -272,8 +279,9 @@ def cmd_fit(out, md, png):
     L += ['', 'Feature means (q95) by kind:', '', '| kind | n | ' + ' | '.join(FEATS) + ' |', '|---|---|' + '---|' * len(FEATS)]
     for k in ('human', 'nonhuman', 'empty', 'empty switch', 'ghost'):
         D = [d for d in S if d['kind'] == k]; L.append(f'| {k} | {len(D)} | ' + ' | '.join(f"{np.mean([d['l95'][q] for d in D]):.2f}" for q in FEATS) + ' |')
-    open(md, 'w', encoding='utf-8').write('\n'.join(L) + '\n'); json.dump(dict(res={f'{a}|{b}|{c}': v for (a, b, c), v in res.items()}, weights=wts), open(os.path.join(out, 'cc_auc.json'), 'w', encoding='utf-8'))
-    json.dump([{k: v for k, v in d.items() if not k.endswith('_cells') and k != '_prev'} for d in S], open(os.path.join(out, 'cc_samples.json'), 'w', encoding='utf-8'))
+    open(md, 'w', encoding='utf-8').write('\n'.join(L) + '\n'); json.dump(dict(res={f'{a}|{b}|{c}': v for (a, b, c), v in res.items()}, weights=wts), open(os.path.join(out, f'cc_auc{TAG}.json'), 'w', encoding='utf-8'))
+    json.dump([{k: v for k, v in d.items() if not k.endswith('_cells') and k != '_prev'} for d in S], open(os.path.join(out, f'cc_samples{TAG}.json'), 'w', encoding='utf-8'))
+    if TAG: return
     # figure
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     fig = plt.figure(figsize=(18, 11)); x = np.arange(4)

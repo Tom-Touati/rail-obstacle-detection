@@ -135,3 +135,75 @@ distributions of positives and negatives are not matched. N=5 not run; accumulat
 
 Figure: AUC vs band (thick red = main 3-feature model; dashed = secondary rows and the earlier methods); examples (strip, map over the full width,
 white = rails region columns 5-9, cyan = echo rows, green = the chosen component, its features and the main model's logit).
+
+
+## Update (option 1, no retrain): components only between the rails (+ one column each side), q99 level
+
+Same maps, levels, fits (LORO / HELD test), accumulation (pictures i, i-2, i-4) as above; only the columns that may form a component change:
+**5 ROI columns** (5-9, -0.67..+0.67 m, the trained ROI) vs **5+2** (4-10, +-1.17 m, just past the rail heads at +-0.72 m). Columns 4 and 10
+were context-only in training; in this map they are predicted by the side tiles (outside the training positions). Primary = summed excess
+error weighted by ground area (m^2); secondary = logistic on area + summed error, the 3-feature logistic (with log-range), and its mean logit
+over 3 pictures. Code: `mdino_cc.py` with `CC_COLS=5,9` / `4,10`; timing `mdino_cc_time.py`; figure `mdino_cc2_fig.py`.
+
+| group | method | 0-150 | 150-300 | 300-500 | 500-700 |
+|---|---|---|---|---|---|
+| humans | q99: summed excess, m^2-weighted [5 cols] | 0.96 / 0.71 | 0.81 / 0.20 | 0.75 / 0.21 | 0.46 / 0.00 |
+| humans | q99: logistic on area + summed error [5 cols] | 0.96 / 0.92 | 0.79 / 0.08 | 0.69 / 0.20 | 0.55 / 0.00 |
+| humans | q99: logistic 3 features, 1 picture [5 cols] | 0.94 / 0.92 | 0.78 / 0.08 | 0.58 / 0.20 | 0.30 / 0.00 |
+| humans | q99: 3 features, mean logit over pictures i, i-2, i-4 [5 cols] | 0.94 / 0.92 | 0.82 / 0.32 | 0.59 / 0.16 | 0.26 / 0.02 |
+| humans | q99: summed excess, m^2-weighted [5+2 cols] | 0.95 / 0.67 | 0.81 / 0.20 | 0.76 / 0.21 | 0.48 / 0.00 |
+| humans | q99: logistic on area + summed error [5+2 cols] | 0.95 / 0.92 | 0.80 / 0.08 | 0.69 / 0.20 | 0.58 / 0.00 |
+| humans | q99: logistic 3 features, 1 picture [5+2 cols] | 0.94 / 0.90 | 0.78 / 0.08 | 0.59 / 0.20 | 0.33 / 0.00 |
+| humans | q99: 3 features, mean logit over pictures i, i-2, i-4 [5+2 cols] | 0.94 / 0.90 | 0.82 / 0.32 | 0.60 / 0.15 | 0.29 / 0.02 |
+| humans | mdino2 top-2 score (before) | 0.93 / 0.81 | 0.76 / 0.36 | 0.66 / 0.26 | 0.34 / 0.00 |
+| humans | *positives* | 5 th / 48 | 6 th / 50 | 7 th / 61 | 6 th / 46 |
+| non-humans | q99: summed excess, m^2-weighted [5 cols] | 0.77 / 0.17 | 0.39 / 0.00 | 0.43 / 0.00 | 0.48 / 0.00 |
+| non-humans | q99: logistic on area + summed error [5 cols] | 0.72 / 0.38 | 0.31 / 0.00 | 0.33 / 0.00 | 0.20 / 0.00 |
+| non-humans | q99: logistic 3 features, 1 picture [5 cols] | 0.63 / 0.30 | 0.38 / 0.00 | 0.44 / 0.00 | 0.16 / 0.00 |
+| non-humans | q99: 3 features, mean logit over pictures i, i-2, i-4 [5 cols] | 0.62 / 0.32 | 0.41 / 0.00 | 0.42 / 0.00 | 0.15 / 0.00 |
+| non-humans | q99: summed excess, m^2-weighted [5+2 cols] | 0.75 / 0.15 | 0.40 / 0.00 | 0.47 / 0.00 | 0.54 / 0.00 |
+| non-humans | q99: logistic on area + summed error [5+2 cols] | 0.70 / 0.38 | 0.36 / 0.00 | 0.47 / 0.00 | 0.26 / 0.00 |
+| non-humans | q99: logistic 3 features, 1 picture [5+2 cols] | 0.63 / 0.30 | 0.42 / 0.00 | 0.53 / 0.00 | 0.16 / 0.00 |
+| non-humans | q99: 3 features, mean logit over pictures i, i-2, i-4 [5+2 cols] | 0.61 / 0.32 | 0.43 / 0.00 | 0.51 / 0.00 | 0.15 / 0.00 |
+| non-humans | mdino2 top-2 score (before) | 0.75 / 0.42 | 0.43 / 0.02 | 0.38 / 0.00 | 0.33 / 0.00 |
+| non-humans | *positives* | 7 th / 53 | 7 th / 52 | 6 th / 29 | 1 th / 6 |
+| switch | q99: summed excess, m^2-weighted [5 cols] | 0.84 / 0.62 | 0.57 / 0.27 | 0.74 / 0.56 | 0.67 / 0.33 |
+| switch | q99: logistic on area + summed error [5 cols] | 0.78 / 0.63 | 0.52 / 0.25 | 0.71 / 0.58 | 0.53 / 0.33 |
+| switch | q99: logistic 3 features, 1 picture [5 cols] | 0.71 / 0.56 | 0.60 / 0.27 | 0.69 / 0.44 | 0.17 / 0.11 |
+| switch | q99: 3 features, mean logit over pictures i, i-2, i-4 [5 cols] | 0.66 / 0.35 | 0.62 / 0.31 | 0.73 / 0.58 | 0.23 / 0.22 |
+| switch | q99: summed excess, m^2-weighted [5+2 cols] | 0.83 / 0.62 | 0.58 / 0.27 | 0.75 / 0.56 | 0.72 / 0.44 |
+| switch | q99: logistic on area + summed error [5+2 cols] | 0.76 / 0.62 | 0.52 / 0.25 | 0.73 / 0.60 | 0.64 / 0.50 |
+| switch | q99: logistic 3 features, 1 picture [5+2 cols] | 0.70 / 0.48 | 0.59 / 0.27 | 0.69 / 0.49 | 0.29 / 0.28 |
+| switch | q99: 3 features, mean logit over pictures i, i-2, i-4 [5+2 cols] | 0.66 / 0.37 | 0.62 / 0.31 | 0.74 / 0.63 | 0.33 / 0.33 |
+| switch | mdino2 top-2 score (before) | 0.82 / 0.52 | 0.58 / 0.18 | 0.71 / 0.35 | 0.66 / 0.22 |
+| switch | *positives* | 7 th / 52 | 10 th / 55 | 8 th / 43 | 4 th / 18 |
+
+Final all-LORO fits (q99; standardised coefficients, thresholds at 5 % FPR on LORO empty track):
+
+* l99 all 9: area +0.03, height -0.78, width +0.45, peak +0.46, prom +0.52, promm +0.06, mean +0.37, inrail -0.66, ncomp +0.35; best single feature: peak
+* l99 three: `{"features": ["log1p(area m^2)", "log1p(summed excess, m^2-weighted)", "log(range m)"], "mean": [0.3107, 0.4232, 5.3867], "std": [0.6502, 0.8626, 0.7505], "coef_standardised": [-0.522, 1.07, -0.165], "intercept": 0.02, "thr_logit_at_5pct_fpr_empty": 1.149, "n_fit": 469, "n_pos": 217}`
+* l99 four: `{"features": ["log1p(area m^2)", "log1p(summed excess, m^2-weighted)", "log(range m)", "log1p(summed) x log(range)"], "mean": [0.3107, 0.4232, 5.3867, 2.2236], "std": [0.6502, 0.8626, 0.7505, 4.8916], "coef_standardised": [-0.322, 1.411, -0.151, -0.564], "intercept": 0.017, "thr_logit_at_5pct_fpr_empty": 1.061, "n_fit": 469, "n_pos": 217}`
+* l99: `{"features": "log1p(area m^2), log1p(summed excess m^2-weighted)", "mean": [0.3107, 0.4232], "std": [0.6502, 0.8626], "coef_standardised": [-0.668, 1.239], "thr_p_at_5pct_fpr_empty": 0.7705, "thr_summed_error_at_5pct_fpr_empty": 5.9036, "n_fit": 469, "n_pos": 217, "intercept": 0.025}`
+* l99 all 9: area +0.05, height -0.93, width +0.44, peak +0.25, prom +0.73, promm +0.11, mean +0.23, inrail -0.16, ncomp +0.14; best single feature: mean
+* l99 three: `{"features": ["log1p(area m^2)", "log1p(summed excess, m^2-weighted)", "log(range m)"], "mean": [0.3573, 0.4602, 5.3867], "std": [0.7095, 0.8914, 0.7505], "coef_standardised": [-0.607, 1.19, -0.16], "intercept": 0.024, "thr_logit_at_5pct_fpr_empty": 1.215, "n_fit": 469, "n_pos": 217}`
+* l99 four: `{"features": ["log1p(area m^2)", "log1p(summed excess, m^2-weighted)", "log(range m)", "log1p(summed) x log(range)"], "mean": [0.3573, 0.4602, 5.3867, 2.4227], "std": [0.7095, 0.8914, 0.7505, 5.0601], "coef_standardised": [-0.498, 1.352, -0.152, -0.286], "intercept": 0.022, "thr_logit_at_5pct_fpr_empty": 1.159, "n_fit": 469, "n_pos": 217}`
+* l99: `{"features": "log1p(area m^2), log1p(summed excess m^2-weighted)", "mean": [0.3573, 0.4602], "std": [0.7095, 0.8914], "coef_standardised": [-0.746, 1.352], "thr_p_at_5pct_fpr_empty": 0.7875, "thr_summed_error_at_5pct_fpr_empty": 6.2596, "n_fit": 469, "n_pos": 217, "intercept": 0.028}`
+
+**Latency** (Tesla T4, batch 1 picture, one fold model): strip + DINOv3 features 51.6 ms; + ONE block size (2x3) slid over the ROI tile
+(columns 5-9) **66.7 ms per picture**; with tiles 0/5/10 (needed for columns 4 and 10) 103.5 ms. Blob step (threshold, components, features;
+pure Python) median **0.56 ms** per echo (5 cols) / 1.0 ms (5+2) on the server CPU. (Timing with one block size; the AUCs above use the 3-size
+combined map, not re-run with 2x3 only.)
+
+**Verdict.** Restricting the components to the rails helps: the summed error (m^2, q99) is now at or above the top-2 score in every human band
+(0.96 / 0.81 / 0.75 / 0.46 vs 0.93 / 0.76 / 0.66 / 0.34) and at switches (0.84 / 0.57 / 0.74 / 0.67 vs 0.82 / 0.58 / 0.71 / 0.66), and it is the
+best of all methods for humans at 150-500 m (dino.txt 0.72 / 0.73). It still does not reach beyond ~500 m, and non-humans beyond 150 m stay at or
+below chance. The extra column on each side changes little (+-0.02 inside 500 m; 500-700 m: humans 0.48, switch 0.72, non-humans 0.54 vs 0.46 /
+0.67 / 0.48): no clear gain, no clear harm; the 5-column version is cheaper (one tile). The regressions add nothing over the plain summed error
+(area again gets a negative weight; log-range hurts beyond 300 m); 3-picture accumulation helps humans at 150-300 m (0.78 -> 0.82, TPR 0.08 ->
+0.32) and switches at 150-300 m, and hurts at 500-700 m. TPR at 5 % FPR stays low beyond 150 m (0.2 for humans): useful as an extra cue on a
+radar echo, not alone. Same small-sample caveats as above.
+
+![mdino_cc2 figure](o_mdino_cc2.png)
+
+Figure: AUC vs band, q99 components on 5 columns (solid) vs 5+2 (dashed): summed error (red), logistic area+summed (orange), 3 features over 3
+pictures (brown), the top-2 score (black dotted) and the best of the 5 fardet methods per band (blue).
